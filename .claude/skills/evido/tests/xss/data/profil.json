@@ -1,0 +1,42 @@
+{
+ "jazyk": {
+  "hodnota": "cs",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "zeme": {
+  "hodnota": "CZ\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "rok_narozeni": {
+  "hodnota": 1980,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "pohlavi": {
+  "hodnota": "muz\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "vyska_cm": {
+  "hodnota": 180,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "koureni": {
+  "hodnota": "nekouří\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "strava": {
+  "hodnota": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "cil": {
+  "hodnota": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+}

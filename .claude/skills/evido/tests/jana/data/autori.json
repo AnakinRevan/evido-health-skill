@@ -1,0 +1,27 @@
+[
+ {
+  "id": "ukazka_radio",
+  "nazev": "Ukázkové zdravotní rádio (smyšlené)",
+  "typ": "organizace",
+  "kdo_je": "Vymyšlený pořad pro testy skillu.",
+  "temata": [
+   "doplňky stravy"
+  ],
+  "publikace": {
+   "pocet": null,
+   "poznamka": "pořad sám studie nevydává"
+  },
+  "lide": [
+   {
+    "jmeno": "Moderátor Testovací",
+    "role": "moderátor",
+    "publikace": {
+     "pocet": 0,
+     "dotaz": "(smyšlené)"
+    }
+   }
+  ],
+  "prodava": "Vlastní řadu doplňků (smyšlené).",
+  "overeno_dne": "2026-12-03"
+ }
+]

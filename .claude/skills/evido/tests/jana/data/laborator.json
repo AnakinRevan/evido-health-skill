@@ -1,0 +1,74 @@
+[
+ {
+  "id": "2026-11-20_inr",
+  "datum": "2026-11-20",
+  "parametr": "INR",
+  "hodnota": 2.6,
+  "jednotka": "bez jednotky",
+  "ref_od": 2.0,
+  "ref_do": 3.0,
+  "priznak": "",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-10-02_vitamin_d",
+  "datum": "2026-10-02",
+  "parametr": "25(OH) vitamin D",
+  "hodnota": 42,
+  "jednotka": "nmol/l",
+  "ref_od": 75,
+  "ref_do": 250,
+  "priznak": "L",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-03-12_vitamin_d",
+  "datum": "2026-03-12",
+  "parametr": "25(OH) vitamin D",
+  "hodnota": 35,
+  "jednotka": "nmol/l",
+  "ref_od": 75,
+  "ref_do": 250,
+  "priznak": "L",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-03-12_ferritin",
+  "datum": "2026-03-12",
+  "parametr": "Ferritin",
+  "hodnota": 48,
+  "jednotka": "µg/l",
+  "ref_od": 13,
+  "ref_do": 150,
+  "priznak": "",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-10-02_ferritin",
+  "datum": "2026-10-02",
+  "parametr": "Ferritin",
+  "hodnota": 31,
+  "jednotka": "µg/l",
+  "ref_od": 13,
+  "ref_do": 150,
+  "priznak": "",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-10-02_egfr",
+  "datum": "2026-10-02",
+  "parametr": "eGFR",
+  "hodnota": 68,
+  "jednotka": "ml/min/1,73 m2",
+  "ref_od": 60,
+  "ref_do": null,
+  "priznak": "",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

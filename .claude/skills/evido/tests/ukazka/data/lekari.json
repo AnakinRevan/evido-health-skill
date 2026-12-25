@@ -1,0 +1,28 @@
+[
+ {
+  "id": "prakticky_ukazkovy",
+  "jmeno": "MUDr. Jan Ukázkový (vymyšlený)",
+  "obor": "prakticky",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "pracoviste": "Ordinace praktického lékaře (vymyšlená)",
+  "poznamka": "registrující praktický lékař"
+ },
+ {
+  "id": "endokrinolog_ukazkovy",
+  "jmeno": "MUDr. Hana Příkladná (vymyšlená)",
+  "obor": "endokrinologie",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "pracoviste": "Endokrinologická ambulance (vymyšlená)"
+ },
+ {
+  "id": "zubar_ukazkovy",
+  "jmeno": "MUDr. Eva Vzorová (vymyšlená)",
+  "obor": "zubni",
+  "pracoviste": "Zubní ordinace (vymyšlená)",
+  "naposledy": "2026-06-10",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

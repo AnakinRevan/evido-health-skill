@@ -1,0 +1,23 @@
+[
+ {
+  "id": "dg_x",
+  "nazev": "Diagnóza\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "mkn10": "I10\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "stav": "aktivni\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "od": "2012",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03",
+  "poznamka": "\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+ },
+ {
+  "id": "dg_y",
+  "nazev": "Bolest zad\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "mkn10": "M54",
+  "stav": "aktivni",
+  "od": "2020",
+  "oblast": "zada\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "strana": "leva\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

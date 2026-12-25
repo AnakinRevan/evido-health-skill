@@ -1,0 +1,48 @@
+[
+ {
+  "id": "pohyb_zada",
+  "datum": "2026-12-20",
+  "tema": "pohyb",
+  "text": "Cvičení 2–3× týdně (posilování trupu a protahování) snižuje riziko, že se bolest zad vrátí.",
+  "druh": "postup",
+  "zdroje": [
+   "steffens_bolest_zad_2016"
+  ],
+  "stav": "aktivni"
+ },
+ {
+  "id": "alkohol",
+  "datum": "2026-12-20",
+  "tema": "alkohol",
+  "text": "Méně alkoholu pomůže tlaku i váze. Bezpečné množství alkoholu neexistuje – čím méně, tím lépe.",
+  "druh": "postup",
+  "zdroje": [
+   "who_alkohol_2023"
+  ],
+  "stav": "aktivni"
+ },
+ {
+  "id": "spanek",
+  "datum": "2026-12-20",
+  "tema": "spánek",
+  "text": "Choďte spát a vstávejte každý den ve stejnou dobu, i o víkendu.",
+  "druh": "postup",
+  "zdroje": [
+   "windred_spanek_2024"
+  ],
+  "stav": "aktivni"
+ },
+ {
+  "id": "2026-12-20_revize_leku",
+  "datum": "2026-12-20",
+  "tema": "doplňky",
+  "druh": "uvaha",
+  "souhrn": "Vitamin D3 v nízké dávce můžete v zimě ponechat. Levothyroxin berte ráno nalačno a vápník nebo železo aspoň 4 hodiny odděleně.",
+  "text": "Revize léků a doplňků: amlodipin, levothyroxin a vitamin D3. Mezi nimi jsem v ověřených zdrojích střet nenašel. U levothyroxinu záleží na načasování – vápník a železo ho váží a lék se pak hůř vstřebá. Vitamin D: na kosti zdravých lidí sám nepomáhá, v zimě v nízké dávce neškodí.",
+  "zdroje": [
+   "medlineplus_levothyroxin",
+   "leboff_vital_zlomeniny_2022"
+  ],
+  "stav": "aktivni"
+ }
+]

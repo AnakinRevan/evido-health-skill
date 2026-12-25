@@ -1,0 +1,44 @@
+[
+ {
+  "id": "srdce",
+  "oblast": "Srdce a cévy",
+  "uroven": "mirne",
+  "shrnuti": "Tlak i cholesterol se za rok zlepšily, otec měl infarkt v 61 letech.",
+  "faktory": [
+   "vysoký tlak (léčený)",
+   "LDL cholesterol nad normou",
+   "infarkt u otce"
+  ],
+  "co_delat": "Pokračovat v hubnutí a pohybu, kontrola tlaku v lednu.",
+  "datum": "2026-12-20"
+ },
+ {
+  "id": "cukrovka",
+  "oblast": "Cukrovka",
+  "uroven": "zvysene",
+  "shrnuti": "Dotazník FINDRISC: 20 bodů z 26 – vysoké riziko. Polovinu bodů dává cukrovka u matky a dřív zvýšená glukóza; teď jsou glukóza i HbA1c v normě.",
+  "faktory": [
+   "cukrovka u matky",
+   "glukóza nalačno dřív nad normou",
+   "obvod pasu nad 94 cm",
+   "léky na tlak",
+   "méně než 30 minut pohybu denně"
+  ],
+  "co_delat": "Hubnutí a víc pohybu – v simulaci Cukrovka uvidíte, kolik bodů ubere menší pas. Glukózu a HbA1c kontrolovat jednou ročně.",
+  "datum": "2026-12-20"
+ },
+ {
+  "id": "kosti",
+  "oblast": "Kosti, klouby a svaly",
+  "uroven": "mirne",
+  "shrnuti": "Bolest zad při dlouhém sezení; testy síly a rovnováhy v pořádku.",
+  "faktory": [
+   "10 hodin denně vsedě"
+  ],
+  "co_delat": "Cvičení zad a přestávky v sezení.",
+  "zdroje": [
+   "steffens_bolest_zad_2016"
+  ],
+  "datum": "2026-12-20"
+ }
+]

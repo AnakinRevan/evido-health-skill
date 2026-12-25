@@ -1,0 +1,84 @@
+[
+ {
+  "id": "warfarin",
+  "typ": "lek_rx",
+  "nazev": "Warfarin 3 mg",
+  "ucinna_latka": "warfarin",
+  "davkovani": "1 tableta podle INR",
+  "kdy": [
+   "vecere"
+  ],
+  "od": "2021",
+  "stav": "uziva",
+  "duvod": "fibrilace síní",
+  "predepsal": "kardiolog_testovaci",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "ramipril",
+  "typ": "lek_rx",
+  "nazev": "Ramipril 5 mg",
+  "ucinna_latka": "ramipril",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "snidane"
+  ],
+  "od": "2012",
+  "stav": "uziva",
+  "duvod": "vysoký tlak",
+  "predepsal": "prakticky_vzorova",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "ginkgo",
+  "typ": "doplnek",
+  "nazev": "Ginkgo biloba 120 mg",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "snidane"
+  ],
+  "od": "2026-09",
+  "stav": "uziva",
+  "duvod": "paměť (sama od sebe)",
+  "slozky": [
+   {
+    "latka": "extrakt Ginkgo biloba",
+    "mnozstvi": 120,
+    "jednotka": "mg"
+   }
+  ],
+  "slozky_na": "1 tableta",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03",
+  "poznamka": "etiketu zatím nedodala (?)"
+ },
+ {
+  "id": "vapnik_d3",
+  "typ": "doplnek",
+  "nazev": "Vápník + D3",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "vecere"
+  ],
+  "od": "2023",
+  "stav": "uziva",
+  "duvod": "osteoporóza",
+  "slozky": [
+   {
+    "latka": "vápník",
+    "mnozstvi": 500,
+    "jednotka": "mg"
+   },
+   {
+    "latka": "vitamin D3",
+    "mnozstvi": 800,
+    "jednotka": "IU"
+   }
+  ],
+  "slozky_na": "1 tableta",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

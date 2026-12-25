@@ -1,0 +1,25 @@
+[
+ {
+  "id": "kasel_2026_12",
+  "nazev": "Kašel",
+  "od": "2026-12-01",
+  "stav": "otevreny",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-01",
+  "popis": "Suchý kašel po nachlazení, bez horečky.",
+  "nalehavost": "brzy",
+  "prehodnotit_do": "2026-12-22",
+  "anamneza": {
+   "zacatek": "pozvolna po nachlazení",
+   "charakter": "suchý, dráždivý",
+   "prubeh": "horší večer a vleže",
+   "sila": 3,
+   "zkousel": [{"co": "med v teplém čaji", "jak_dlouho": "5 dní", "efekt": "trochu ulevil"}]
+  },
+  "varovne": [
+   {"text": "Vykašlávání krve", "vysledek": "ne"},
+   {"text": "Dušnost", "vysledek": "ne"}
+  ],
+  "kdy_k_lekari": "Trvá-li kašel déle než 3 týdny."
+ }
+]

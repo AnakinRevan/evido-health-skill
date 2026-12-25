@@ -1,0 +1,61 @@
+[
+ {
+  "id": "hypertenze",
+  "nazev": "Vysoký krevní tlak",
+  "mkn10": "I10",
+  "stav": "aktivni",
+  "od": "2024",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "stanovil": "prakticky_ukazkovy"
+ },
+ {
+  "id": "dyslipidemie",
+  "nazev": "Zvýšený cholesterol",
+  "mkn10": "E78.0",
+  "stav": "aktivni",
+  "od": "2024",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "stanovil": "prakticky_ukazkovy"
+ },
+ {
+  "id": "bolest_zad",
+  "nazev": "Bolest bederní páteře",
+  "mkn10": "M54.5",
+  "stav": "aktivni",
+  "od": "2025",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "stanovil": "prakticky_ukazkovy"
+ },
+ {
+  "id": "hypotyreoza",
+  "nazev": "Snížená činnost štítné žlázy",
+  "mkn10": "E03.9",
+  "stav": "aktivni",
+  "od": "2019",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "stanovil": "endokrinolog_ukazkovy"
+ },
+ {
+  "id": "myopie",
+  "nazev": "Krátkozrakost",
+  "mkn10": "H52.1",
+  "stav": "aktivni",
+  "od": "1990",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "zlomenina_kotniku",
+  "nazev": "Zlomenina pravého kotníku",
+  "mkn10": "S82.6",
+  "stav": "prodelana",
+  "od": "2016-05",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "do": "2016-08"
+ }
+]

@@ -1,0 +1,37 @@
+# User's personal data
+/personal-data/
+
+# Personal instructions for Claude (Claude Code loads them automatically; not part of the repo)
+CLAUDE.local.md
+
+# Tools, caches, backups, keys
+__pycache__/
+.playwright-mcp/
+.wrangler/
+*.7z
+*.tmp
+.env
+*.key
+*.age
+*.ics
+.venv/
+.claude/settings.local.json
+.claude/worktrees/
+node_modules/
+*.log
+*.bak
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Medical documents and photos accidentally dropped into the repository root (they belong in personal-data/dokumenty/)
+/*.pdf
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+/*.docx

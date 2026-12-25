@@ -1,0 +1,19 @@
+[
+ {
+  "id": "pr_x",
+  "nazev": "Potíž\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "od": "2026-12-10",
+  "stav": "otevreny",
+  "nalehavost": "brzy\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "popis": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-10",
+  "varovne": [
+   {
+    "text": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+    "vysledek": "ne"
+   }
+  ],
+  "kdy_k_lekari": "\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+ }
+]

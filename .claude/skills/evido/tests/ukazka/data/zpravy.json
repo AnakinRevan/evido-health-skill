@@ -1,0 +1,43 @@
+[
+ {
+  "id": "2026-06-03_endokrinologie_kontrola",
+  "datum": "2026-06-03",
+  "oddeleni": "endokrinologie",
+  "typ": "ambulantni",
+  "lekar": "endokrinolog_ukazkovy",
+  "prepis": "prepisy/2026-06-03_endokrinologie_kontrola.md",
+  "diagnozy": [
+   "E03.9"
+  ],
+  "shrnuti": "Štítná žláza je díky tabletám v rovnováze (TSH 2,9 – v normě). Levothyroxin zůstává ve stejné dávce, brát ráno nalačno a vápník nebo železo odděleně. Kontrola za rok.",
+  "doporuceni_lekare": [
+   "Levothyroxin 75 µg dál, ráno nalačno, aspoň 30 minut před snídaní",
+   "vápník a železo brát aspoň 4 hodiny odděleně",
+   "kontrola za 12 měsíců s TSH a fT4"
+  ],
+  "stav": "zpracovano"
+ },
+ {
+  "id": "2026-11-18_prakticky_kontrola",
+  "datum": "2026-11-18",
+  "oddeleni": "prakticky",
+  "typ": "ambulantni",
+  "lekar": "prakticky_ukazkovy",
+  "prepis": "prepisy/2026-11-18_prakticky_kontrola.md",
+  "diagnozy": [
+   "I10",
+   "E78.0",
+   "E03.9",
+   "M54.5"
+  ],
+  "shrnuti": "Hubnutí se vyplácí: od ledna o 9 kg méně, tlak v ordinaci 136/86 a LDL cholesterol klesl ze 4,2 na 3,1 – je ale pořád těsně nad cílem. Cukr, ledviny, játra a štítná žláza v pořádku. Lék na tlak zůstává; o léku na cholesterol se rozhodne podle odběru v únoru.",
+  "doporuceni_lekare": [
+   "Amlodipin 5 mg ponechat",
+   "pokračovat v hubnutí a pohybu, méně soli a alkoholu",
+   "na záda pravidelné cvičení a přestávky v sezení",
+   "kontrola tlaku za 2 měsíce s domácím záznamem",
+   "odběr cholesterolu a TSH za 3 měsíce, podle LDL zvážit lék na cholesterol"
+  ],
+  "stav": "zpracovano"
+ }
+]

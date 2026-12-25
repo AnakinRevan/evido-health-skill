@@ -1,0 +1,92 @@
+[
+ {
+  "id": "2027-01_tlak",
+  "typ": "kontrola",
+  "nazev": "Kontrola tlaku u praktického lékaře",
+  "termin": "2027-01-12",
+  "oddeleni": "prakticky",
+  "od": "lekar",
+  "stav": "planovano",
+  "zprava": "2026-11-18_prakticky_kontrola"
+ },
+ {
+  "id": "2027-01_fyzio",
+  "typ": "ukol",
+  "nazev": "Objednat se na fyzioterapii zad",
+  "termin": "2027-01-29",
+  "od": "skill",
+  "stav": "planovano"
+ },
+ {
+  "id": "2027-02_lipidy",
+  "typ": "vysetreni",
+  "nazev": "Odběr krve – cholesterol a štítná žláza",
+  "termin": "2027-02-16",
+  "oddeleni": "prakticky",
+  "od": "lekar",
+  "stav": "planovano",
+  "zprava": "2026-11-18_prakticky_kontrola"
+ },
+ {
+  "id": "2027-06_endokrinologie",
+  "typ": "kontrola",
+  "nazev": "Kontrola štítné žlázy u endokrinoložky (TSH a fT4)",
+  "termin": "2027-06-02",
+  "oddeleni": "endokrinologie",
+  "od": "lekar",
+  "zprava": "2026-06-03_endokrinologie_kontrola",
+  "stav": "planovano"
+ },
+ {
+  "id": "2027-11_prohlidka",
+  "typ": "prevence",
+  "nazev": "Preventivní prohlídka",
+  "termin": "2027-11-20",
+  "od": "pravidlo",
+  "pravidlo": "preventivni_prohlidka_praktik",
+  "stav": "planovano"
+ },
+ {
+  "id": "2025-11_prohlidka",
+  "typ": "prevence",
+  "nazev": "Preventivní prohlídka",
+  "termin": "2025-11-20",
+  "od": "pravidlo",
+  "pravidlo": "preventivni_prohlidka_praktik",
+  "stav": "hotovo"
+ },
+ {
+  "id": "ot_lipidy",
+  "typ": "otazka",
+  "nazev": "LDL cholesterol mi za dva roky klesl ze 4,6 (listopad 2024) na 3,1 (listopad 2026). Stačí dál dieta a pohyb, nebo bych měl zvážit lék?",
+  "oddeleni": "prakticky",
+  "od": "skill",
+  "stav": "planovano",
+  "zprava": "2026-11-18_prakticky_kontrola"
+ },
+ {
+  "id": "ot_zada",
+  "typ": "otazka",
+  "nazev": "Záda mě bolí hlavně po dlouhém sezení. Můžete mi doporučit fyzioterapeuta a cviky?",
+  "oddeleni": "prakticky",
+  "od": "skill",
+  "stav": "planovano"
+ },
+ {
+  "id": "ot_tlak",
+  "typ": "otazka",
+  "nazev": "Doma naměřím kolem 128/82. Je to dost, nebo máme mířit níž?",
+  "oddeleni": "prakticky",
+  "od": "skill",
+  "stav": "planovano"
+ },
+ {
+  "id": "ot_odber_nalacno",
+  "typ": "otazka",
+  "nazev": "Na únorový odběr přijdu nalačno – mám ranní tabletu na štítnou žlázu vzít až po odběru?",
+  "oddeleni": "prakticky",
+  "od": "skill",
+  "zprava": "2026-11-18_prakticky_kontrola",
+  "stav": "planovano"
+ }
+]

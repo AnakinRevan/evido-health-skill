@@ -1,0 +1,126 @@
+/* Pod nůž! (zkušební) – herní plocha přes celou obrazovku (vždy tmavá jako ostatní hry), karty a texty v barvách webu (světlý i tmavý
+   režim). Fluent 2: mezery po 4 px, zaoblení 4/8/12 px, písmo 12–32 px, bez verzálek. Barva nikdy sama: ✓ ✗ ○ + text, misky i vzorem. */
+html.pn-hraje,html.pn-hraje body{overflow:hidden;overscroll-behavior:none}
+.pn-mody{grid-template-columns:1fr!important}
+@media (min-width:900px){.pn-mody{grid-template-columns:repeat(3,1fr)!important}}
+.pn-mody .kl-mod{grid-template-areas:"i b ch" "i s ch" "i r ch"}
+.pn-zkus{margin:0 0 12px}
+.pn{position:fixed;inset:0;z-index:200;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2b3a4a,#141b24 70%);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+.pn[hidden]{display:none}
+.pn-c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.pn-c:focus-visible{outline:3px solid #4cc3b3;outline-offset:-3px}
+.pn.klid .pn-c{cursor:pointer}
+/* horní lišta */
+.pn-top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));pointer-events:none}
+.pn-top>*{pointer-events:auto}.pn-top[hidden]{display:none}
+.pn-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.875rem;font-weight:600;line-height:1;white-space:nowrap}
+button.pn-pill{cursor:pointer}button.pn-pill:hover{background:rgba(255,255,255,.2)}
+.pn button:focus-visible,.pn a:focus-visible{outline:3px solid #4cc3b3;outline-offset:2px}
+.pn-pill b{font-size:1rem;font-variant-numeric:tabular-nums}
+.pn-pill small{font-size:.75rem;opacity:.8;font-weight:400}
+.pn-pill svg.pn-ik{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pn-sp{flex:1}
+.pn-pill[hidden]{display:none}
+.pn-pravidlo{order:10;flex:1 1 100%;justify-content:flex-start;position:relative;overflow:hidden;min-height:48px;font-size:1rem;
+ background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.5);padding-right:16px}
+.pn-pravidlo .pn-pi{font-size:1.25rem}
+.pn-pravidlo .pn-pt{white-space:normal;line-height:1.25}
+.pn-pravidlo .pn-pt em{font-style:normal;font-weight:400;opacity:.85}
+.pn-prog{position:absolute;left:0;bottom:0;height:3px;background:rgba(255,209,102,.9);width:100%;transform-origin:left;transform:scaleX(1)}
+@media (min-width:760px){.pn-pravidlo{order:0;flex:0 1 auto;max-width:520px}.pn-top{flex-wrap:nowrap}}
+.pn-srd{display:inline-flex;gap:2px}.pn-srd svg{width:20px;height:20px}.pn-srd .ztr{opacity:.55}
+.var-c .pn-serie{display:none!important}
+/* banner nového pravidla */
+.pn-banner{position:absolute;left:50%;top:42%;z-index:4;transform:translate(-50%,-50%);width:min(92vw,460px);padding:20px 24px;border-radius:12px;text-align:center;
+ background:rgba(20,27,36,.92);border:1px solid rgba(255,209,102,.6);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.pn-banner[hidden]{display:none}
+.pn-banner small{display:block;font-size:.875rem;opacity:.8;margin-bottom:4px}
+.pn-banner strong{display:block;font-size:1.5rem;line-height:1.25}
+.pn-banner p{margin:8px 0 0;font-size:.875rem;opacity:.85}
+.pn:not(.klid) .pn-banner:not([hidden]){animation:pnIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pnIn{from{opacity:0;transform:translate(-50%,-44%) scale(.96)}}
+/* vysvětlení po chybě */
+.pn-toast{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:4;transform:translateX(-50%);width:min(94vw,480px);
+ display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
+.pn-toast[hidden]{display:none}
+.pn-toast img{width:48px;height:48px;object-fit:contain;flex:none}
+.pn-toast h3{margin:0 0 2px;font-size:1rem;line-height:1.25}
+.pn-toast p{margin:0;font-size:.875rem;line-height:1.35;color:var(--ink-2)}
+.pn-toast p b{color:var(--ink)}
+.pn-toast .zn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;margin-right:6px;font-size:.875rem;vertical-align:-4px;background:#b3261e;color:#fff}
+.pn-toast.dobre .zn{background:#1e7b45}
+.pn:not(.klid) .pn-toast:not([hidden]){animation:pnUp .25s ease-out}
+@keyframes pnUp{from{opacity:0;transform:translate(-50%,12px)}}
+.var-b .pn-toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+/* karty: pauza, odhalení, konec */
+.pn-karta{position:absolute;inset:0;z-index:6;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:24px 12px;background:rgba(10,14,20,.55);touch-action:pan-y}
+.pn-karta[hidden]{display:none}
+.pn-in{width:min(100%,560px);margin:auto 0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,.45);-webkit-user-select:text;user-select:text}
+.pn-in h2{margin:0 0 4px;font-size:1.5rem;line-height:1.2}
+.pn-in h3{margin:20px 0 8px;font-size:1rem}
+.pn-sub{margin:0 0 12px;color:var(--ink-2);font-size:.875rem}
+.pn-akce{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pn-cisla{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:12px 0 0}
+.pn-cisla div{background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.pn-cisla small{display:block;font-size:.75rem;color:var(--ink-2)}
+.pn-cisla b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.pn-zask{display:flex;gap:16px;align-items:center;padding:16px;border-radius:12px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}
+.pn-zask img{width:72px;height:72px;object-fit:contain;flex:none}
+.pn-zask strong{display:block;font-size:1.25rem;line-height:1.25}
+.pn-zask p{margin:4px 0 0;font-size:.875rem;line-height:1.45}
+.pn-pamet{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pn-pamet li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.pn-pamet img{width:44px;height:44px;object-fit:contain;flex:none}
+.pn-pamet .t{flex:1 1 160px;min-width:0;font-size:.875rem;line-height:1.35}
+.pn-pamet .t b{display:block;font-size:1rem}
+.pn-pamet .t span{color:var(--ink-2)}
+.pn-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.pn-chip.ok{background:var(--ok-soft);color:color-mix(in srgb,var(--ok) 70%,var(--ink))}
+.pn-chip.bad{background:var(--bad-soft);color:color-mix(in srgb,var(--bad) 70%,var(--ink))}
+.pn-chip.miss{background:transparent;color:color-mix(in srgb,var(--warn) 60%,var(--ink));border-color:var(--warn);border-style:dashed}
+.pn-chip.neu{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
+.pn-hodn{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn-kontext{font-size:.875rem;color:var(--ink-2);margin:12px 0 0;line-height:1.45}
+/* B: dvě misky */
+.pn-misky{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;padding:0 12px max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.pn-misky[hidden]{display:none}
+.pn-miska{pointer-events:auto;position:relative;flex:0 1 44%;max-width:300px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 12px 12px;
+ border-radius:12px 12px 48px 48px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:inherit;text-align:center;cursor:default}
+.pn-miska.l{background:repeating-linear-gradient(135deg,rgba(255,209,102,.16) 0 8px,rgba(255,209,102,.05) 8px 16px);border-color:rgba(255,209,102,.8)}
+.pn-miska.p{background:radial-gradient(rgba(76,195,179,.28) 2px,transparent 2.5px) 0 0/12px 12px,rgba(76,195,179,.06);border-color:rgba(76,195,179,.85)}
+.pn.klid .pn-miska{cursor:pointer}
+.pn.klid .pn-miska:hover{background-color:rgba(255,255,255,.14)}
+.pn-miska b{font-size:1rem;line-height:1.2}
+.pn-miska .sm{font-size:1.25rem;line-height:1}
+.pn-mk{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:28px}
+.pn-mk span{position:relative;display:inline-block;width:28px;height:28px}
+.pn-mk img{width:28px;height:28px;object-fit:contain}
+.pn-mk span.opr::after{content:"✗";position:absolute;right:-4px;top:-4px;width:16px;height:16px;border-radius:50%;background:#b3261e;color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:700}
+.pn-miska.hint{outline:3px dashed #ffd166;outline-offset:3px}
+/* B/C: přehled na konci a odhalení */
+.pn-sloupce{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn-sloupce h4{margin:0 0 4px;font-size:.875rem}
+.pn-mini{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pn-mini li{display:flex;align-items:center;gap:6px;font-size:.75rem;line-height:1.25;padding:4px 6px;border-radius:4px;background:var(--surface-2)}
+.pn-mini li img{width:24px;height:24px;object-fit:contain;flex:none}
+.pn-mini li .x{margin-left:auto;font-weight:700}
+.pn-mini li.spatne{background:var(--bad-soft)}
+details.pn-det{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+details.pn-det summary{cursor:pointer;font-weight:600;font-size:.875rem;min-height:28px}
+.pn-stup{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.pn-stup li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);font-size:.875rem}
+.pn-stup li img{width:36px;height:36px;object-fit:contain}
+.pn-stup li .n{min-width:0;line-height:1.25}.pn-stup li .n b{display:block}
+.pn-stup li.nech{opacity:.75}
+.pn-stup li.hran{display:block;border:0;border-top:3px dashed var(--warn);border-radius:0;padding:4px 0 0;color:color-mix(in srgb,var(--warn) 60%,var(--ink));font-weight:600;font-size:.75rem;text-align:center}
+.pn:not(.klid) .pn-stup li.anim{animation:pnRow .3s ease-out both}
+@keyframes pnRow{from{opacity:0;transform:translateX(-12px)}}
+@media (max-width:480px){.pn-pamet .pn-chip{margin-left:56px}.pn-stup li{grid-template-columns:36px 1fr}.pn-stup li .pn-chip{grid-column:2;justify-self:start}}
+@media (prefers-reduced-motion:reduce){.pn *{animation:none!important;transition:none!important}}
+/* A: jedna velká potravina, vyhodnocení po každém řezu větším písmem */
+.var-a .pn-toast{width:min(94vw,520px);padding:16px 20px}
+.var-a .pn-toast img{width:64px;height:64px}
+.var-a .pn-toast h3{font-size:1.25rem}
+.var-a .pn-toast p{font-size:1rem}
+.var-a .pn-toast .pn-hodn{font-size:1.25rem;color:var(--ink)}

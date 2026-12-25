@@ -1,0 +1,27 @@
+[
+ {
+  "id": "nov_x",
+  "datum": "2026-12-01",
+  "typ": "studie",
+  "tema": "spánek\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "nazev": "Novinka\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "shrnuti": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "dopad": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "url": "&#106;avascript:alert(6)",
+  "zdroje": [
+   "zdroj_x"
+  ]
+ },
+ {
+  "id": "nov_y",
+  "datum": "2026-12-02",
+  "typ": "tvrzeni",
+  "tema": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "nazev": "Tvrzení\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "tvrzeni": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "verdikt": "nepodlozeno\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "kdo_tvrdi": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "odkaz_tvrzeni": "javascript:alert(3)",
+  "shrnuti": "\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+ }
+]

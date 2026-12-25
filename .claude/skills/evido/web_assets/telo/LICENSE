@@ -1,0 +1,43 @@
+3D model těla (telo-muz.glb, telo-zena.glb) – licence a atribuce
+==================================================================
+
+Tyto dva soubory NEJSOU pod licencí MIT jako zbytek skillu Evido. Jsou to upravená díla pod licencí
+Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Zdroj
+-----
+HuBMAP CCF 3D Reference Object Library (Human Reference Atlas, HRA).
+Browne K., Schlehlein H., Herr II B. W., Quardokus E., Bueckle A., Börner K. (2022).
+HuBMAP CCF 3D Reference Object Library. https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
+Licence knihovny (stránka knihovny): „All CCF 3D reference objects are released under Attribution 4.0 International (CC BY 4.0)“.
+Soubory: https://github.com/hubmapconsortium/ccf-releases (verze v1.2, složka models/)
+  muž:  VH_M_Skin, VH_M_Spinal_Cord, VH_M_Heart, VH_M_Blood_Vasculature, VH_M_Lung, VH_M_Liver, VH_M_Pancreas,
+        VH_M_Small_Intestine, SBU_M_Intestine_Large, VH_M_Kidney_L/R, VH_M_Ureter_L/R, VH_M_Urinary_Bladder,
+        VH_M_Spleen, VH_M_Eye_L/R, VH_M_Knee_L/R, VH_M_Pelvis, VH_M_Prostate (přidány 2026-12-24)
+  žena: totéž s VH_F_ / SBU_F_ (bez prostaty) a navíc VH_F_Uterus, VH_F_Ovary_L/R, VH_F_Fallopian_Tube_L/R
+  z verze v1.3: 3d-vh-f-mammary-gland-l/r (prsní žláza, žena)
+  z verze v1.4: 3d-vh-m-palatine-tonsil-l/r, 3d-vh-f-palatine-tonsil-l/r (krční mandle)
+  ploténky: HRA digital object ref-organ/intervertebral-disk-male|female v1.0 (cdn.humanatlas.io, CC BY 4.0)
+  Hrtan a průdušnice jsou z VH_#_Lung (v1.2), vyčleněné podle názvu uzlu.
+Modely Visible Human (VH) pocházejí z projektu Visible Human (U.S. National Library of Medicine).
+
+Mozek (Allen_M_Brain.glb, Allen_F_Brain.glb):
+  Ding S.-L., Royall J. J., Sunkin S. M., Facer B. A. C., Lesnar P., Bernard A., Ng L., Lein E. S. (2020).
+  Allen Human Reference Atlas – 3D, 2020. RRID:SCR_017764, verze 1.0.0. © 2019 Allen Institute for Brain Science.
+  Ding S.-L. et al. (2016). Comprehensive cellular-resolution atlas of the adult human brain. J Comp Neurol 524(16):3127–3481.
+  Licence ověřena 2026-12-18:
+  - soubory Allen_M_Brain.glb a Allen_F_Brain.glb ve v1.3 knihovny HRA jsou bajtově shodné s v1.2 (stejný SHA-256);
+  - NIH 3D (https://3d.nih.gov/entries/20960, „HRA Reference Organ Brain-Male v1.3“) uvádí: „In version v1.3, an update
+    in licensing occurred … this brain model is now licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)“;
+  - Allen Institute (https://community.brain-map.org/t/allen-human-reference-atlas-3d-2020-new): „These materials are now
+    provided under the Attribution International 4.0 (CC BY 4.0) license as of Sept. 1, 2022“.
+  Skript proto stahuje mozek z v1.3.
+
+Úpravy (Evido)
+--------------
+Výběr orgánů, sloučení po soustavách (tepny a žíly podle názvu uzlu), svaření vrcholů, zjednodušení sítí
+(meshoptimizer), vyhlazení mozku a srdce (Taubinův filtr), přepočet na výšku 1,8 m, kvantizace polohy (int16).
+Postup je v sestav.mjs ve stejné složce. Model slouží k ilustraci, ne k diagnostice.
+
+Atribuce na webu: stránka Nastavení → O webu → Zdroje a licence (plné znění) a odkaz v dialogu „Jak to funguje“
+na stránce Simulace.

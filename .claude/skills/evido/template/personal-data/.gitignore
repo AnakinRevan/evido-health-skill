@@ -1,0 +1,12 @@
+# Soukromé git repo s daty (volitelné): tyto věci do gitu nepatří
+# Originály zpráv (fotky, PDF) – záloha zvlášť a šifrovaně (tools/zaloha.py)
+dokumenty/*
+!dokumenty/README.md
+# Pracovní a dočasné soubory
+pracovni/
+# Sestavený web (kopie dat a originálů; vždy jde znovu vytvořit: web.py build)
+web/dist/
+# Šifrované zálohy a nástroje pro nasazení
+*.7z
+.wrangler/
+__pycache__/

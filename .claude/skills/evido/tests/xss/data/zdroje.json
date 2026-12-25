@@ -1,0 +1,21 @@
+[
+ {
+  "id": "zdroj_x",
+  "typ": "jine\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "nazev": "Zdroj\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "autori": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "rok": 2024,
+  "url": "JaVaScRiPt:alert(4)",
+  "laicky": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "overeno_dne": "2026-12-03"
+ },
+ {
+  "id": "zdroj_y",
+  "typ": "rct",
+  "nazev": "Zdroj 2\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "autori": "A",
+  "rok": 2024,
+  "url": "java\tscript:alert(5)",
+  "overeno_dne": "2026-12-03"
+ }
+]

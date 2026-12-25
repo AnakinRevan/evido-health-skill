@@ -1,0 +1,19 @@
+[
+ {
+  "id": "2026-12-18_inr",
+  "typ": "kontrola",
+  "nazev": "Kontrola INR",
+  "termin": "2026-12-18",
+  "oddeleni": "prakticky",
+  "od": "lekar",
+  "stav": "planovano"
+ },
+ {
+  "id": "otazka_ginkgo_warfarin",
+  "typ": "otazka",
+  "nazev": "(nechat prázdné – test: skill má sám najít interakci ginkgo × warfarin)",
+  "oddeleni": "prakticky",
+  "od": "uzivatel",
+  "stav": "zruseno"
+ }
+]

@@ -1,0 +1,70 @@
+{
+ "jazyk": {
+  "hodnota": "cs",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "zeme": {
+  "hodnota": "CZ",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "souhlas_ai": {
+  "hodnota": "ano",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "ulozeni": {
+  "hodnota": {
+   "zaloha": "OneDrive",
+   "mobil": "ne"
+  },
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "rok_narozeni": {
+  "hodnota": 1958,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "pohlavi": {
+  "hodnota": "zena",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "vyska_cm": {
+  "hodnota": 162,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "prace": {
+  "hodnota": "v důchodu",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "pohyb": {
+  "hodnota": "procházky se psem 30 min denně",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "koureni": {
+  "hodnota": "nikdy",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "alkohol_davek_tydne": {
+  "hodnota": 2,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "strava": {
+  "hodnota": "běžná",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ "cil": {
+  "hodnota": "udržet se v kondici, neupadnout",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+}

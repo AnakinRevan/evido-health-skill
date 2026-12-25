@@ -1,0 +1,344 @@
+[
+ {
+  "id": "bmi",
+  "termy": [
+   "BMI",
+   "body mass index",
+   "Body mass index",
+   "Body Mass Index"
+  ],
+  "kratce": "Body mass index: weight (kg) divided by height (m) squared.",
+  "dlouze": "Body Mass Index. A rough measure of weight relative to height. It cannot tell muscle from fat, so it is complemented by waist circumference."
+ },
+ {
+  "id": "pas",
+  "termy": [
+   "waist circumference",
+   "Waist circumference",
+   "waist size"
+  ],
+  "kratce": "Measured at the level of the navel after breathing out; shows fat around the belly.",
+  "dlouze": "Waist circumference estimates belly fat better than BMI; belly fat is linked to the risk of diabetes and heart disease. For men, the ESC gives thresholds of 94 cm (avoid gaining weight) and 102 cm (lose weight)."
+ },
+ {
+  "id": "hdl",
+  "termy": [
+   "HDL cholesterol",
+   "HDL-cholesterol",
+   "HDL-C",
+   "HDL"
+  ],
+  "kratce": "\"Good\" cholesterol – carries cholesterol from the blood vessels to the liver.",
+  "dlouze": "High-density lipoprotein. Higher values are usually favourable. It is raised by regular aerobic exercise, weight loss and not smoking."
+ },
+ {
+  "id": "ldl",
+  "termy": [
+   "LDL cholesterol",
+   "LDL-cholesterol",
+   "LDL-C",
+   "LDL"
+  ],
+  "kratce": "\"Bad\" cholesterol – at high levels it builds up in the walls of blood vessels.",
+  "dlouze": "Low-density lipoprotein. The main target in treating and preventing atherosclerosis; the lower it is, the lower the risk."
+ },
+ {
+  "id": "tag",
+  "termy": [
+   "triglycerides",
+   "Triglycerides",
+   "triglyceride",
+   "Triglyceride",
+   "triacylglycerols",
+   "Triacylglycerols",
+   "TAG"
+  ],
+  "kratce": "Fats in the blood; raised by sweets, alcohol and excess weight.",
+  "dlouze": "Triglycerides (triacylglycerols, TAG) are the main form of fat in the blood. They are measured after fasting."
+ },
+ {
+  "id": "cholesterol",
+  "termy": [
+   "total cholesterol",
+   "Total cholesterol",
+   "Cholesterol, total",
+   "blood lipids",
+   "Blood lipids",
+   "lipids",
+   "Lipids"
+  ],
+  "kratce": "The total amount of cholesterol in the blood (HDL, LDL and other parts added together).",
+  "dlouze": "Total cholesterol on its own says little – what matters more is how much of it is LDL and how much HDL."
+ },
+ {
+  "id": "glykemie",
+  "termy": [
+   "fasting glucose",
+   "Fasting glucose",
+   "fasting blood glucose",
+   "Fasting blood glucose",
+   "fasting blood sugar",
+   "Fasting blood sugar",
+   "fasting plasma glucose",
+   "Fasting plasma glucose",
+   "blood glucose",
+   "Blood glucose",
+   "blood sugar",
+   "Blood sugar",
+   "Glucose"
+  ],
+  "kratce": "The level of sugar in the blood in the morning before eating.",
+  "dlouze": "Fasting blood glucose is the basic test for prediabetes and diabetes. The blood is drawn in the morning after at least 8 hours without food."
+ },
+ {
+  "id": "ferritin",
+  "termy": [
+   "ferritin",
+   "Ferritin"
+  ],
+  "kratce": "The body's iron stores.",
+  "dlouze": "A protein in which the body stores iron. Low ferritin means depleted stores – more common in regular blood donors."
+ },
+ {
+  "id": "krevni_obraz",
+  "termy": [
+   "complete blood count",
+   "Complete blood count",
+   "full blood count",
+   "Full blood count",
+   "blood count",
+   "Blood count",
+   "CBC",
+   "FBC"
+  ],
+  "kratce": "Counts of red and white blood cells and platelets, plus haemoglobin.",
+  "dlouze": "A basic blood test; among other things it reveals anaemia."
+ },
+ {
+  "id": "findrisc",
+  "termy": [
+   "FINDRISC",
+   "Finnish Diabetes Risk Score"
+  ],
+  "kratce": "A questionnaire (0–26 points) that estimates the risk of type 2 diabetes over 10 years.",
+  "dlouze": "Finnish Diabetes Risk Score. Points for age, BMI, waist circumference, physical activity, vegetables, blood pressure medication, previously high blood sugar and diabetes in the family. Below 7 points low risk, 7–11 slightly elevated."
+ },
+ {
+  "id": "score2",
+  "termy": [
+   "SCORE2"
+  ],
+  "kratce": "A calculation of the 10-year risk of heart attack and stroke for ages 40–69.",
+  "dlouze": "A European tool (ESC 2021). It uses age, sex, smoking, blood pressure and cholesterol. It is not used for people under 40."
+ },
+ {
+  "id": "esc",
+  "termy": [
+   "ESC",
+   "European Society of Cardiology"
+  ],
+  "kratce": "European Society of Cardiology – publishes clinical guidelines.",
+  "dlouze": "European Society of Cardiology. Its 2021 guidelines on preventing heart and blood vessel disease are also used by this app."
+ },
+ {
+  "id": "who",
+  "termy": [
+   "WHO",
+   "World Health Organization"
+  ],
+  "kratce": "World Health Organization.",
+  "dlouze": "World Health Organization. Among other things, it publishes physical activity recommendations (2020)."
+ },
+ {
+  "id": "efsa",
+  "termy": [
+   "EFSA",
+   "European Food Safety Authority"
+  ],
+  "kratce": "European Food Safety Authority – sets safe intake levels for vitamins and minerals.",
+  "dlouze": "European Food Safety Authority. It sets recommended intakes and tolerable upper intake levels (UL) of nutrients for people in the EU."
+ },
+ {
+  "id": "ul",
+  "termy": [
+   "tolerable upper intake level",
+   "Tolerable upper intake level",
+   "Tolerable Upper Intake Level",
+   "tolerable upper intake levels",
+   "upper intake level",
+   "upper intake levels",
+   "upper safe limit",
+   "upper safe limits",
+   "safe upper limit",
+   "safe upper limits",
+   "UL"
+  ],
+  "kratce": "The highest daily intake that EFSA considers safe in the long term.",
+  "dlouze": "Tolerable Upper Intake Level. It is not a recommended dose – it is a ceiling that should not be exceeded in the long term."
+ },
+ {
+  "id": "ods",
+  "termy": [
+   "NIH ODS",
+   "NIH Office of Dietary Supplements",
+   "Office of Dietary Supplements"
+  ],
+  "kratce": "The Office of Dietary Supplements of the US National Institutes of Health.",
+  "dlouze": "NIH Office of Dietary Supplements. Publishes expert fact sheets on vitamins, minerals and their interactions with medicines."
+ },
+ {
+  "id": "cochrane",
+  "termy": [
+   "Cochrane"
+  ],
+  "kratce": "An independent network that summarises all good-quality studies on a single question.",
+  "dlouze": "Cochrane reviews are among the most reliable sources – they combine the results of many randomised trials."
+ },
+ {
+  "id": "epa_dha",
+  "termy": [
+   "EPA+DHA",
+   "EPA and DHA",
+   "EPA",
+   "DHA",
+   "omega-3 fatty acids",
+   "Omega-3 fatty acids",
+   "omega-3",
+   "Omega-3",
+   "omega-3s"
+  ],
+  "kratce": "Omega-3 fatty acids from fish and fish oil.",
+  "dlouze": "EPA (eicosapentaenoic acid) and DHA (docosahexaenoic acid). EFSA considers 250 mg per day an adequate intake for adults."
+ },
+ {
+  "id": "iu",
+  "termy": [
+   "IU",
+   "international units",
+   "International Units",
+   "international unit"
+  ],
+  "kratce": "International unit; for vitamin D, 40 IU = 1 µg.",
+  "dlouze": "International Unit. 1000 IU of vitamin D = 25 µg."
+ },
+ {
+  "id": "mmol",
+  "termy": [
+   "mmol/l",
+   "mmol/L"
+  ],
+  "kratce": "Millimoles per litre – a unit of concentration of a substance in the blood.",
+  "dlouze": "A common unit in European laboratories (e.g. cholesterol, glucose)."
+ },
+ {
+  "id": "toks",
+  "termy": [
+   "faecal occult blood test",
+   "fecal occult blood test",
+   "Faecal occult blood test",
+   "Fecal occult blood test",
+   "fecal immunochemical test",
+   "Fecal immunochemical test",
+   "faecal immunochemical test",
+   "FOBT",
+   "FIT"
+  ],
+  "kratce": "A test for hidden blood in the stool – screening for colorectal cancer.",
+  "dlouze": "Faecal occult blood test. In Czechia it is offered from age 45 once every 2 years by a general practitioner; a positive result is followed up with a colonoscopy."
+ },
+ {
+  "id": "kolonoskopie",
+  "termy": [
+   "colonoscopy",
+   "Colonoscopy",
+   "colonoscopies"
+  ],
+  "kratce": "Examination of the large bowel with a flexible camera.",
+  "dlouze": "In screening, once every 10 years instead of the stool test; the doctor can remove polyps straight away."
+ },
+ {
+  "id": "mri",
+  "termy": [
+   "MRI",
+   "magnetic resonance imaging",
+   "Magnetic resonance imaging",
+   "MRI scan"
+  ],
+  "kratce": "Imaging of the inside of the body using a magnet, without X-rays.",
+  "dlouze": "Magnetic resonance imaging – detailed images of the brain, spine and joints."
+ },
+ {
+  "id": "mkn",
+  "termy": [
+   "ICD-10"
+  ],
+  "kratce": "International Classification of Diseases – diagnosis codes (e.g. I10).",
+  "dlouze": "The code a doctor uses to label a diagnosis in a report and for health insurance."
+ },
+ {
+  "id": "uvaha",
+  "termy": [
+   "AI reasoning",
+   "AI consideration"
+  ],
+  "kratce": "A connection or suggestion by the app that is not based on a clinical guideline.",
+  "dlouze": "Take it as a tip to think about or to discuss with your doctor, not as a recommendation."
+ },
+ {
+  "id": "postup",
+  "termy": [
+   "Per guidelines",
+   "per guidelines",
+   "Guideline-based"
+  ],
+  "kratce": "Based on a clinical guideline or strong evidence and a verified source.",
+  "dlouze": "Such a recommendation states its source (a professional society, regulation, Cochrane, etc.)."
+ },
+ {
+  "id": "grade",
+  "termy": [
+   "●●●●",
+   "●●●○",
+   "●●○○",
+   "●○○○"
+  ],
+  "kratce": "Strength of evidence: 4 dots strong, 1 dot very uncertain.",
+  "dlouze": "Based on the GRADE system – how well good-quality studies agree."
+ },
+ {
+  "id": "lipidogram",
+  "termy": [
+   "lipid profile",
+   "Lipid profile",
+   "lipid panel",
+   "Lipid panel",
+   "lipid test"
+  ],
+  "kratce": "A blood test that measures blood fats: total cholesterol, HDL, LDL and triglycerides.",
+  "dlouze": "The basis for estimating the risk of heart and blood vessel disease. At preventive check-ups at ages 25 and 30, then once every 4 years, and from age 40 once every 2 years. Blood is drawn in the morning while fasting."
+ },
+ {
+  "id": "inr",
+  "termy": [
+   "INR"
+  ],
+  "kratce": "A blood test of how quickly blood clots; mainly used to check warfarin treatment.",
+  "dlouze": "International normalized ratio – the clotting time (prothrombin time) converted so that results from different labs can be compared. The doctor adjusts the warfarin dose based on it. Too high an INR means a risk of dangerous bleeding, too low a risk of clots. The target range is set by the doctor. Based on MedlinePlus (US National Library of Medicine)."
+ },
+ {
+  "id": "rel_riziko",
+  "termy": [
+   "relative risk"
+  ],
+  "kratce": "How much higher or lower the risk is in one group than in another – “25% lower”, not “how many people out of 100”.",
+  "dlouze": "The ratio of risks in two groups (risk ratio): 1 means no difference, below 1 lower risk, above 1 higher. The same percentage can mean a small or a large real difference: if 4 people out of 100 get ill, a 25% drop means 3 out of 100; if 40 out of 100, it means 30 out of 100. So read it together with absolute risk. Definition based on the US National Cancer Institute (NCI) dictionary."
+ },
+ {
+  "id": "abs_riziko",
+  "termy": [
+   "absolute risk"
+  ],
+  "kratce": "The chance that something happens within a given time – for example 5 people out of 100 in 10 years.",
+  "dlouze": "The actual probability that a disease or event occurs within a given time (10 years, lifetime). The Heart and blood vessels simulation shows this kind of number. The difference between two absolute risks tells how many people out of 100 a change really helps. Definition based on the US National Cancer Institute (NCI) dictionary."
+ }
+]

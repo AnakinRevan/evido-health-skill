@@ -1,0 +1,26 @@
+[
+ {
+  "id": "tetanus_2018",
+  "vakcina": "Boostrix",
+  "proti": [
+   "tetanus",
+   "záškrt",
+   "černý kašel"
+  ],
+  "datum": "2018-05-10",
+  "dalsi_davka": "2033-05",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "chripka_2026",
+  "vakcina": "chřipka 2026/27",
+  "proti": [
+   "chřipka"
+  ],
+  "datum": "2026-10-15",
+  "dalsi_davka": "2027-10",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

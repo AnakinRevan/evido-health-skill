@@ -1,0 +1,18 @@
+[
+ {
+  "id": "otec_im",
+  "pribuzny": "otec",
+  "nemoc": "infarkt",
+  "vek_vzniku": 61,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "matka_dm",
+  "pribuzny": "matka",
+  "nemoc": "cukrovka 2. typu",
+  "vek_vzniku": 65,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

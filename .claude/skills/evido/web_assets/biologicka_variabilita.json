@@ -1,0 +1,61 @@
+{
+  "popis": "Biologická variabilita v rámci jedince (CVI, %) pro výpočet hranice skutečné změny (RCV) na stránce Laboratoř. Hodnoty JEN z publikovaných recenzovaných článků (plný text, tabulka uvedena u zdroje) – NE z databáze EFLM (biologicalvariation.eu): její podmínky zakazují přebírat data do softwaru bez písemného svolení EFLM. EuBIVAS = jedna velká studie (91 zdravých dospělých, BIVAC A), ne metaanalýza. nazvy = názvy parametru v datech (malými písmeny, po sjednocení LAB_ALIAS ve web.py).",
+  "metoda": {
+    "z": 1.96,
+    "cva_nasobek_cvi": 0.75,
+    "poznamka": "Analytická nepřesnost laboratoře není v datech známá → předpoklad CVA = 0,75 × CVI (minimální požadavek podle Fraser 1997) – spíš přísnější hranice, méně planých poplachů. RCV log-normální (asymetrické) podle Fokkema 2006, oboustranně 95 %.",
+    "zdroje": [
+      {"text": "Fokkema MR et al. Clin Chem 2006;52:1602-3 (log-normální RCV)", "pmid": "16873298"},
+      {"text": "Fraser CG et al. Ann Clin Biochem 1997;34:8-12 (požadavky na nepřesnost z biologické variability)", "pmid": "9022883"}
+    ]
+  },
+  "zdroje": {
+    "ricos2020": {"text": "Ricós C et al. Adv Lab Med 2020;1(3):20200029, tab. 3 (metaanalýza; CC BY 4.0)", "pmid": "37361503"},
+    "eubivas2022": {"text": "Carobene A et al. (EuBIVAS) Clin Chem Lab Med 2022;60(4):505-517, tab. 2", "pmid": "34049424"},
+    "coskun2019": {"text": "Coskun A et al. Clin Chem Lab Med 2020;58(1):25-32, tab. 2 (metaanalýza)", "pmid": "31503541"},
+    "brokner2017": {"text": "Brokner M et al. Scand J Clin Lab Invest 2017;77(6):433-436 (15 zdravých, 10 týdnů, abstrakt)", "pmid": "28670999"},
+    "ozkanay2023": {"text": "Ozkanay H et al. Scand J Clin Lab Invest 2023;83(7):509-518 (22 zdravých, 5 týdnů, abstrakt)", "pmid": "37961767"},
+    "cokluk2021": {"text": "Cokluk E et al. Clin Lab 2021;67(9) (21 zdravých, 4 týdny, abstrakt)", "pmid": "34542961"},
+    "cavalier2021": {"text": "Cavalier E et al. (IFCC-IOF) Nutrients 2021;13(2):431 – 25(OH)D není v ustáleném stavu, RCV z biologické variability nevhodné", "pmid": "33525653"}
+  },
+  "poznamka_male_studie": "Ferritin, foláty, železo, B12 a holoTC: jen malé jednotlivé studie (15–22 lidí), odhady se mezi studiemi liší (ferritin 6,2 % vs. 16,9 %) → bereme vyšší hodnotu (širší hranice, méně planých poplachů) a karta to přizná (jista: false). Vitamin D: rcv: false – mění se s ročním obdobím, karta místo hranice radí porovnávat stejné roční období.",
+  "parametry": [
+    {"nazvy": ["glukóza nalačno"], "cvi": 5.0, "zdroj": "ricos2020"},
+    {"nazvy": ["hba1c", "glykovaný hemoglobin"], "cvi": 1.2, "zdroj": "ricos2020"},
+    {"nazvy": ["cholesterol celkový"], "cvi": 5.18, "zdroj": "eubivas2022"},
+    {"nazvy": ["hdl cholesterol"], "cvi": 5.67, "zdroj": "eubivas2022"},
+    {"nazvy": ["ldl cholesterol"], "cvi": 8.46, "zdroj": "eubivas2022"},
+    {"nazvy": ["non-hdl cholesterol", "non-hdl"], "cvi": 6.88, "zdroj": "eubivas2022"},
+    {"nazvy": ["triacylglyceroly", "triglyceridy"], "cvi": 19.8, "zdroj": "eubivas2022"},
+    {"nazvy": ["crp", "c-reaktivní protein", "hs-crp"], "cvi": 29.4, "zdroj": "eubivas2022"},
+    {"nazvy": ["kreatinin"], "cvi": 4.7, "zdroj": "eubivas2022"},
+    {"nazvy": ["cystatin c"], "cvi": 3.9, "zdroj": "eubivas2022"},
+    {"nazvy": ["močovina", "urea"], "cvi": 14.1, "zdroj": "eubivas2022"},
+    {"nazvy": ["sodík", "na"], "cvi": 0.53, "zdroj": "eubivas2022"},
+    {"nazvy": ["draslík", "k"], "cvi": 3.92, "zdroj": "eubivas2022"},
+    {"nazvy": ["vápník", "vápník celkový", "ca"], "cvi": 1.81, "zdroj": "eubivas2022"},
+    {"nazvy": ["albumin"], "cvi": 2.5, "zdroj": "eubivas2022"},
+    {"nazvy": ["celková bílkovina", "bílkovina celková"], "cvi": 2.6, "zdroj": "eubivas2022"},
+    {"nazvy": ["kyselina močová"], "cvi": 8.32, "zdroj": "eubivas2022"},
+    {"nazvy": ["bilirubin celkový", "bilirubin"], "cvi": 20.9, "zdroj": "eubivas2022"},
+    {"nazvy": ["alt", "alt (alaninaminotransferáza)"], "cvi": 9.3, "zdroj": "eubivas2022"},
+    {"nazvy": ["ast", "ast (aspartátaminotransferáza)"], "cvi": 9.5, "zdroj": "eubivas2022"},
+    {"nazvy": ["ggt"], "cvi": 8.9, "zdroj": "eubivas2022"},
+    {"nazvy": ["alp", "alkalická fosfatáza"], "cvi": 5.3, "zdroj": "eubivas2022"},
+    {"nazvy": ["tsh", "tsh (thyrotropin)"], "cvi": 18.9, "zdroj": "eubivas2022"},
+    {"nazvy": ["ft4", "ft4 (tyroxin volný)"], "cvi": 4.8, "zdroj": "eubivas2022"},
+    {"nazvy": ["psa", "psa celkový"], "cvi": 6.8, "zdroj": "eubivas2022"},
+    {"nazvy": ["hemoglobin"], "cvi": 2.71, "zdroj": "coskun2019"},
+    {"nazvy": ["hematokrit"], "cvi": 2.71, "zdroj": "coskun2019"},
+    {"nazvy": ["erytrocyty"], "cvi": 2.80, "zdroj": "coskun2019"},
+    {"nazvy": ["mcv"], "cvi": 0.75, "zdroj": "coskun2019"},
+    {"nazvy": ["leukocyty"], "cvi": 10.01, "zdroj": "coskun2019"},
+    {"nazvy": ["trombocyty"], "cvi": 7.1, "zdroj": "coskun2019"},
+    {"nazvy": ["ferritin", "feritin"], "cvi": 16.9, "zdroj": "ozkanay2023", "jista": false},
+    {"nazvy": ["vitamin b12", "b12", "kobalamin", "cobalamin", "vitamin b12 (kobalamin)"], "cvi": 6.7, "zdroj": "brokner2017", "jista": false},
+    {"nazvy": ["holotranskobalamin", "holotc", "aktivní b12", "aktivní vitamin b12"], "cvi": 13.0, "zdroj": "brokner2017", "jista": false},
+    {"nazvy": ["kyselina listová", "foláty", "folát", "folát v séru"], "cvi": 10.7, "zdroj": "ozkanay2023", "jista": false},
+    {"nazvy": ["železo", "fe"], "cvi": 27.3, "zdroj": "cokluk2021", "jista": false},
+    {"nazvy": ["vitamin d", "25-oh vitamin d", "25(oh)d", "25(oh) vitamin d", "25-hydroxyvitamin d", "kalcidiol", "vitamin d (25-oh)", "25-oh-d"], "rcv": false, "zdroj": "cavalier2021"}
+  ]
+}

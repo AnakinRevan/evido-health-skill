@@ -1,0 +1,4 @@
+{
+ "format": 1,
+ "poznamka": "Verze formátu dat Evida. Mění se jen při nekompatibilní změně (MAJOR v CHANGELOG.md); kontrola.py ji porovná se skillem."
+}

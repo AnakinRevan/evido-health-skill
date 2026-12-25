@@ -1,0 +1,335 @@
+[
+ {
+  "id": "2026-01-10_tlak",
+  "datum": "2026-01-10",
+  "typ": "tlak",
+  "hodnota": "150/95",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-01-10_vaha",
+  "datum": "2026-01-10",
+  "typ": "vaha",
+  "hodnota": 97.8,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-02-14_tlak",
+  "datum": "2026-02-14",
+  "typ": "tlak",
+  "hodnota": "144/92",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-02-14_vaha",
+  "datum": "2026-02-14",
+  "typ": "vaha",
+  "hodnota": 97.1,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-03-14_tlak",
+  "datum": "2026-03-14",
+  "typ": "tlak",
+  "hodnota": "147/94",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-03-14_vaha",
+  "datum": "2026-03-14",
+  "typ": "vaha",
+  "hodnota": 96.0,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-04-11_tlak",
+  "datum": "2026-04-11",
+  "typ": "tlak",
+  "hodnota": "139/89",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-04-11_vaha",
+  "datum": "2026-04-11",
+  "typ": "vaha",
+  "hodnota": 96.4,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-05-16_tlak",
+  "datum": "2026-05-16",
+  "typ": "tlak",
+  "hodnota": "142/90",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-05-16_vaha",
+  "datum": "2026-05-16",
+  "typ": "vaha",
+  "hodnota": 94.6,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-06-13_tlak",
+  "datum": "2026-06-13",
+  "typ": "tlak",
+  "hodnota": "135/87",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-06-13_vaha",
+  "datum": "2026-06-13",
+  "typ": "vaha",
+  "hodnota": 93.9,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-07-11_tlak",
+  "datum": "2026-07-11",
+  "typ": "tlak",
+  "hodnota": "138/88",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-07-11_vaha",
+  "datum": "2026-07-11",
+  "typ": "vaha",
+  "hodnota": 92.4,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-08-15_tlak",
+  "datum": "2026-08-15",
+  "typ": "tlak",
+  "hodnota": "132/84",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-08-15_vaha",
+  "datum": "2026-08-15",
+  "typ": "vaha",
+  "hodnota": 92.9,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-09-12_tlak",
+  "datum": "2026-09-12",
+  "typ": "tlak",
+  "hodnota": "134/86",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-09-12_vaha",
+  "datum": "2026-09-12",
+  "typ": "vaha",
+  "hodnota": 91.1,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-10-10_tlak",
+  "datum": "2026-10-10",
+  "typ": "tlak",
+  "hodnota": "129/82",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-10-10_vaha",
+  "datum": "2026-10-10",
+  "typ": "vaha",
+  "hodnota": 90.6,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-14_tlak",
+  "datum": "2026-11-14",
+  "typ": "tlak",
+  "hodnota": "132/84",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-14_vaha",
+  "datum": "2026-11-14",
+  "typ": "vaha",
+  "hodnota": 89.2,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-18_tlak",
+  "datum": "2026-11-18",
+  "typ": "tlak",
+  "hodnota": "136/86",
+  "jednotka": "mmHg",
+  "puvod": "zprava",
+  "zdroj_id": "2026-11-18_prakticky_kontrola",
+  "zjisteno": "2026-12-20",
+  "poznamka": "v ordinaci"
+ },
+ {
+  "id": "2026-11-18_vaha",
+  "datum": "2026-11-18",
+  "typ": "vaha",
+  "hodnota": 89.0,
+  "jednotka": "kg",
+  "puvod": "zprava",
+  "zdroj_id": "2026-11-18_prakticky_kontrola",
+  "zjisteno": "2026-12-20",
+  "poznamka": "v ordinaci"
+ },
+ {
+  "id": "2026-12-12_tlak",
+  "datum": "2026-12-12",
+  "typ": "tlak",
+  "hodnota": "128/82",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-12_vaha",
+  "datum": "2026-12-12",
+  "typ": "vaha",
+  "hodnota": 88.9,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-19_vaha",
+  "datum": "2026-12-19",
+  "typ": "vaha",
+  "hodnota": 88.4,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-01-10_pas",
+  "datum": "2026-01-10",
+  "typ": "pas",
+  "hodnota": 106,
+  "jednotka": "cm",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "poznamka": "změřeno doma páskou"
+ },
+ {
+  "id": "2026-06-13_pas",
+  "datum": "2026-06-13",
+  "typ": "pas",
+  "hodnota": 102,
+  "jednotka": "cm",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "poznamka": "změřeno doma páskou"
+ },
+ {
+  "id": "2026-09-30_kroky",
+  "datum": "2026-09-30",
+  "typ": "kroky",
+  "hodnota": 6100,
+  "jednotka": "kroků za den",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-10-31_kroky",
+  "datum": "2026-10-31",
+  "typ": "kroky",
+  "hodnota": 6800,
+  "jednotka": "kroků za den",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-18_pas",
+  "datum": "2026-11-18",
+  "typ": "pas",
+  "hodnota": 100,
+  "jednotka": "cm",
+  "puvod": "zprava",
+  "zdroj_id": "2026-11-18_prakticky_kontrola",
+  "zjisteno": "2026-12-20",
+  "poznamka": "změřeno v ordinaci"
+ },
+ {
+  "id": "2026-11-30_kroky",
+  "datum": "2026-11-30",
+  "typ": "kroky",
+  "hodnota": 7400,
+  "jednotka": "kroků za den",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-12_pas",
+  "datum": "2026-12-12",
+  "typ": "pas",
+  "hodnota": 99,
+  "jednotka": "cm",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "poznamka": "změřeno doma páskou"
+ },
+ {
+  "id": "2026-12-12_stoj_jedna_noha",
+  "datum": "2026-12-12",
+  "typ": "stoj_jedna_noha",
+  "hodnota": 24,
+  "jednotka": "s",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-12_vstavani_zidle",
+  "datum": "2026-12-12",
+  "typ": "vstavani_zidle",
+  "hodnota": 11,
+  "jednotka": "s",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

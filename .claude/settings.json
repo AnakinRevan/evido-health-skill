@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -I -X utf8 .claude/skills/evido/tools/*)",
+      "Bash(python3 -I -X utf8 .claude/skills/evido/tools/*)",
+      "PowerShell(python -I -X utf8 .claude/skills/evido/tools/*)",
+      "PowerShell(python3 -I -X utf8 .claude/skills/evido/tools/*)"
+    ]
+  }
+}

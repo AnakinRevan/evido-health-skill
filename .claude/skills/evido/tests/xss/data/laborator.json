@@ -1,0 +1,26 @@
+[
+ {
+  "id": "2026-11-20_x",
+  "datum": "2026-11-20",
+  "parametr": "Glukóza\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "hodnota": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "jednotka": "mmol/l\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "ref_od": 3.9,
+  "ref_do": 5.6,
+  "priznak": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-11-20_y",
+  "datum": "2026-11-20",
+  "parametr": "Cholesterol",
+  "hodnota": 5.1,
+  "jednotka": "mmol/l",
+  "ref_do": 5.0,
+  "priznak": "H",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03",
+  "poznamka": "\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+ }
+]

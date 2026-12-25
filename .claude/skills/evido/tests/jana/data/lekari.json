@@ -1,0 +1,16 @@
+[
+ {
+  "id": "prakticky_vzorova",
+  "jmeno": "MUDr. Eva Vzorová (vymyšlená)",
+  "obor": "prakticky",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "kardiolog_testovaci",
+  "jmeno": "MUDr. Petr Testovací (vymyšlený)",
+  "obor": "kardiologie",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

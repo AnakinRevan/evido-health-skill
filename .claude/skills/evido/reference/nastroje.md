@@ -1,0 +1,73 @@
+# Nástroje a ukládání
+
+Spouštěj z kořene repozitáře: `python -I -X utf8 .claude/skills/evido/tools/<nástroj>.py` (bez `-X utf8` se na Windows
+rozbije čeština). Každý nástroj má nápovědu `--help`. Cesty `data/…`, `pracovni/…`, `web/…` jsou relativní k osobní
+složce `personal-data/` (nástroje ji najdou samy od aktuální složky výš).
+
+| Nástroj | K čemu | Kdy |
+|---|---|---|
+| `zapis.py` | jediný způsob zápisu do `data/*.json` (vstup napiš nástrojem Write do `pracovni/`) | každý zápis |
+| `kontrola.py` | schéma, číselníky, odkazy na zdroje a lékaře, zakázané zdroje, termíny; `--stare` = údaje starší než rok | po každé větší změně; před uložením 0 chyb; `--stare` na otázku „co aktualizovat“ |
+| `pdf_text.py` | text z PDF zprávy | nová zpráva |
+| `foto.py` | fotky zpráv z mobilu: HEIC → JPG, miniatury, spojení stránek do PDF | fotky papírů |
+| `davky.py` | součet stejných látek přes doplňky a léky proti horním hranicím EFSA | každá změna doplňků |
+| `pubmed.py` | `overit <PMID>`, `zdroje` (všechny zdroje s PMID), `hledat` (obecný dotaz, `--mesice` – výchozí 60 u přehledů, 12 u ostatních, 0 = bez omezení – a `--typ`), `abstrakt`; OpenAlex `autor "<jméno>"`, `prace <id>`; ClinicalTrials.gov `registr "<dotaz>"` (`--stav`) | ověření citace, novinky, kdo to tvrdí |
+| `sukl.py` | `hledat "<název a síla>"` (kód SÚKL, ATC skupina, výdej), `letak <kód>` (stránka přípravku, odkazy na PIL a SPC; `--text` vypíše bod 1 příbalové informace) – posílá jen název léku, nikdy osobní údaje | lék z lékárny: kód SÚKL a „co to je“ do leky.json |
+| `web.py` | `build` → `web/dist/`, `serve` → http://127.0.0.1:8765 (běžící server převezme nový build) | po změně dat |
+| `vzhled.py` | kontrola webu podle `design.md` v prohlížeči (přetékání, úzké sloupce, dotykové cíle, kontrast v obou režimech, verzálky, typová řada, menu); `--vse` všechny stránky. Potřebuje Playwright (`instalace.md`) | po změně vzhledu ve `web.py` |
+| `preklad.py` | jen když uživatel chce rozhraní ve svém jazyce: `vytahni <jazyk>` (anonymní stavba) → přeložit → `chybi <jazyk>` musí hlásit 0; texty závislé na datu (za {0} dní / měs. / let) přelož ve všech variantách najednou – jinak chybí až v den, kdy se objeví | po změně textů ve `web.py` |
+| `nasadit.py` | mobil: Cloudflare Pages jen za Cloudflare Access (`zalozit`, `over`, `nahrat`; ověří ochranu před i po nahrání). Postup `reference/mobil.md` | „nasaď“, po změně dat, je-li zapnutý mobil |
+| `zaloha.py` | volitelná šifrovaná záloha (7-Zip, AES-256): `vytvor`, `over`, `obnov`. **Spouští uživatel sám** – heslo nikdy nežádej ani neukládej | 1× měsíčně, je-li zvolená |
+| `zalozit.py` | založí `personal-data/` ze šablony; `--cil <složka>` založí jinde (testovací uživatel) | první spuštění |
+| `adresy.py` | převod českých názvů stránek v kódu na anglické adresy webu (`hry.html` → `/games`) a `_redirects` pro staré adresy | používá `web.py`, `nasadit.py`, `testy.py`; novou stránku sem doplnit |
+| `testy.py` | automatický test na vymyšlených uživatelích (`tests/`, `reference/testy.md`) | po změně nástrojů nebo webu |
+| `publikuj.py` | `kontrola`: nic osobního ve veřejném repu skillu – musí hlásit „čisto“. Spouštěj bez roury (`> soubor; rc=$?`) a ukládej jen při kódu 0 – přes `\| tail` se „STOP“ ztratí. `kontrola --push [<remote/větev>]` navíc projde přidané řádky a zprávy všech commitů, které by šly ven (`git log -p <remote>..HEAD`, bez remote celou historii), a vypíše změněné obrázky v `docs/` – ty projdi očima (osobní údaj v historii se musí odstranit přepsáním historie ještě před pushem) | před uložením změn skillu; `--push` před každým pushem |
+| `ikony.py` | ikony a logo (`web_assets/ikony/`) | změna loga |
+| `ikony_jidel.py` | vlastní ikony potravin hry „Víc, nebo míň?“ ve stylu Fluent 3D: `kresli [id]` (z `web_assets/hra/kalorie_tvary.json`), `nahled` (přehled ke kontrole očima), `kontrola` (ikony existují, SVG sedí s tvary, zástupné ikony) | nová potravina ve hře, změna tvarů nebo stylu |
+
+## Hra „Víc, nebo míň?“: ikony nových potravin
+- Ikona musí ukazovat **tu potravinu**, ne jinou (maliny ≠ jahoda, květák ≠ brokolice). Přesná ikona z Fluent Emoji 3D
+  (`kalorie_ikony/*.webp`) má přednost; u hotového jídla stačí obecná (miska, talíř), když nepředstírá jiné jídlo.
+- Nemá-li Fluent přesnou ikonu: tvary do `kalorie_tvary.json` (prvky `tvar`, `kruh`, `hrbol`, `list`, `stonek` – viz
+  `ikony_jidel.py --help`), pak `kresli <id>` a `nahled` – výsledek zkontroluj očima na světlém i tmavém pozadí.
+  Kresli velké tvary: drobné tmavé detaily (otvory, zrníčka) styl zešedne a v ~100 px zmizí.
+  Barevné koule, čtverce a košík jsou jen dočasní zástupci; `kontrola` je hlásí, dokud nemají vlastní ikonu.
+- Po přidání potravin vždy `ikony_jidel.py kontrola` (0 chyb).
+
+## Web
+Vzhled se řídí Microsoft Fluent 2 – pravidla a postup při nejistotě v `reference/design.md`.
+Lokální, bez CDN, jen 127.0.0.1 (`serve` odmítne jinou hlavičku Host než `127.0.0.1:<port>` / `localhost:<port>` –
+ochrana před DNS rebinding); poškozený JSON v `data/` build zastaví (tiché vynechání by z webu i karty pacienta smazalo
+údaje); odkazy fungují i na prostém statickém serveru (`python -m http.server`) – navigace bez načtení stránky zkusí
+adresu bez `.html` a při chybě původní. Zkušební části (hra Pod nůž!) se sestaví jen s `EVIDO_ZKUSEBNI=1` (testy ho
+nastavují samy), do vydání nepatří; dotazníky o psychice se zobrazí jen se souhlasem (profil `web_psychika`). Stránky:
+přehled, doporučení, plán, karta pacienta A4, zprávy, laboratoř s grafy, léky a doplňky, očkování a prevence, diagnózy,
+rodinná anamnéza, lékaři, tělo a kondice, potíže a příznaky, jídelníček, rizika, simulace, hry, Z výzkumu (novinky
+a mýty a fakta s filtry a hledáním), slovníček, zdroje, nastavení, „Jak to funguje“, hledání (výskyt hledaného slova
+se ve všech hledáních zvýrazní – `design.md` → Hledání).
+- **Slovníček:** obecné pojmy `web_assets/slovnik.json` (veřejné), pojmy z dat uživatele `personal-data/slovnik.json`.
+  Volitelné pole `heslo` = jak je pojem zařazený ve slovníčku: u diagnóz a odborných spojení podstatné jméno, čárka,
+  přívlastek („Vřed, žaludeční“ → pod V; „Cholesterol, celkový“). Ustálená spojení, která lidé hledají celá („krevní
+  obraz“, „horní hranice“), heslo nepotřebují. Hledání najde všechny tvary z `termy`.
+- **Jazyk webu:** rozhraní je česky. V jazyce uživatele (profil `jazyk_webu`, jinak `jazyk`) je jen tehdy, když existuje
+  `web_assets/preklady/<jazyk>.json` (vytvoří ho Claude na přání uživatele – `rozhovor.md` → „Jazyk a země“); podtitulek
+  loga je v jazyce uživatele vždy (`PODTITUL` ve `web.py`, jinak profil `nazev_aplikace`). Česky mluvící uživatel s tabulkou
+  `en.json` dostane i anglickou verzi do `dist/en/` a přepínač v Nastavení. Data uživatele se nepřekládají – zapisuj je
+  rovnou v jeho jazyce.
+
+### Společné funkce webu (použij je, nepiš nové)
+- `lab_klic(parametr)` – jeden název pro stejný parametr z různých laboratoří (graf, mapa, dlaždice, změny).
+- Příznak mimo normu se doplní při načtení dat (H/L z mezí) – stačí číst `priznak`.
+- `dg_nazev(x)` – laický název diagnózy (`laicky`, jinak `nazev`); karta pacienta a list na návštěvu nechávají odborný.
+- `plneni_zasady(x)`, `kdy(datum)`, `stari(datum)`, `cislo(x)`, `chip(text, třída)` – plnění zásady, termín, stáří
+  údaje, číslo s čárkou, štítek. Odvozené údaje (poslední preventivka, výška, naposledy u lékaře, nárok) web počítá
+  z primárních dat – v profilu je ručně neaktualizuj (`zpravy.md` → Navazující údaje).
+
+## Ukládání
+- Má-li `personal-data/` vlastní soukromé git repo: po každém kroku `git -C personal-data add -A` a commit
+  (originály v `dokumenty/` jsou v jeho `.gitignore`). Jinak data chrání synchronizovaná složka (`rozhovor.md` → „Kde budou data“).
+- Je-li zapnutý mobil (`web/cloudflare.json`), po změně dat i `nasadit.py nahrat` – jinak má mobil starou verzi.
+- **Příklady ve veřejných souborech** (CHANGELOG, návody, komentáře v kódu) vymýšlej obecné – nikdy z dat uživatele,
+  ani jeho diagnózu jako ukázku („Vřed, žaludeční“, ne to, co má on).
+- **Deník** `data/research_log.md`: každé sezení řádek (co, z jakých zdrojů, závěr – i „nenalezeno“).
+- **STAV.md** do ~40 řádků: stav rozhovoru, rozpracované, dohody s uživatelem; staré věci do deníku.

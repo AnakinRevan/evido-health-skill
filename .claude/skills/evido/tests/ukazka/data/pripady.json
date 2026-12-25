@@ -1,0 +1,51 @@
+[
+ {
+  "id": "zada_2026",
+  "nazev": "Bolest zad",
+  "od": "2026-10-05",
+  "stav": "u_lekare",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "popis": "Tupá bolest v kříži po dlouhém sezení, bez vystřelování do nohou.",
+  "nalehavost": "doma",
+  "anamneza": {
+   "zacatek": "pozvolna",
+   "charakter": "tupá",
+   "prubeh": "horší večer po práci",
+   "sila": 4,
+   "zkousel": [
+    {
+     "co": "protahování ráno",
+     "jak_dlouho": "2 týdny",
+     "efekt": "trochu ulevilo"
+    }
+   ]
+  },
+  "varovne": [
+   {
+    "text": "Necitlivost v rozkroku nebo potíže s močením",
+    "vysledek": "ne"
+   },
+   {
+    "text": "Slabost v noze",
+    "vysledek": "ne"
+   }
+  ],
+  "kdy_k_lekari": "Hned při slabosti nohy nebo potížích s močením; jinak když bolest trvá déle než 6 týdnů.",
+  "zpravy": [
+   "2026-11-18_prakticky_kontrola"
+  ],
+  "denik": [
+   {
+    "datum": "2026-10-05",
+    "text": "Začala tupá bolest v kříži po dlouhém sezení.",
+    "klicove": true
+   },
+   {
+    "datum": "2026-11-18",
+    "text": "Praktik: bolest v kříži bez vystřelování (lumbago). Doporučil pravidelné cvičení na posílení trupu a přestávky v sezení.",
+    "klicove": true
+   }
+  ]
+ }
+]

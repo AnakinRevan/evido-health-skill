@@ -1,0 +1,6 @@
+# Python libraries for the skill's tools (Python 3.10+). Installation: reference/instalace.md.
+# Upper bounds = next major version not yet tested (tested: pypdf 7.2, pillow 13.0, pillow-heif 1.9, numpy 2.5).
+pypdf<8        # pdf_text.py – text from PDF reports
+pillow<14      # foto.py – images, PDF
+pillow-heif<2  # foto.py – phone photos in HEIC format
+numpy<3        # foto.py – automatic crop to the sheet of paper

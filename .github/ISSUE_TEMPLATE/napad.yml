@@ -1,0 +1,22 @@
+name: Idea / Nápad
+description: Suggest an improvement. / Navrhněte vylepšení.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public – no personal or health data.** / **Hlášení jsou veřejná – žádné osobní ani zdravotní údaje.**
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea / Nápad
+      description: What would help and why. / Co by pomohlo a proč.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Soukromí
+      options:
+        - label: This contains no personal or health data. / Neobsahuje osobní ani zdravotní údaje.
+          required: true

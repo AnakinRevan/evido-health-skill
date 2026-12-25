@@ -1,0 +1,448 @@
+[
+ {
+  "id": "preventivni_prohlidka_praktik",
+  "zeme": "CZ",
+  "nazev": "Všeobecná preventivní prohlídka u praktického lékaře",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "registrovaný u praktického lékaře",
+  "zdroj": "vyhlaska_70_2012_preventivni_prohlidky",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "screening_kolorektalni_karcinom",
+  "zeme": "CZ",
+  "nazev": "Screening rakoviny tlustého střeva a konečníku – TOKS 1× za 2 roky u praktika, nebo screeningová kolonoskopie 1× za 10 let",
+  "pohlavi": "vse",
+  "od_veku": 45,
+  "do_veku": 74,
+  "interval_mesicu": 24,
+  "podminka": "bez příznaků; vyšší riziko (časnější vyšetření) jen při rakovině u příbuzného 1. stupně diagnostikované do 60 let",
+  "zdroj": "mz_program_screening_krk_2026",
+  "overeno_dne": "2026-11-28",
+  "vyluka_mkn": [
+   "C18",
+   "C19",
+   "C20",
+   "K50",
+   "K51"
+  ],
+  "vyluka_text": "rakovin\\w* (tlust|konečn)|kolorekt|Crohn|ulcerózní kolitid"
+ },
+ {
+  "id": "preockovani_tetanus",
+  "zeme": "CZ",
+  "nazev": "Přeočkování proti tetanu",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 120,
+  "podminka": "po 10–15 letech (18–59 let), od 60 let po 10 letech",
+  "zdroj": "vyhlaska_537_2006_tetanus",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "lipidy_preventivka",
+  "zeme": "CZ",
+  "nazev": "Lipidogram a krevní obraz v rámci preventivní prohlídky",
+  "pohlavi": "vse",
+  "od_veku": 25,
+  "do_veku": null,
+  "interval_mesicu": 48,
+  "intervaly": [
+   {
+    "od_veku": 40,
+    "mesicu": 24
+   }
+  ],
+  "podminka": "ve 25 a 30 letech, pak à 4 roky do 40 let, od 40 let à 2 roky; glykémie à 2 roky",
+  "zdroj": "vzp_preventivni_prohlidky_2026",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "psa_program_prostata",
+  "zeme": "CZ",
+  "nazev": "Časný záchyt rakoviny prostaty – krevní test PSA (pilotní program)",
+  "pohlavi": "muz",
+  "od_veku": 50,
+  "do_veku": 69,
+  "interval_mesicu": null,
+  "podminka": "pilotní program MZ od 1/2024; PSA ≥ 3 µg/l → urolog",
+  "zdroj": "mz_prostata_pilot",
+  "overeno_dne": "2026-11-28",
+  "vyluka_mkn": [
+   "C61"
+  ],
+  "vyluka_text": "rakovin\\w* prostat|karcinom\\w* prostat"
+ },
+ {
+  "id": "aaa_screening",
+  "zeme": "CZ",
+  "nazev": "Ultrazvuk břišní aorty (výduť) – pilotní screening",
+  "pohlavi": "muz",
+  "od_veku": 65,
+  "do_veku": 67,
+  "interval_mesicu": null,
+  "podminka": "pilot od 1/2025 na 5 let",
+  "zdroj": "mz_aaa_pilot",
+  "overeno_dne": "2026-11-28",
+  "vyluka_mkn": [
+   "I71"
+  ],
+  "vyluka_text": "výduť|aneuryzm"
+ },
+ {
+  "id": "ekg_preventivka",
+  "zeme": "CZ",
+  "nazev": "EKG při preventivní prohlídce",
+  "pohlavi": "vse",
+  "od_veku": 40,
+  "do_veku": null,
+  "interval_mesicu": 48,
+  "intervaly": [
+   {
+    "od_veku": 40,
+    "mesicu": 24,
+    "rizikove_faktory": true
+   }
+  ],
+  "podminka": "bez rizikových faktorů od 40 let à 4 roky; s rizikovými faktory od vstupní prohlídky, ve 30, pak à 4 roky, od 40 à 2 roky",
+  "zdroj": "vyhlaska_403_2025",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "nt_probnp",
+  "zeme": "CZ",
+  "nazev": "NT-proBNP (riziko srdečního selhání) při preventivce",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "od 50 let při ≥2 rizikových faktorech, od 60 let při ≥1",
+  "zdroj": "vyhlaska_403_2025",
+  "overeno_dne": "2026-11-28",
+  "vyluka_mkn": [
+   "I50"
+  ],
+  "vyluka_text": "srdeční selhání|selhání srdce"
+ },
+ {
+  "id": "sluch_50",
+  "zeme": "CZ",
+  "nazev": "Orientační vyšetření sluchu u praktika",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "metodický pokyn MZ, účinnost od 1. 1. 2027",
+  "zdroj": "mz_mp_sluch_50",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "demence_65",
+  "zeme": "CZ",
+  "nazev": "Hodnocení rizika demence při preventivce",
+  "pohlavi": "vse",
+  "od_veku": 65,
+  "do_veku": 80,
+  "interval_mesicu": null,
+  "podminka": "",
+  "zdroj": "vzp_prevence_2026",
+  "overeno_dne": "2026-11-28"
+ },
+ {
+  "id": "mamograficky_screening",
+  "zeme": "CZ",
+  "nazev": "Mamografický screening rakoviny prsu",
+  "pohlavi": "zena",
+  "od_veku": 45,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "1× za 2 roky, hrazeno pojišťovnou; horní věková hranice není",
+  "zdroj": "mamo_cz_program",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "C50"
+  ],
+  "vyluka_text": "rakovin\\w* prs|karcinom\\w* prs"
+ },
+ {
+  "id": "screening_delozni_hrdlo",
+  "zeme": "CZ",
+  "nazev": "Preventivní gynekologická prohlídka (screening rakoviny děložního hrdla)",
+  "pohlavi": "zena",
+  "od_veku": 15,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "každoročně; ve 35, 45 a 55 letech navíc HPV test v rámci prohlídky",
+  "zdroj": "cervix_cz_program",
+  "overeno_dne": "2026-12-15"
+ },
+ {
+  "id": "plice_ldct",
+  "zeme": "CZ",
+  "nazev": "Časný záchyt rakoviny plic – nízkodávkové CT u kuřáků a bývalých kuřáků",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": 79,
+  "interval_mesicu": null,
+  "jen_kuraci": true,
+  "podminka": "aktivní nebo bývalý kuřák s 20 a více balíčkoroky; věk 50–79 let od 1. 1. 2027 (do konce 2026 55–74); po negativním CT další za 1–2 roky",
+  "zdroj": "prevenceproplice_cz_program",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "C34"
+  ],
+  "vyluka_text": "rakovin\\w* plic|karcinom\\w* plic"
+ },
+ {
+  "id": "ockovani_chripka_65",
+  "zeme": "CZ",
+  "nazev": "Očkování proti chřipce hrazené pojišťovnou",
+  "pohlavi": "vse",
+  "od_veku": 65,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "od 65 let (a u vybraných skupin); u některých vakcín doplatek",
+  "zdroj": "vzp_hrazena_ockovani",
+  "overeno_dne": "2026-12-15"
+ },
+ {
+  "id": "ockovani_pneumokok_65",
+  "zeme": "CZ",
+  "nazev": "Očkování proti pneumokokům hrazené pojišťovnou",
+  "pohlavi": "vse",
+  "od_veku": 65,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "nad 65 let a u rizikových pojištěnců; počet dávek určí lékař",
+  "zdroj": "vzp_hrazena_ockovani",
+  "overeno_dne": "2026-12-15"
+ },
+ {
+  "id": "osteoporoza_dxa_zeny_60",
+  "zeme": "CZ",
+  "nazev": "Měření hustoty kostí (DXA) – program časného záchytu osteoporózy",
+  "pohlavi": "zena",
+  "od_veku": 60,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "doporučí praktik nebo gynekolog při preventivní prohlídce; další termín určí lékař; neplatí, máte-li už zjištěnou osteoporózu nebo osteopenii (pak kontroly určuje lékař)",
+  "zdroj": "vzp_program_osteoporoza",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "M80",
+   "M81",
+   "M82"
+  ],
+  "vyluka_text": "osteopor|osteopen"
+ },
+ {
+  "id": "osteoporoza_dxa_muzi_70",
+  "zeme": "CZ",
+  "nazev": "Měření hustoty kostí (DXA) – program časného záchytu osteoporózy",
+  "pohlavi": "muz",
+  "od_veku": 70,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "doporučí praktik při preventivní prohlídce; další termín určí lékař; neplatí, máte-li už zjištěnou osteoporózu nebo osteopenii (pak kontroly určuje lékař)",
+  "zdroj": "vzp_program_osteoporoza",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "M80",
+   "M81",
+   "M82"
+  ],
+  "vyluka_text": "osteopor|osteopen"
+ },
+ {
+  "id": "osteoporoza_frax_zeny",
+  "zeme": "CZ",
+  "nazev": "Dotazník rizika zlomenin (FRAX) – program časného záchytu osteoporózy",
+  "pohlavi": "zena",
+  "od_veku": 45,
+  "do_veku": 59,
+  "interval_mesicu": null,
+  "podminka": "rok po menopauze; při zvýšeném riziku lékař pošle na DXA; neplatí, máte-li už zjištěnou osteoporózu nebo osteopenii (pak kontroly určuje lékař)",
+  "zdroj": "vzp_program_osteoporoza",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "M80",
+   "M81",
+   "M82"
+  ],
+  "vyluka_text": "osteopor|osteopen"
+ },
+ {
+  "id": "osteoporoza_frax_muzi",
+  "zeme": "CZ",
+  "nazev": "Dotazník rizika zlomenin (FRAX) – program časného záchytu osteoporózy",
+  "pohlavi": "muz",
+  "od_veku": 65,
+  "do_veku": 69,
+  "interval_mesicu": null,
+  "podminka": "při zvýšeném riziku lékař pošle na DXA; neplatí, máte-li už zjištěnou osteoporózu nebo osteopenii (pak kontroly určuje lékař)",
+  "zdroj": "vzp_program_osteoporoza",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "M80",
+   "M81",
+   "M82"
+  ],
+  "vyluka_text": "osteopor|osteopen"
+ },
+ {
+  "id": "ledviny_acr_50",
+  "zeme": "CZ",
+  "nazev": "Vyšetření ledvin – kreatinin, eGFR a bílkovina v moči (ACR) při preventivce",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "všem od 50 let po 2 letech; dříve při cukrovce, vysokém tlaku nebo nemoci srdce a cév",
+  "zdroj": "vyhlaska_403_2025",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "N18"
+  ],
+  "vyluka_text": "chronické onemocnění ledvin|selhání ledvin",
+  "hotovo_lab": "albumin.*kreatinin|ACR|albuminurie"
+ },
+ {
+  "id": "lpa_jednou",
+  "zeme": "CZ",
+  "nazev": "Lipoprotein(a) – jednou za život při preventivce",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "jednou (při vstupní prohlídce u praktika), pokud se dřív nedělal",
+  "podminka_zena": "znovu po menopauze",
+  "zdroj": "vyhlaska_403_2025",
+  "overeno_dne": "2026-12-15",
+  "hotovo_lab": "lipoprotein ?\\(?a\\)?|lp\\(a\\)"
+ },
+ {
+  "id": "jaterni_testy_45",
+  "zeme": "CZ",
+  "nazev": "Jaterní testy (ALT, AST, GMT, bilirubin) při preventivce",
+  "pohlavi": "vse",
+  "od_veku": 45,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "od 45 let po 2 letech, pokud máte rizikové faktory onemocnění jater (např. alkohol, nadváha, cukrovka) – řekněte je lékaři",
+  "zdroj": "vyhlaska_403_2025",
+  "overeno_dne": "2026-12-15",
+  "hotovo_lab": "^(s-)?(alt|alat|ast|asat|ggt|gmt)\\b"
+ },
+ {
+  "id": "hcv_jednou",
+  "zeme": "CZ",
+  "nazev": "Test na žloutenku typu C (anti-HCV) – jednou za život",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "rok_narozeni_od": 1975,
+  "rok_narozeni_do": 1995,
+  "podminka": "jednorázově pro narozené 1975–1995 (a při některých nemocech nebo v těhotenství) – řekněte si o něj u praktika",
+  "zdroj": "uzis_kdp_hcv_2021",
+  "overeno_dne": "2026-12-15",
+  "vyluka_mkn": [
+   "B18.2",
+   "B17.1"
+  ],
+  "vyluka_text": "hepatitid[ay] C|žloutenk[ay] typu C",
+  "hotovo_lab": "HCV"
+ },
+ {
+  "id": "zubni_prohlidka",
+  "zeme": "CZ",
+  "nazev": "Preventivní prohlídka u zubaře",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "jednou ročně (těhotné dvakrát během těhotenství); hrazeno pojišťovnou",
+  "zdroj": "vyhlaska_70_2012_preventivni_prohlidky",
+  "overeno_dne": "2026-12-15"
+ },
+ {
+  "id": "ockovani_klistova_50",
+  "zeme": "CZ",
+  "nazev": "Očkování proti klíšťové encefalitidě hrazené pojišťovnou",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "od 50 let hradí pojišťovna všechny dávky (nejlevnější vakcínu, za dražší doplatek); mladším přispívají pojišťovny z fondu prevence",
+  "zdroj": "vzp_klistova_2023",
+  "overeno_dne": "2026-12-15"
+ },
+ {
+  "id": "ockovani_pasovy_opar_50",
+  "zeme": "CZ",
+  "nazev": "Očkování proti pásovému oparu",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "doporučeno všem od 50 let (mladším při oslabené imunitě a některých chronických nemocech – zeptejte se lékaře); 2 dávky po 2–6 měsících, přeočkování se nedoporučuje; i po prodělaném pásovém oparu. Nehrazeno – pojišťovny přispívají (výši ověřte u své pojišťovny)",
+  "zdroj": "cvs_hz_2023",
+  "zdroje": [
+   "cvs_hz_2023",
+   "vzp_prispevky_ockovani_2026"
+  ],
+  "overeno_dne": "2026-12-16"
+ },
+ {
+  "id": "ockovani_rsv_65",
+  "zeme": "CZ",
+  "nazev": "Očkování proti RSV (respirační syncytiální virus)",
+  "pohlavi": "vse",
+  "od_veku": 65,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "jedna dávka, ideálně srpen–říjen; pravidelné přeočkování se nestanovuje. Od 50 let také při některých chronických nemocech (plíce, srdce, ledviny, cukrovka…) – zeptejte se lékaře. Nehrazeno – pojišťovny přispívají (výši ověřte u své pojišťovny)",
+  "zdroj": "cvs_rsv_dospeli_2025",
+  "zdroje": [
+   "cvs_rsv_dospeli_2025",
+   "vzp_prispevky_ockovani_2026"
+  ],
+  "overeno_dne": "2026-12-16"
+ },
+ {
+  "id": "ockovani_cerny_kasel",
+  "zeme": "CZ",
+  "nazev": "Očkování proti černému kašli (s přeočkováním proti tetanu)",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "aspoň jednou v dospělosti, nejlépe kombinovanou vakcínou při přeočkování proti tetanu; zvlášť pro těhotné a lidi v kontaktu s miminky do 1 roku. Pojišťovny přispívají (výši ověřte u své pojišťovny)",
+  "zdroj": "nzip_ockovaci_kalendar_dospeli_2024",
+  "zdroje": [
+   "nzip_ockovaci_kalendar_dospeli_2024",
+   "vzp_prispevky_ockovani_2026"
+  ],
+  "overeno_dne": "2026-12-16"
+ },
+ {
+  "id": "ockovani_chripka_18_64",
+  "zeme": "CZ",
+  "nazev": "Očkování proti chřipce každý podzim",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": 64,
+  "interval_mesicu": 12,
+  "podminka": "doporučeno všem, hlavně od 50 let a při chronické nemoci; pojišťovny přispívají, při některých nemocech hradí očkování celé",
+  "zdroj": "mz_respiracni_sezona_2026",
+  "zdroje": [
+   "mz_respiracni_sezona_2026",
+   "vzp_prispevky_ockovani_2026"
+  ],
+  "overeno_dne": "2026-12-16"
+ }
+]

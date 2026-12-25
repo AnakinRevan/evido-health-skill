@@ -1,0 +1,28 @@
+[
+ {
+  "id": "bryan_johnson",
+  "nazev": "Bryan Johnson",
+  "typ": "osoba",
+  "kdo_je": "Americký podnikatel; v roce 2013 prodal platební firmu Braintree (Venmo) PayPalu za 800 mil. USD, založil fond OS Fund. Dnes zkouší na sobě postupy proti stárnutí (Blueprint) – podle vlastních slov s týmem 30 zdravotníků.",
+  "vzdelani": "manažerský program na University of Chicago Booth (absolvent 2007, podle školy); lékařské ani vědecké vzdělání neuvádí ani na vlastním webu",
+  "temata": [
+   "dlouhověkost (longevity)",
+   "doplňky stravy",
+   "měření stárnutí"
+  ],
+  "publikace": {
+   "pocet": null,
+   "dotaz": "\"Bryan Johnson\"[au]",
+   "poznamka": "odborné články od něj jsme nenašli; stejné jméno má v PubMed mnoho jiných autorů"
+  },
+  "prodava": "Obchod Blueprint: doplňky (např. Longevity Mix, omega-3), potraviny, kosmetiku, laserovou čepici na vlasy, testy „rychlosti stárnutí“ a rozvoz jídel. Web sám uvádí, že tvrzení neposoudil americký úřad FDA.",
+  "kritika": "Výzkumníci stárnutí v Nature / Scientific American (2026), např. N. Barzilai (Albert Einstein College of Medicine): tyto postupy „vycházejí z biologie, ne z klinických důkazů“. FDA (2019 a znovu 2024) varovala, že infuze plazmy od mladých dárců nemají prokázaný přínos a nesou rizika – podle článku je Johnson pravidelně používal.",
+  "info_zdroje": [
+   "https://blueprint.bryanjohnson.com/pages/about",
+   "https://www.chicagobooth.edu/alumni/distinguished-alumni-award/honorees/bryan-johnson",
+   "https://www.scientificamerican.com/article/silicon-valleys-longevity-biohackers-are-engaged-in-a-dangerous-experiment/",
+   "https://www.fda.gov/vaccines-blood-biologics/safety-availability-biologics/update-important-information-about-young-donor-plasma-infusions-offered-profit"
+  ],
+  "overeno_dne": "2026-12-03"
+ }
+]

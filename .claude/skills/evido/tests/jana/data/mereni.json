@@ -1,0 +1,41 @@
+[
+ {
+  "id": "2026-11-30_tlak",
+  "datum": "2026-11-30",
+  "typ": "tlak",
+  "hodnota": "148/88",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {"id": "2026-11-02_vaha", "datum": "2026-11-02", "typ": "vaha", "hodnota": 61.4, "jednotka": "kg", "puvod": "pamet", "zjisteno": "2026-12-03"},
+ {"id": "2026-11-16_vaha", "datum": "2026-11-16", "typ": "vaha", "hodnota": 61.1, "jednotka": "kg", "puvod": "pamet", "zjisteno": "2026-12-03"},
+ {"id": "2026-12-14_vaha", "datum": "2026-12-14", "typ": "vaha", "hodnota": 60.8, "jednotka": "kg", "puvod": "pamet", "zjisteno": "2026-12-14"},
+ {
+  "id": "2026-11-30_vaha",
+  "datum": "2026-11-30",
+  "typ": "vaha",
+  "hodnota": 61,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-12-03_vstavani_zidle",
+  "datum": "2026-12-03",
+  "typ": "vstavani_zidle",
+  "hodnota": 17,
+  "jednotka": "s",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "2026-12-03_stoj_jedna_noha",
+  "datum": "2026-12-03",
+  "typ": "stoj_jedna_noha",
+  "hodnota": 6,
+  "jednotka": "s",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

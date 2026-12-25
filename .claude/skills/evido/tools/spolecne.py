@@ -1,0 +1,92 @@
+"""Společné pomůcky nástrojů skillu zdraví: kořen projektu, načtení a uložení dat v jednotném formátu."""
+import json, os, sys
+
+for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stdin, "reconfigure"):
+    sys.stdin.reconfigure(encoding="utf-8-sig")
+
+
+OSOBNI = "personal-data"   # osobní složka uživatele (data, přepisy, originály, web) – ve veřejném repu skillu je v .gitignore
+
+# tísňová čísla podle země (ISO 3166-1); jiná země → 112 a krizovou linku dohledá Claude do profilu tisnova_cisla
+# (reference/rozhovor.md „Jazyk a země“). rada = neakutní zdravotní rada po telefonu, kde ji země má.
+CISLA_ZEME = {
+    "CZ": {"zachranka": "155", "krize": "116 123", "krize_nazev": "Linka první psychické pomoci, nonstop"},
+    "SK": {"zachranka": "155", "krize": "0800 800 566", "krize_nazev": "Linka dôvery Nezábudka, nonstop"},
+    "GB": {"zachranka": "999", "krize": "116 123", "krize_nazev": "Samaritans, nonstop", "rada": "111", "rada_nazev": "NHS 111"},
+    "IE": {"zachranka": "112", "krize": "116 123", "krize_nazev": "Samaritans, nonstop"},
+    "DE": {"zachranka": "112", "krize": "0800 111 0 111", "krize_nazev": "TelefonSeelsorge, nonstop"},
+    "AT": {"zachranka": "144", "krize": "142", "krize_nazev": "TelefonSeelsorge, nonstop"},
+    "PL": {"zachranka": "112", "krize": "116 123", "krize_nazev": "Kryzysowy Telefon Zaufania"},
+    "US": {"zachranka": "911", "krize": "988", "krize_nazev": "988 Suicide & Crisis Lifeline, nonstop"},
+}
+# skupiny zemí podle rizika nemocí srdce a cév pro SCORE2 (ESC 2021, PMID 34458905; SCORE2 working group, PMID 34120177)
+ESC_REGION = {**dict.fromkeys("BE DK FR IL LU NO ES CH NL GB".split(), "nizke"),
+              **dict.fromkeys("AT CY FI DE GR IS IE IT MT PT SM SI SE".split(), "stredni"),
+              **dict.fromkeys("AL BA HR CZ EE HU KZ PL SK TR".split(), "vysoke"),
+              **dict.fromkeys("DZ AM AZ BY BG EG GE KG LV LB LY LT ME MA MD RO RU RS SY MK TN UA UZ".split(), "velmi_vysoke")}
+
+
+def koren():
+    """Osobní složka: proměnná prostředí EVIDO_ROOT (testy, persony), jinak `personal-data/` v první nadřazené složce
+    (od aktuální, pak od nástroje), která má personal-data/data/STAV.md; starší projekty bez `personal-data/`
+    (data/STAV.md přímo v kořeni) fungují dál."""
+    env = os.environ.get("EVIDO_ROOT")
+    if env:
+        if not os.path.isfile(os.path.join(env, "data", "STAV.md")):
+            sys.exit(f"EVIDO_ROOT={env} neobsahuje data/STAV.md.")
+        return os.path.abspath(env)
+    for i, start in enumerate((os.getcwd(), os.path.dirname(os.path.abspath(__file__)))):
+        d = start
+        while True:
+            for nalez in (os.path.join(d, OSOBNI), d):
+                if os.path.isfile(os.path.join(nalez, "data", "STAV.md")):
+                    if i:   # data nalezena až od složky nástroje, ne od aktuální složky – ať to není tiché
+                        print(f"Používám data v {nalez} (v aktuální složce ani nad ní žádná nejsou).", file=sys.stderr)
+                    return nalez
+            rodic = os.path.dirname(d)
+            if rodic == d:
+                break
+            d = rodic
+    sys.exit("Nenašel jsem osobní složku (personal-data/data/STAV.md). Spusť nástroj z kořene repozitáře, nebo ji založ:\n"
+             "  python -I -X utf8 .claude/skills/evido/tools/zalozit.py")
+
+
+_koren = None
+
+
+def __getattr__(jmeno):
+    """ROOT a DATA se určí líně – až když je nástroj opravdu potřebuje (import spolecne sám data nehledá)."""
+    global _koren
+    if jmeno in ("ROOT", "DATA"):
+        if _koren is None:
+            _koren = koren()
+        return _koren if jmeno == "ROOT" else os.path.join(_koren, "data")
+    raise AttributeError(jmeno)
+
+
+def dnes():
+    """Dnešní datum; EVIDO_DNES=RRRR-MM-DD ho pevně nastaví (testy a snímky vychází pokaždé stejně)."""
+    import datetime as dt
+    d = os.environ.get("EVIDO_DNES")
+    return dt.date.fromisoformat(d) if d else dt.date.today()
+
+
+def cesta(soubor):
+    return os.path.join(__getattr__("DATA"), soubor if soubor.endswith(".json") else soubor + ".json")
+
+
+def nacti(soubor):
+    with open(cesta(soubor), encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def uloz(soubor, data):
+    """Jednotný formát: odsazení 1, české znaky, LF, nový řádek na konci → v historii jen skutečné změny."""
+    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    tmp = cesta(soubor) + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, cesta(soubor))

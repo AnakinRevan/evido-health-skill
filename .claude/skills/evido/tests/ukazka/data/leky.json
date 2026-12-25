@@ -1,0 +1,136 @@
+[
+ {
+  "id": "amlodipin",
+  "typ": "lek_rx",
+  "nazev": "Amlodipin Teva 5 mg",
+  "ucinna_latka": "amlodipin",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "snidane"
+  ],
+  "od": "2024",
+  "stav": "uziva",
+  "duvod": "vysoký tlak",
+  "predepsal": "prakticky_ukazkovy",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "sukl": "0257013",
+  "co_to_je": "Lék na vysoký krevní tlak ze skupiny blokátorů vápníkových kanálů: uvolňuje cévy, takže jimi krev proudí snadněji a tlak klesne. Používá se i u jednoho typu bolesti na hrudi (angina pectoris).",
+  "co_to_je_zdroje": [
+   "pil_amlodipin"
+  ]
+ },
+ {
+  "id": "levothyroxin",
+  "typ": "lek_rx",
+  "nazev": "Letrox 75 µg",
+  "ucinna_latka": "levothyroxin",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "nalacno"
+  ],
+  "od": "2019",
+  "stav": "uziva",
+  "duvod": "snížená činnost štítné žlázy",
+  "predepsal": "endokrinolog_ukazkovy",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "rozvrh": {
+   "jak": "ráno nalačno, snídaně za 30 minut",
+   "proc": "Nalačno se hormon vstřebá spolehlivěji – tak to doporučila i endokrinoložka. Vápník a železo, kdybyste je dostal, berte aspoň 4 hodiny odděleně, jinak se lék hůř vstřebá (MedlinePlus).",
+   "druh": "postup",
+   "zdroje": [
+    "medlineplus_levothyroxin"
+   ]
+  },
+  "sukl": "0184245",
+  "co_to_je": "Hormon štítné žlázy (levothyroxin), stejný jako ten, který si tělo vyrábí samo. Nahrazuje hormon, který štítná žláza při její snížené činnosti nevytvoří dost.",
+  "co_to_je_zdroje": [
+   "pil_levothyroxin"
+  ]
+ },
+ {
+  "id": "vitamin_d",
+  "typ": "doplnek",
+  "nazev": "Vitamin D3 1000 IU",
+  "davkovani": "1 kapsle",
+  "kdy": [
+   "snidane"
+  ],
+  "od": "2025-10",
+  "stav": "uziva",
+  "duvod": "zima, málo slunce",
+  "slozky": [
+   {
+    "latka": "vitamin D3",
+    "mnozstvi": 1000,
+    "jednotka": "IU"
+   }
+  ],
+  "slozky_na": "1 kapsle",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "hodnoceni": {
+   "verdikt": "v zimě nízká dávka",
+   "druh": "uvaha",
+   "datum": "2026-12-20",
+   "text": "Nízká dávka v zimních měsících nevadí. Na kosti zdravých lidí ale vitamin D sám o sobě nepomáhá – berte ho kvůli zimě, ne jako ochranu před zlomeninami.",
+   "plusy": [
+    "V zimě je v Česku málo slunce, kůže si vitamin D skoro nevyrobí (úvaha AI)",
+    "1000 IU je asi čtvrtina nejvyšší bezpečné denní dávky (úvaha AI)"
+   ],
+   "minusy": [
+    "Velká studie VITAL: lidem nad 50 let bez nedostatku vitamin D zlomeniny nesnížil (LeBoff 2022)"
+   ],
+   "zdroje": [
+    "leboff_vital_zlomeniny_2022"
+   ]
+  },
+  "interakce_leky": "Vysoké dávky vitaminu D spolu s močopudnými léky typu thiazidů mohou zvýšit vápník v krvi (úvaha AI, s vašimi léky se nestřetává)"
+ },
+ {
+  "id": "ibuprofen",
+  "typ": "lek_otc",
+  "nazev": "Ibalgin 400 mg",
+  "ucinna_latka": "ibuprofen",
+  "davkovani": "1 tableta",
+  "kdy": [
+   "dle_potreby"
+  ],
+  "od": "2025-03",
+  "do": "2025-04",
+  "stav": "vysazeno",
+  "duvod": "bolest zad",
+  "duvod_vysazeni": "bolest odezněla",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "sukl": "0254294",
+  "co_to_je": "Lék proti bolesti, zánětu a horečce ze skupiny nesteroidních protizánětlivých léků. Používá se např. při bolesti hlavy, zubů, zad, svalů a kloubů.",
+  "co_to_je_zdroje": [
+   "pil_ibuprofen"
+  ]
+ },
+ {
+  "id": "omeprazol",
+  "typ": "lek_rx",
+  "nazev": "Omeprazol STADA 20 mg",
+  "ucinna_latka": "omeprazol",
+  "davkovani": "1 tobolka",
+  "kdy": [
+   "nalacno"
+  ],
+  "od": "2023-05",
+  "do": "2023-08",
+  "stav": "vysazeno",
+  "duvod": "pálení žáhy",
+  "duvod_vysazeni": "potíže ustoupily, lékař doporučil vysadit",
+  "predepsal": "prakticky_ukazkovy",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20",
+  "sukl": "0140185",
+  "co_to_je": "Lék, který snižuje tvorbu kyseliny v žaludku (inhibitor protonové pumpy). Používá se při pálení žáhy a návratu kyseliny do jícnu a při vředech žaludku a dvanáctníku.",
+  "co_to_je_zdroje": [
+   "pil_omeprazol"
+  ]
+ }
+]

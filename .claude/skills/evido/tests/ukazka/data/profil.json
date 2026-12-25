@@ -1,0 +1,163 @@
+{
+ "jazyk": {
+  "hodnota": "cs",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "zeme": {
+  "hodnota": "CZ",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "souhlas_ai": {
+  "hodnota": "ano",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "ulozeni": {
+  "hodnota": {
+   "zaloha": "OneDrive",
+   "mobil": "ano"
+  },
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "rok_narozeni": {
+  "hodnota": 1974,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohlavi": {
+  "hodnota": "muz",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "vyska_cm": {
+  "hodnota": 181,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "prace": {
+  "hodnota": "kancelář, většinu dne vsedě",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohyb": {
+  "hodnota": "kolo o víkendu, chůze do práce 15 min",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "koureni": {
+  "hodnota": "bývalý kuřák, přestal v roce 2015",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "alkohol_davek_tydne": {
+  "hodnota": 6,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "strava": {
+  "hodnota": "běžná, často jí v práci z jídelny",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "cil": {
+  "hodnota": "prevence – zhubnout, srovnat tlak a cholesterol, zbavit se bolesti zad",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "sezeni_hodin_denne": {
+  "hodnota": 10,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "obrazovka_hodin_denne": {
+  "hodnota": 3,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "pohyb_svizny_min_denne": {
+  "hodnota": 20,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "beh_aspon_1x_tydne": {
+  "hodnota": false,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "bilkoviny_g_denne": {
+  "hodnota": 95,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "nasycene_tuky_g_denne": {
+  "hodnota": 32,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "sul_g_denne": {
+  "hodnota": 10,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "vlaknina_g_denne": {
+  "hodnota": 17,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "volne_cukry_g_denne": {
+  "hodnota": 55,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "ovoce_zelenina_g_denne": {
+  "hodnota": 250,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "uzeniny_g_denne": {
+  "hodnota": 45,
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "strava_cetnost": {
+  "hodnota": {
+   "hotova_jidla": "tydne",
+   "slazene_napoje": "tydne",
+   "uzeniny": "denne",
+   "sladke_slane": "tydne"
+  },
+  "puvod": "odhad",
+  "zjisteno": "2026-12-20"
+ },
+ "temata": {
+  "hodnota": {
+   "ok": [
+    "srdce a cévy",
+    "pohyb",
+    "jídlo",
+    "spánek"
+   ],
+   "ne": []
+  },
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "alergie": {
+  "hodnota": "ne",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "krevni_skupina": {
+  "hodnota": "A Rh+",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pojistovna": {
+  "hodnota": "VZP ČR",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "hypertenze",
+  "nazev": "Vysoký krevní tlak",
+  "mkn10": "I10",
+  "stav": "aktivni",
+  "od": "2012",
+  "stanovil": "prakticky_vzorova",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "fibrilace_sini",
+  "nazev": "Fibrilace síní",
+  "mkn10": "I48",
+  "stav": "aktivni",
+  "od": "2021",
+  "stanovil": "kardiolog_testovaci",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "osteoporoza",
+  "nazev": "Osteoporóza",
+  "mkn10": "M81.0",
+  "stav": "aktivni",
+  "od": "2023",
+  "stanovil": "prakticky_vzorova",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "zlomenina_predlokti",
+  "nazev": "Zlomenina předloktí po pádu",
+  "mkn10": "S52.5",
+  "stav": "prodelana",
+  "od": "2022-01",
+  "do": "2022-03",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ }
+]

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem or personal data posted by mistake / Bezpečnostní chyba nebo omylem zveřejněné údaje
+    url: https://github.com/MiroTheNut/evido-health-skill/security/advisories/new
+    about: Private report – never post health data publicly. / Soukromé hlášení – zdravotní údaje nikdy veřejně.

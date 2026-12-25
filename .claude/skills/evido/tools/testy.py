@@ -1,0 +1,487 @@
+#!/usr/bin/env python3
+"""Automatický test skillu na vymyšlených uživatelích (nikdy nesahá na vaši složku personal-data/).
+
+Použití (z kořene repozitáře, na Windows `python -I -X utf8 …`):
+  testy.py              pro každou personu (nový uživatel + tests/<jméno>/) založí dočasnou složku, spustí kontrolu dat
+                        a postaví web; ohlásí, co selhalo
+  testy.py --nechat     dočasné složky nesmaže (vypíše cestu – web si lze prohlédnout)
+  testy.py --jen <persona>   jen jedna persona (a testy bez person); bez testu čisté kopie skillu
+
+Dnešní datum je pro testy pevné (EVIDO_DNES, výchozí 2026-12-25), aby výsledky nezávisely na dni spuštění. Nástroje
+se spouští s EVIDO_ROOT = dočasná složka persony – skutečná personal-data/ se nikdy nečte.
+
+Ruční scénáře (rozhovor, interakce, jiný jazyk) a co má skill udělat: reference/testy.md.
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TOOLS)   # python -I složku skriptu do cesty nepřidá
+import adresy   # stránky se v kódu jmenují česky, v dist/ anglicky
+TESTY = os.path.join(TOOLS, "..", "tests")
+SKILL = os.path.abspath(os.path.join(TOOLS, ".."))
+os.environ.setdefault("EVIDO_DNES", "2026-12-25")   # pevné „dnes“ – očekávané texty (lhůty, termíny) nezávisí na dni spuštění
+STRANKY = ["index", "vyzkum", "novinky", "tvrzeni", "doporuceni", "plan", "karta", "zpravy", "laborator", "leky", "prevence", "diagnozy", "rodina",
+           "lekari", "telo", "pripady", "jidelnicek", "rizika", "slovnik", "zdroje", "jak", "nastaveni", "vice", "podnuz", "mapa"]
+# persona → [(stránka, text, má tam být?)]
+OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("prevence", "pro ženy", True),
+                      ("vyzkum", "Kdo to tvrdí:", True), ("vyzkum", "Střet zájmů", True), ("vyzkum", 'data-v="tvrzeni"', True), ("tvrzeni", "research.html?druh=tvrzeni", True),
+                      ("laborator", "mění se s ročním obdobím", True), ("laborator", "v normě – zeptat se lékaře", True), ("laborator", "British Society of Gastroenterology (2021)", True),
+                      # feritin u ředění krve: s upozorněním na krvácení bez uklidňujícího „běžné kolísání“ (zdravotní logika, QA 2026-12-25)
+                      ("laborator", "jen z malých studií", False),
+                      ("pripady", "K lékaři brzy", False), ("pripady", "<h2>Shrnutí</h2>", True), ("pripady", "nezlepší nebo se objeví", False), ("pripady", "čas k lékaři", True), ("pripady", "Je čas jít k lékaři", True),
+                      # kašel 24 dní > lhůta 3 týdny: panel Pozor na Přehledu, řádek v Plánu, navržené otázky na list; warfarin: blok Na co si dát pozor;
+                      # fakta o doplňcích, které se tlučou s warfarinem, Přehled neukazuje
+                      ("index", 'id="pz-h">Pozor – proberte s lékařem', True), ("index", "Warfarin + ginkgo:</b>", True), ("index", "Kondice a pády", True),
+                      ("index", "z vaší odpovědi", True), ("index", '"id": "ji-brusinky"', False), ("plan", "čas k lékaři", True),
+                      ("navsteva", "Navrženo z vašich dat", True), ("navsteva", "v normě, ale u léku na ředění krve proberte brzy", True),
+                      ("leky", "Na co si dát pozor", True), ("leky", "Vitamin K jezte pravidelně", True), ("navsteva", "Jaké to je:</b> suchý", True), ("jidelnicek", "Kolik jíst podle vaší postavy", True),
+                      ("jidelnicek", 'aria-label="Části jídelníčku"', True), ("jidelnicek", "Jídelníček je sestavený pro</span> <b>udržení váhy", True),
+                      ("jidelnicek", 'id="jd-prepocet"', True), ("jidelnicek", "Jídelníček a váš cíl", True),
+                      # vzorový týden = tabulka (sloupce dny, řádky jídla) + přepínač dnů; obě svačiny s podtitulkem, prázdná svačina = prázdná buňka
+                      ("jidelnicek", '<table class="tyd-tab">', True), ("jidelnicek", '<th scope="col" data-d="6">Neděle', True),
+                      ("jidelnicek", 'role="tablist" aria-label="Den v týdnu"', True), ("jidelnicek", '<span class="tyd-pod">odpoledne</span>', True),
+                      ("jidelnicek", '<td data-d="0"></td>', True), ("jidelnicek", 'class="den"', False),
+                      # zrušené hry Postav talíř a Lepší výměna: na Hrách nejsou
+                      ("hry", "Postav talíř", False), ("hry", "Lepší výměna", False),
+                      # hra Pod nůž! (zkušební, zatím skrytá): tři varianty, data bez kalorií a cukru, engine s prahy
+                      ("hry", "Pod nůž!", False),   # zatím skrytá (jen přímá adresa)
+                      ("podnuz", "Zkušební verze", True),
+                      ("podnuz", 'data-pn="A"', True), ("podnuz", 'data-pn="B"', True), ("podnuz", 'data-pn="C"', True), ("podnuz", 'id="pn-data"', True),
+                      ("podnuz", '"kcal":', False), ("podnuz", '"cukr":', False), ("podnuz.js", "const PRAHY = {", True), ("podnuz.js", "PN_VAR", True),
+                      # hra Víc, nebo míň?: míchaná Denní výzva (mezihra se změnou míry, text režimu)
+                      ("kalorie", '<div class="kl-mzm" hidden>', True), ("kalorie", "Míchaná: kalorie, cukry, vláknina, sůl a bílkoviny", True),
+                      # úvod: Denní výzva první přes celou šířku, míra jen pro volnou hru; Seřaď 4: stupnice, body 4 − karet k přesunu, nový klíč rekordu
+                      ("kalorie", 'class="kl-mod kl-mod-dn" data-mod="dnes"', True), ("kalorie", ">Volná hra – co porovnávat</h2>", True),
+                      ("kalorie.js", "function seradOprava(", True), ("kalorie.js", "rekSerad2", True), ("kalorie.js", "Váš tip: ", True),
+                      ("kalorie.js", "patří na ${pr + 1}.</b>", False),
+                      # váha proti cíli (nastaveni: udržet 61 kg od 2026-11-02): stav jen v pruhu jídelníčku; graf na Těle = jen naměřená data
+                      ("telo", '"cil": {"typ": "u"', False), ("telo", 'class="vc-leg"', False), ("jidelnicek", "Váha se drží v pásmu 59–63 kg", True),
+                      ("telo", '<div class="panel" id="vaha">', True), ("jidelnicek", '<div class="jp-vaha">', True), ("jidelnicek", 'href="body.html#vaha"', True),
+                      # simulace Posilování: karta na rozcestníku, výchozí z jídelníčku (bez posilování), páka na Prevenci
+                      ("simulace", 'data-sim="posilovani"', True), ("simulace", 'id="jd-u"', True), ("simulace", 'id="sim-posilovani"', True),
+                      ("simulace", "<b>Z vašich dat:</b> <span>bez posilování</span>", True), ("rizika", "Začít posilovat", True),
+                      # rozcestník Simulace (varianta A): žádná řada záložek, „Začněte tady“ z dat (tlak 148), sloučené pohledy;
+                      # Tlak pod Srdcem bez čipů Ettehad (přínos tlaku jen přes SCORE2), 100 srdcí (místo 3D srdce a teček) a stužka let bez infarktu
+                      ("simulace", 'id="sh-hub"', True), ("simulace", 'role="tablist" aria-label="Simulace"', False),
+                      ("simulace", "Začněte tady<span class=\"sr\"> (tlak 148", True), ("simulace", 'data-p="sim-srdce sim-tlak"', True),
+                      ("simulace", 'class="kr-odem tl-rr"', False), ("simulace", 'class="ck-pri tl-s2"', True),
+                      ("simulace", 'class="s2-hrt"', False), ("simulace", 's2-lide', False), ("simulace", '<canvas class="s2', False),
+                      ("simulace", '<div class="tz tz-hl">', True), ("simulace", '<div class="s2-viz"><dl class="sto">', False), ("simulace", 'class="ck-seg s2-pp"', False), ("simulace", "se změnami by se tomu vyhnuli", False),
+                      ("simulace", 'class="viz-i', False), ("simulace", "function obarvi(", False), ("simulace", "function sto(el,n,n0,f,u,jv)", True),
+                      ("simulace", "Léta bez infarktu a mrtvice", True),
+                      # výsledky simulací: stupnice a čísla Teď / Se změnami, žádné ilustrace (police, sklenice, 100 teček)
+                      ("simulace", 'class="ob-kruh"', False), ("simulace", "Poloha dílků neznamená denní dobu", False),
+                      ("simulace", "Číslo na praporku", False), ("simulace", 'class="sn-plech', False), ("simulace", 'class="ck-metr', False), ("simulace", 'class="po4"', True), ("simulace", 'class="ck-pt po-komb"', False),
+                      ("simulace", 'class="al-pol"', False), ("simulace", 'class="sn-gl"', False), ("simulace", 'class="ku-lide"', False),
+                      ("simulace", '<div class="tl-sk al-sk"', True),
+                      ("simulace", 'data-p="sim-sezeni sim-obrazovka"', True), ("index", '#nahlasit">Nahlásit chybu</a>', True), ("jak", 'id="nahlasit"', True), ("simulace", 'data-sim="kondice"', False),
+                      # 3D tělo na Simulaci odebráno (model zůstává pro Mapu těla): žádné plátno, model, three.js ani atribuce; Jídlo a Nápoje dvě karty
+                      ("simulace", "tl-cv", False), ("simulace", "tl-mini", False), ("simulace", ".glb", False), ("simulace", "three-evido", False), ("simulace", "data-telo", False),
+                      ("simulace", "Na těle", False),
+                      # Mapa těla (3D sklo HRA) = druhé zobrazení Diagnóz: přepínač na obou stránkách, menu zvýrazní Diagnózy, odkaz z karty
+                      # (deep link #m=), dlaždice na Přehledu, model podle pohlaví, atribuce v Nastavení; three/GLB jen na mapě (over)
+                      ("diagnozy", '<nav class="dg-prep"', True), ("mapa", '<nav class="dg-prep"', True), ("mapa", '<a href="body-map.html" class="on" aria-current=page>', True), ("diagnozy", '<a href="body-map.html" class="on" aria-current=page>', True),
+                      ("diagnozy", 'class="dg-mapa" href="body-map.html#m=hrudnik"', True), ("diagnozy", 'id="dg-fibrilace_sini"', True), ("mapa", "(?:m=)?", True),
+                      ("mapa", 'data-m="hrudnik" aria-expanded="false"', True), ("mapa", "telo/telo-zena.glb", True), ("mapa", "telo/telo-muz.glb", False),
+                      ("mapa", 'class="mp-cv"', True), ("index", '<div class="panel mp-hero', True), ("index", "<h2>Mapa vašeho těla</h2>", True), ("index", "mp-hero-b", False), ("index", "aktivních diagnóz a další", False),
+                      ("nastaveni", 'id="licence"', True), ("nastaveni", "HuBMAP CCF 3D Reference Object Library", True), ("nastaveni", "Allen Human Reference Atlas", True), ("simulace", 'data-sim="jidlo"', True), ("simulace", 'data-sim="napoje"', True),
+                      # simulace Slazené nápoje: vlastní karta ve skupině Jídlo a pití, energie z jídelníčku; štítek „ultrazpracované“ ve hře Víc, nebo míň?
+                      ("simulace", 'data-p="sim-napoje sim-jidlo"', False), ("simulace", 'id="sim-napoje"', True),
+                      ("simulace", "<span>energie 1 750 kcal denně (podle jídelníčku)</span>", True),
+                      ("kalorie.js", "UPF_TXT", True)],
+             "ukazka": [("prevence", "naposledy 18. 11. 2026, příště 11/2028", True),   # lipidogram od 40 let po 2 letech (intervaly)
+                        ("prevence", "naposledy 20. 11. 2025, příště 11/2027", True),   # EKG: vysoký tlak v diagnózách → 2 roky
+                        ("prevence", "příště v plánu 20. 11. 2027", True), ("prevence", "Teď vám nic nechybí", False),
+                        ("karta", "<th>Pojišťovna</th>", True), ("pripady", "čas k lékaři", False), ("index", "čas k lékaři", False),   # bolest zad: praktik ji už řešil (stav u_lekare) – lhůta splněná
+                        # víc než 3 novinky → hledání v Z výzkumu; vysazené léky → historie s hledáním
+                        ("vyzkum", 'id="vz-q"', True), ("leky", 'id="hq"', True), ("leky", "Omeprazol STADA 20 mg", True),
+                      ("leky", "prehled_leciv.html#/leciva/0257013", True), ("leky", ">Co to je</div>", True)],
+             "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
+                      ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
+                      ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
+                      ("jidelnicek", "Zatím žádný jídelníček", True), ("jidelnicek", "Jídelníček: sestav na cíl", True), ("jidelnicek", 'aria-label="Části jídelníčku"', False),
+("simulace", "Přestat ve věku", True), ("simulace", '<svg class="ku-svg" viewBox="0 0 340 166" role="img"', True), ("simulace", "studie číslo neuvádí", True), ("simulace", 'class="ko-zav-svg', False), ("simulace", '"h": 7.9', True),("simulace", "Začněte tady<span class=\"sr\"> (kouření)", True), ("simulace", 'data-sim="kondice"', True), ("rizika", "Přestat kouřit", True), ("telo", 'class="vc-stav', False), ("simulace", 'id="sim-posilovani"', True), ("rizika", "Začít posilovat", False), ("simulace", "Méně alkoholu", False), ("index", ">My health<", True), ("index", ">Moje zdraví<", False),
+         # bez diagnóz a výsledků: mapa v prázdném stavu bez 3D, na Přehledu žádná dlaždice
+         ("mapa", "Zatím tu nic není", True), ("mapa", 'class="mp-cv"', False), ("index", '<div class="panel mp-hero', False), ("diagnozy", '<nav class="dg-prep"', True)]}   # rozhraní česky (bez překladu), podtitulek loga v jazyce uživatele
+
+# persona → {začátek názvu látky: % horní hranice EFSA} z davky.py (vitamin D v IU se přepočítá na µg, 1 µg = 40 IU)
+DAVKY = {"jana": {"vitamin D3": 20}, "ukazka": {"vitamin D3": 25}}
+
+
+def spust(args, cwd, env=None):
+    """Nástroj s osobní složkou persony (EVIDO_ROOT = cwd/personal-data, existuje-li) – nikdy ne skutečná data."""
+    prost = {**os.environ, "EVIDO_ZKUSEBNI": "1"}   # testy ověřují i zkušební hru
+    prost.pop("EVIDO_ROOT", None)
+    if os.path.isfile(os.path.join(cwd, "personal-data", "data", "STAV.md")):
+        prost["EVIDO_ROOT"] = os.path.join(cwd, "personal-data")
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8"] + args, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                       env={**prost, **(env or {})})
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def over(persona, nechat):
+    tmp = tempfile.mkdtemp(prefix=f"evido-test-{persona}-")
+    chyby = []
+    try:
+        kod, out = spust([os.path.join(TOOLS, "zalozit.py"), "--cil", tmp] + ([] if persona == "novy" else ["--persona", persona]), tmp)
+        if kod:
+            return [f"zalozit.py: {out}"], tmp
+        kod, out = spust([os.path.join(TOOLS, "kontrola.py")], tmp)
+        if persona == "xss":   # škodlivá data: kontrola je má odmítnout, ale nesmí spadnout
+            if "Traceback" in out or "chyb 0" in out:
+                chyby.append("kontrola.py: škodlivá data nepoznala nebo spadla – " + out[-300:])
+        elif kod or "chyb 0" not in out:
+            chyby.append("kontrola.py: " + " | ".join(l for l in out.splitlines() if "CHYBA" in l or "chyb " in l)[:600])
+        if persona in DAVKY:
+            kod, out = spust([os.path.join(TOOLS, "davky.py"), "--json"], tmp)
+            try:
+                latky = json.JSONDecoder().raw_decode(out[out.index("{"):])[0]["latky"] if not kod else []
+            except ValueError:
+                latky = []
+            for latka, pct in DAVKY[persona].items():
+                ma = next((r["procent"] for r in latky if r["latka"].startswith(latka)), "nic" if not kod else out[-200:])
+                if ma != pct:
+                    chyby.append(f"davky.py: {latka} čekám {pct} % hranice, je {ma}")
+        kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp)
+        if kod:
+            chyby.append("web.py build: " + out[-600:])
+        else:
+            dist = os.path.join(tmp, "personal-data", "web", "dist")
+            chybi = [s for s in STRANKY if not os.path.isfile(os.path.join(dist, adresy.soubor(s + ".html")))]
+            if chybi:
+                chyby.append("chybí stránky: " + ", ".join(chybi))
+            # three.js a model těla načítá jen Mapa těla a dlaždice mapy na Přehledu (jinde ani odkaz na skript nebo GLB);
+            # stačí u jedné persony – čtení každé nové stránky zdrží antivirus (~0,4 s na soubor, ~90 stránek)
+            smi = {adresy.soubor("mapa.html"), adresy.soubor("index.html")}
+            for jm in (os.listdir(dist) if persona == "ukazka" else []):
+                if jm.endswith(".html") and jm not in smi:
+                    t = open(os.path.join(dist, jm), encoding="utf-8").read()
+                    if "three-evido" in t or ".glb" in t:
+                        chyby.append(f"{jm}: three.js nebo model těla mimo Mapu těla")
+            if os.path.isfile(os.path.join(dist, "three-evido.min.js")) and not os.path.isfile(os.path.join(dist, "three-LICENSE.txt")):
+                chyby.append("three.js bez licence (three-LICENSE.txt) v dist/")
+            if persona == "xss":
+                chyby += over_xss(dist)
+            for stranka, text, ma in OCEKAVANI.get(persona, []):
+                f = os.path.join(dist, stranka if stranka.endswith(".js") else adresy.soubor(stranka + ".html"))   # .js = soubor v dist/ (herní engine)
+                obsah = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
+                if (text in obsah) != ma:
+                    chyby.append(f"{stranka}: {'chybí' if ma else 'nemá tam být'} „{text}“")
+        return chyby, tmp
+    finally:
+        if not nechat:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def over_cil_vahy():
+    """Stav váhy proti cíli (web.cil_vahy) na vymyšlených řadách vážení → seznam chyb."""
+    import datetime as dt
+    import web
+    dnes = dt.date(2026, 12, 17)
+    vahy = lambda *b: [{"datum": d, "hodnota": v} for d, v in b]
+    z = {"cil": "zhubnout", "aktivita": "sedava", "vaha_start": 84, "vaha_cil": 80, "od": "2026-10-01"}
+    p = {"cil": "pribrat", "aktivita": "sedava", "vaha_start": 50, "vaha_cil": 54, "od": "2026-10-01"}
+    u = {"cil": "udrzet", "aktivita": "sedava", "vaha_cil": 70, "od": "2026-10-01"}
+    pripady = [  # (nastaveni, vážení, začátek očekávané věty)
+        (z, vahy(("2026-10-01", 84)), "Zatím málo vážení"),
+        (z, vahy(("2026-10-01", 84), ("2026-10-15", 83.1), ("2026-10-29", 82.0), ("2026-11-12", 81.0)), "Jdete podle plánu"),
+        (z, vahy(("2026-10-01", 84), ("2026-10-15", 83), ("2026-11-12", 82.9), ("2026-11-19", 82.9)), "Poslední 3 týdny váha neubývá"),
+        (z, vahy(("2026-10-01", 84), ("2026-10-08", 82.5)), "Hubnete rychleji než 1 kg"),
+        (z, vahy(("2026-10-01", 84), ("2026-12-01", 79.8)), "Cíl 80 kg je splněný"),
+        (p, vahy(("2026-10-01", 50), ("2026-10-15", 51), ("2026-11-12", 51.1)), "Poslední 3 týdny váha nepřibývá"),
+        (u, vahy(("2026-10-05", 70.5), ("2026-11-05", 71)), "Váha se drží v pásmu 68–72 kg"),
+        (u, vahy(("2026-10-05", 70.5), ("2026-11-05", 73)), "Váha je nad pásmem"),
+        ({"cil": "zhubnout", "aktivita": "sedava"}, vahy(("2026-10-01", 84), ("2026-10-08", 83)), None),   # bez čísel = graf jako dosud
+    ]
+    chyby = []
+    for n, b, veta in pripady:
+        v = web.cil_vahy(n, b, dnes)
+        ma = v["veta"] if v else None
+        if (ma is None) != (veta is None) or (veta and not ma.startswith(veta)):
+            chyby.append(f"cil_vahy {n['cil']} {[x['hodnota'] for x in b]}: čekám „{veta}…“, je „{ma}“")
+    return chyby
+
+
+def over_python310(slozka=None):
+    """f-stringy s vnořenými stejnými uvozovkami, zpětným lomítkem nebo komentářem ve výrazu umí až Python 3.12 (PEP 701);
+    na 3.10/3.11 by se nástroj ani nespustil. Tokenizér 3.12+ je rozpozná (FSTRING_START); na starším Pythonu se test přeskočí."""
+    import io, tokenize
+    if not hasattr(tokenize, "FSTRING_START"):
+        return []
+    q = lambda t: (lambda s: s[:3] if s[:3] in ('"""', "'''") else s[:1])(t.lstrip("rRbBfFuU"))
+    chyby = []
+    slozka = slozka or os.path.dirname(os.path.abspath(__file__))
+    for f in sorted(os.listdir(slozka)):
+        if not f.endswith(".py"):
+            continue
+        cesta = os.path.join(slozka, f)
+        zas = []
+        for t in tokenize.generate_tokens(io.StringIO(open(cesta, encoding="utf-8").read()).readline):
+            if t.type == tokenize.FSTRING_START:
+                if zas and any(q(t.string)[0] == z[0] for z in zas):
+                    chyby.append(f"{f}:{t.start[0]}: vnořený f-string se stejnými uvozovkami")
+                zas.append(q(t.string))
+            elif t.type == tokenize.FSTRING_END:
+                zas.pop()
+            elif zas and t.type == tokenize.STRING and (q(t.string)[0] in [z[0] for z in zas] or "\\" in t.string):
+                chyby.append(f"{f}:{t.start[0]}: řetězec se stejnými uvozovkami nebo se zpětným lomítkem uvnitř f-stringu")
+            elif len(zas) >= 2 and t.type == tokenize.FSTRING_MIDDLE and "\\" in t.string:   # f-string uvnitř výrazu f-stringu
+                chyby.append(f"{f}:{t.start[0]}: zpětné lomítko ve vnořeném f-stringu")
+            elif zas and t.type == tokenize.COMMENT:
+                chyby.append(f"{f}:{t.start[0]}: komentář uvnitř f-stringu")
+    return chyby
+
+
+def over_podnuz():
+    """Hra Pod nůž!: prahy pravidel (jediné místo v engine.js) jen sůl, vláknina, bílkoviny – nikdy kalorie ani cukr;
+    v kalorie.json pro každé pravidlo dost potravin, které ho splňují i nesplňují → seznam chyb."""
+    import re
+    hra = os.path.join(TOOLS, "..", "web_assets", "hra")
+    js = open(os.path.join(hra, "podnuz", "engine.js"), encoding="utf-8").read()
+    m = re.search(r"const PRAHY = \{([^}]*)\}", js)
+    if not m:
+        return ["engine.js: chybí konstanta PRAHY"]
+    prahy = {k: float(v) for k, v in re.findall(r"(\w+):\s*([\d.]+)", m.group(1))}
+    chyby = [f"PRAHY: nepovolené pravidlo {k}" for k in prahy if k not in ("sul", "vlak", "bilk")]
+    chyby += [f"{f}: pravidlo s kaloriemi nebo cukrem" for f in ("a.js", "b.js", "c.js", "engine.js")
+              if re.search(r"pravidlo\s*=\s*[\x27\x22](kcal|cukr)", open(os.path.join(hra, "podnuz", f), encoding="utf-8").read())]
+    pot = json.load(open(os.path.join(hra, "kalorie.json"), encoding="utf-8"))["potraviny"]
+    for k, t in prahy.items():
+        ano = sum(1 for p in pot if p.get(k) is not None and p.get("ik3d") and p[k] >= t)
+        ne = sum(1 for p in pot if p.get(k) is not None and p.get("ik3d") and p[k] < t)
+        if min(ano, ne) < 40:
+            chyby.append(f"pravidlo {k} >= {t}: málo potravin (splňuje {ano}, nesplňuje {ne})")
+    return chyby
+
+
+def over_originaly():
+    """Originály zpráv: do webu jen soubory uvnitř osobní složky (web.uvnitr); bez pdf_online=true se nahraje kopie webu
+    bez soubory/ a lokální web zůstane celý (nasadit.k_nahrani – bez Cloudflare) → seznam chyb."""
+    import web, nasadit
+    chyby = []
+    tmp = tempfile.mkdtemp(prefix="evido-test-nasazeni-")
+    try:
+        koren = os.path.join(tmp, "personal-data")
+        dist = os.path.join(koren, "web", "dist")
+        for f in ("index.html", os.path.join("soubory", "zprava.pdf"), os.path.join("en", "index.html")):
+            os.makedirs(os.path.dirname(os.path.join(dist, f)), exist_ok=True)
+            open(os.path.join(dist, f), "w", encoding="utf-8").write("x")
+        open(os.path.join(tmp, "mimo.pdf"), "w", encoding="utf-8").write("x")
+        for soubor, ma in (("web/dist/soubory/zprava.pdf", True), ("../mimo.pdf", False), (os.path.join(tmp, "mimo.pdf"), False)):
+            if web.uvnitr(os.path.join(koren, soubor), koren) != ma:
+                chyby.append(f"uvnitr: „{soubor}“ {'má' if ma else 'nemá'} být uvnitř osobní složky")
+        if nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani")) != dist:
+            chyby.append("k_nahrani(pdf_online=true): má se nahrát celý web")
+        for pdf in (False, None):   # bez výslovného souhlasu originály nenahrávat
+            cil = nasadit.k_nahrani(dist, pdf, os.path.join(tmp, "k-nahrani"))
+            if cil == dist or os.path.exists(os.path.join(cil, "soubory")):
+                chyby.append(f"k_nahrani(pdf_online={pdf}): v nahrávané složce jsou originály zpráv (soubory/)")
+            if not all(os.path.isfile(os.path.join(cil, f)) for f in ("index.html", os.path.join("en", "index.html"))):
+                chyby.append(f"k_nahrani(pdf_online={pdf}): chybí stránky webu")
+        if not os.path.isfile(os.path.join(dist, "soubory", "zprava.pdf")):
+            chyby.append("k_nahrani: lokální web přišel o originály zpráv")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return chyby
+
+
+def over_xss(dist):
+    """Web persony xss (škodlivé HTML a odkazy v textech i výčtech): žádný odkaz javascript: a po otevření stránek
+    (a psaní do hledání) žádný dialog. Prohlížeč (playwright), je-li nainstalovaný; jinak jen kontrola souborů."""
+    import html as h, re
+    chyby = []
+    for jm in sorted(os.listdir(dist)):
+        if jm.endswith(".html"):
+            t = open(os.path.join(dist, jm), encoding="utf-8").read()
+            if re.search(r"""\s(?:href|src|action)=["']?\s*(?:java|vb)script:""", re.sub(r"[\x00-\x20]", "", h.unescape(t)).replace("href=", " href=").replace("src=", " src="), re.I):
+                chyby.append(f"{jm}: odkaz javascript:")
+            if re.search(r"<(?:script|img)[^>]*>\s*alert\(|<img src=x onerror", re.sub(r"<script[^>]*>.*?</script>", "", t, flags=re.S | re.I)):
+                chyby.append(f"{jm}: neescapované HTML z dat")
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return chyby
+    import pathlib
+    dialogy = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page()
+            pg.set_default_timeout(3000)   # skryté pole nečekat 30 s
+            pg.on("dialog", lambda d: (dialogy.append(f"{pg.url.rsplit('/', 1)[-1]}: {d.message}"), d.dismiss()))
+            for jm in sorted(os.listdir(dist)):
+                if not jm.endswith(".html"):
+                    continue
+                pg.goto(pathlib.Path(dist, jm).as_uri())
+                pg.wait_for_timeout(100)
+                for pole in pg.query_selector_all("input[type=search]"):
+                    if not pole.is_visible():
+                        continue
+                    try:
+                        for q in ("img", "onerror", "script"):
+                            pole.fill(q)
+                            pg.wait_for_timeout(120)
+                    except Exception:   # skryté pole (menu v telefonu) nebo stránka mezitím přesměrovala
+                        pass
+            b.close()
+    except Exception as chyba:   # prohlížeč chybí (playwright bez chromia) – stačí kontrola souborů
+        print(f"   (prohlížeč pro test xss nejde spustit: {str(chyba)[:120]})")
+    return chyby + [f"dialog: {d}" for d in dialogy]
+
+
+def over_vypocty():
+    """Výpočty webu proti referenčním případům z původních článků → seznam chyb."""
+    import web
+    chyby = []
+
+    def sedi(co, je, ma, tol):
+        if abs(je - ma) > tol:
+            chyby.append(f"{co}: čekám {ma} ± {tol}, je {je:.2f}")
+    # SCORE2 (PMID 34120177, abstrakt): 50 let, kuřák, TK 140, TC 5,5, HDL 1,3 – nízký region muž 5,9 / žena 4,2 %,
+    # velmi vysoký 14,0 / 13,7 %; škály regionů ze Suppl. Methods Table 3 (web počítá s „high“ = Česko)
+    regiony = {"nizky": {"muz": (-.5699, .7476), "zena": (-.7380, .7019)}, "velmi_vysoky": {"muz": (.5836, .8294), "zena": (.9412, .8329)},
+               "stredni": {"muz": (-.1565, .8009), "zena": (-.3143, .7701)}}
+    puvodni, puvodni_op = dict(web.SCORE2_REGION), dict(web.SCORE2_OP_REGION)
+    try:
+        for reg, muz, zena in (("nizky", 5.9, 4.2), ("velmi_vysoky", 14.0, 13.7)):
+            web.SCORE2_REGION.update(regiony[reg])
+            sedi(f"SCORE2 {reg} muž", web.score2("muz", 50, 140, 5.5, 1.3, True), muz, .1)
+            sedi(f"SCORE2 {reg} žena", web.score2("zena", 50, 140, 5.5, 1.3, True), zena, .1)
+        # SCORE2-Diabetes (PMID 37247330): střední region, 60 let, nekuřák, 140, TC 5,5, HDL 1,3
+        web.SCORE2_REGION.update(regiony["stredni"])
+        sedi("SCORE2-Diabetes muž (HbA1c 50, eGFR 90)", web.score2("muz", 60, 140, 5.5, 1.3, False, {"hba1c": 50, "egfr": 90, "vdg": 60}), 11.0, .1)
+        sedi("SCORE2-Diabetes žena (HbA1c 70, eGFR 60)", web.score2("zena", 60, 140, 5.5, 1.3, False, {"hba1c": 70, "egfr": 60, "vdg": 50}), 12.7, .1)
+        # SCORE2-OP (PMID 34120185, příklad z přílohy): 75 let, kuřák, 140, 5,5, 1,3 – nepřepočtené riziko muž 29,7 / žena 24,4 %
+        web.SCORE2_OP_REGION.update({"muz": (0, 1), "zena": (0, 1)})
+        sedi("SCORE2-OP muž", web.score2("muz", 75, 140, 5.5, 1.3, True), 29.7, .1)
+        sedi("SCORE2-OP žena", web.score2("zena", 75, 140, 5.5, 1.3, True), 24.4, .1)
+    finally:
+        web.SCORE2_REGION.update(puvodni)
+        web.SCORE2_OP_REGION.update(puvodni_op)
+    # LIFE-CVD2 (PMID 38752762): 40letý kuřák, který přestane – zisk let bez příhody v nízkém 5,0 a velmi vysokém regionu 6,3;
+    # Česko (high) musí ležet mezi nimi
+    bez = web.life_cvd2("muz", 40, 140, 5.5, 1.3, True)[1]
+    s = web.life_cvd2("muz", 40, 140, 5.5, 1.3, True, .60, .73)[1]
+    zisk = web.vek_pri_preziti(s) - web.vek_pri_preziti(bez)
+    if not 5.0 <= zisk <= 6.3:
+        chyby.append(f"LIFE-CVD2: zisk let po odvykání (40 let, high region) {zisk:.2f} není mezi 5,0 a 6,3")
+    # eGFR CKD-EPI 2009 (Levey 2009, PMID 19414839): ručně z rovnice
+    sedi("eGFR muž 50 let, kreatinin 1,0 mg/dl", web.egfr_ckdepi2009(88.4, 50, "muz"), 87.4, .2)
+    sedi("eGFR žena 50 let, kreatinin 0,7 mg/dl", web.egfr_ckdepi2009(61.88, 50, "zena"), 101.0, .2)
+    sedi("eGFR žena 60 let, kreatinin 1,2 mg/dl", web.egfr_ckdepi2009(106.08, 60, "zena"), 49.1, .2)
+    # FINDRISC (Lindström 2003): pásma 0–6, 7–11, 12–14, 15–20, 21–26 bodů
+    sk = web.findrisc_skala("12–14")
+    for pasmo in ("0–6 b.", "7–11 b.", "12–14 b.", "15–20 b.", "21–26 b."):
+        if f'title="{pasmo}' not in sk:
+            chyby.append(f"FINDRISC: chybí pásmo {pasmo}")
+    if 'left:46.2%;width:7.7%' not in sk:
+        chyby.append("FINDRISC: značka 12–14 bodů není na 46,2 % stupnice")
+    # vitamin D: 1 µg = 40 IU (NIH ODS); jiné látky a jednotky beze změny
+    for vstup, ma in ((("Vitamin D3", 1000, "IU"), (25.0, "µg")), (("vitamin D", 400, "iu"), (10.0, "µg")),
+                      (("vitamin K", 100, "IU"), (100, "IU")), (("vitamin D3", 20, "µg"), (20, "µg"))):
+        if web.na_jednotku_ul(*vstup) != ma:
+            chyby.append(f"na_jednotku_ul{vstup}: čekám {ma}, je {web.na_jednotku_ul(*vstup)}")
+    return chyby
+
+
+def over_bezpecnost():
+    """Odkazy a text z dat: nebezpečné schéma → "#", HTML escapované (e, md) → seznam chyb."""
+    import web
+    chyby = []
+    for u in ("java\tscript:alert(1)", "JaVaScRiPt:alert(1)", "&#106;avascript:alert(1)", " javascript:alert(1)", "data:text/html,x", "vbscript:x"):
+        if web.bezpecna_url(u) != "#":
+            chyby.append(f"bezpecna_url({u!r}) propustí nebezpečný odkaz")
+    for u in ("https://pubmed.ncbi.nlm.nih.gov/1/", "zdroj-a.html", "mailto:a@example.com", "tel:155"):
+        if web.bezpecna_url(u) != u:
+            chyby.append(f"bezpecna_url({u!r}) změní bezpečný odkaz")
+    if "</script>" in web.e("</script><b>") or "<b>" in web.e("</script><b>"):
+        chyby.append("e(): neescapuje HTML")
+    m = web.md("# A</script>\n\n<script>alert(1)</script> text\n\n- <img src=x onerror=alert(1)>")
+    if "<script" in m or "</script" in m or "<img" in m:
+        chyby.append("md(): propustí HTML z přepisu")
+    return chyby
+
+
+def over_licence():
+    """Licence skillu (.claude/skills/evido/LICENSE) má stejné znění jako licence v kořeni repa (je-li skill v repu)."""
+    koren = os.path.join(SKILL, "..", "..", "..", "LICENSE")
+    if not os.path.isfile(koren):   # skill zkopírovaný bez repa
+        return []
+    cti = lambda f: open(f, encoding="utf-8").read().replace("\r\n", "\n").strip()
+    return [] if cti(koren) == cti(os.path.join(SKILL, "LICENSE")) else ["LICENSE skillu se liší od LICENSE v kořeni repa"]
+
+
+def over_cista_kopie():
+    """Skill zkopírovaný do prázdné složky (jako čistý klon bez personal-data/): testy proběhnou a nástroj nikde nehlásí,
+    že bere data odjinud („Používám data v …“)."""
+    tmp = tempfile.mkdtemp(prefix="evido-test-kopie-")
+    try:
+        cil = os.path.join(tmp, ".claude", "skills", "evido")
+        shutil.copytree(SKILL, cil, ignore=shutil.ignore_patterns("__pycache__", "node_modules"))
+        kod, out = spust([os.path.join(cil, "tools", "testy.py"), "--jen", "novy"], tmp)
+        chyby = []
+        if kod:
+            chyby.append("testy z čisté kopie: " + " | ".join(l for l in out.splitlines() if "CHYBA" in l or "Error" in l or "Nenašel" in l)[:600])
+        if "Používám data v" in out:
+            chyby.append("testy z čisté kopie sahají na data mimo dočasnou složku")
+        return chyby
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main(argv):
+    if len(argv) > 1 and argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 2
+    nechat = "--nechat" in argv
+    jen = argv[argv.index("--jen") + 1] if "--jen" in argv and argv.index("--jen") + 1 < len(argv) else None
+    persony = ["novy"] + sorted(d for d in os.listdir(TESTY) if os.path.isdir(os.path.join(TESTY, d)))
+    if jen:
+        persony = [p for p in persony if p == jen]
+    # web.py a nasadit.py při importu hledají osobní složku: dát jim dočasného nového uživatele, nikdy skutečná data
+    zaklad = tempfile.mkdtemp(prefix="evido-test-zaklad-")
+    kod, out = spust([os.path.join(TOOLS, "zalozit.py"), "--cil", zaklad], zaklad)
+    if kod:
+        print("CHYBA zalozit.py: " + out)
+        return 1
+    os.environ["EVIDO_ROOT"] = os.path.join(zaklad, "personal-data")
+    testy = [(over_cil_vahy, "cíl váhy (stav pod grafem)"), (over_podnuz, "hra Pod nůž! (prahy bez kalorií a cukru)"),
+             (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
+             (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
+             (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_licence, "licence skillu = licence repa")]
+    # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=8)
+    kopie = pool.submit(over_cista_kopie) if not jen else None
+    bezi = [(p, pool.submit(over, p, nechat)) for p in persony]
+    selhalo = 0
+    try:
+        for fn, popis in testy:
+            chyby = fn()
+            print(f"{'OK ' if not chyby else 'CHYBA'} {popis}")
+            for c in chyby:
+                print("   - " + c)
+            selhalo += bool(chyby)
+        if kopie:
+            testy.append((over_cista_kopie, ""))
+            chyby = kopie.result()
+            print(f"{'OK ' if not chyby else 'CHYBA'} testy z čisté kopie skillu (bez personal-data/)")
+            for c in chyby:
+                print("   - " + c)
+            selhalo += bool(chyby)
+        for p, f in bezi:
+            chyby, tmp = f.result()
+            print(f"{'OK ' if not chyby else 'CHYBA'} {p}" + (f"  ({tmp})" if nechat else ""))
+            for c in chyby:
+                print("   - " + c)
+            selhalo += bool(chyby)
+    finally:
+        pool.shutdown(wait=True)
+        shutil.rmtree(zaklad, ignore_errors=True)
+    print(f"Hotovo: {len(persony) + len(testy) - selhalo}/{len(persony) + len(testy)} v pořádku.")
+    return 1 if selhalo else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

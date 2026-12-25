@@ -1,0 +1,71 @@
+[
+ {
+  "id": "2026-12_johnson_oci",
+  "datum": "2026-12-03",
+  "typ": "tvrzeni",
+  "tema": "oči a obrazovky",
+  "nazev": "Tvrzení z videa: obrazovky ohrožují zrak, pomůže 5 kroků",
+  "tvrzeni": "Obrazovky ohrožují celou generaci vážným poškozením zraku až slepotou (přes suché oko); pomáhá vyšetření u očního, čištění víček, teplý obklad, pravidlo 20-20-20, omega-3 s luteinem a světelná terapie.",
+  "kdo_tvrdi": "video na YouTube, 2026; doporučuje konkrétní komerční přístroj na světelnou terapii",
+  "odkaz_tvrzeni": "https://www.youtube.com/watch?v=coU8aHzTvpk",
+  "verdikt": "castecne",
+  "shrnuti": "„Oslepnutí celé generace“ je přehnané – ověřené zdroje (TFOS) pro to oporu neuvádějí; video to dokládá jen výrokem lékaře, ne daty. Teplé obklady a hygiena víček jsou rozumné první kroky u ucpaných žlázek víček, i když i u nich chybí silné důkazy (TFOS DEWS II). Přestávky od obrazovky a mrkání nic nestojí. Omega-3 na suché oko: velká kvalitní studie DREAM (3 g denně, rok) žádný přínos proti placebu nenašla. Světelná terapie pomohla lidem s nemocí víček, ne zdravým. Video doporučuje konkrétní komerční přístroj; obchodní vztah autora k výrobci Evido neověřovalo. Tvrzení o luteinu Evido neověřovalo.",
+  "dopad": "Bez obtíží nemusíte nic měnit. Když vás pálí nebo řezají oči u počítače: přestávky a vědomé mrkání, případně teplý obklad – a při trvajících potížích oční lékař. Omega-3 kvůli očím studie nepodporují.",
+  "zdroje": [
+   "dream_omega3_suche_oko_2018",
+   "cochrane_omega3_suche_oko_2019",
+   "omega3_suche_oko_umbrella_2026",
+   "tfos_dews2_lecba_2017",
+   "lllt_ipl_mgd_2025"
+  ],
+  "autor": "bryan_johnson"
+ },
+ {
+  "id": "2026-11_spanek_pravidelnost",
+  "datum": "2026-11-20",
+  "typ": "studie",
+  "tema": "spánek",
+  "nazev": "Pravidelný spánek souvisí s nižší úmrtností víc než jeho délka",
+  "shrnuti": "Velká observační studie (UK Biobank, spánek měřený náramkem) našla u lidí s pravidelnějším spánkem nižší úmrtnost. Jde o souvislost, ne o důkaz příčiny.",
+  "dopad": "Chodit spát a vstávat zhruba ve stejnou dobu je levný krok; samotná délka spánku nemusí být to hlavní.",
+  "zdroje": [
+   "windred_spanek_2024"
+  ]
+ },
+ {
+  "id": "2026-10_vitamin_d_zlomeniny",
+  "datum": "2026-10-15",
+  "typ": "studie",
+  "tema": "doplňky",
+  "nazev": "Vitamin D zdravým lidem zlomeniny nesnížil",
+  "shrnuti": "Velká randomizovaná studie VITAL: 2000 IU vitaminu D denně po dobu 5 let nesnížilo počet zlomenin u lidí bez jeho nedostatku.",
+  "dopad": "Bez prokázaného nedostatku vitamin D kvůli kostem nepomůže; zimní nízká dávka je jiná otázka.",
+  "zdroje": [
+   "leboff_vital_zlomeniny_2022"
+  ]
+ },
+ {
+  "id": "2026-09_alkohol_who",
+  "datum": "2026-09-10",
+  "typ": "postup",
+  "tema": "alkohol",
+  "nazev": "WHO: bezpečné množství alkoholu pro zdraví neexistuje",
+  "shrnuti": "Světová zdravotnická organizace shrnula, že riziko rakoviny roste od první skleničky.",
+  "dopad": "Méně je lépe; žádná „zdravá dávka“ alkoholu není.",
+  "zdroje": [
+   "who_alkohol_2023"
+  ]
+ },
+ {
+  "id": "2026-08_ppi_zlomeniny",
+  "datum": "2026-08-05",
+  "typ": "bezpecnost",
+  "tema": "léky",
+  "nazev": "Léky na žaludeční kyselinu dlouhodobě mírně zvyšují riziko zlomenin",
+  "shrnuti": "Britský úřad pro léky (MHRA) upozorňuje, že dlouhodobé užívání (déle než rok) mírně zvyšuje riziko zlomenin.",
+  "dopad": "Užíváte-li je dlouho, proberte s lékařem, jestli je stále potřebujete.",
+  "zdroje": [
+   "mhra_ppi_zlomeniny_2012"
+  ]
+ }
+]

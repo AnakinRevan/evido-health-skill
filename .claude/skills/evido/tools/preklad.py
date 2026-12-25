@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Překlad rozhraní webu (menu, nadpisy, tlačítka, vysvětlivky) – data uživatele se nepřekládají (jsou v jeho jazyce).
+
+Jak to funguje: web se generuje česky; při jiném jazyce (profil `jazyk`) se v hotovém HTML nahradí texty rozhraní
+podle tabulky `web_assets/preklady/<jazyk>.json`. Klíčem je text uzlu, ve kterém jsou čísla, data a vložený text
+z dat nahrazené zástupci: {0}, {1} … (čísla), {D0} … (data), {X} (text z dat uživatele).
+„3 věci k vyřízení“ i „5 věcí k vyřízení“ tak mají jeden řádek tabulky.
+
+Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
+  preklad.py vytahni [jazyk]   sestaví web nanečisto s ANONYMIZOVANÝMI daty (do tabulky se nedostane nic osobního),
+                               vytáhne texty rozhraní, které v tabulce chybí → pracovni/preklad_<jazyk>_chybi.json
+  preklad.py chybi [jazyk]     sestaví web v daném jazyce nanečisto (anonymně) a vypíše, co zůstalo česky
+Tabulka: {"texty": {"<český klíč>": "<překlad>"}, "js": {"<český řetězec ve skriptu>": "<překlad>"}}
+"""
+import html as H, json, os, re, shutil, sys, tempfile
+
+SKILL = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spolecne import ROOT as KOREN   # osobní složka (personal-data/)
+PREKLADY = os.path.join(SKILL, "web_assets", "preklady")
+
+SKRIPT = re.compile(r"(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>)", re.S)
+UZEL = re.compile(r">([^<>]+)<")
+ATRIBUT = re.compile(r'\b(title|placeholder|aria-label|alt|data-tip)="([^"]*)"')
+DATUM_RE = r"\b\d{1,2}\. ?\d{1,2}\.(?: \d{4})?(?!\d)"
+DATUM = re.compile(r"\b(\d{1,2})\. ?(\d{1,2})\.(?: (\d{4}))?(?!\d)")
+CISLO_RE = r"\d+(?:,\d+)?"
+CISLO = re.compile(r"(?<![\w{])\d+(?:,\d+)?(?![\w}])")
+ZASTUPCE = re.compile(r"Zq\d+")
+CESKE = re.compile(r"[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]")
+# vlastní názvy s diakritikou, které v překladu zůstávají (úřady, značky) – nejsou nepřeložený text
+VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed"   # sautéed = anglický název zdroje (Ciqual)
+                           # hra Víc, nebo míň?: databáze, výrobci, značky a česká jídla jménem; francouzské názvy záznamů Ciqual
+                           r"|Plzeňský Prazdroj|Nestlé|Studentská pečeť|Dobré ráno|Tuzemák|Větrník|Svíčková|chlebíček"
+                           r"|chlupaté knedlíky|[Bb]ábovka|[Šš]kubánky|[Vv]lašský|[Pp]ochoutkový|pâté|Canapés|gélifié")
+JS_RETEZEC = re.compile(r'"([^"\\\n{};<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^"\\\n{};<>]*)"'
+                        r"|'([^'\\\n{};<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^'\\\n{};<>]*)'")
+DESET = re.compile(r"(?<=\d),(?=\d)")
+MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def tabulka(jazyk):
+    p = os.path.join(PREKLADY, f"{jazyk}.json")
+    t = json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {}
+    return {"texty": {k: v for k, v in t.get("texty", {}).items() if v}, "js": {k: v for k, v in t.get("js", {}).items() if v}}
+
+
+def normalizuj(text):
+    """'Stav k 2. 12. 2026, 3 věci' → ('Stav k {D0}, {0} věci', ['2. 12. 2026'], ['3'])"""
+    data, cisla = [], []
+
+    def d(m):
+        data.append(m.group(0))
+        return "{D%d}" % (len(data) - 1)
+
+    def c(m):
+        cisla.append(m.group(0))
+        return "{%d}" % (len(cisla) - 1)
+    t = ZASTUPCE.sub("{X}", text)
+    t = DATUM.sub(d, t)
+    t = CISLO.sub(c, t)
+    return t, data, cisla
+
+
+def datum_en(s):
+    m = DATUM.fullmatch(s.strip())
+    if not m:
+        return s
+    den, mes, rok = int(m.group(1)), int(m.group(2)), m.group(3)
+    return (f"{den} {MES[mes - 1]}" + (f" {rok}" if rok else "")) if 1 <= mes <= 12 else s
+
+
+_VZORY = {}
+
+
+def vzory(T):
+    """Klíče se zástupcem {X} (text z dat uprostřed věty) → regulární výrazy."""
+    k = id(T)
+    if k not in _VZORY:
+        vz = []
+        for klic, cil in T.items():
+            if "{X}" not in klic:
+                continue
+            casti = re.split(r"(\{X\}|\{D\d+\}|\{\d+\})", klic)
+            r, x = "", 0
+            for c in casti:
+                if c == "{X}":
+                    r += f"(?P<X{x}>.+?)"
+                    x += 1
+                elif re.fullmatch(r"\{D\d+\}", c):
+                    r += f"(?P<D{c[2:-1]}>{DATUM_RE})"
+                elif re.fullmatch(r"\{\d+\}", c):
+                    r += f"(?P<N{c[1:-1]}>{CISLO_RE})"
+                else:
+                    r += re.escape(c)
+            try:
+                vz.append((re.compile(r + r"\Z", re.S), cil))
+            except re.error:
+                pass
+        _VZORY[k] = vz
+    return _VZORY[k]
+
+
+def dosad(cil, g):
+    x = 0
+    while "{X}" in cil and f"X{x}" in g:
+        cil = cil.replace("{X}", g[f"X{x}"], 1)
+        x += 1
+    for kk, vv in g.items():
+        if vv is None or kk[0] == "X":
+            continue
+        if kk[0] == "D":
+            cil = cil.replace("{%s}" % kk, datum_en(vv))
+        else:
+            cil = cil.replace("{%s}" % kk[1:], vv.replace(",", "."))
+    return cil
+
+
+def preloz_text(text, T):
+    jadro = text.strip()
+    if not jadro:
+        return text
+    if not re.search(r"[A-Za-zÀ-ž]", jadro):   # samotné datum / číslo → anglický formát
+        return DESET.sub(".", DATUM.sub(lambda m: datum_en(m.group(0)), text))
+    if jadro in T:
+        cil = T[jadro]
+    else:
+        klic, data, cisla = normalizuj(jadro)
+        if klic in T:
+            cil = T[klic]
+            for i, x in enumerate(data):
+                cil = cil.replace("{D%d}" % i, datum_en(x))
+            for i, x in enumerate(cisla):
+                cil = cil.replace("{%d}" % i, x.replace(",", "."))
+        else:
+            for rx, c in vzory(T):
+                m = rx.match(jadro)
+                if m:
+                    cil = dosad(c, m.groupdict())
+                    break
+            else:
+                # bez překladu (text z dat): aspoň data a desetinná čísla po anglicku
+                return DESET.sub(".", DATUM.sub(lambda m: datum_en(m.group(0)), text))
+    zac = text[:len(text) - len(text.lstrip())]
+    kon = text[len(text.rstrip()):]
+    return zac + cil + kon
+
+
+def preloz_html(html, jazyk):
+    if jazyk in ("cs", "", None):
+        return html
+    tab = tabulka(jazyk)
+    T, J = tab["texty"], tab["js"]
+    casti = SKRIPT.split(html)
+    out = []
+    for i, c in enumerate(casti):
+        if i % 2:   # skript / styl: přesně zadané řetězce, pak české řetězcové literály přes tabulku textů
+            if c.startswith("<script"):
+                for k in sorted(J, key=len, reverse=True):
+                    c = c.replace(k, J[k].replace("'", "’"))   # apostrof by ukončil řetězec v '…'
+                c = JS_RETEZEC.sub(lambda m: ('"' + preloz_text(m.group(1), T).replace('"', "'") + '"') if m.group(1) is not None
+                                   else ("'" + preloz_text(m.group(2), T).replace("'", "’") + "'"), c)
+            out.append(c)
+            continue
+        c = UZEL.sub(lambda m: ">" + H.escape(preloz_text(H.unescape(m.group(1)), T), quote=False) + "<", c)
+        c = ATRIBUT.sub(lambda m: f'{m.group(1)}="' + H.escape(preloz_text(H.unescape(m.group(2)), T)) + '"', c)
+        out.append(c)
+    return "".join(out).replace('<html lang="cs">', f'<html lang="{jazyk}">', 1)
+
+
+# ---------- vytažení textů rozhraní (nanečisto, anonymně) ----------
+_ZNAME = None
+_MAPA = {}
+
+
+def latka_obecne(v):
+    """Složka doplňku: místo textu z dat jen obecný název živiny bez diakritiky (zinc, vitamin d…), má-li horní hranici –
+    aby se v anonymní stavbě vykreslil pruh dávky a jeho popisek (a dostal se do kontroly překladů). Jinak jako ostatní text."""
+    web = sys.modules.get("web")
+    u = web.ul_pro(v) if web and isinstance(v, str) else None
+    return web.UL_ASCII.get(u[0], u[0]) if u else anonymizuj(v)
+
+
+def anonymizuj(x):
+    """Každý text z dat → „Zq<n>“ (ASCII, stejná hodnota = stejný zástupce, aby fungovaly odkazy mezi záznamy).
+    Zůstanou jen data (RRRR-MM-DD), čísla a výčtové hodnoty, které zná kód webu (jsou ve web.py v uvozovkách) –
+    na nich závisí rozhraní. Tak se do tabulky překladů nedostane nic z dat uživatele (ani URL, ID či typy měření)."""
+    global _ZNAME
+    if _ZNAME is None:
+        src = open(os.path.join(SKILL, "tools", "web.py"), encoding="utf-8").read()
+        _ZNAME = set(re.findall(r'"([a-z0-9_]+)"', src))
+    if isinstance(x, dict):
+        return {k: ("" if k == "prepis" else latka_obecne(v) if k == "latka" else anonymizuj(v)) for k, v in x.items()}
+    if isinstance(x, list):
+        return [anonymizuj(v) for v in x]
+    if isinstance(x, str) and x and not re.fullmatch(r"\d{4}(-\d{2}){0,2}", x) and x not in _ZNAME:
+        if x not in _MAPA:
+            _MAPA[x] = f"Zq{len(_MAPA) + 1}"
+        return _MAPA[x]
+    return x
+
+
+def sestav(jazyk, cil):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import web
+    puv = web.nacti
+    web.nacti = lambda soubor: anonymizuj(puv(soubor))
+    web.OUT = cil
+    web.BEZ_OSOBNIHO = True
+    web.VYNUCENY_JAZYK = jazyk
+    web.PRIMARNI_JAZYK, web.ALT_JAZYK = "cs", jazyk   # i přepínač jazyka v Nastavení
+    try:
+        web.build()
+    finally:
+        web.nacti = puv
+
+
+def uzly_rozhrani(slozka):
+    nalez = {}
+    for f in sorted(os.listdir(slozka)):
+        if not f.endswith(".html"):
+            continue
+        t = open(os.path.join(slozka, f), encoding="utf-8").read()
+        casti = SKRIPT.split(t)
+        texty = []
+        for i, c in enumerate(casti):
+            if i % 2:
+                # řetězce s čísly jsou z dat (index hledání: počty, data odběrů) – překládají se vzory v „texty“, ne přesně
+                texty += [("js", m.strip()) for m in re.findall(r">([^<>`$]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^<>`$]*)<", c) if m.strip() and "Zq" not in m and not re.search(r"[=(){}\[\];'\"]", m)]
+                texty += [("js", a or b) for a, b in JS_RETEZEC.findall(c)
+                          if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b)]
+                continue
+            texty += [("t", H.unescape(m)) for m in UZEL.findall(c)]
+            texty += [("t", H.unescape(m[1])) for m in ATRIBUT.findall(c)]
+        for druh, s in texty:
+            s = s.strip()
+            if not s:
+                continue
+            klic = s if druh == "js" else normalizuj(s)[0]
+            bez = re.sub(r"\{X\}|\{D?\d+\}", "", klic)
+            if not re.search(r"[A-Za-zÀ-ž]{2}", bez):
+                continue
+            # v anonymní stavbě je každý zbylý text rozhraní – i bez diakritiky („Novinky“, „Rizika“); vynechat jen zkratky a jednotky
+            if re.fullmatch(r"[\W\d_]*(BMI|LDL|HDL|EFSA|UL|WHO|ESC|NICE|PubMed|DOI|PMID|Evido|PDF|kg|cm|mmHg|mmol/l|µg|mg|g|ml)?[\W\d_]*", bez):
+                continue
+            nalez.setdefault((druh, klic), f)
+    return nalez
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 2
+    jazyk = argv[2] if len(argv) > 2 else "en"
+    tmp = tempfile.mkdtemp(prefix="preklad_")
+    try:
+        if argv[1] == "vytahni":
+            sestav("cs", tmp)
+            tab = tabulka(jazyk)
+            chybi = {"texty": {}, "js": {}}
+            for (druh, k), stranka in sorted(uzly_rozhrani(tmp).items(), key=lambda x: (x[1], x[0][1])):
+                if k not in tab["texty" if druh == "t" else "js"]:
+                    chybi["texty" if druh == "t" else "js"][k] = ""
+            p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")
+            json.dump(chybi, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print(f"Chybí přeložit: {len(chybi['texty'])} textů, {len(chybi['js'])} řetězců ve skriptech → {p}")
+        elif argv[1] == "chybi":
+            # rovná dvojitá uvozovka navíc v překladu řetězce ze skriptu by ukončila literál "…" a rozbila skript
+            # (apostrof se nahrazuje sám; uvozovky, které má už český originál – HTML atributy v '…' – jsou v pořádku)
+            rovne = [k for k, v in tabulka(jazyk)["js"].items() if v.count('"') != k.count('"')]
+            for k in rovne:
+                print(f"Tabulka js: rovná uvozovka \" v překladu „{k[:80]}“ – použijte “…” nebo ‘…’.")
+            sestav(jazyk, tmp)
+            zbyva = [(k, s) for (druh, k), s in uzly_rozhrani(tmp).items() if CESKE.search(VLASTNI_NAZVY.sub("", k))]
+            for k, s in sorted(zbyva, key=lambda x: x[1]):
+                print(f"{s}: {k[:110]}")
+            print(f"Nepřeloženo: {len(zbyva)}")
+            if rovne:
+                return 1
+        else:
+            print(__doc__)
+            return 2
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

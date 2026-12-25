@@ -1,0 +1,34 @@
+[
+ {
+  "id": "lek_x",
+  "typ": "lek_rx",
+  "nazev": "Lék\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "davkovani": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "kdy": [
+   "snidane\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+  ],
+  "od": "2024",
+  "stav": "uziva",
+  "duvod": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03"
+ },
+ {
+  "id": "lek_y",
+  "typ": "doplnek\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "nazev": "Doplněk\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "od": "2023",
+  "do": "2024",
+  "stav": "vysazeno",
+  "duvod_vysazeni": "\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-03",
+  "slozky": [
+   {
+    "latka": "vitamin D3\"><img src=x onerror=alert(1)><script>alert(2)</script>",
+    "mnozstvi": 1000,
+    "jednotka": "IU\"><img src=x onerror=alert(1)><script>alert(2)</script>"
+   }
+  ]
+ }
+]
