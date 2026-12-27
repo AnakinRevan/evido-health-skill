@@ -1,166 +1,76 @@
 [
- {
-  "id": "cil_zhubnout",
-  "druh": "cil",
-  "nazev": "Cíl: zhubnout na 84 kg pomalu a natrvalo",
-  "text": "Tělo při sedavé práci spálí asi 2 750 kcal denně, jídelníček má asi 2 150 kcal. Bílkovin asi 106 g denně, ať se při hubnutí drží svaly.",
-  "proc": "BMI 27 a pas 99 cm; hubnutí pomáhá tlaku, cholesterolu i riziku cukrovky najednou (úvaha AI). Od ledna jde váha dolů asi o 0,2 kg týdně – v tom tempu pokračovat.",
-  "nastaveni": {
-   "cil": "zhubnout",
-   "aktivita": "sedava",
-   "posilovani": false,
-   "kcal": 2150,
-   "vaha_start": 97.8,
-   "vaha_cil": 84,
-   "od": "2026-01-10",
-   "kg_tyden": 0.2
+  {
+    "id": "cil_zhubnout",
+    "druh": "cil",
+    "nazev": "Cíl: zhubnout na 84 kg pomalu a natrvalo",
+    "text": "Tělo při sedavé práci spálí asi 2 750 kcal denně, jídelníček má asi 2 150 kcal. Bílkovin asi 106 g denně, ať se při hubnutí drží svaly.",
+    "proc": "BMI 27 a pas 99 cm; hubnutí pomáhá tlaku, cholesterolu i riziku cukrovky najednou (úvaha AI). Od ledna jde váha dolů asi o 0,2 kg týdně – v tom tempu pokračovat.",
+    "nastaveni": {
+      "cil": "zhubnout",
+      "aktivita": "sedava",
+      "posilovani": false,
+      "kcal": 2150,
+      "vaha_start": 97.8,
+      "vaha_cil": 84,
+      "od": "2026-01-10",
+      "kg_tyden": 0.2
+    },
+    "graf": {
+      "typ": "energie",
+      "vydej": 2750,
+      "prijem": 2150
+    },
+    "vyrok": "uvaha",
+    "poradi": 1,
+    "datum": "2026-12-20"
   },
-  "graf": {
-   "typ": "energie",
-   "vydej": 2750,
-   "prijem": 2150
+  {
+    "id": "levothyroxin_snidane",
+    "druh": "zasada",
+    "nazev": "Snídaně až půl hodiny po tabletě na štítnou žlázu",
+    "text": "Levothyroxin zapijte ráno vodou a snídejte asi za 30 minut. Doplňky s vápníkem nebo železem aspoň 4 hodiny odděleně.",
+    "proc": "Berete levothyroxin – s jídlem a vápníkem se vstřebá hůř.",
+    "vyrok": "postup",
+    "zdroje": [
+      "medlineplus_levothyroxin"
+    ],
+    "plneni": "ano",
+    "poradi": 2,
+    "datum": "2026-12-20"
   },
-  "vyrok": "uvaha",
-  "poradi": 1,
-  "datum": "2026-12-20"
- },
- {
-  "id": "levothyroxin_snidane",
-  "druh": "zasada",
-  "nazev": "Snídaně až půl hodiny po tabletě na štítnou žlázu",
-  "text": "Levothyroxin zapijte ráno vodou a snídejte asi za 30 minut. Doplňky s vápníkem nebo železem aspoň 4 hodiny odděleně.",
-  "proc": "Berete levothyroxin – s jídlem a vápníkem se vstřebá hůř.",
-  "vyrok": "postup",
-  "zdroje": [
-   "medlineplus_levothyroxin"
-  ],
-  "plneni": "ano",
-  "poradi": 2,
-  "datum": "2026-12-20"
- },
- {
-  "id": "mene_uzenin",
-  "druh": "zasada",
-  "nazev": "Uzeniny jen občas, místo nich luštěniny, ryby a tvaroh",
-  "text": "Na chleba místo salámu tvaroh, vejce, hummus nebo sýr; k obědu v jídelně raději jídlo s luštěninami nebo rybou.",
-  "proc": "Uzeniny teď jíte každý den a mají hodně soli a nasycených tuků – obojí vadí tlaku i cholesterolu (úvaha AI).",
-  "vyrok": "uvaha",
-  "plneni": "ne",
-  "poradi": 3,
-  "datum": "2026-12-20"
- },
- {
-  "id": "zelenina_kazde_jidlo",
-  "druh": "zasada",
-  "nazev": "Zelenina ke každému jídlu",
-  "text": "Ke snídani paprika nebo rajče, k obědu salát, k večeři polovina talíře zeleniny. Zasytí a má málo kalorií.",
-  "proc": "Teď jíte asi 250 g ovoce a zeleniny a 17 g vlákniny denně – přidat je snadný způsob, jak jíst méně kalorií a nemít hlad (úvaha AI).",
-  "vyrok": "uvaha",
-  "plneni": "castecne",
-  "poradi": 4,
-  "datum": "2026-12-20"
- },
- {
-  "id": "mene_alkoholu",
-  "druh": "zasada",
-  "nazev": "Méně alkoholu",
-  "text": "Bezpečné množství alkoholu pro zdraví neexistuje – čím méně, tím lépe. Začněte několika dny v týdnu úplně bez alkoholu.",
-  "proc": "Teď asi 6 sklenic týdně; alkohol navíc přidává kalorie, které při hubnutí chybí jinde (úvaha AI).",
-  "vyrok": "postup",
-  "zdroje": [
-   "who_alkohol_2023"
-  ],
-  "poradi": 5,
-  "datum": "2026-12-20"
- },
- {
-  "id": "den_1",
-  "druh": "den",
-  "nazev": "Pondělí",
-  "poradi": 11,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Ovesná kaše s jablkem a ořechy",
-   "svacina": "Bílý jogurt",
-   "obed": "Čočka na kyselo, vejce, okurka",
-   "vecere": "Celozrnný chléb, tvaroh s pažitkou, rajče, paprika"
+  {
+    "id": "mene_uzenin",
+    "druh": "zasada",
+    "nazev": "Uzeniny jen občas, místo nich luštěniny, ryby a tvaroh",
+    "text": "Na chleba místo salámu tvaroh, vejce, hummus nebo sýr; k obědu v jídelně raději jídlo s luštěninami nebo rybou.",
+    "proc": "Uzeniny teď jíte každý den a mají hodně soli a nasycených tuků – obojí vadí tlaku i cholesterolu (úvaha AI).",
+    "vyrok": "uvaha",
+    "plneni": "ne",
+    "poradi": 3,
+    "datum": "2026-12-20"
+  },
+  {
+    "id": "zelenina_kazde_jidlo",
+    "druh": "zasada",
+    "nazev": "Zelenina ke každému jídlu",
+    "text": "Ke snídani paprika nebo rajče, k obědu salát, k večeři polovina talíře zeleniny. Zasytí a má málo kalorií.",
+    "proc": "Teď jíte asi 250 g ovoce a zeleniny a 17 g vlákniny denně – přidat je snadný způsob, jak jíst méně kalorií a nemít hlad (úvaha AI).",
+    "vyrok": "uvaha",
+    "plneni": "castecne",
+    "poradi": 4,
+    "datum": "2026-12-20"
+  },
+  {
+    "id": "mene_alkoholu",
+    "druh": "zasada",
+    "nazev": "Méně alkoholu",
+    "text": "Bezpečné množství alkoholu pro zdraví neexistuje – čím méně, tím lépe. Začněte několika dny v týdnu úplně bez alkoholu.",
+    "proc": "Teď asi 6 sklenic týdně; alkohol navíc přidává kalorie, které při hubnutí chybí jinde (úvaha AI).",
+    "vyrok": "postup",
+    "zdroje": [
+      "who_alkohol_2023"
+    ],
+    "poradi": 5,
+    "datum": "2026-12-20"
   }
- },
- {
-  "id": "den_2",
-  "druh": "den",
-  "nazev": "Úterý",
-  "poradi": 12,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Žitný chléb, vejce, paprika",
-   "svacina": "Hruška",
-   "obed": "Pečený losos, brambory, zeleninový salát",
-   "vecere": "Zeleninová polévka, chléb s hummusem"
-  }
- },
- {
-  "id": "den_3",
-  "druh": "den",
-  "nazev": "Středa",
-  "poradi": 13,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Jogurt s ovesnými vločkami a borůvkami",
-   "obed": "Kuřecí prsa, bulgur, dušená mrkev",
-   "svacina2": "Hrst ořechů",
-   "vecere": "Zeleninová omeleta, celozrnný chléb"
-  }
- },
- {
-  "id": "den_4",
-  "druh": "den",
-  "nazev": "Čtvrtek",
-  "poradi": 14,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Celozrnný chléb, cottage, rajče",
-   "svacina": "Kefír",
-   "obed": "Fazolový guláš, chléb",
-   "vecere": "Pečená treska, rýže, brokolice"
-  }
- },
- {
-  "id": "den_5",
-  "druh": "den",
-  "nazev": "Pátek",
-  "poradi": 15,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Ovesná kaše s hruškou",
-   "obed": "Krůtí maso, brambory, kysané zelí",
-   "svacina2": "Jablko",
-   "vecere": "Salát s cizrnou, vejcem a olivovým olejem"
-  }
- },
- {
-  "id": "den_6",
-  "druh": "den",
-  "nazev": "Sobota",
-  "poradi": 16,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Míchaná vejce, chléb, paprika",
-   "obed": "Kuře na paprice, celozrnné těstoviny",
-   "svacina2": "Tvaroh s ovocem",
-   "vecere": "Pečená zelenina s fetou"
-  }
- },
- {
-  "id": "den_7",
-  "druh": "den",
-  "nazev": "Neděle",
-  "poradi": 17,
-  "datum": "2026-12-20",
-  "jidla": {
-   "snidane": "Jogurt, müsli bez cukru, jahody",
-   "obed": "Vepřová panenka, bramborová kaše, mrkvový salát",
-   "vecere": "Celozrnný chléb, sardinky, okurka"
-  }
- }
 ]

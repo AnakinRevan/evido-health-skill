@@ -1,63 +1,53 @@
 [
- {
-  "id": "cil_udrzet",
-  "druh": "cil",
-  "nazev": "Cíl: udržet váhu a sílu",
-  "text": "Smyšlená ukázka pro automatický test: udržet současnou váhu, jíst pravidelně a dost bílkovin.",
-  "proc": "Ukázková persona – text jen pro test vzhledu stránky.",
-  "nastaveni": {
-   "cil": "udrzet",
-   "aktivita": "sedava",
-   "posilovani": false,
-   "kcal": 1750,
-   "vaha_start": 61.4,
-   "vaha_cil": 61,
-   "od": "2026-11-02"
+  {
+    "id": "cil_udrzet",
+    "druh": "cil",
+    "nazev": "Cíl: udržet váhu a sílu",
+    "text": "Smyšlená ukázka pro automatický test: udržet současnou váhu, jíst pravidelně a dost bílkovin.",
+    "proc": "Ukázková persona – text jen pro test vzhledu stránky.",
+    "nastaveni": {
+      "cil": "udrzet",
+      "aktivita": "sedava",
+      "posilovani": false,
+      "kcal": 1750,
+      "vaha_start": 61.4,
+      "vaha_cil": 61,
+      "od": "2026-11-02"
+    },
+    "poradi": 1,
+    "datum": "2026-12-10"
   },
-  "poradi": 1,
-  "datum": "2026-12-10"
- },
- {
-  "id": "vitamin_k_stale",
-  "druh": "zasada",
-  "nazev": "Zelenina s vitaminem K týden po týdnu stejně",
-  "text": "Smyšlená ukázka pro test: listovou zeleninu jíst pravidelně v podobném množství.",
-  "vyrok": "postup",
-  "zdroje": ["medlineplus_warfarin"],
-  "poradi": 2,
-  "datum": "2026-12-10"
- },
- {
-  "id": "vapnik_ze_stravy",
-  "druh": "zasada",
-  "nazev": "Vápník hlavně ze stravy",
-  "text": "Smyšlená ukázka pro test: mléčné výrobky nebo jiné zdroje vápníku každý den.",
-  "vyrok": "postup",
-  "zdroje": ["efsa_vapnik_2015"],
-  "poradi": 3,
-  "datum": "2026-12-10"
- },
- {
-  "id": "mene_soli",
-  "druh": "zasada",
-  "nazev": "Méně soli",
-  "text": "Smyšlená ukázka pro test: méně slaných polotovarů a uzenin.",
-  "vyrok": "uvaha",
-  "poradi": 4,
-  "datum": "2026-12-10"
- },
- {"id": "den_1", "druh": "den", "nazev": "Pondělí", "poradi": 11, "datum": "2026-12-10",
-  "jidla": {"snidane": "Ovesná kaše s jablkem a ořechy", "svacina": "Bílý jogurt", "obed": "Kuřecí prsa, brambory, mrkvový salát", "vecere": "Celozrnný chléb, tvaroh s pažitkou, rajče"}},
- {"id": "den_2", "druh": "den", "nazev": "Úterý", "poradi": 12, "datum": "2026-12-10",
-  "jidla": {"snidane": "Žitný chléb, vejce, paprika", "svacina": "Hruška", "obed": "Čočková polévka, chléb", "vecere": "Pečený losos, rýže, dušená brokolice"}},
- {"id": "den_3", "druh": "den", "nazev": "Středa", "poradi": 13, "datum": "2026-12-10",
-  "jidla": {"snidane": "Jogurt s ovesnými vločkami a borůvkami", "obed": "Hovězí guláš, celozrnné těstoviny, okurkový salát", "svacina2": "Hrst ořechů", "vecere": "Zeleninová omeleta, chléb"}},
- {"id": "den_4", "druh": "den", "nazev": "Čtvrtek", "poradi": 14, "datum": "2026-12-10",
-  "jidla": {"snidane": "Ovesná kaše s hruškou", "svacina": "Kefír", "obed": "Krůtí maso, bulgur, zeleninový salát", "vecere": "Fazolový salát s cibulkou, chléb"}},
- {"id": "den_5", "druh": "den", "nazev": "Pátek", "poradi": 15, "datum": "2026-12-10",
-  "jidla": {"snidane": "Celozrnný chléb, sýr, okurka", "obed": "Pečená treska, brambory, kysané zelí", "svacina2": "Jablko", "vecere": "Zeleninová polévka, chléb s tvarohem"}},
- {"id": "den_6", "druh": "den", "nazev": "Sobota", "poradi": 16, "datum": "2026-12-10",
-  "jidla": {"snidane": "Míchaná vejce, chléb, rajče", "obed": "Kuře na paprice, rýže", "svacina2": "Tvaroh s ovocem", "vecere": "Pečená zelenina s cizrnou"}},
- {"id": "den_7", "druh": "den", "nazev": "Neděle", "poradi": 17, "datum": "2026-12-10",
-  "jidla": {"snidane": "Jogurt, müsli bez cukru, jahody", "obed": "Vepřová panenka, bramborová kaše, mrkev", "vecere": "Celozrnný chléb, sardinky, paprika"}}
+  {
+    "id": "vitamin_k_stale",
+    "druh": "zasada",
+    "nazev": "Zelenina s vitaminem K týden po týdnu stejně",
+    "text": "Smyšlená ukázka pro test: listovou zeleninu jíst pravidelně v podobném množství.",
+    "vyrok": "postup",
+    "zdroje": [
+      "medlineplus_warfarin"
+    ],
+    "poradi": 2,
+    "datum": "2026-12-10"
+  },
+  {
+    "id": "vapnik_ze_stravy",
+    "druh": "zasada",
+    "nazev": "Vápník hlavně ze stravy",
+    "text": "Smyšlená ukázka pro test: mléčné výrobky nebo jiné zdroje vápníku každý den.",
+    "vyrok": "postup",
+    "zdroje": [
+      "efsa_vapnik_2015"
+    ],
+    "poradi": 3,
+    "datum": "2026-12-10"
+  },
+  {
+    "id": "mene_soli",
+    "druh": "zasada",
+    "nazev": "Méně soli",
+    "text": "Smyšlená ukázka pro test: méně slaných polotovarů a uzenin.",
+    "vyrok": "uvaha",
+    "poradi": 4,
+    "datum": "2026-12-10"
+  }
 ]

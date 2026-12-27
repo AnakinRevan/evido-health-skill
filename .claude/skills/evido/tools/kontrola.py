@@ -320,11 +320,14 @@ def main(argv):
     ref("pripady", "zpravy", "zpravy", seznam=True)
     ref("leky", "co_to_je_zdroje", "zdroje", seznam=True)
     ref("jidelnicek", "zdroje", "zdroje", seznam=True)
+    # vzorový týden jídel Evido zatím nesestavuje (po 0.1.0) a web ho neukazuje – staré dny jedním upozorněním ke smazání
+    _dny = [p.get("id") for p in data.get("jidelnicek") or [] if p.get("druh") == "den"]
+    if _dny:
+        upoz.append(f"jidelnicek: {len(_dny)} dní starého vzorového týdne ({', '.join(map(str, _dny))}) – Evido týden jídel už "
+                    "nesestavuje; řekni to uživateli a se souhlasem smaž (zapis.py jidelnicek --smazat <id>)")
     for p in data.get("jidelnicek") or []:
         if p.get("druh") == "zasada" and p.get("vyrok") == "postup" and not p.get("zdroje"):
             chyby.append(f"jidelnicek[{p['id']}]: zásada „podle postupů“ bez zdroje (zdroje[])")
-        if p.get("druh") == "den" and not p.get("jidla"):
-            chyby.append(f"jidelnicek[{p['id']}]: den bez jídel (jidla{{}})")
         g = p.get("graf")   # volitelný graf u zásady (web.py graf_jidelnicek; reference/data.md)
         if g is not None:
             cis = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0

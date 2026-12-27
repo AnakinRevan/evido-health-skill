@@ -12,7 +12,7 @@ je doplň, než je cituješ. Nic z toho není diagnóza; výsledky testů jsou �
   financováno mlékárenským průmyslem, uveď to).
 - **Málo energie při sportu nebo hubnutí (REDs):** u žen chybějící menstruace **3 měsíce a déle** nebo cykly trvale
   delší než 45 dní → k lékaři (`gordon_amenorea_2017`); u obou pohlaví únavové zlomeniny, opakovaná zranění, únava
-  (`mountjoy_reds_2023`). Při podezření na poruchu příjmu potravy → lékař (SKILL.md → K lékaři místo jídelníčku).
+  (`mountjoy_reds_2023`). Při podezření na poruchu příjmu potravy → lékař (SKILL.md → Cíle → K lékaři / nutričnímu terapeutovi).
 - **Úrazy při sportu:** rozcvička s během, silou, rovnováhou a doskoky typu FIFA 11+ (~20 min) snižuje zranění
   asi o 39 % (`thorborg_fifa11_2017`, ověřeno ve fotbale); zátěž přidávat postupně.
 
@@ -23,7 +23,7 @@ je doplň, než je cituješ. Nic z toho není diagnóza; výsledky testů jsou �
 - **Vápník:** doporučený příjem 1000 mg/den (18–24 let), 950 mg/den (od 25 let), horní hranice 2500 mg (`efsa_vapnik_2015`).
   Odhadni ho jednou otázkou na jídlo (mléko 250 ml ≈ 300 mg, jogurt 150 g ≈ 275 mg, eidam 30 g ≈ 220 mg, mandle
   30 g ≈ 80 mg – USDA FoodData Central); u minerálky podle etikety. Pod doporučením → nejdřív jídlo, doplněk jen
-  po probrání (součet s doplňky přes `davky.py`). Zásadu zapiš do jídelníčku.
+  po probrání (součet s doplňky přes `davky.py`). Zásadu zapiš do stravy (`jidelnicek.json`, `druh: zasada`).
 - **Vitamin D zdravým lidem bez nedostatku zlomeninám nebrání** (`leboff_vital_zlomeniny_2022`) – neslibuj to.
 - **Léky, které oslabují kosti** (web je ukáže v okně léku): kortikoidy v tabletách 3 měsíce a déle
   (`acr_glukokortikoidy_2022`), léky na žaludeční kyselinu (PPI) déle než rok (`mhra_ppi_zlomeniny_2012`),

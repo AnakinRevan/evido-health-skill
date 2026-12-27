@@ -42,7 +42,7 @@ ochrana před DNS rebinding); poškozený JSON v `data/` build zastaví (tiché 
 adresu bez `.html` a při chybě původní. Zkušební části (hra Pod nůž!) se sestaví jen s `EVIDO_ZKUSEBNI=1` (testy ho
 nastavují samy), do vydání nepatří; dotazníky o psychice se zobrazí jen se souhlasem (profil `web_psychika`). Stránky:
 přehled, doporučení, plán, karta pacienta A4, zprávy, laboratoř s grafy, léky a doplňky, očkování a prevence, diagnózy,
-rodinná anamnéza, lékaři, tělo a kondice, potíže a příznaky, jídelníček, rizika, simulace, hry, Z výzkumu (novinky
+rodinná anamnéza, lékaři, tělo a kondice, potíže a příznaky, strava (zásady a kolik jíst), rizika, simulace, hry, Z výzkumu (novinky
 a mýty a fakta s filtry a hledáním), slovníček, zdroje, nastavení, „Jak to funguje“, hledání (výskyt hledaného slova
 se ve všech hledáních zvýrazní – `design.md` → Hledání).
 - **Slovníček:** obecné pojmy `web_assets/slovnik.json` (veřejné), pojmy z dat uživatele `personal-data/slovnik.json`.

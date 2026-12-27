@@ -380,7 +380,7 @@ NAV_SKUPINY = [   # hlavní menu (nadpis skupiny, položky (url, název, ikona))
     ("Jak na tom jsem", [("index.html", "Přehled", "home"), ("telo.html", "Tělo a kondice", "body"), ("laborator.html", "Laboratoř", "lab"),
                          ("mapa.html", "Diagnózy", "steth"), ("rizika.html", "Zdravotní rizika", "shield")]),
     ("Co mám dělat", [("plan.html", "Plán", "cal"), ("doporuceni.html", "Doporučení", "rec"), ("prevence.html", "Očkování a prevence", "vax"),
-                      ("pripady.html", "Potíže a příznaky", "chat"), ("jidelnicek.html", "Jídelníček", "food")]),
+                      ("pripady.html", "Potíže a příznaky", "chat"), ("jidelnicek.html", "Strava", "food")]),
     ("Léky a lékaři", [("leky.html", "Léky a doplňky", "pill"), ("zpravy.html", "Zprávy", "file"), ("lekari.html", "Lékaři", "home2"),
                        ("navsteva.html", "Na návštěvu lékaře", "clip"), ("karta.html", "Karta pacienta", "card")]),
     ("Učím se", [("simulace.html", "Simulace", "spark"), ("hry.html", "Hry", "game"), ("vyzkum.html", "Z výzkumu", "news")]),
@@ -665,7 +665,7 @@ window.evSlova=window.evSlova||function(texty,t,ma){ma=ma||evMa;return t.map(w=>
 window.evKmen=window.evKmen||function(w){const k=w.replace(/(emu|eho|ych|ymi|imi|ami|ach|ou|am|em|y|a|e|i|u|o)$/,'');return k.length>=4?k:w};
 /* pořadí výsledků hledání (našeptávač i stránka Hledat): shoda v názvu, pak vlastní data před stránkami, zdroji a hrami */
 window.evRad=window.evRad||function(r,s){const P={'Potíž':0,'Diagnóza':1,'Lék / doplněk':1,'Laboratoř':1,'Zpráva':2,'Lékař':2,'Očkování':2,'Prevence':2,'Plán':2,'Rodina':2,
- 'Jídelníček':3,'Z vašeho jídelníčku':3,'Simulace z vašich dat':3,'Stránka':4},sk=o=>{const n=String(o.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return n.startsWith(s[0])?0:s.every(w=>evMa(n,w))?1:2};
+ 'Strava':3,'Z vašich zásad stravy':3,'Simulace z vašich dat':3,'Stránka':4},sk=o=>{const n=String(o.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return n.startsWith(s[0])?0:s.every(w=>evMa(n,w))?1:2};
  return r.map((o,k)=>[sk(o),o.k in P?P[o.k]:5,k,o]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).map(z=>z[3])};
 """
 
@@ -998,7 +998,7 @@ def cil_vahy(n, vahy, dnes):
             v.update(uroven="ok", veta=f"Váha se drží v pásmu {kg(pasmo[0])}–{kg(pasmo[1])} kg – tak dál.")
         else:
             v.update(uroven="warn", veta=f"Váha je {'nad' if posl > pasmo[1] else 'pod'} pásmem {kg(pasmo[0])}–{kg(pasmo[1])} kg – "
-                                         "řekněte Claudovi, ať jídelníček upraví.")
+                                         "řekněte Claudovi, ať zásady stravy upraví.")
         v["fakta"] = f"Naposledy {kg(posl)} kg ({datum(d_posl.isoformat())}), udržet {kg(cil)} kg ± {kg(CIL_PASMO)} kg."
         return v
     zbyva = (cil - posl) * smer   # kladné = ještě kus cesty
@@ -1009,7 +1009,7 @@ def cil_vahy(n, vahy, dnes):
                   + (f", do cíle {kg(cil)} kg zbývá {kg(zbyva)} kg. Plán {kg(tempo)} kg týdně – "
                      + ("cíl zhruba " if konec >= dnes else "plán počítal s cílem kolem ") + f"{datum(konec.isoformat())}." if zbyva > 0 else "."))
     if zbyva <= 0:
-        v.update(uroven="ok", veta=f"Cíl {kg(cil)} kg je splněný – řekněte Claudovi, ať jídelníček přepočítá na udržení váhy.")
+        v.update(uroven="ok", veta=f"Cíl {kg(cil)} kg je splněný – řekněte Claudovi, ať zásady stravy přepočítá na udržení váhy.")
         return v
 
     def tempo_od(dny):   # posun správným směrem za týden od posledního vážení, které je aspoň `dny` dní před posledním
@@ -2873,7 +2873,7 @@ def simulator_napoje(odkazy, energie=(None, None)):
     E_txt = f"{E:,}".replace(",", " ")
     lim_c, ide_c = round(E * 0.10 / 4), round(E * 0.05 / 4)
     data = json.dumps({"lc": lim_c, "ic": ide_c, "druhy": NAPOJE_DRUHY})
-    z_dat = (f"<span>energie {E_txt} kcal denně ({'podle jídelníčku' if kcal_odkud == 'plan' else 'odhad z postavy'})</span>."
+    z_dat = (f"<span>energie {E_txt} kcal denně ({'podle vašeho cíle' if kcal_odkud == 'plan' else 'odhad z postavy'})</span>."
              if kcal_odkud else "")
     chybi = "kolik slazených nápojů pijete – začíná se na nule. Posuňte posuvník podle sebe."
     w = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
@@ -2891,7 +2891,7 @@ def simulator_napoje(odkazy, energie=(None, None)):
            'džusu 250 ml s asi 22 g (podle databáze USDA; recepty se mezi zeměmi a značkami liší). Kalorie jsou jen z cukru – 4 kcal na gram.</p>'
            f'<h3>Kolik je to cukru</h3><p>WHO radí, aby volné cukry tvořily méně než 10 % energie, ideálně méně než 5 % ({w(JIDLO_WHO["cukry"], "WHO 2015")}). '
            f'Při {E_txt} kcal denně je to méně než {lim_c} g, ideálně do {ide_c} g. '
-           + ('Počítá se s energií, na kterou je sestavený váš jídelníček. ' if kcal_odkud == "plan" else
+           + ('Počítá se s energií pro váš cíl ve stravě. ' if kcal_odkud == "plan" else
               'Energie je odhad podle vaší postavy (stejně jako v simulaci Jídlo). ' if kcal_odkud == "odhad" else
               'Počítá se s 2 000 kcal jako v příkladech WHO. ')
            + 'Jedna plechovka limonády tak sama přesáhne ideál.</p>'
@@ -3289,35 +3289,6 @@ CSS_MAKRA = (
     ".jp-akce{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:16px 0 0}.jp-akce[hidden]{display:none}.jp-akce p{margin:0}"
     ".jp-radek{align-self:stretch;padding:8px 12px;border-radius:8px;background:var(--surface-2);font-family:var(--f-mono);font-size:.875rem;overflow-wrap:anywhere}"
     ".jp-akce .btn{min-height:40px}"
-    # vzorový týden: tabulka sloupce = dny, řádky = jídla (Fluent data table); v úzkém bloku přepínač dnů a jeden sloupec
-    ".tyd-p>.ph{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}.tyd-p>.ph h2{margin:0}"
-    ".tyd{container-type:inline-size}.tyd-dny{display:none}.tyd-dny button{font:inherit}"
-    ".tyd-tab{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;line-height:1.4}"
-    ".tyd-tab th,.tyd-tab td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:.875rem;color:var(--ink)}"
-    ".tyd-tab thead>tr>:first-child{width:96px;padding-left:0}.tyd-tab tbody th{padding-left:0}"
-    ".tyd-tab th{font-weight:600}.tyd-tab thead th{border-bottom-color:var(--ink-2);padding-top:6px}"
-    ".tyd-pod{display:block;font-size:.75rem;font-weight:400;color:var(--ink-2)}"
-    ".tyd-tab tbody tr:last-child>*{border-bottom:0}"
-    ".tyd-tab .dnes{background:var(--accent-soft)}.tyd-tab thead th.dnes{border-radius:8px 8px 0 0;box-shadow:inset 0 3px 0 var(--accent)}"
-    ".tyd-tab tbody tr:last-child td.dnes{border-radius:0 0 8px 8px}"
-    ".tyd-tab thead td{border-bottom:1px solid var(--ink-2)}"
-    ".tyd-dnes{display:none;margin:4px 0 0;width:max-content}.tyd-tab .dnes .tyd-dnes{display:flex;background:var(--surface)}"
-    "@container (max-width:719px){"
-    ".tyd-dny{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 -8px 8px}"
-    ".tyd-dny button{min-height:48px;padding:4px 0;border:0;border-radius:8px;background:none;font:inherit;font-weight:500;color:var(--ink-2);cursor:pointer;"
-    "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}"
-    ".tyd-dny button::after{content:'';width:6px;height:6px;border-radius:50%}.tyd-dny button.dnes::after{background:var(--accent)}"
-    ".tyd-dny button:hover{color:var(--ink)}.tyd-dny button[aria-selected=true]{background:var(--accent-soft);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--accent)}"
-    ".tyd-dny button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}"
-    ".tyd-tab{table-layout:auto}.tyd-tab [data-d]:not(.vyb),.tyd-tab tr.tyd-bez{display:none}"
-    ".tyd-tab thead>tr>:first-child{width:88px}.tyd-tab td,.tyd-tab thead th{font-size:1rem;padding-right:0}"
-    ".tyd-tab .dnes{background:none}.tyd-tab thead th.dnes{box-shadow:none}.tyd-tab .dnes .tyd-dnes{display:inline-flex;margin:0 0 0 8px;vertical-align:1px}}"
-    "@media print{.tyd-dny{display:none!important}.tyd-tab{table-layout:fixed}.tyd-tab [data-d]{display:table-cell!important}.tyd-tab tr.tyd-bez{display:table-row!important}"
-    ".tyd-tab th,.tyd-tab td{padding:6px 8px;font-size:10.5pt}.tyd-tab .dnes{background:none!important;box-shadow:none!important;border-radius:0!important}.tyd-tab .tyd-dnes{display:none!important}"
-    # papír je bílý i v tmavém režimu: týden v tisku vždy světlými barvami
-    ".tyd-p{break-inside:avoid;--surface:#fff;--ink:#13201f;--ink-2:#556664;--line:#d9e3e1;background:#fff;color:var(--ink)}html.tisk-tyden .wrap>:not(#p-tyden):not(.tisk-pata){display:none!important}"
-    "html.tisk-tyden #p-tyden{display:block!important;page:tyden}html.tisk-tyden #p-tyden .panel{border:0;box-shadow:none;padding:0}}"
-    "@page tyden{size:A4 landscape;margin:10mm}"
     "@media (max-width:639px){.jp-akce .btn{align-self:stretch;justify-content:center;min-height:44px}.jp-pro p{padding-bottom:0}.jp-pro a{margin-left:-12px}}"
 )
 
@@ -3363,27 +3334,27 @@ def prepocet_jidelnicku(plan, ma_plan):
           + '<span data-k="k-u">udržet váhu</span><span data-k="k-z">zhubnout</span><span data-k="k-p">přibrat</span>'
           '<span data-k="ka-0">sedavá</span><span data-k="ka-1">aktivní</span><span data-k="ka-2">velmi aktivní</span>'
           '<span data-k="kp-0">ne</span><span data-k="kp-1">ano</span>'
-          '<span data-k="l-prep">Jídelníček: přepočítej na cíl</span><span data-k="l-novy">Jídelníček: sestav na cíl</span>'
+          '<span data-k="l-prep">Strava: přepočítej zásady na cíl</span><span data-k="l-novy">Strava: sestav zásady na cíl</span>'
           '<span data-k="l-akt">aktivita</span><span data-k="l-pos">posiluji</span><span data-k="l-b">bílkoviny</span>'
           '<span data-k="b-kop">Zkopírovat pro Claude</span><span data-k="b-ok">Zkopírováno – vložte Claudovi</span>'
           '<span data-k="b-prompt">Zkopírujte a vložte Claudovi:</span>'
-          '<span data-k="s-ok"><b>Jídelníček odpovídá tomuto nastavení.</b> Když v kalkulačce změníte cíl, aktivitu nebo posilování, '
+          '<span data-k="s-ok"><b>Zásady odpovídají tomuto nastavení.</b> Když v kalkulačce změníte cíl, aktivitu nebo posilování, '
           'nabídne se tu přepočet.</span>'
-          '<span data-k="s-jiny">Jídelníček je sestavený pro <b data-v="puv"></b> (<span data-v="puvd"></span>). V kalkulačce je teď vybráno '
+          '<span data-k="s-jiny">Zásady jsou sestavené pro <b data-v="puv"></b> (<span data-v="puvd"></span>). V kalkulačce je teď vybráno '
           '<b data-v="nove"></b> (<span data-v="noved"></span>) – asi <b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně.</span>'
-          '<span data-k="s-kcal">Jídelníček počítá asi s <b data-v="kcalp"></b> kcal denně, teď vychází asi <b data-v="kcal"></b> kcal – '
+          '<span data-k="s-kcal">Zásady počítají asi s <b data-v="kcalp"></b> kcal denně, teď vychází asi <b data-v="kcal"></b> kcal – '
           'nejspíš se od té doby změnila váha.</span>'
-          '<span data-k="s-nevi">U jídelníčku není uložené, pro jaký cíl ho Claude sestavil. Můžete ho nechat sestavit přesně pro '
+          '<span data-k="s-nevi">U zásad není uložené, pro jaký cíl je Claude sestavil. Můžete je nechat sestavit přesně pro '
           '<b data-v="nove"></b> (<span data-v="noved"></span>) – asi <b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně.</span>'
-          '<span data-k="s-novy">Claude vám sestaví vzorový týden a zásady pro <b data-v="nove"></b> (<span data-v="noved"></span>) – asi '
+          '<span data-k="s-novy">Claude vám sestaví zásady pro <b data-v="nove"></b> (<span data-v="noved"></span>) – asi '
           '<b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně. Zeptá se ještě, co nejíte, a zásady přizpůsobí vašim nemocem a lékům.</span>'
           '</div>')
     data = json.dumps({"ma": bool(ma_plan), "plan": plan})
-    return (f'<div class="panel" id="jd-prepocet"><h2>{"Jídelníček a váš cíl" if ma_plan else "Zatím žádný jídelníček"}</h2>'
+    return (f'<div class="panel" id="jd-prepocet"><h2>{"Zásady a váš cíl" if ma_plan else "Zatím žádné zásady"}</h2>'
             '<p class="jp-stav" aria-live="polite"></p>'
             '<div class="jp-akce" hidden><output class="jp-radek"></output>'
             '<button type="button" class="btn jp-kop">Zkopírovat pro Claude</button>'
-            f'<p class="small muted">Text vložte do rozhovoru s Claudem. Jídelníček {"přepočítá" if ma_plan else "sestaví"} a uloží – pak ho uvidíte tady.</p></div>'
+            f'<p class="small muted">Text vložte do rozhovoru s Claudem. Zásady {"přepočítá" if ma_plan else "sestaví"} a uloží – pak je uvidíte tady.</p></div>'
             + tx + f'<script type="application/json" class="jp-data">{data}</script>{JS_JPREP}</div>')
 
 
@@ -3565,7 +3536,7 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
     st_j = [stari_span(pol.get("zjisteno")) for _, pol in vlastni.values()]
     z_dat = ", ".join(([f"<span>váha {cislo(kg)} kg</span>" + st_v[0]] if kg else []) + ([f"<span>věk {vek} let</span>"] if vek else [])
                       + [f"<span>{JIDLO_POLE[k][1]} {cislo(x)} g denně</span>" + s[0] for (k, (x, _)), s in zip(vlastni.items(), st_j)]
-                      + ([f"<span>energie {E_txt} kcal denně ({'podle jídelníčku' if kcal_odkud == 'plan' else 'odhad z postavy'})</span>"] if kcal_odkud else []))
+                      + ([f"<span>energie {E_txt} kcal denně ({'podle vašeho cíle' if kcal_odkud == 'plan' else 'odhad z postavy'})</span>"] if kcal_odkud else []))
     zbyva = [n for k, (_, n) in JIDLO_POLE.items() if k not in vlastni]
     chybi = ", ".join(([("kolik čeho jíte" if len(zbyva) == len(JIDLO_POLE) else ", ".join(zbyva))
                         + " – posuvníky začínají na doporučených hodnotách, posuňte je podle toho, jak jíte vy"] if zbyva else [])
@@ -3593,8 +3564,8 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
            '<div class="ck-nav">'
            '<h3>Co počítá</h3><p>Nastavíte, kolik čeho jíte průměrně za den. U každé živiny uvidíte pásmo podle doporučení a co by změna znamenala podle studií. '
            + (f'Nasycené tuky a cukry se přepočítávají na {E_txt} kcal denně – '
-              + ('energii, na kterou je sestavený váš jídelníček.' if kcal_odkud == "plan" else
-                 'odhad, kolik spálíte při sedavém režimu (stejně jako kalkulačka Kolik jíst v Jídelníčku).' if kcal_odkud == "odhad" else
+              + ('energii pro váš cíl ve stravě.' if kcal_odkud == "plan" else
+                 'odhad, kolik spálíte při sedavém režimu (stejně jako kalkulačka Kolik jíst na stránce Strava).' if kcal_odkud == "odhad" else
                  'jako v příkladech WHO; s vaší váhou, výškou a věkem by se počítalo s vaší energií.')
               + ' Žádná potravina není zakázaná – jde o to, co jíte většinou.</p>')
            + f'<h3>Bílkoviny</h3><p>Průměrná potřeba dospělých je asi 0,66 g na kilogram váhy, 0,83 g stačí téměř všem zdravým dospělým ({odkazy[0]}). '
@@ -3610,7 +3581,7 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
            f'<h3>Uzeniny</h3><p>Salám, párky, šunka, slanina a jiné uzené, nasolené nebo konzervované maso. Světový fond pro výzkum rakoviny radí jíst jich co nejméně, nebo vůbec – že způsobují rakovinu tlustého střeva, je podle něj prokázané ({w("wcrf", "WCRF")}). '
            f'Na každých 50 g denně navíc bylo riziko vyšší asi o 18 % ({odkazy[8]}). Je to poměr rizik: když je riziko nízké, i o 18 % vyšší zůstává nízké.</p>'
            '<h3>Je to odhad</h3><p>U vlákniny, ovoce, zeleniny a uzenin jde o souvislosti ve skupinách lidí, ne o důkaz příčiny – kdo jí víc vlákniny, žije často i jinak zdravěji. '
-           'Sůl a nasycené tuky vycházejí z pokusů. Nejde o předpověď pro vás; jídelníček můžete probrat s lékařem nebo nutričním terapeutem.</p>'
+           'Sůl a nasycené tuky vycházejí z pokusů. Nejde o předpověď pro vás; stravu můžete probrat s lékařem nebo nutričním terapeutem.</p>'
            '</div></div></dialog>')
     return (f'<div class="panel" id="sim-jidlo"><div class="ph"><div><h2>Jídlo</h2></div>'
             '<div class="ck-akce"><button type="button" class="btn ghost sm ck-reset" hidden>Vrátit na výchozí</button>'
@@ -6606,7 +6577,7 @@ def build():
                          '<b>Nový lék, doplněk nebo bylinku</b> (i proti bolesti, ginkgo, rybí tuk, třezalku) nejdřív proberte s lékařem nebo v lékárně.']
             if vka:
                 pozor_li += ['<b>Vitamin K jezte pravidelně, bez velkých výkyvů</b> – listová zelenina (kapusta, špenát, brokolice) nevadí, '
-                             'jen ať jí není jeden týden hodně a druhý vůbec. <a href="jidelnicek.html">Jídelníček&nbsp;→</a>',
+                             'jen ať jí není jeden týden hodně a druhý vůbec. <a href="jidelnicek.html">Strava&nbsp;→</a>',
                              'Účinek hlídá krevní test <b>INR</b> – výsledky a vývoj najdete v <a href="laborator.html">Laboratoři&nbsp;→</a>']
                 pozor_li[-1] += zk("medlineplus_warfarin", "MedlinePlus")
         pozor_li += [ev(t) for t in x.get("pozor") or []]
@@ -7006,7 +6977,7 @@ def build():
     pouziti = {}   # id zdroje → [(kde, text, odkaz)]
     MISTA = {"doporuceni": ("Doporučení", "doporuceni.html"), "leky": ("Léky a doplňky", "doporuceni.html#doplnky"), "rizika": ("Zdravotní rizika", "rizika.html"),
              "pravidla_prevence": ("Prevence", "prevence.html"), "plan": ("Plán", "plan.html"), "hodnoceni": ("Hodnocení", "rizika.html"),
-             "diagnozy": ("Diagnózy", "diagnozy.html"), "pripady": ("Potíže a příznaky", "pripady.html"), "novinky": ("Z výzkumu", "vyzkum.html"), "jidelnicek": ("Jídelníček", "jidelnicek.html")}
+             "diagnozy": ("Diagnózy", "diagnozy.html"), "pripady": ("Potíže a příznaky", "pripady.html"), "novinky": ("Z výzkumu", "vyzkum.html"), "jidelnicek": ("Strava", "jidelnicek.html")}
 
     def projdi(hodnota, klic, kolekce, zaznam):
         if isinstance(hodnota, dict):
@@ -7239,7 +7210,6 @@ def build():
 
     # ===== jídelníček =====
     JID = sorted(D["jidelnicek"], key=lambda x: x.get("poradi") or 0)
-    SLOTY_J = [("snidane", "Snídaně"), ("svacina", "Svačina"), ("obed", "Oběd"), ("svacina2", "Svačina"), ("vecere", "Večeře")]
 
     def zasada_html(x):
         druh = x.get("vyrok")
@@ -7253,7 +7223,6 @@ def build():
                 + "</div>")
     j_cil = [x for x in JID if x.get("druh") == "cil"]
     j_zas = [x for x in JID if x.get("druh") == "zasada"]
-    j_dny = [x for x in JID if x.get("druh") == "den"]
     # warfarin a podobné léky (antagonisté vitaminu K): vitamin K ze stravy mění jejich účinek – stálé množství týden
     # po týdnu, ne velké dávky listové zeleniny, změny stravy s lékařem (MedlinePlus, Warfarin, revize 03/2026)
     vka = next(((x.get("ucinna_latka") or x["nazev"]) for x in uziva if x.get("typ") != "doplnek"
@@ -7286,64 +7255,35 @@ def build():
                                       or (cislo_z(pv("posilovani_min_tydne")) or 0) > 0 else ""))
     kalk_ok = 'id="mk-kalk"' in makra_html
     if JID:
-        # záložky jako na stránce Tělo: Týden (hlavní, výchozí) · Zásady (cíl + zásady) · Kolik jíst (kalkulačka + přepočet);
-        # upozornění na warfarin a „pro co je sestavený“ zůstávají nad záložkami
-        # týden jako rozvrh: sloupce = dny (Po–Ne), řádky = jídla (řádek, který nemá žádný den, chybí; prázdná buňka zůstane);
-        # v úzkém bloku (container query) přepínač dnů nad tabulkou a vidět jen sloupec vybraného dne – bez posouvání do stran.
-        # Tlačítko Vytisknout dá jen týden na A4 na šířku (třída tisk-tyden na <html> + pojmenovaná stránka @page tyden)
-        jsl = [(k, n) for k, n in SLOTY_J if any((d.get("jidla") or {}).get(k) for d in j_dny)]
-        dve_sv = sum(k.startswith("svacina") for k, _ in jsl) == 2
-        pod_sv = {"svacina": "dopoledne", "svacina2": "odpoledne"} if dve_sv else {}
-        j_tyden = (f'<div class="panel tyd-p"><div class="ph"><h2>Vzorový týden</h2></div>'
-                   '<div class="tyd"><div class="tyd-dny" role="tablist" aria-label="Den v týdnu">'
-                   + "".join(f'<button type="button" role="tab" id="tyd-c{i}" data-d="{i}" aria-controls="tyd-t" aria-selected="false" tabindex="-1" '
-                             f'aria-label="{e(d.get("nazev"))}"><span aria-hidden="true">{e((d.get("nazev") or "")[:2])}</span></button>' for i, d in enumerate(j_dny))
-                   + '</div><div id="tyd-t" role="tabpanel"><table class="tyd-tab"><caption class="sr">Vzorový týden: jídla po dnech</caption><thead><tr><td></td>'
-                   + "".join(f'<th scope="col" data-d="{i}">{e(d.get("nazev"))}<span class="chip accent tyd-dnes">Dnes</span></th>' for i, d in enumerate(j_dny))
-                   + '</tr></thead><tbody>'
-                   + "".join(f'<tr><th scope="row">{n}' + (f'<span class="tyd-pod">{pod_sv[k]}</span>' if k in pod_sv else "") + '</th>'
-                             + "".join(f'<td data-d="{i}">{ev((d.get("jidla") or {}).get(k)) if (d.get("jidla") or {}).get(k) else ""}</td>' for i, d in enumerate(j_dny))
-                             + '</tr>' for k, n in jsl)
-                   + '</tbody></table></div></div><p class="small muted" style="margin:12px 0 0">Porce podle hladu; zeleniny může být víc vždy. Vlákninu přidávejte postupně a zapíjejte. '
-                     'Změny léků a doplňků jen po dohodě s lékařem.</p></div>'
-                   '<script>(function(){var r=document.querySelector(".tyd");if(!r)return;var t=(new Date().getDay()+6)%7,'
-                   'c=[].slice.call(r.querySelectorAll("[role=tab]")),p=document.getElementById("tyd-t");'
-                   'r.querySelectorAll(\'[data-d="\'+t+\'"]\').forEach(function(x){x.classList.add("dnes")});'
-                   'function v(i,f){if(!c[i])return;c.forEach(function(b,k){var on=k===i;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});'
-                   'p.setAttribute("aria-labelledby",c[i].id);r.querySelectorAll("[data-d]").forEach(function(x){x.classList.toggle("vyb",x.dataset.d==i)});'
-                   'r.querySelectorAll("tbody tr").forEach(function(tr){var td=tr.querySelector(\'td[data-d="\'+i+\'"]\');tr.classList.toggle("tyd-bez",!td||!td.textContent.trim())});'
-                   'if(f)c[i].focus()}'
-                   'c.forEach(function(b,i){b.addEventListener("click",function(){v(i)});b.addEventListener("keydown",function(ev){'
-                   'var n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:c.length-1}[ev.key];if(n!==undefined){ev.preventDefault();v((n+c.length)%c.length,1)}})});'
-                   'v(c[t]?t:0);'
-                   'var b=document.querySelector(".tyd-tisk"),h=document.documentElement;if(b)b.addEventListener("click",function(){h.classList.add("tisk-tyden");'
-                   'addEventListener("afterprint",function z(){h.classList.remove("tisk-tyden");removeEventListener("afterprint",z)});print()})})();</script>') if j_dny else ""
+        # záložky jako na stránce Tělo: Zásady (cíl + zásady, výchozí) · Kolik jíst (kalkulačka + přepočet);
+        # upozornění na warfarin a „pro co jsou zásady“ zůstávají nad záložkami. Vzorový týden jídel Evido zatím nesestavuje.
         j_zasady = (f"<style>{CSS_JGRAF}</style>" + "".join(f'<div class="panel"><h2>{e(c.get("nazev"))}</h2><p>{ev(c.get("text"))}</p>{graf_jidelnicek(c.get("graf"))}'
                             + (f'<p class="small"><b>Pro vás:</b> {ev(c["proc"])}</p>' if c.get("proc") else "")
                             + zdroje_seznam(c.get("zdroje")) + "</div>" for c in j_cil)
                     + (f'<div class="panel"><h2>Zásady</h2>{"".join(zasada_html(x) for x in j_zas)}</div>' if j_zas else ""))
         j_pro = ""
         if j_plan:
-            j_pro = ('<div class="jp-pro"><p><span>Jídelníček je sestavený pro</span> <b>' + NAST_CIL_T[j_plan["cil"]] + '</b> · '
+            j_pro = ('<div class="jp-pro"><p><span>Zásady jsou sestavené pro</span> <b>' + NAST_CIL_T[j_plan["cil"]] + '</b> · '
                      + NAST_AKT_T[j_plan["akt"]] + ' · ' + NAST_POS_T[j_plan["pos"]]
                      + (' · asi ' + f'{round(j_plan["kcal"]):,}'.replace(",", " ") + ' kcal denně' if j_plan["kcal"] else "") + '</p><a href="#kolik">Změnit cíl</a>'
                      # váha proti cíli: jen věta stavu a odkaz na graf (graf je jeden – na stránce Tělo, design.md)
                      + (f'<div class="jp-vaha"><p><span>Váha:</span> <b>{e(vaha_cil["veta"])}</b></p><a href="telo.html#vaha">Graf váhy&nbsp;→</a></div>' if vaha_cil else "")
                      + '</div>')
-        jid_obsah = (hlava("Jídelníček", "Vzorový týden a zásady sestavené pro vás – podle ověřených zdrojů a doporučení vašich lékařů. Jídla klidně prohazujte, důležité jsou zásady.",
-                           tisk_tl("Vytisknout týden", "tyd-tisk") if j_dny else "")
+        jid_obsah = (hlava("Strava", "Zásady sestavené pro vás – podle ověřených zdrojů a doporučení vašich lékařů – a kolik jíst.")
             + vka_pozor + j_pro
-            + zalozky_stranky([("tyden", "Týden", j_tyden, False), ("zasady", "Zásady", j_zasady, False),
-                               ("kolik", "Kolik jíst", makra_html + (prepocet_jidelnicku(j_plan, True) if kalk_ok else ""), False)], "Části jídelníčku"))
+            + zalozky_stranky([("zasady", "Zásady", j_zasady, False),
+                               ("kolik", "Kolik jíst", makra_html + (prepocet_jidelnicku(j_plan, True) if kalk_ok else ""), False)], "Části stránky Strava"))
     else:
-        jid_obsah = (hlava("Jídelníček", "Vzorový týden a zásady sestavené pro vás.") + vka_pozor + makra_html
+        jid_obsah = (hlava("Strava", "Zásady sestavené pro vás a kolik jíst.") + vka_pozor + makra_html
                      + (prepocet_jidelnicku(None, False) if kalk_ok else
-                        '<div class="panel"><h2>Zatím žádný jídelníček</h2><p style="margin:0">Napište Claudovi „chci jídelníček“. '
-                        'Zeptá se na cíl (udržet, zhubnout, nabrat) a na to, co nejíte, a sestaví vzorový týden se zásadami podle vašich nemocí a léků.</p></div>'))
-    zapis_soubor("jidelnicek.html", stranka("Jídelníček", jid_obsah, "jidelnicek.html"))
+                        '<div class="panel"><h2>Zatím žádné zásady</h2><p style="margin:0">Napište Claudovi „poraď mi se stravou“. '
+                        'Zeptá se na cíl (udržet, zhubnout, nabrat) a na to, co nejíte, a sestaví zásady podle vašich nemocí a léků.</p></div>'))
+    zapis_soubor("jidelnicek.html", stranka("Strava", jid_obsah, "jidelnicek.html"))
     for x in JID:
-        hledani.append({"t": x.get("nazev"), "k": "Jídelníček", "u": f'jidelnicek.html#{x["id"]}' if x.get("druh") == "zasada" else "jidelnicek.html",
-                        "s": x.get("text") or "", "x": " ".join([str(x.get("nazev") or ""), str(x.get("text") or "")] + list((x.get("jidla") or {}).values()))})
+        if x.get("druh") == "den":   # starý vzorový týden – web ho už neukazuje
+            continue
+        hledani.append({"t": x.get("nazev"), "k": "Strava", "u": f'jidelnicek.html#{x["id"]}' if x.get("druh") == "zasada" else "jidelnicek.html",
+                        "s": x.get("text") or "", "x": " ".join([str(x.get("nazev") or ""), str(x.get("text") or "")])})
 
     # ===== novinky a ověřená tvrzení =====
     TYP_N = {"studie": ("Nová studie", "accent"), "postup": ("Nový postup", "accent"), "bezpecnost": ("Bezpečnost", "warn"), "tvrzeni": ("Ověřené tvrzení", "neutral")}
@@ -7784,7 +7724,7 @@ def build():
         c = max(t.rfind(", ", 0, n), t.rfind(" – ", 0, n))
         return (t[:c] if c > n * 0.5 else t[:n].rsplit(" ", 1)[0]).rstrip(" ,–") + "…"
     pro_vas = {"s": [{"k": "Simulace z vašich dat" if sim_z_dat else "Simulace", "i": ikona("spark"), "t": "Simulace", "x": sim_hacek[1], "u": sim_hacek[0], "a": "Vyzkoušet"}] if sim_hacek else [],
-               "j": [{"k": "Z vašeho jídelníčku", "i": ikona("food"), "t": x.get("nazev") or "", "x": prvni_veta(x.get("proc") or x.get("text")),
+               "j": [{"k": "Z vašich zásad stravy", "i": ikona("food"), "t": x.get("nazev") or "", "x": prvni_veta(x.get("proc") or x.get("text")),
                       "u": f'jidelnicek.html#{x["id"]}', "a": "Zobrazit zásadu"} for x in D["jidelnicek"] if x.get("druh") == "zasada" and x.get("nazev")],
                "n": [{"k": "Z výzkumu pro vás", "i": ikona("news"), "t": n.get("nazev") or "", "x": prvni_veta(n.get("dopad") or n.get("shrnuti")),
                       "u": f'vyzkum.html#{n["id"]}', "a": "Číst"} for n in D["novinky"] if n.get("typ") != "tvrzeni"]}
@@ -9046,7 +8986,7 @@ document.querySelectorAll('input[name=pojmy]').forEach(r=>{r.checked=r.value===p
         ("Simulace", "simulace.html", "co by se změnilo, kdyby…", "simulace co kdyby kalkulačka výpočet riziko"),
         ("Na návštěvu lékaře", "navsteva.html", "list k vytištění: otázky, léky, výsledky", "návštěva lékař doktor ordinace prohlídka otázky vytisknout tisk list papír s sebou kontrola"),
         ("Karta pacienta", "karta.html", "pro záchranáře a nového lékaře", "karta pacienta záchranka záchranáři pohotovost nouze emergency zdravotní id telefon peněženka alergie"),
-        ("Jídelníček", "jidelnicek.html", "co jíst a proč", "jídelníček jídlo strava jíst potraviny dieta vitamin k hubnutí vápník"),
+        ("Strava", "jidelnicek.html", "co jíst a proč", "strava jídelníček jídlo strava jíst potraviny dieta vitamin k hubnutí vápník"),
         ("Slovníček", "slovnik.html", "co znamenají odborná slova", "slovníček pojmy slova zkratky vysvětlení"),
         ("Psychická pohoda", "psychika.html", "dotazník WHO-5", "psychika nálada smutek úzkost stres deprese pohoda"),
         ("Nastavení", "nastaveni.html", "vzhled, jazyk, soukromí", "nastavení tmavý režim jazyk písmo soukromí"),

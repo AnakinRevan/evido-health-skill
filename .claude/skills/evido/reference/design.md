@@ -82,7 +82,7 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
   (Kouření): zdobí, ale číst se z nich nedá a každá simulace by vypadala jinak. Čísla i stupnice kreslí jen hodnoty
   panelu nebo zdrojované konstanty; nic jen barvou (vždy i text nebo číslo). Odmítnuto bez ověřeného zdroje: kostky
   cukru, km u kroků, věk srdce.
-  Otevřené (samostatný krok): bílkoviny z Jídla přesunout do Jídelníčku → Kolik jíst, porce místo gramů v Jídle,
+  Otevřené (samostatný krok): bílkoviny z Jídla přesunout do Stravy → Kolik jíst, porce místo gramů v Jídle,
   volné cukry ze slazených nápojů přičíst do cukrů v Jídle.
 - **Kroky** (`simulator_kroky`): křivka rizika úmrtí podle kroků (Paluch 2022 – body jsou mediány čtyř skupin, mezi nimi
   jen spojnice; plató od 8–10 tis. pod 60 let, 6–8 tis. nad 60), „odemčené“ přínosy od 7 000 kroků (Ding 2025),
@@ -123,18 +123,12 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
 - **Segmentová tlačítka:** vybrané = `--accent-soft` + vnitřní okraj 2 px `--accent` (kontrast stavu ≥ 3 : 1 i v tmavém režimu).
   Pořadí vždy „Ne | Ano“. Původ výchozích hodnot vždy na jednom místě: `puvod()` pod nadpisem panelu („Z vašich dat: …“ / „Není v datech: … – nastaven světový průměr“), nic u popisků ovládacích prvků; podrobnosti do dialogu.
 - **Údaje k výchozí hodnotě** („podle telefonu průměrně…“, „Váš běh…“) a vysvětlivky nepatří pod ovládání, ale do „Jak to funguje“.
-- **Záložky celé stránky** (`zalozky_stranky`, Tělo a Jídelníček): obsah se vymění jako nová stránka – když lišta záložek
+- **Záložky celé stránky** (`zalozky_stranky`, Tělo a Strava): obsah se vymění jako nová stránka – když lišta záložek
   odjela nahoru, posune se pod horní lištu (bez plynulého posunu); šipky, Home/End, hash `#id` záložky i prvku uvnitř.
-  Jídelníček: Týden (výchozí, dnešní den se štítkem „Dnes“) · Zásady (cíl + zásady) · Kolik jíst (kalkulačka + „Jídelníček
-  a váš cíl“). Varování k lékům a pruh „Jídelníček je sestavený pro …“ jsou nad záložkami. Web jídelníček nepočítá:
-  kalkulačka začne na uloženém `nastaveni` a při jiném výběru nabídne řádek „Zkopírovat pro Claude“ (bez jídelníčku výzvu
-  ho sestavit); nabídka je poslední blok záložky, aby její objevení nic neposunulo.
-- **Vzorový týden** (Jídelníček → Týden, `tyd-*`): tabulka jako rozvrh – sloupce dny Po–Ne, řádky jídla (popisek
-  vlevo jednou; řádek jídla, které nemá žádný den, chybí; prázdná buňka zůstane prázdná; dvě svačiny s podtitulkem
-  dopoledne/odpoledne), dnešní sloupec `--accent-soft` + linka nahoře a štítek „Dnes“. V úzkém bloku (container query
-  pod 720 px) nad tabulkou přepínač dnů (tablist, 48 px, tečka u dneška, dnešek předvybraný) a vidět jen sloupec
-  vybraného dne – nikdy posouvání do stran. „Vytisknout“ dá jen týden na A4 na šířku (`tisk-tyden` + `@page tyden`),
-  v tisku bez zvýraznění dneška a vždy světlými barvami. Odmítnuto: karty dnů v mřížce 3 na řádek (uživatel chtěl sloupce).
+  Strava (soubor `jidelnicek.html`): Zásady (výchozí; cíl + zásady) · Kolik jíst (kalkulačka + „Zásady a váš cíl“).
+  Vzorový týden jídel web zatím nemá (odebrán – příliš komplikací). Varování k lékům a pruh „Zásady jsou sestavené pro …“
+  jsou nad záložkami. Web zásady nepočítá: kalkulačka začne na uloženém `nastaveni` a při jiném výběru nabídne řádek
+  „Zkopírovat pro Claude“ (bez zásad výzvu je sestavit); nabídka je poslední blok záložky, aby její objevení nic neposunulo.
 - **Záložky na mobilu:** lišta se posouvá; přechod do ztracena na okraji (`.fl` / `.fr`), vybraná záložka se doroluje do pohledu.
 - **Bez zbytečných řádků pod ovládáním:** žádné „Zapněte změnu…“ nebo „Další přínos za N kroků“ – text, který se mění
   s posuvníkem, posouvá obsah (skáče). Stav je vidět na čipech.
@@ -197,13 +191,13 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
 - **Grafy:** první i poslední bod 14 px od okraje plochy (pásmo a mřížka jdou přes celou šířku).
 - **Grafy mají vždy hranice** (pásmo normy nebo čáry, i jednostranné „od / do“) – ze zdroje (laboratoř, WHO, NICE…);
   bez ověřené hranice graf řekne, že norma chybí. Postava se hodnotí vždy oběma měřítky (BMI i pas/výška, jak radí NICE) – bez přepínače. Grafy se stejným časem (váha, pas) mají jeden přepínač období a společnou osu. Osa pokrývá celé zvolené období (od 1. 1. do dneška, u minulých let do 31. 12.) s pravidelnými značkami: roky, u krátkého období zkratky měsíců (jako Office / Apple Health) – ne popisky jen u měření.
-- **Váha proti cíli** (`cil_vahy` ve `web.py`, čísla z `nastaveni` jídelníčku): graf je jen jeden – Tělo → Hodnoty
+- **Váha proti cíli** (`cil_vahy` ve `web.py`, čísla z `nastaveni` cíle ve stravě): graf je jen jeden – Tělo → Hodnoty
   (`#vaha`), s cílem začne rokem začátku cíle. Cíl = plná tmavá (barva textu) čára s popiskem „cíl X kg“, plán = přerušovaná šedá
   od začátku k cíli, udržení = pásmo ±2 kg s popiskem. Končí-li období letoškem a cíl má přijít později, osa
   pokračuje k datu cíle (nejvýš rok dopředu): budoucnost světlejším pozadím s popiskem „plán“ a čárou dneška, bod
   „cíl kolem …“; pod grafem legenda (textová obdoba čar) a stav jednou větou
-  (MessageBar: ikona + tučná věta + čísla – barva není jediný nositel). Na Jídelníčku jen věta stavu v pruhu
-  „Jídelníček je sestavený pro …“ s odkazem „Graf váhy“ – druhý graf by jen opakoval Tělo.
+  (MessageBar: ikona + tučná věta + čísla – barva není jediný nositel). Na stránce Strava jen věta stavu v pruhu
+  „Zásady jsou sestavené pro …“ s odkazem „Graf váhy“ – druhý graf by jen opakoval Tělo.
 - **Filtry seznamu** (Zprávy, Z výzkumu, Na návštěvu lékaře) – jedna komponenta `filtr_skupina` + `FILTR_JS` (`web.py`), nikdy vlastní:
   řada štítků (`.filtry`, `role=group`, `aria-pressed`), první „Vše“ s počtem, u každé možnosti počet; text jako ve větě
   (`velke()` – data mívají malá písmena). **Řazení:** malá pevná sada se známým významem (druh) = pevně z kódu; jinak podle
@@ -246,7 +240,7 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
 - **Hledání** (Fluent SearchBox): lupa vlevo v poli, křížek „Vymazat“ jen s textem, návrhy pod polem při psaní
   (nejdřív shody v názvu, max. 6 + „Všechny výsledky (N)“), Enter = stránka výsledků; žádné tlačítko „Hledat“. Na telefonu
   lupa v hlavičce → pole přes celou šířku se „Zrušit“.
-- **Hlavička stránky vždy přes `hlava()`** s `h1` – i Na návštěvu lékaře, Karta pacienta a Jídelníček. Tisk = `tisk_tl()`
+- **Hlavička stránky vždy přes `hlava()`** s `h1` – i Na návštěvu lékaře, Karta pacienta a Strava. Tisk = `tisk_tl()`
   v řádku titulku (jako Simulace: pod 1200 px ikona, do 900 px skryté); titulek tištěného listu `.k-h1` je jen v tisku.
 - **Akce u úkolu** (Přehled i Plán) = `uk_akce()`: tichá tlačítka „Mám hotovo“ a „Přidat do kalendáře“ v jednom řádku,
   `aria-label` s názvem úkolu.
@@ -351,7 +345,7 @@ Platí pro všechny stránky; nový prvek je přebírá, ne vymýšlí vlastní.
   `help` vpravo nahoře v panelu („Jak hodnotíme“, „Jak to funguje“; na telefonu jen ikona 44 px) → `<dialog class="dlg">`
   s `DLG_X`. Ne drobný odstavec pod obsahem – ten nikdo nečte a zabírá místo.
 - **Karty (Objevujte a podobné):** ikona v záhlaví karty říká **druh** karty, ne obsah – hra = `game` (jako v menu),
-  jídelníček = `food`, výzkum = `news`, simulace = `spark`, ověřené tvrzení = `verify`; dva druhy nikdy se stejnou ikonou.
+  strava = `food`, výzkum = `news`, simulace = `spark`, ověřené tvrzení = `verify`; dva druhy nikdy se stejnou ikonou.
   Jedna hlavní výzva na kartu; zdroj je drobný šedý odkaz, ne druhá výzva barvou značky. Výzva vedoucí jinam než
   obsah karty to řekne („Další ve hře …“). Zvýrazněná karta plnou jemnou plochou (`--accent-soft`), ne přechodem
   (Fluent 2). Text nejdřív zkrátit v datech (`prvni_veta`: první věta, ~130 znaků, delší utnout u čárky / pomlčky),
@@ -431,7 +425,7 @@ Kontrola: `testy.py` (osoby `novy`, `alex`, `jana`, `ukazka`) – nový uživate
   riziko, od 70 SCORE2-OP a stupnice do 40 %. Kroky: plató 7 000 od 60 let. Testy kondice pod svým věkem v „Později“.
   Od 65 let řádek Pády; panel „Jak se chránit před pádem“ od 65 let jen se známkou rizika (`kosti.md`).
 - **Nemoci a léky:** výluka SCORE2 (nemoc srdce a cév, cukrovka 1. typu, 90+ let) → text místo výpočtu; cukrovka 2. typu
-  → HbA1c a eGFR, bez celoživotního rizika; fibrilace síní → upozornění; warfarin → upozornění u Jídelníčku; léky na
+  → HbA1c a eGFR, bez celoživotního rizika; fibrilace síní → upozornění; warfarin → upozornění na stránce Strava; léky na
   ředění → položka u pádů a varování u železa; léky na předpis → věta „Změny léků jen po dohodě s lékařem“; léky
   STOPPFall od 65 let → poznámka v okně léku.
 - **Životní styl:** Kouření jen kuřákům (s věkem), Kondice jen běžcům; neuvedené kouření se u pravidel prevence bere

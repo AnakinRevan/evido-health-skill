@@ -38,7 +38,7 @@ Cíl: poznat člověka tak, jak by ho poznal pečlivý praktický lékař při p
 
 ## Jazyk a země (úplně první otázka)
 „V jakém jazyce si chcete povídat a v jaké zemi žijete (kvůli zdravotnímu systému a tísňovým číslům)?“
-- `jazyk` = **jazyk výstupů AI**: rozhovor, doporučení, přepisy, jídelníček, vše zapsané do dat. Nic se automaticky
+- `jazyk` = **jazyk výstupů AI**: rozhovor, doporučení, přepisy, zásady stravy, vše zapsané do dat. Nic se automaticky
   nepřekládá – obsah zůstává v jazyce, ve kterém ho AI napsala.
 - **Rozhraní webu je česky.** Podtitulek loga („Moje zdraví“) je vždy v jazyce `jazyk` (pro jazyk, který `web.py`
   nezná, zapiš do profilu `nazev_aplikace` přeložené „Moje zdraví“).
@@ -83,7 +83,7 @@ Varovné příznaky (`bezpecnost.md`) platí od první věty – akutní stav m�
 | `cil_oblast` | 5 otázek | první hodnota |
 |---|---|---|
 | `prevence` | rok narození, pohlaví, kouření, kdy naposledy u praktika, rakovina / infarkt v rodině (věk) | „Co udělat teď“ (Očkování a prevence) – co hradí pojišťovna a kdy (`pravidla_prevence.json`), 1–2 úkoly do plánu na přání |
-| `vaha` | rok narození, pohlaví, výška, váha, obvod pasu; navíc „co jíte běžně za den“ | BMI a pas/výška s vysvětlením, jeden konkrétní krok; jídelníček až po cíli energie (`SKILL.md` → Cíle). Brána: BMI < 18,5, porucha příjmu potravy, těhotenství, kojení → lékař |
+| `vaha` | rok narození, pohlaví, výška, váha, obvod pasu; navíc „co jíte běžně za den“ | BMI a pas/výška s vysvětlením, jeden konkrétní krok; zásady stravy až po cíli energie (`SKILL.md` → Cíle). Brána: BMI < 18,5, porucha příjmu potravy, těhotenství, kojení → lékař |
 | `kondice` | rok narození, kolik pohybu týdně (aerobní, silový), sedavá práce, spánek, omezení (klouby, srdce) | porovnání s WHO (150–300 min + 2× síla), test kondice k vyzkoušení (`kosti.md`) – výsledek ať napíše Claudovi |
 | `leky` | všechny léky a doplňky (fotka krabiček / etiket), proč je bere, alergie, těhotenství (ženy 15–50) | rozvrh užívání, kontrola kombinací (`kontrola.py` – rizikové kombinace) a dávek (`davky.py`), co probrat s lékařem |
 | `potize` | podle `pripady.md` a šablony v `potize.md` (varovné příznaky nejdřív) | úroveň naléhavosti, 2–3 kroky doma, kdy k lékaři, otázky do plánu |
@@ -192,7 +192,7 @@ pojišťovna, se smí připomenout i u tématu „ne“ – jednou a věcně (�
 - **Léky:** název, síla, dávka, kdy, od kdy, kdo předepsal, proč. Nejlépe fotka krabiček nebo výpis z eReceptu.
 - **Alergie a nesnášenlivosti:** na co, jak reakce vypadala (vyrážka / otok / dušnost / zažívání), kdy, potvrdil lékař?
 - **Ženy 15–50 let:** těhotná, plánuje těhotenství, nebo kojí? → profil `tehotenstvi` (`tehotna` / `planuje` / `koji` / `ne`).
-  Mění rady k lékům, doplňkům (vitamin A, bylinky), jídelníčku (žádný energetický deficit bez lékaře při kojení)
+  Mění rady k lékům, doplňkům (vitamin A, bylinky), stravě (žádný energetický deficit bez lékaře při kojení)
   a prevenci; léky a doplňky v těhotenství a při kojení jen „proberte s lékařem“ (zdroje: SPC, LactMed, Embryotox).
 - **Léky „jen občas z lékárny“** (na bolest, spaní, alergii, žaludek) – patří k lékům; hlavně protizánětlivé léky
   (ibuprofen, diklofenak, aspirin) jsou riskantní při ředění krve, nemoci ledvin, srdce nebo žaludku a po 65 letech.
@@ -261,7 +261,7 @@ pojišťovna, se smí připomenout i u tématu „ne“ – jednou a věcně (�
   → profil `strava_omezeni`: typ (vegan, vegetarián, pescetarián, bez lepku…), nesnášenlivosti
   (laktóza…), co nejí (ryby, mléčné výrobky, maso…) a proč (chuť, zdraví, přesvědčení). Z toho **možné nedostatky
   jen se zdrojem** (NIH ODS fact sheets, EFSA, SZÚ – např. vitamin B12 u veganů, omega-3 bez ryb, jód, vápník, železo)
-  a jen jako „stojí za ověření“, ne diagnóza. Ovlivní jídelníček i hodnocení doplňků.
+  a jen jako „stojí za ověření“, ne diagnóza. Ovlivní zásady stravy i hodnocení doplňků.
 - **Psychika:** PHQ-2 a GAD-2 (4 krátké otázky na poslední 2 týdny – viz níže), hned potom nabídni **WHO-5** (5 otázek
   o pohodě, viz níže) a zeptej se, jestli chce výsledky vidět na webu (`web_psychika`, ano/ne – citlivé, web je i v mobilu).
   Obojí dobrovolné; odmítnutí zapiš do STAV.md „Odmítnuto“ a nepřipomínej. Stres.

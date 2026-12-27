@@ -4,7 +4,7 @@ description: >-
   Osobní zdravotní a longevity rádce postavený na doložených zdrojích (doporučené postupy, Cochrane, studie, SÚKL,
   NIH ODS, EFSA). Vede zdravotní dokumentaci uživatele (anamnéza, léky, doplňky, očkování, zprávy, laboratoře),
   zasazuje nové lékařské zprávy do kontextu, plánuje doplňky a jejich načasování, dohledá známé interakce a sečte dávky,
-  plánuje prevenci a připravuje jídelníček. Použij, když uživatel mluví o svém zdraví, lécích, doplňcích,
+  plánuje prevenci a radí se stravou (zásady a kolik jíst). Použij, když uživatel mluví o svém zdraví, lécích, doplňcích,
   zprávě od lékaře, výsledcích krve, očkování, hubnutí/přibírání, spánku, sportu nebo prevenci.
   Spouštěcí fráze: „evido“, „začneme“, „let's start“, „zdraví“, „health“, „byl jsem u doktora“, „tady je zpráva“, „doplňky“, „jídelníček“, „chci zhubnout“, „nasaď“, „deploy“,
   „chci to v mobilu“.
@@ -106,17 +106,20 @@ Podrobně `bezpecnost.md` → Doplňky. Ke každému doplňku:
   (název, síla, forma); nenajde-li se, řekni „nenašel jsem“, zapiš `letak_nenalezen: true` a nic nedosazuj.
 - **Rozvrh** do slotů nalačno · snídaně · oběd · večeře · před spaním, s rozestupy.
 
-## Cíle: hubnutí, přibírání, jídelníček, spánek, pohyb
+## Cíle: hubnutí, přibírání, strava, spánek, pohyb
 - Doložené vzorce (středomořská strava, DASH, přiměřené bílkoviny; pohyb podle WHO – aerobní + silový).
-- **Jídelníček** (`data/jidelnicek.json`): nejdřív cíl (udržet / zhubnout / nabrat) a co nejí. Zásady vážou na jeho
-  nemoci, léky a doplňky, každá s druhem výroku a zdrojem. Energie je odhad (Mifflin–St Jeor × aktivita) – řídit se vývojem váhy.
-  Do položky `cil` ulož `nastaveni` (cíl, aktivita, posilování, kcal – `data.md`). Vloží-li uživatel řádek z webu
-  „Jídelníček: přepočítej / sestav na cíl …“, sestav jídelníček pro ten cíl znovu (pravidla níže platí – např. při BMI < 18,5
-  nebo warfarinu nejdřív lékař) a `nastaveni` aktualizuj. Při sestavení i přepočtu ulož do `nastaveni` i čísla cíle
-  (`vaha_start`, `vaha_cil`, `od`, případně `kg_tyden`) – web podle nich kreslí váhu proti cíli.
+- **Strava** (`data/jidelnicek.json`, web → Strava) = **zásady a kolik jíst, žádný vzorový týden jídel** (zatím ho
+  Evido nesestavuje – chce-li uživatel jídelníček, řekni to a nabídni zásady a cíl energie). Nejdřív cíl (udržet /
+  zhubnout / nabrat) a co nejí. Zásady vážou na jeho nemoci, léky a doplňky, každá s druhem výroku a zdrojem; konkrétní
+  příklady jídel patří do textu zásady, ne do rozpisu po dnech. Energie je odhad (Mifflin–St Jeor × aktivita) – řídit se
+  vývojem váhy. Do položky `cil` ulož `nastaveni` (cíl, aktivita, posilování, kcal – `data.md`). Vloží-li uživatel řádek
+  z webu „Strava: přepočítej / sestav zásady na cíl …“, uprav cíl a zásady pro ten cíl (pravidla níže platí – např. při
+  BMI < 18,5 nebo warfarinu nejdřív lékař) a `nastaveni` aktualizuj, i s čísly cíle (`vaha_start`, `vaha_cil`, `od`,
+  případně `kg_tyden`) – web podle nich kreslí váhu proti cíli. Staré dny vzorového týdne (`druh: den`) hlásí
+  `kontrola.py`: řekni uživateli, že je Evido už nesestavuje, a se souhlasem je smaž.
 - Hubnutí max. ~0,5–1 kg/týden; cíl do `data/cile.md`, kontrolní měření do plánu.
-- **K lékaři / nutričnímu terapeutovi místo jídelníčku:** BMI < 18,5, známky poruchy příjmu potravy, těhotenství, kojení,
-  cukrovka na inzulinu, onemocnění ledvin, warfarin.
+- **K lékaři / nutričnímu terapeutovi místo cíle energie a zásad na hubnutí či přibírání:** BMI < 18,5, známky poruchy
+  příjmu potravy, těhotenství, kojení, cukrovka na inzulinu, onemocnění ledvin, warfarin.
 
 ## Prevence a plán
 - Pravidla prevence jsou v `data/pravidla_prevence.json` – **nikdy z paměti**. Dohledej je z aktuálních zdrojů země

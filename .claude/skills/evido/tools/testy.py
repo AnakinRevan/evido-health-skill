@@ -35,12 +35,10 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("index", "z vaší odpovědi", True), ("index", '"id": "ji-brusinky"', False), ("plan", "čas k lékaři", True),
                       ("navsteva", "Navrženo z vašich dat", True), ("navsteva", "v normě, ale u léku na ředění krve proberte brzy", True),
                       ("leky", "Na co si dát pozor", True), ("leky", "Vitamin K jezte pravidelně", True), ("navsteva", "Jaké to je:</b> suchý", True), ("jidelnicek", "Kolik jíst podle vaší postavy", True),
-                      ("jidelnicek", 'aria-label="Části jídelníčku"', True), ("jidelnicek", "Jídelníček je sestavený pro</span> <b>udržení váhy", True),
-                      ("jidelnicek", 'id="jd-prepocet"', True), ("jidelnicek", "Jídelníček a váš cíl", True),
-                      # vzorový týden = tabulka (sloupce dny, řádky jídla) + přepínač dnů; obě svačiny s podtitulkem, prázdná svačina = prázdná buňka
-                      ("jidelnicek", '<table class="tyd-tab">', True), ("jidelnicek", '<th scope="col" data-d="6">Neděle', True),
-                      ("jidelnicek", 'role="tablist" aria-label="Den v týdnu"', True), ("jidelnicek", '<span class="tyd-pod">odpoledne</span>', True),
-                      ("jidelnicek", '<td data-d="0"></td>', True), ("jidelnicek", 'class="den"', False),
+                      ("jidelnicek", 'aria-label="Části stránky Strava"', True), ("jidelnicek", "Zásady jsou sestavené pro</span> <b>udržení váhy", True),
+                      ("jidelnicek", 'id="jd-prepocet"', True), ("jidelnicek", "Zásady a váš cíl", True),
+                      # vzorový týden jídel web už nemá (stránka Strava = zásady a kolik jíst)
+                      ("jidelnicek", 'class="tyd-tab"', False), ("jidelnicek", "Vzorový týden", False), ("jidelnicek", "<h1>Strava</h1>", True),
                       # zrušené hry Postav talíř a Lepší výměna: na Hrách nejsou
                       ("hry", "Postav talíř", False), ("hry", "Lepší výměna", False),
                       # hra Pod nůž! (zkušební, zatím skrytá): tři varianty, data bez kalorií a cukru, engine s prahy
@@ -87,7 +85,7 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("nastaveni", 'id="licence"', True), ("nastaveni", "HuBMAP CCF 3D Reference Object Library", True), ("nastaveni", "Allen Human Reference Atlas", True), ("simulace", 'data-sim="jidlo"', True), ("simulace", 'data-sim="napoje"', True),
                       # simulace Slazené nápoje: vlastní karta ve skupině Jídlo a pití, energie z jídelníčku; štítek „ultrazpracované“ ve hře Víc, nebo míň?
                       ("simulace", 'data-p="sim-napoje sim-jidlo"', False), ("simulace", 'id="sim-napoje"', True),
-                      ("simulace", "<span>energie 1 750 kcal denně (podle jídelníčku)</span>", True),
+                      ("simulace", "<span>energie 1 750 kcal denně (podle vašeho cíle)</span>", True),
                       ("kalorie.js", "UPF_TXT", True)],
              "ukazka": [("prevence", "naposledy 18. 11. 2026, příště 11/2028", True),   # lipidogram od 40 let po 2 letech (intervaly)
                         ("prevence", "naposledy 20. 11. 2025, příště 11/2027", True),   # EKG: vysoký tlak v diagnózách → 2 roky
@@ -99,7 +97,7 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
-                      ("jidelnicek", "Zatím žádný jídelníček", True), ("jidelnicek", "Jídelníček: sestav na cíl", True), ("jidelnicek", 'aria-label="Části jídelníčku"', False),
+                      ("jidelnicek", "Zatím žádné zásady", True), ("jidelnicek", "Strava: sestav zásady na cíl", True), ("jidelnicek", 'aria-label="Části stránky Strava"', False),
 ("simulace", "Přestat ve věku", True), ("simulace", '<svg class="ku-svg" viewBox="0 0 340 166" role="img"', True), ("simulace", "studie číslo neuvádí", True), ("simulace", 'class="ko-zav-svg', False), ("simulace", '"h": 7.9', True),("simulace", "Začněte tady<span class=\"sr\"> (kouření)", True), ("simulace", 'data-sim="kondice"', True), ("rizika", "Přestat kouřit", True), ("telo", 'class="vc-stav', False), ("simulace", 'id="sim-posilovani"', True), ("rizika", "Začít posilovat", False), ("simulace", "Méně alkoholu", False), ("index", ">My health<", True), ("index", ">Moje zdraví<", False),
          # bez diagnóz a výsledků: mapa v prázdném stavu bez 3D, na Přehledu žádná dlaždice
          ("mapa", "Zatím tu nic není", True), ("mapa", 'class="mp-cv"', False), ("index", '<div class="panel mp-hero', False), ("diagnozy", '<nav class="dg-prep"', True)]}   # rozhraní česky (bez překladu), podtitulek loga v jazyce uživatele
