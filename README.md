@@ -110,6 +110,13 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   **with your data** is then uploaded to **your own Cloudflare account**, behind a Cloudflare Access login (your e-mail
   and a one-time code). Cloudflare stores that copy (not encrypted with a password of yours); only you can log in. Skip this if you prefer everything to stay
   on your computer.
+- **Chat with Claude from your phone (Remote Control):** the phone app above is for viewing. To *talk* to Evido from
+  your phone – add a report, ask a question – run `claude remote-control` in a terminal in the Evido folder, leave it
+  running and open the session in the Claude mobile app. Everything still runs on your computer (it must stay on) and
+  nothing is uploaded to Cloudflare. Needs Claude Code in the terminal and a Pro plan or higher; see the
+  [Remote Control docs](https://code.claude.com/docs/en/remote-control.md). Not tested on a phone yet – feedback welcome.
+- **Prefer an app to VS Code?** The Claude desktop app (Windows, macOS) has a **Code** tab that works with a local
+  folder: open the Evido folder there and type the same sentences ([docs](https://code.claude.com/docs/en/desktop.md)).
 
 ### What you can tell Claude
 

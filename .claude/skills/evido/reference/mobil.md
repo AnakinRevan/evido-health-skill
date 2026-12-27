@@ -6,6 +6,28 @@ Ověřeno v praxi 2026-12-02 (Android; iPhone podle dokumentace, neotestováno).
 **Zkušební funkce** (v0.1.0): řekni to uživateli předem – postup v rozhraní Cloudflare se mění a může se zaseknout;
 potřebuje účet Cloudflare a Node.js (`instalace.md`).
 
+## Psát Claudovi z mobilu (Remote Control) – bez nasazení
+Spouštěcí věty: „chci se ptát z mobilu“, „psát z telefonu“, „Evido v aplikaci Claude“. **Jiná věc než „nasaď“:**
+nasazený web je jen na prohlížení; Remote Control dá do telefonu celý rozhovor s Claudem – zápis, web i nasazení –
+a data přitom zůstávají na počítači (nic se nenahrává do Cloudflare). Obojí jde i spolu.
+Zdroj: https://code.claude.com/docs/en/remote-control.md (ověřeno 2026-12-27 podle dokumentace, v praxi neotestováno).
+- **Podmínky:** placený tarif Claude (Pro a vyšší) a přihlášení účtem claude.ai (`/login`; API klíč nestačí). Počítač
+  musí běžet a relace být spuštěná – když počítač usne nebo se terminál zavře, telefon se nepřipojí.
+- **Postup (uživatel sám, interaktivní):** v terminálu ve složce Evido spustit `claude remote-control` a terminál nechat
+  otevřený (jinak `claude --remote-control` pro běžnou relaci, nebo `/remote-control` uvnitř už běžící relace
+  v terminálu). Pak v mobilu otevřít aplikaci Claude (nebo claude.ai/code) a vybrat tu relaci. Psát normálně – skill,
+  data i nástroje jsou ty z počítače.
+- Potřebuje Claude Code v terminálu (CLI); kdo ho nemá, instalace podle https://code.claude.com/docs – postup nehádej.
+  Zda jde Remote Control spustit i z rozšíření ve VS Code, dokumentace neuvádí → doporuč terminál.
+- **Soukromí:** stejné jako u běžného Claude Code – rozhovor jde přes Anthropic, soubory zůstávají na počítači.
+- **Povolení příkazů:** pravidla z `.claude/settings.json` platí dál; jak se v telefonu potvrzují ostatní příkazy,
+  dokumentace nepopisuje → při prvním použití to s uživatelem vyzkoušej a řekni mu, ať u nejasného příkazu odmítne.
+
+## Evido v aplikaci Claude Desktop (místo VS Code)
+Pro neprogramátory přívětivější než VS Code: aplikace Claude pro Windows a macOS má záložku **Code**, která pracuje
+s místní složkou (https://code.claude.com/docs/en/desktop.md). Postup: záložka Code → otevřít složku Evido → psát
+stejné věty („začneme“, „otevři web“). Skill ze složky `.claude/skills/` se načte stejně jako ve VS Code.
+
 ## Než začneš
 - Rozhodnutí z „Kde budou data“ (`rozhovor.md`): mobil ano/ne, **i s PDF zpráv?** (profil `ulozeni`). Bez výslovného
   souhlasu nic nenahrávej. Řekni férově: kopie webu bude uložená u Cloudflare (nešifrovaná heslem uživatele), chrání

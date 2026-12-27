@@ -106,6 +106,14 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   daty** se pak nahraje do **vašeho vlastního účtu Cloudflare**, chráněná přihlášením Cloudflare Access (váš e-mail
   a jednorázový kód). Cloudflare tu kopii uchovává (není šifrovaná vaším heslem), přihlásit se můžete jen vy.
   Chcete-li mít všechno jen v počítači, mobil vynechte.
+- **Psát Claudovi z mobilu (Remote Control):** aplikace v mobilu výše je na prohlížení. Chcete-li z telefonu s Evidem
+  *mluvit* – přidat zprávu, na něco se zeptat –, spusťte v terminálu ve složce Evido `claude remote-control`, nechte ho
+  běžet a relaci otevřete v aplikaci Claude v mobilu. Všechno dál běží na vašem počítači (musí zůstat zapnutý) a nic se
+  nenahrává do Cloudflare. Potřebujete Claude Code v terminálu a tarif Pro nebo vyšší; viz
+  [dokumentace Remote Control](https://code.claude.com/docs/en/remote-control.md). V telefonu zatím neotestováno –
+  budeme rádi za zpětnou vazbu.
+- **Raději aplikaci než VS Code?** Aplikace Claude pro Windows a macOS má záložku **Code**, která pracuje s místní
+  složkou: otevřete v ní složku Evido a pište stejné věty ([dokumentace](https://code.claude.com/docs/en/desktop.md)).
 
 ### Co můžete Claudovi napsat
 

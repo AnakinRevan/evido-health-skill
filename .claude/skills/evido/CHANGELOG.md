@@ -9,6 +9,8 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Guide: chat with Claude from your phone** via Remote Control (everything stays on the computer) and using Evido
+  in the Claude desktop app's Code tab instead of VS Code (README, `reference/mobil.md`).
 ## 0.2.0 – 2026-12-27
 
 - **Games clearer:** "More or less?" never compares two items with the same value (in every mode, including the
