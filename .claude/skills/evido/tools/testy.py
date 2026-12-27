@@ -56,7 +56,7 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("telo", '"cil": {"typ": "u"', False), ("telo", 'class="vc-leg"', False), ("jidelnicek", "Váha se drží v pásmu 59–63 kg", True),
                       ("telo", '<div class="panel" id="vaha">', True), ("jidelnicek", '<div class="jp-vaha">', True), ("jidelnicek", 'href="body.html#vaha"', True),
                       # simulace Posilování: karta na rozcestníku, výchozí z jídelníčku (bez posilování), páka na Prevenci
-                      ("simulace", 'data-sim="posilovani"', True), ("simulace", 'id="jd-u"', True), ("simulace", 'id="sim-posilovani"', True),
+                      ("simulace", 'data-sim="posilovani"', True), ("simulace", 'id="jd-u"', True), ("simulace", 'id="jd-b"', False), ("simulace", 'href="meal-plan.html#kolik"', True), ("simulace", 'id="sim-posilovani"', True),
                       ("simulace", "<b>Z vašich dat:</b> <span>bez posilování</span>", True), ("rizika", "Začít posilovat", True),
                       # rozcestník Simulace (varianta A): žádná řada záložek, „Začněte tady“ z dat (tlak 148), sloučené pohledy;
                       # Tlak pod Srdcem bez čipů Ettehad (přínos tlaku jen přes SCORE2), 100 srdcí (místo 3D srdce a teček) a stužka let bez infarktu

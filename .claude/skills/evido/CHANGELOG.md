@@ -12,6 +12,8 @@ under "Unreleased" and become the next version at the next release.
 - **Meal plan page is now "Strava" (diet): principles and how much to eat only.** The sample week of meals is no
   longer generated or shown (too many complications for now); `kontrola.py` lists old sample-week days so they can be
   deleted with the user's consent.
+- **Protein only in "How much to eat":** the Food simulation no longer has a protein slider (the protein target is
+  calculated on the diet page) and links to it instead.
 - **Intake interview:** an 8-step overview shown at the start and a "Step N of 8" line at each new step, so the user
   always knows what is left; questions with fixed answers are offered as clickable choices.
 - **Web right after the quick start:** `zapis.py` rebuilds the local web after every write once the goal is recorded

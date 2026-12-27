@@ -3424,10 +3424,9 @@ def kalkulacka_makra(vek, pohl, kg, cm, ledviny, odkazy, start=None, tempo_ted=N
             + f'<script type="application/json" class="mk-data">{data}</script>{JS_MAKRA}</div>')
 
 
-# „Co kdyby“ – Jídlo: co dělá s tělem málo / hodně bílkovin, nasycených tuků, soli, vlákniny, volných cukrů a ovoce se
-# zeleninou. Čísla (ověřeno 2026-12-16): bílkoviny – průměrná potřeba 0,66 g/kg, bezpečná 0,83 g/kg (WHO/FAO/UNU 2007,
-# TRS 935, PMID 18330140); nad 65 let 1,0–1,2 g/kg (PROT-AGE, Bauer 2013, 23867520); s posilováním přínos do ~1,6 g/kg
-# (Morton 2018, 28698222). Nasycené tuky ≤ 10 % energie (WHO); náhrada 1 % energie z nasycených tuků nenasycenými (PUFA)
+# „Co kdyby“ – Jídlo: co dělá s tělem málo / hodně nasycených tuků, soli, vlákniny, volných cukrů, ovoce se zeleninou
+# a uzenin. Bílkoviny tu nejsou – cíl bílkovin počítá Strava → Kolik jíst (kalkulacka_makra), aby nebyl na dvou místech.
+# Čísla (ověřeno 2026-12-16): Nasycené tuky ≤ 10 % energie (WHO); náhrada 1 % energie z nasycených tuků nenasycenými (PUFA)
 # LDL −0,055 mmol/l (Mensink, WHO 2016); méně nasycených tuků = KV příhody RR 0,79, celková úmrtnost beze změny (Hooper
 # 2020, 32428300). Sůl < 5 g (WHO); −4,4 g/den: systolický −5,39 (hypertenze) / −2,42 mmHg (He 2013, 23558162) – přepočet
 # úměrou. Vláknina ≥ 25 g (WHO), nejnižší riziko 25–29 g; na 8 g/den víc RR úmrtí 0,93, ICHS 0,81, cukrovka 2. typu 0,85
@@ -3436,7 +3435,7 @@ def kalkulacka_makra(vek, pohl, kg, cm, ledviny, odkazy, start=None, tempo_ted=N
 # 28338764; observační). Uzeniny: WCRF „very little, if any, processed meat“ (přesvědčivý důkaz – příčina rakoviny tlustého
 # střeva); na 50 g/den víc RR 1,18 (1,10–1,28), přibližně lineárně do ~140 g (Chan 2011, 21674008; ověřeno 2026-12-23,
 # PubMed E-utilities). Výpočet energie pro nasycené tuky a cukry: 2 000 kcal denně (jako u WHO příkladů).
-JIDLO_ZDROJE = ["18330140", "23867520", "28698222", "32428300", "23558162", "30638909", "23321486", "28338764", "21674008"]
+JIDLO_ZDROJE = ["32428300", "23558162", "30638909", "23321486", "28338764", "21674008"]
 JIDLO_WHO = {"mensink": "https://iris.who.int/handle/10665/246104",
              "cukry": "https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children",
              "strava": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
@@ -3453,14 +3452,8 @@ const val=id=>+q('#'+id).value;
 function radek(k,ch,txt){const r=q('.jd-r-'+k);const c=r.querySelector('.chip');c.className='chip '+ch[0];c.textContent=ch[1];r.querySelector('.jd-t').innerHTML=txt;return ch[0]==='ok'||ch[0]===''}
 function kresli(){
  I.forEach(el=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');el.parentNode.style.setProperty('--f',(el.value-el.min)/(el.max-el.min))});
- let ok=0;const b=val('jd-b'),t=val('jd-t'),s=val('jd-s'),v=val('jd-v'),c=val('jd-c'),z=val('jd-z'),u=val('jd-u');
- const vb=q('.jd-bv');vb.textContent=f(b,1);if(D.kg)q('.jd-bg').textContent='≈ '+f(b===S0['jd-b']&&D.bg?D.bg:b*D.kg)+' g denně';   /* výchozí poloha = gramy z dat, jako „Z vašich dat“ */
+ let ok=0;const t=val('jd-t'),s=val('jd-s'),v=val('jd-v'),c=val('jd-c'),z=val('jd-z'),u=val('jd-u');
  q('.jd-tv').textContent=f(t);q('.jd-tp').textContent='≈ '+f(t*900/D.e,0)+' % energie';q('.jd-sv').textContent=f(s,1);q('.jd-vv').textContent=f(v);q('.jd-cv').textContent=f(c);q('.jd-zv').textContent=f(z);q('.jd-uv').textContent=f(u);
- const min=D.vek>=65?1.0:0.83;
- ok+=radek('b',b<0.66?['warn','Málo']:b<min?['mild','Na hraně']:b<=1.6?['ok','Dost']:['','Víc, než svaly využijí'],
-  b<0.66?'Pod průměrnou potřebou dospělých (0,66 g na kg). Dlouhodobě to tělu nestačí na obnovu svalů a tkání.'
-  :b<min?(D.vek>=65?'Lidem nad 65 let odborníci radí 1,0–1,2 g na kg, aby si udrželi svaly a sílu.':'Pod bezpečnou hodnotou 0,83 g na kg, která stačí téměř všem zdravým dospělým.')
-  :b<=1.6?'Stačí. Kdo posiluje, tomu pomůže víc bílkovin – asi do 1,6 g na kg.':'Nad 1,6 g na kg už studie další přírůstek svalů při posilování nenašly.');
  const tp=t*900/D.e,dl=Math.max(0,tp-10);
  ok+=radek('t',tp<=10?['ok','V pořádku']:tp<=13?['mild','Trochu víc']:['warn','Hodně'],
   tp<=10?'V doporučení WHO – nejvýš 10 % energie.':'Kdybyste je snížili na 10 % energie a nahradili rostlinnými oleji, ořechy nebo semínky, LDL cholesterol by klesl asi o <b>'+f(dl*0.055,2)+' mmol/l</b>. Ve studiích méně nasycených tuků znamenalo asi o 21 % méně příhod srdce a cév.');
@@ -3480,7 +3473,7 @@ function kresli(){
  const ur=Math.round((Math.pow(1.18,u/50)-1)*100);
  ok+=radek('u',u<=0?['ok','Doporučení']:u<=20?['mild','Trochu']:['warn','Hodně'],
   u<=0?'Podle doporučení – uzenin co nejméně, nebo vůbec.':'Kdo jedl o 50 g uzenin denně víc (asi jeden párek), měl ve studiích asi o 18 % vyšší riziko rakoviny tlustého střeva. Při '+f(u)+' g denně by to bylo asi o <b>'+ur+' %</b> víc než bez uzenin – jde o poměr rizik, ne o pravděpodobnost, že onemocníte.');
- q('.kr-big').textContent=ok+' z 7';
+ q('.kr-big').textContent=ok+' z 6';
  q('.ck-reset').hidden=I.every(el=>+el.value===S0[el.id])}
 I.forEach(el=>el.addEventListener('input',kresli));
 q('.ck-reset').addEventListener('click',()=>{I.forEach(el=>{el.value=S0[el.id]});kresli()});
@@ -3498,7 +3491,7 @@ CSS_JIDLO = (
 
 
 # pole profilu s denním příjmem (g, odhad uživatele nebo Claude z popisu jídelníčku) → posuvník; bez údaje doporučení
-JIDLO_POLE = {"b": ("bilkoviny_g_denne", "bílkoviny"), "t": ("nasycene_tuky_g_denne", "nasycené tuky"), "s": ("sul_g_denne", "sůl"),
+JIDLO_POLE = {"t": ("nasycene_tuky_g_denne", "nasycené tuky"), "s": ("sul_g_denne", "sůl"),
               "v": ("vlaknina_g_denne", "vláknina"), "c": ("volne_cukry_g_denne", "volné cukry"), "z": ("ovoce_zelenina_g_denne", "ovoce a zelenina"),
               "u": ("uzeniny_g_denne", "uzeniny")}
 
@@ -3516,9 +3509,9 @@ def jidlo_energie(j_plan, vek, pohl, kg, cm):
 
 
 def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)):
-    """Panel Jídlo na stránce Co kdyby. vaha = poslední váha (kg) nebo None – bílkoviny pak jen v g na kg; vek pro pásmo
-    bílkovin nad 65 let. P = profil: pole JIDLO_POLE (g denně). Posuvník začne na hodnotě z profilu (značka „vaše hodnota“),
-    bez ní na doporučení (WHO; bílkoviny 0,9 g/kg, nad 65 let 1,0) – ne na průměru, který by vypadal jako údaj o uživateli.
+    """Panel Jídlo na stránce Co kdyby (bez bílkovin – ty jsou ve Stravě → Kolik jíst). vek, vaha, vaha_d se už nepoužívají
+    (zůstávají kvůli volání). P = profil: pole JIDLO_POLE (g denně). Posuvník začne na hodnotě z profilu (značka „vaše hodnota“),
+    bez ní na doporučení (WHO) – ne na průměru, který by vypadal jako údaj o uživateli.
     odkazy = HTML odkazy v pořadí JIDLO_ZDROJE. energie = (kcal, odkud) z jidlo_energie – z ní se počítají % energie
     u nasycených tuků a volných cukrů (bez ní 2 000 kcal)."""
     P = P or {}
@@ -3526,30 +3519,26 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
     E = kcal or 2000
     E_txt = f"{E:,}".replace(",", " ")   # 2 300 s pevnou mezerou
     lim_c, ide_c = round(E * 0.10 / 4), round(E * 0.05 / 4)   # 10 % energie: tuk 9, cukr 4 kcal/g
-    kg = vaha if isinstance(vaha, (int, float)) else None
-    st_v = stari_span(vaha_d) if kg else ("", False)
     vlastni = {}   # klíč → (hodnota v g, položka profilu)
     for k, (pole, _) in JIDLO_POLE.items():
         x = cislo_z((P.get(pole) or {}).get("hodnota"))
-        if x is not None and (k != "b" or kg):   # bílkoviny v g jdou na posuvník g/kg jen se známou váhou
+        if x is not None:
             vlastni[k] = (x, P[pole])
     st_j = [stari_span(pol.get("zjisteno")) for _, pol in vlastni.values()]
-    z_dat = ", ".join(([f"<span>váha {cislo(kg)} kg</span>" + st_v[0]] if kg else []) + ([f"<span>věk {vek} let</span>"] if vek else [])
-                      + [f"<span>{JIDLO_POLE[k][1]} {cislo(x)} g denně</span>" + s[0] for (k, (x, _)), s in zip(vlastni.items(), st_j)]
+    z_dat = ", ".join([f"<span>{JIDLO_POLE[k][1]} {cislo(x)} g denně</span>" + s[0] for (k, (x, _)), s in zip(vlastni.items(), st_j)]
                       + ([f"<span>energie {E_txt} kcal denně ({'podle vašeho cíle' if kcal_odkud == 'plan' else 'odhad z postavy'})</span>"] if kcal_odkud else []))
     zbyva = [n for k, (_, n) in JIDLO_POLE.items() if k not in vlastni]
     chybi = ", ".join(([("kolik čeho jíte" if len(zbyva) == len(JIDLO_POLE) else ", ".join(zbyva))
-                        + " – posuvníky začínají na doporučených hodnotách, posuňte je podle toho, jak jíte vy"] if zbyva else [])
-                      + ([] if kg else ["váha – bílkoviny jsou jen v gramech na kg"]))
-    stare = st_v[1] or any(s[1] for s in st_j)
+                        + " – posuvníky začínají na doporučených hodnotách, posuňte je podle toho, jak jíte vy"] if zbyva else []))
+    stare = any(s[1] for s in st_j)
     puvod_html = puvod(z_dat + "." + (STARI_VETA if stare else "") if z_dat else "", chybi + "." if chybi else "")
-    data = json.dumps({"kg": kg, "vek": vek or 0, "e": E, "lc": lim_c, "ic": ide_c, "bg": vlastni["b"][0] if "b" in vlastni else None})
+    data = json.dumps({"e": E, "lc": lim_c, "ic": ide_c})
     w = lambda k, t: f'<a href="{JIDLO_WHO[k]}" target="_blank" rel="noopener">{t}</a>'
 
     def zac(k, doporuceni, mn, mx, krok):   # počáteční hodnota a značka: z profilu („vaše hodnota“), jinak doporučení bez značky
         if k not in vlastni:
             return doporuceni, False
-        x = vlastni[k][0] / kg if k == "b" else vlastni[k][0]
+        x = vlastni[k][0]
         return min(mx, max(mn, round(x / krok) * krok)), True
 
     def posuvnik(id_, popis, trida, mn, mx, krok, start, jednotka, pod=""):
@@ -3557,7 +3546,7 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
         return (f'<div class="ck-r"><div class="ck-l"><label for="{id_}">{popis}</label><span class="ck-h"><b class="{trida}"></b> {jednotka}{pod}</span></div>'
                 f'<div class="ck-sw"><input class="ck-s" type="range" id="{id_}" min="{mn}" max="{mx}" step="{krok}" value="{hodnota:g}">'
                 + ('<span class="ck-dnes">vaše hodnota</span>' if moje else '') + '</div></div>')
-    radky = [("b", "Bílkoviny"), ("t", "Nasycené tuky"), ("s", "Sůl"), ("v", "Vláknina"), ("c", "Volné cukry"), ("z", "Ovoce a zelenina"), ("u", "Uzeniny")]
+    radky = [("t", "Nasycené tuky"), ("s", "Sůl"), ("v", "Vláknina"), ("c", "Volné cukry"), ("z", "Ovoce a zelenina"), ("u", "Uzeniny")]
     dlg = ('<dialog class="dlg" id="jd-dlg" aria-labelledby="jd-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
            '<div class="dlg-hl"><div><h2 id="jd-dlg-h">Jak simulátor funguje</h2><p class="small muted">Jídlo – co dělá s tělem málo nebo hodně živin</p></div>'
            '' + DLG_X + '</div>'
@@ -3568,18 +3557,16 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
                  'odhad, kolik spálíte při sedavém režimu (stejně jako kalkulačka Kolik jíst na stránce Strava).' if kcal_odkud == "odhad" else
                  'jako v příkladech WHO; s vaší váhou, výškou a věkem by se počítalo s vaší energií.')
               + ' Žádná potravina není zakázaná – jde o to, co jíte většinou.</p>')
-           + f'<h3>Bílkoviny</h3><p>Průměrná potřeba dospělých je asi 0,66 g na kilogram váhy, 0,83 g stačí téměř všem zdravým dospělým ({odkazy[0]}). '
-           f'Lidem nad 65 let odborníci radí 1,0–1,2 g, při nemoci 1,2–1,5 g ({odkazy[1]}). Při posilování pomáhá víc bílkovin, nad asi 1,6 g na kg už ale studie další přírůstek svalů nenašly ({odkazy[2]}).</p>'
-           f'<h3>Nasycené tuky</h3><p>WHO radí nejvýš 10 % energie. Když se 1 % energie z nasycených tuků nahradí nenasycenými (rostlinné oleje, ořechy), klesne LDL cholesterol asi o 0,055 mmol/l ({w("mensink", "WHO 2016")}). '
-           f'V pokusech vedlo omezení nasycených tuků asi k o 21 % méně srdečních a cévních příhod; na celkovou úmrtnost vliv neměl ({odkazy[3]}).</p>'
-           f'<h3>Sůl</h3><p>WHO radí méně než 5 g denně ({w("sul", "WHO")}). O 4,4 g soli denně méně snížilo horní tlak asi o 5,4 mmHg u lidí s vysokým tlakem a o 2,4 mmHg u ostatních ({odkazy[4]}). '
+           + f'<h3>Nasycené tuky</h3><p>WHO radí nejvýš 10 % energie. Když se 1 % energie z nasycených tuků nahradí nenasycenými (rostlinné oleje, ořechy), klesne LDL cholesterol asi o 0,055 mmol/l ({w("mensink", "WHO 2016")}). '
+           f'V pokusech vedlo omezení nasycených tuků asi k o 21 % méně srdečních a cévních příhod; na celkovou úmrtnost vliv neměl ({odkazy[0]}).</p>'
+           f'<h3>Sůl</h3><p>WHO radí méně než 5 g denně ({w("sul", "WHO")}). O 4,4 g soli denně méně snížilo horní tlak asi o 5,4 mmHg u lidí s vysokým tlakem a o 2,4 mmHg u ostatních ({odkazy[1]}). '
            'Simulátor to přepočítává úměrou – je to odhad.</p>'
-           f'<h3>Vláknina</h3><p>WHO radí aspoň 25 g denně ({w("strava", "WHO")}). Nejnižší riziko měli lidé s 25–29 g. Na každých 8 g denně navíc bylo riziko úmrtí nižší asi o 7 %, nemocí srdce o 19 % a cukrovky 2. typu o 15 % ({odkazy[5]}).</p>'
+           f'<h3>Vláknina</h3><p>WHO radí aspoň 25 g denně ({w("strava", "WHO")}). Nejnižší riziko měli lidé s 25–29 g. Na každých 8 g denně navíc bylo riziko úmrtí nižší asi o 7 %, nemocí srdce o 19 % a cukrovky 2. typu o 15 % ({odkazy[2]}).</p>'
            f'<h3>Volné cukry</h3><p>Přidaný cukr, med, sirupy a džusy – ne cukr v čerstvém ovoci, zelenině a mléce. WHO radí méně než 10 % energie (při {E_txt} kcal asi {lim_c} g), ideálně pod 5 % (asi {ide_c} g); '
-           f'víc souvisí se zubním kazem a vyšší váhou ({w("cukry", "WHO 2015")}). Když dospělí cukry omezili, zhubli v průměru o 0,8 kg ({odkazy[6]}).</p>'
-           f'<h3>Ovoce a zelenina</h3><p>WHO radí aspoň 400 g denně ({w("strava", "WHO")}). Každých 200 g denně navíc souviselo s asi o 10 % nižším rizikem úmrtí, přínos rostl až do 800 g ({odkazy[7]}).</p>'
+           f'víc souvisí se zubním kazem a vyšší váhou ({w("cukry", "WHO 2015")}). Když dospělí cukry omezili, zhubli v průměru o 0,8 kg ({odkazy[3]}).</p>'
+           f'<h3>Ovoce a zelenina</h3><p>WHO radí aspoň 400 g denně ({w("strava", "WHO")}). Každých 200 g denně navíc souviselo s asi o 10 % nižším rizikem úmrtí, přínos rostl až do 800 g ({odkazy[4]}).</p>'
            f'<h3>Uzeniny</h3><p>Salám, párky, šunka, slanina a jiné uzené, nasolené nebo konzervované maso. Světový fond pro výzkum rakoviny radí jíst jich co nejméně, nebo vůbec – že způsobují rakovinu tlustého střeva, je podle něj prokázané ({w("wcrf", "WCRF")}). '
-           f'Na každých 50 g denně navíc bylo riziko vyšší asi o 18 % ({odkazy[8]}). Je to poměr rizik: když je riziko nízké, i o 18 % vyšší zůstává nízké.</p>'
+           f'Na každých 50 g denně navíc bylo riziko vyšší asi o 18 % ({odkazy[5]}). Je to poměr rizik: když je riziko nízké, i o 18 % vyšší zůstává nízké.</p>'
            '<h3>Je to odhad</h3><p>U vlákniny, ovoce, zeleniny a uzenin jde o souvislosti ve skupinách lidí, ne o důkaz příčiny – kdo jí víc vlákniny, žije často i jinak zdravěji. '
            'Sůl a nasycené tuky vycházejí z pokusů. Nejde o předpověď pro vás; stravu můžete probrat s lékařem nebo nutričním terapeutem.</p>'
            '</div></div></dialog>')
@@ -3592,8 +3579,8 @@ def simulator_jidlo(vek, vaha, odkazy, vaha_d=None, P=None, energie=(None, None)
             '<span class="kr-big"></span>'
             '<ul class="jd-list">' + "".join(f'<li class="jd-r-{k}"><span class="jd-h">{n} <span class="chip"></span></span><p class="jd-t"></p></li>' for k, n in radky) + '</ul></div>'
             '<p class="ck-tip">Žádná potravina není zakázaná. Záleží na tom, co jíte většinou – jeden dort ani jeden salát nic nezmění.</p>'
+            '<p class="small sim-odk" style="margin:8px 0 0"><a href="jidelnicek.html#kolik">Kolik energie a bílkovin potřebujete vy&nbsp;→</a></p>'
             '</div><div class="ck-ovl">'
-            + posuvnik("jd-b", "Bílkoviny", "jd-bv", 0.4, 2.5, 0.1, zac("b", 1.0 if (vek or 0) >= 65 else 0.9, 0.4, 2.5, 0.1), "g na kg váhy", ' <span class="jd-pod jd-bg"></span>' if kg else "")
             + posuvnik("jd-t", "Nasycené tuky", "jd-tv", 5, 60, 1, zac("t", 22, 5, 60, 1), "g denně", ' <span class="jd-pod jd-tp"></span>')
             + posuvnik("jd-s", "Sůl", "jd-sv", 2, 15, 0.5, zac("s", 5, 2, 15, 0.5), "g denně")
             + posuvnik("jd-v", "Vláknina", "jd-vv", 5, 45, 1, zac("v", 27, 5, 45, 1), "g denně")

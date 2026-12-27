@@ -239,7 +239,7 @@ pojišťovna, se smí připomenout i u tématu „ne“ – jednou a věcně (�
   - ze sezení (výše) kolik ve volném čase **vsedě nebo vleže u obrazovky** (TV, mobil, počítač mimo práci) → `obrazovka_hodin_denne`
     (simulace Obrazovka na stránce Co kdyby);
   - jen když o jídlo stojí: jak běžně jí (maso, uzeniny, pečivo, zelenina a ovoce, sladké, slané) → Claude odhadne denní
-    gramy a uloží `bilkoviny_g_denne`, `nasycene_tuky_g_denne`, `sul_g_denne`, `vlaknina_g_denne`, `volne_cukry_g_denne`,
+    gramy a uloží `nasycene_tuky_g_denne`, `sul_g_denne`, `vlaknina_g_denne`, `volne_cukry_g_denne`,
     `ovoce_zelenina_g_denne`, `uzeniny_g_denne` (`puvod: odhad`; simulace Jídlo) – odhad mu řekni a nech ho opravit;
   - **zelenina nebo ovoce každý den?** → vstup FINDRISC `zelenina_ovoce_denne` v `hodnoceni.json` („ano → 0“ / „ne → 1“), skóre přepočítat.
 - **Práce:** sedavá / stojící / fyzická (na výběr kliknutím), směny → `prace`. Hodiny sezení už jsou výše.

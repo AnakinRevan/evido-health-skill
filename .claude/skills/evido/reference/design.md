@@ -82,7 +82,8 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
   (Kouření): zdobí, ale číst se z nich nedá a každá simulace by vypadala jinak. Čísla i stupnice kreslí jen hodnoty
   panelu nebo zdrojované konstanty; nic jen barvou (vždy i text nebo číslo). Odmítnuto bez ověřeného zdroje: kostky
   cukru, km u kroků, věk srdce.
-  Otevřené (samostatný krok): bílkoviny z Jídla přesunout do Stravy → Kolik jíst, porce místo gramů v Jídle,
+  Jídlo nemá bílkoviny – cíl bílkovin je jen ve Stravě → Kolik jíst; Jídlo na ni odkazuje („Kolik energie a bílkovin
+  potřebujete vy →“). Otevřené (samostatný krok): porce místo gramů v Jídle,
   volné cukry ze slazených nápojů přičíst do cukrů v Jídle.
 - **Kroky** (`simulator_kroky`): křivka rizika úmrtí podle kroků (Paluch 2022 – body jsou mediány čtyř skupin, mezi nimi
   jen spojnice; plató od 8–10 tis. pod 60 let, 6–8 tis. nad 60), „odemčené“ přínosy od 7 000 kroků (Ding 2025),
