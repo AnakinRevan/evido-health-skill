@@ -4558,7 +4558,7 @@ def stranka(nazev, obsah, aktivni="", podtitul="", pata=True):
             f'<main id="obsah" tabindex="-1"><div class="wrap">{obsah}' + (f'<footer class="pata">Není zdravotnický prostředek a nenahrazuje lékaře, lékárníka ani jiné zdravotníky – informace a podklad pro rozhovor s nimi; výstupy AI mohou být chybné. · <a href="zdroje.html">Zdroje</a> · '
             f'<a href="slovnik.html">Slovníček</a>&nbsp;· <a href="jak.html#nahlasit">Nahlásit chybu</a> · aktualizováno {datum(DNES.isoformat())}'
             f'<br>Vytvořeno se skillem <a href="{ZDROJ_URL}" target="_blank" rel="noopener">Evido</a> <span>{VERZE}</span> – otevřený nástroj pro vedení vlastní zdravotní dokumentace.</footer>' if pata else '') + f'</div></main></div>'
-            f'<nav class="mobnav" aria-label="Hlavní navigace">{mob}</nav>{msheet}{JS_TERM}{JS_GRAF}{JS_NAV}</body></html>')
+            f'<nav class="mobnav" aria-label="Hlavní navigace">{mob}</nav>{msheet}{JS_TERM}{JS_GRAF}{JS_NAV}<script src="chat.js" defer></script></body></html>')
 
 
 BC_O = '<span class="bc-o" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>'
@@ -6124,6 +6124,8 @@ def build():
     if os.path.isdir(ASSETS):
         shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(OUT, "fonts"))
         shutil.copy2(os.path.join(ASSETS, "fonts.css"), os.path.join(OUT, "fonts.css"))
+        if os.path.isfile(os.path.join(ASSETS, "chat.js")):   # chat s Claudem – ukáže se jen při `web.py serve`
+            shutil.copy2(os.path.join(ASSETS, "chat.js"), os.path.join(OUT, "chat.js"))
         # three.js, model těla a plakáty (web_assets/telo, HuBMAP HRA CC BY 4.0) kopíruje mapa_kopiruj() – jen co Mapa těla potřebuje
         if os.path.isfile(os.path.join(ASSETS, "hra", "fakta.js")):   # Pravda, nebo lež? a Kvíz
             shutil.copy2(os.path.join(ASSETS, "hra", "fakta.js"), os.path.join(OUT, "fakta.js"))
@@ -9021,8 +9023,50 @@ def serve(port):
     class Handler(http.server.SimpleHTTPRequestHandler):
         # adresy bez .html jako na Cloudflare Pages: /games → games.html, /games.html → přesměrovat na /games
         def do_GET(self):
+            if self.path.split("?")[0] == "/api/chat/stav":
+                if self._host_ok():
+                    import chat
+                    self._json(200, chat.stav())
+                return
             if self._host_ok() and not self._bez_html():
                 super().do_GET()
+        def do_POST(self):   # chat s Claudem (tools/chat.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
+            if not self._host_ok():
+                return
+            if self.path != "/api/chat":
+                return self._json(404, {"chyba": "neznámá adresa"})
+            puvod = (self.headers.get("Origin") or "").lower()
+            if puvod not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}") or self.headers.get("X-Evido") != "1" \
+                    or not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                return self._json(403, {"chyba": "jen z webu Evido na tomto počítači"})
+            try:
+                delka = int(self.headers.get("Content-Length") or 0)
+                if not 0 < delka <= 16384:
+                    raise ValueError
+                data = json.loads(self.rfile.read(delka).decode("utf-8"))
+                zprava = str(data.get("zprava") or "").strip()[:4000]
+                relace = str(data.get("relace") or "")
+                if not zprava or (relace and not re.fullmatch(r"[0-9a-f-]{36}", relace)):
+                    raise ValueError
+            except (ValueError, UnicodeDecodeError, AttributeError):
+                return self._json(400, {"chyba": "špatná zpráva"})
+            import chat
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.end_headers()
+            try:
+                for u in chat.odpovez(zprava, relace or None):
+                    self.wfile.write(("data: " + json.dumps(u, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):   # uživatel zavřel stránku
+                pass
+        def _json(self, kod, data):
+            b = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(kod)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
         def do_HEAD(self):
             if self._host_ok() and not self._bez_html():
                 super().do_HEAD()
