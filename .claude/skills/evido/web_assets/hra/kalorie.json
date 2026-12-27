@@ -3378,7 +3378,7 @@
   },
   {
    "id": "zapec_test",
-   "nazev": "Zapečené těstoviny",
+   "nazev": "Zapečené těstoviny se šunkou a sýrem",
    "porce": "porce (300 g)",
    "g": 300,
    "ikona": "🥘",
@@ -3482,7 +3482,7 @@
   },
   {
    "id": "paella",
-   "nazev": "Paella",
+   "nazev": "Paella (rýže s masem, mořskými plody a zeleninou)",
    "porce": "talíř (350 g)",
    "g": 350,
    "ikona": "🥘",
@@ -3508,7 +3508,7 @@
   },
   {
    "id": "smaz_ryze",
-   "nazev": "Smažená rýže (kantonská)",
+   "nazev": "Smažená rýže se šunkou, vejcem a hráškem",
    "porce": "porce (300 g)",
    "g": 300,
    "ikona": "🥡",
@@ -3586,7 +3586,7 @@
   },
   {
    "id": "chilli",
-   "nazev": "Chilli con carne",
+   "nazev": "Chilli con carne (mleté maso s fazolemi)",
    "porce": "talíř (300 g)",
    "g": 300,
    "ikona": "🌶",
@@ -3612,7 +3612,7 @@
   },
   {
    "id": "hovezi_vino",
-   "nazev": "Hovězí na víně (bourguignon)",
+   "nazev": "Hovězí dušené na víně",
    "porce": "porce (300 g)",
    "g": 300,
    "ikona": "🍲",
@@ -3638,7 +3638,7 @@
   },
   {
    "id": "musaka",
-   "nazev": "Musaka",
+   "nazev": "Musaka (lilek, mleté maso a bešamel)",
    "porce": "porce (300 g)",
    "g": 300,
    "ikona": "🍆",
@@ -3742,7 +3742,7 @@
   },
   {
    "id": "choucroute",
-   "nazev": "Kysané zelí s uzeninami",
+   "nazev": "Kysané zelí s uzeninami a bramborem",
    "porce": "talíř (400 g)",
    "g": 400,
    "ikona": "🍖",
@@ -3794,7 +3794,7 @@
   },
   {
    "id": "cordon",
-   "nazev": "Drůbeží cordon bleu",
+   "nazev": "Kuřecí řízek plněný šunkou a sýrem (cordon bleu)",
    "porce": "1 kus (150 g)",
    "g": 150,
    "ikona": "🥩",
@@ -3872,7 +3872,7 @@
   },
   {
    "id": "quiche",
-   "nazev": "Quiche lorraine",
+   "nazev": "Quiche (slaný koláč se slaninou a smetanou)",
    "porce": "1 dílek (150 g)",
    "g": 150,
    "ikona": "🥧",
@@ -4002,7 +4002,7 @@
   },
   {
    "id": "asij_pol",
-   "nazev": "Asijská polévka s nudlemi",
+   "nazev": "Asijská nudlová polévka z obchodu (k ohřátí)",
    "porce": "miska (400 g)",
    "g": 400,
    "ikona": "🍜",
@@ -4080,7 +4080,7 @@
   },
   {
    "id": "falafel",
-   "nazev": "Falafel",
+   "nazev": "Falafel (smažené kuličky z cizrny)",
    "porce": "5 kuliček (100 g)",
    "g": 100,
    "ikona": "🧆",
@@ -4595,7 +4595,7 @@
   },
   {
    "id": "placka",
-   "nazev": "Smažená placka z těsta",
+   "nazev": "Smažená placka z těsta (jako langoš bez přísad)",
    "porce": "1 kus (152 g)",
    "g": 152,
    "ikona": "🍞",
@@ -7949,7 +7949,7 @@
   },
   {
    "id": "pochoutkovy",
-   "nazev": "Pochoutkový salát",
+   "nazev": "Pochoutkový salát (salám s majonézou)",
    "porce": "porce (100 g)",
    "g": 100,
    "ikona": "🍽️",
@@ -8224,7 +8224,7 @@
   },
   {
    "id": "chlebicek",
-   "nazev": "Obložený chlebíček",
+   "nazev": "Obložený chlebíček (salám, vejce, majonéza)",
    "porce": "1 chlebíček (80 g)",
    "g": 80,
    "ikona": "🍽️",
@@ -8827,7 +8827,7 @@
   },
   {
    "id": "quesadilla",
-   "nazev": "Quesadilla s kuřetem",
+   "nazev": "Quesadilla (tortilla se sýrem a kuřetem)",
    "porce": "1 kus (180 g)",
    "g": 180,
    "ikona": "🍽️",
@@ -8927,7 +8927,7 @@
   },
   {
    "id": "pad_thai",
-   "nazev": "Pad thai s kuřetem",
+   "nazev": "Pad thai (rýžové nudle s kuřetem a arašídy)",
    "porce": "porce (300 g)",
    "g": 300,
    "ikona": "🍽️",
@@ -11145,7 +11145,7 @@
   },
   {
    "id": "zapeceny_kvetak",
-   "nazev": "Zapečený květák",
+   "nazev": "Zapečený květák s bešamelem a sýrem",
    "porce": "porce (250 g)",
    "g": 250,
    "ikona": "🥦",
@@ -13829,7 +13829,7 @@
   },
   {
    "id": "kung_pao",
-   "nazev": "Kuře kung-pao (bez rýže)",
+   "nazev": "Kuře kung-pao s arašídy a zeleninou (bez rýže)",
    "porce": "porce (250 g)",
    "g": 250,
    "ikona": "🥡",

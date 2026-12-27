@@ -9,6 +9,10 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Games clearer:** "More or less?" never compares two items with the same value (in every mode, including the
+  fallback picks); dishes whose contents are not obvious from the name say what is in them (e.g. baked pasta with ham
+  and cheese). "True or false?" uses only affirmative statements (something happens, not "doesn't"), awkward
+  wording rewritten in plain language; a few quiz questions clarified. A test keeps statements affirmative.
 - **Meal plan page is now "Strava" (diet): principles and how much to eat only.** The sample week of meals is no
   longer generated or shown (too many complications for now); `kontrola.py` lists old sample-week days so they can be
   deleted with the user's consent.

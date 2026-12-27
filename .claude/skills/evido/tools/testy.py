@@ -252,6 +252,21 @@ def over_podnuz():
     return chyby
 
 
+def over_vyroky_kladne():
+    """Pravda, nebo lež? a Kvíz: výroky jsou vždy kladné (tvrdí, že se něco děje, ne že se neděje) – záporná obrácená
+    podoba se nepoužívá (obracene = ""). Hra Víc, nebo míň?: pravidlo „nikdy stejné hodnoty“ (ruzne) ve výběru dvojic → chyby."""
+    import re
+    hra = os.path.join(TOOLS, "..", "web_assets", "hra")
+    neg = re.compile(r"(?<![\wá-ž])(ne(?!moc|běžc|j)[a-zá-ž]{2,}|nic|nijak|žádn[a-zá-ž]*|ani)(?![\wá-ž])", re.I)
+    obsah = json.load(open(os.path.join(hra, "obsah.json"), encoding="utf-8"))
+    chyby = [f"obsah.json {f['id']}: záporný výrok „{t}“" for o in obsah["ostrovy"] for f in o["fakta"]
+             for t in (f.get("tvrzeni"), f.get("obracene")) if t and neg.search(t)]
+    js = open(os.path.join(hra, "kalorie.js"), encoding="utf-8").read()
+    if "const ruzne = " not in js or js.count("ruzne(") < 5:
+        chyby.append("kalorie.js: výběr dvojic nehlídá stejné hodnoty (ruzne)")
+    return chyby
+
+
 def over_originaly():
     """Originály zpráv: do webu jen soubory uvnitř osobní složky (web.uvnitr); bez pdf_online=true se nahraje kopie webu
     bez soubory/ a lokální web zůstane celý (nasadit.k_nahrani – bez Cloudflare) → seznam chyb."""
@@ -443,7 +458,7 @@ def main(argv):
         print("CHYBA zalozit.py: " + out)
         return 1
     os.environ["EVIDO_ROOT"] = os.path.join(zaklad, "personal-data")
-    testy = [(over_cil_vahy, "cíl váhy (stav pod grafem)"), (over_podnuz, "hra Pod nůž! (prahy bez kalorií a cukru)"),
+    testy = [(over_cil_vahy, "cíl váhy (stav pod grafem)"), (over_podnuz, "hra Pod nůž! (prahy bez kalorií a cukru)"), (over_vyroky_kladne, "hry: kladné výroky, nikdy stejné hodnoty"),
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),

@@ -292,12 +292,15 @@ const zrusMezihru = () => { clearTimeout(st.mzmT); mzmHotovo = null; if (mzm) mz
 // poměr hodnot; rozdíl do 1,5× tolerance míry = 1 (taková dvojice by byla „skoro stejně“ a hra ji nevybere)
 const pom = (x, y) => { const a = val(x), b = val(y), z = M();
   return Math.abs(a - b) <= 1.5 * z.tol ? 1 : Math.max(a, b) / Math.max(z.eps, Math.min(a, b)); };
+// nikdy dvojice se stejnou hodnotou: rozdíl nad toleranci míry a jiné zobrazené číslo (po zaokrouhlení) – platí i pro nouzové výběry
+const ruzne = (x, y) => pom(x, y) > 1 && fmt(val(x)) !== fmt(val(y));
 // výběr další porce: ze začátku velký rozdíl, pak menší (nejvýš do poměru 1,15 – menší rozdíl už je hod mincí);
 // asi každé 3. kolo „záludná“ dvojice: větší porce má méně kalorií; stejná ikona ani nedávné potraviny se neopakují
 // dva = druhá míra (Dvě tváře): dvojice musí mít jasný rozdíl i v ní, přednost má ta, kde se vítěz otočí
 function vyber(a, krome, k, dva) {
   const minPom = k < 3 ? 1.8 : k < 6 ? 1.5 : k < 10 ? 1.3 : k < 15 ? 1.2 : 1.15;   // obtížnost roste plynule
-  const c = HRA.filter(p => p !== a && p !== krome && p.ik3d !== a.ik3d && !st.nedavne.includes(p.id));
+  const c = HRA.filter(p => p !== a && p !== krome && p.ik3d !== a.ik3d && !st.nedavne.includes(p.id) && ruzne(p, a)
+    && (!dva || sM(dva, () => ruzne(p, a))));   // Dvě tváře: jasný rozdíl v obou mírách
   let v = c.filter(p => pom(p, a) >= minPom && (k < 3 || pom(p, a) < 4)), zal = false;
   if (dva) {
     const sg = p => Math.sign(val(p) - val(a)), v2 = v.filter(p => sM(dva, () => pom(p, a)) >= 1.3), ot = v2.filter(p => sg(p) !== sM(dva, () => sg(p)));
@@ -306,7 +309,9 @@ function vyber(a, krome, k, dva) {
     const z = v.filter(p => (p.g > a.g * 1.25 && val(p) < val(a)) || (p.g * 1.25 < a.g && val(p) > val(a)));
     if (z.length) { v = z; zal = true; }
   }
-  if (!v.length) v = c.filter(p => pom(p, a) >= 1.15); if (!v.length) v = c.length ? c : HRA.filter(p => p !== a);
+  if (!v.length) v = c.filter(p => pom(p, a) >= 1.15); if (!v.length) v = c;
+  if (!v.length) v = HRA.filter(p => p !== a && ruzne(p, a) && (!dva || sM(dva, () => ruzne(p, a))));
+  if (!v.length) v = HRA.filter(p => p !== a && ruzne(p, a));
   const p = nahodny(v); st.nedavne.push(p.id); if (st.nedavne.length > Math.min(40, HRA.length - 6)) st.nedavne.shift();
   return { p, zal };
 }
@@ -541,7 +546,10 @@ function ctyri() {   // 4 potraviny s dost rozdílnými kaloriemi a různými ik
     while (v.length < 4) { const p = nahodny(c); if (!v.includes(p) && !v.some(x => x.ik3d === p.ik3d)) v.push(p); }
     if (v.every((x, i) => v.every((y, j) => i === j || pom(x, y) >= 1.2))) return v;
   }
-  return HRA.slice(0, 4);
+  const v = [];   // nouzově: postupně přidávat porce s jinou hodnotou než všechny dosud vybrané (nikdy dvě stejné)
+  const m = HRA.slice(); for (let i = m.length - 1; i > 0; i--) { const j = RNG() * (i + 1) | 0; [m[i], m[j]] = [m[j], m[i]]; }
+  for (const p of m) { if (v.every(x => ruzne(x, p) && x.ik3d !== p.ik3d)) v.push(p); if (v.length === 4) return v; }
+  return v.length === 4 ? v : HRA.slice(0, 4);
 }
 function seradKolo() {
   st.rezim = 'otazka'; st.sP = ctyri(); st.sP.forEach(p => st.nedavne.push(p.id)); st.sPor = [];
