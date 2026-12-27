@@ -35,6 +35,7 @@ window.kresli = async (sex) => {
       const v = p.clone().project(cam); poz[k] = [+((v.x + 1) / 2 * 100).toFixed(1), +((1 - v.y) / 2 * 100).toFixed(1)];
     }
     out.poz[st] = poz;
+    if (S.ORG.mandle) S.ORG.mandle.visible = false;   // mandle jen na mapě při diagnóze na krku (web.py organy_mista)
     for (const dk of [false, true]) { S.nastav({dk}); ren.render(S.sc, cam); out.obr[st + (dk ? '-tmava' : '')] = ren.domElement.toDataURL('image/png'); }
   }
   return out;

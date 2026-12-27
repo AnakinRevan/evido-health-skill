@@ -4798,6 +4798,12 @@ def mapa_modely(P):
     return (s, [s]) if s in ("muz", "zena") else ("", ["muz", "zena"])
 
 
+def organy_mista(k, m):
+    """Orgány 3D modelu ke zvýraznění u místa k. Mandle jen při diagnóze na krku (ne kvůli výsledku mimo normu, např. TSH) –
+    jinak by v obličeji působily jako dvě nevysvětlené skvrny (rozhodnutí autora 2026-12-27)."""
+    return [o for o in MISTA_3D[k][0] if o != "mandle" or m.get("krk", {}).get("dg")]
+
+
 def mapa_mista(D):
     """Místa na těle se záznamy: (m, mista) – m[místo] = diagnózy, zprávy, poslední výsledky, stav; mista v pořadí
     aktivní → podezření → výsledek mimo normu → prodělané, Celé tělo vždy poslední."""
@@ -4890,7 +4896,7 @@ def mapa_dlazdice(D, P):
                     f'<span>{e(popis(k))}</span>{SIPKA_SVG}</a></li>' for k in vyber)
     # 3D jako na mapě (jen orgány míst se záznamem, natočení 20°), vykreslené jednou; bez WebGL / při šetření daty plakát
     d3 = {"glb": f"telo/telo-{s0}.glb", "k3": {k: K["kotvy"][k] for k in telo if k in K.get("kotvy", {})},
-          "sit": sorted({o for k in mista for o in MISTA_3D[k][0]})} if je3d else None
+          "sit": sorted({o for k in mista for o in organy_mista(k, m)})} if je3d else None
     return (f'<style>{CSS_MAPA_ZAKLAD}{mapa_css_plakat(modely)}{CSS_HERO_3D if d3 else ""}</style>'
             # s 3D místo plakátu (všechny orgány → bliknutí, než 3D ukáže jen místa se záznamem) tep; bez JS plakát
             f'<div class="panel mp-hero{" mp-lin mp-ceka" if d3 else ""}"><a class="mp-hero-fig" href="mapa.html" tabindex="-1" aria-hidden="true">'
@@ -5065,7 +5071,7 @@ def mapa_tela_html(D, P):
     data = {"glb": {s: f"telo/telo-{s}.glb" for s in modely}, "sex": sex or None, "sexy": modely,
             "k3": {s: {k: K[s]["kotvy"][k] for k in telo if k in K[s]["kotvy"]} for s in modely},
             "p2": {s: {st: {k: K[s][st][k] for k in telo if k in K[s][st]} for st in ("zepredu", "zezadu")} for s in modely},
-            "mista": {k: {"st": m[k]["st"], "sit": MISTA_3D[k][0], "r": MISTA_3D[k][1], "h": MISTA_3D[k][2], "dy": MISTA_3D[k][3]} for k in mista},
+            "mista": {k: {"st": m[k]["st"], "sit": organy_mista(k, m), "r": MISTA_3D[k][1], "h": MISTA_3D[k][2], "dy": MISTA_3D[k][3]} for k in mista},
             "poradi": mista}
     ik = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
     return (styl + f'<div id="mapa" class="mp"><div class="mp-lev"><div class="panel mp-scena mp-ceka"><noscript><style>.mp-ceka .mp-fig::before{{opacity:1}}.mp-ceka .mp-fig>*{{visibility:visible}}.mp-nac{{display:none!important}}</style></noscript><p class="sr mp-live" aria-live="polite"></p>'
