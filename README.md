@@ -26,7 +26,7 @@ risk) are population estimates from published models, shown for education – no
 look-ups can miss things; always ask your doctor or pharmacist. Decisions about your health belong to you and your
 doctor.
 
-**Version 0.1.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
+**Version 0.2.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
 Czech. Claude talks in your language and can look up the rules of another country, but expect more manual steps.
 
 ## What it looks like

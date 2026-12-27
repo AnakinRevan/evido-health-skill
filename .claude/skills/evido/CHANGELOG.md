@@ -9,6 +9,8 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+## 0.2.0 – 2026-12-27
+
 - **Games clearer:** "More or less?" never compares two items with the same value (in every mode, including the
   fallback picks); dishes whose contents are not obvious from the name say what is in them (e.g. baked pasta with ham
   and cheese). "True or false?" uses only affirmative statements (something happens, not "doesn't"), awkward

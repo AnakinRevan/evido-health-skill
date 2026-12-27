@@ -24,7 +24,7 @@ pocházejí z publikovaných doporučených postupů a nejsou individuální lé
 k pochopení – nejsou předpovědí pro vás. Dohledání interakcí může něco minout; vždy se zeptejte lékaře nebo lékárníka.
 O vašem zdraví rozhodujete vy s lékařem.
 
-**Verze 0.1.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
+**Verze 0.2.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
 Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více ručními kroky.
 
 ## Jak to vypadá
