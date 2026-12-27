@@ -11,6 +11,9 @@ under "Unreleased" and become the next version at the next release.
 
 - **Intake interview:** an 8-step overview shown at the start and a "Step N of 8" line at each new step, so the user
   always knows what is left; questions with fixed answers are offered as clickable choices.
+- **Web right after the quick start:** `zapis.py` rebuilds the local web after every write once the goal is recorded
+  (`--bez-webu` skips it) and says when the local server is not running; the user gets the link at the end of the
+  quick start and at the start of every later conversation.
 
 ## 0.1.0 – 2026-12-25 (first public release)
 

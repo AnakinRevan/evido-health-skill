@@ -6,7 +6,7 @@ složce `personal-data/` (nástroje ji najdou samy od aktuální složky výš).
 
 | Nástroj | K čemu | Kdy |
 |---|---|---|
-| `zapis.py` | jediný způsob zápisu do `data/*.json` (vstup napiš nástrojem Write do `pracovni/`) | každý zápis |
+| `zapis.py` | jediný způsob zápisu do `data/*.json` (vstup napiš nástrojem Write do `pracovni/`); od zápisu `cil` po každém zápisu sám přestaví web a ohlásí, neběží-li server (`--bez-webu` = vynechat, u dávky) | každý zápis |
 | `kontrola.py` | schéma, číselníky, odkazy na zdroje a lékaře, zakázané zdroje, termíny; `--stare` = údaje starší než rok | po každé větší změně; před uložením 0 chyb; `--stare` na otázku „co aktualizovat“ |
 | `pdf_text.py` | text z PDF zprávy | nová zpráva |
 | `foto.py` | fotky zpráv z mobilu: HEIC → JPG, miniatury, spojení stránek do PDF | fotky papírů |

@@ -2,7 +2,7 @@
 """Přidá, změní nebo smaže jednu položku v datech (data/<soubor>.json) – formát souboru zůstane jednotný.
 
 Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
-  zapis.py <soubor> <vstup.json> [--sloucit | --prepsat]
+  zapis.py <soubor> <vstup.json> [--sloucit | --prepsat] [--bez-webu]
     soubor      např. leky, zpravy, laborator, plan, zdroje …  (seznamy položek s polem „id“)
     vstup.json  soubor s jedním objektem JSON nebo seznamem objektů (napiš ho nástrojem Write do pracovni/);
                 „-“ = ze standardního vstupu. Každý objekt musí mít „id“.
@@ -16,9 +16,13 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
   zapis.py <soubor> --smazat <id>
     Odstraní položku (u léků raději stav „vysazeno“ – historie je důležitá).
 
+Po úspěšném zápisu se web sám přestaví (web.py build), jakmile má profil `cil` – tedy od rychlého startu dál,
+kdy už je na webu co ukázat. Přepínač --bez-webu přestavění vynechá (dávka zápisů; přestav pak jednou ručně).
+Zápis je hotový i tehdy, když se stavba webu nepovede – nástroj to jen ohlásí.
+
 Po zápisu spusť kontrola.py. Ruční skripty ani `sed` na data nepoužívej.
 """
-import json, os, sys
+import json, os, socket, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
 from spolecne import nacti, uloz, cesta
 
@@ -115,5 +119,42 @@ def main(argv):
     return 0
 
 
+PORT = 8765
+
+
+def server_bezi(port=PORT):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def prestav_web():
+    """Po zápisu přestaví web, má-li profil cíl (od rychlého startu je co ukázat). Chyba stavby zápis nezruší."""
+    try:
+        cil = (nacti("profil").get("cil") or {}).get("hodnota")
+    except Exception:
+        return
+    if not cil:
+        return
+    web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py")
+    vysledek = subprocess.run([sys.executable, "-I", "-X", "utf8", web, "build"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if vysledek.returncode != 0:
+        print("POZOR: zápis je uložený, ale web se nepřestavěl:\n" + (vysledek.stderr or vysledek.stdout).strip()[-800:])
+        return
+    if server_bezi():
+        print(f"web: přestavěn – http://127.0.0.1:{PORT} (stačí obnovit stránku)")
+    else:
+        print(f"web: přestavěn, ale server neběží – spusť `web.py serve` na pozadí a dej uživateli odkaz "
+              f"http://127.0.0.1:{PORT}")
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    bez_webu = "--bez-webu" in sys.argv
+    argv = [a for a in sys.argv if a != "--bez-webu"]
+    kod = main(argv)
+    if kod == 0 and not bez_webu:
+        prestav_web()
+    sys.exit(kod)

@@ -48,6 +48,8 @@ síla důkazu), `bezpecnost.md` (varovné příznaky, druhy výroků, léky a do
 1. Přečti `data/STAV.md` a konec `data/research_log.md`.
 2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat.
 3. Řekni termíny z `data/plan.json` v příštích 30 dnech a prošlé. Pak pokračuj podle „Rozpracováno“ ve STAV.md.
+   Má-li profil `cil` (rychlý start proběhl): `web.py build`, `web.py serve` na pozadí a jednou větou odkaz
+   http://127.0.0.1:8765 – uživatel má svůj web vidět v každé konverzaci, ne až na požádání.
 4. Chybí-li v profilu (v tomto pořadí) – zeptej se, ostatní počká:
    - `jazyk` / `zeme` → `rozhovor.md` → „Jazyk a země“; pro jinou zemi než ČR hned při zakládání dohledej a zapiš
      tísňová čísla (`tisnova_cisla` – vždy; bez nich web ukáže jen 112), skupinu rizika pro SCORE2 (`rizikovy_region`,
@@ -140,7 +142,7 @@ a laboratoře starší než rok – a nabídni jejich aktualizaci. Web stáří 
 
 ## Data a ukládání
 - Zápis **jen přes `zapis.py`**, formát `data.md`, nástroje a web `nastroje.md`. Hotovo = kontrola 0 chyb a žádné „může být zastaralé“ (nový výsledek, měření nebo prohlídka → oprav rizika, hodnocení a doporučení, která cituje starší čísla; `zpravy.md` → Navazující údaje), uloženo
-  (`nastroje.md` → Ukládání), web přestavěn; řádek do `data/research_log.md`.
+  (`nastroje.md` → Ukládání), web přestavěn (`zapis.py` to dělá sám od zápisu cíle; po dávce s `--bez-webu` ručně `web.py build`); řádek do `data/research_log.md`.
 - Osobní složka `personal-data/` (cesty `data/…`, `prepisy/…`, `dokumenty/…`, `pracovni/…` jsou relativní k ní) je ve
   veřejném repu skillu v `.gitignore` a musí zůstat soukromá; nikam nic nenahrávej bez výslovného souhlasu.
 - **„Otevři web“:** `web.py build`, pak `web.py serve` spusť na pozadí a dej odkaz http://127.0.0.1:8765 (běží-li už,

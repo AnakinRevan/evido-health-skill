@@ -73,8 +73,11 @@ Od té chvíle mluv a zapisuj v jazyce `jazyk` (i souhlas níže vysvětli v ně
 Nový uživatel má dostat první užitečnou radu dřív, než ho zahltíme zálohami a doklady. Zeptej se:
 „Co je pro vás teď nejdůležitější? Například prevence, váha, kondice, léky a doplňky, konkrétní potíž, nebo nemoc,
 se kterou se léčíte.“ Zapiš `cil` (jeho slovy) a `cil_oblast` (jedna z níže), `puvod: "pamet"`.
-Pak **jen 5 otázek k cíli** (vždy i rok narození a pohlaví, pokud k cíli patří) → zápis → **první rada** → web build
-→ „Na Přehledu teď uvidíte, co jsme zapsali, a první úkol, pokud jste o něj stál(a).“ (Web cíl nevypisuje – `data.md`.) Teprve potom nabídni zbytek: kde budou data, doklady, další kola.
+Pak **jen 5 otázek k cíli** (vždy i rok narození a pohlaví, pokud k cíli patří) → zápis → **první rada** → **web**:
+`zapis.py` ho od zápisu cíle přestavuje sám; neběží-li server (`zapis.py` to hlásí), spusť `web.py serve` na pozadí
+a dej odkaz: „Vaše stránky: http://127.0.0.1:8765 – na Přehledu uvidíte, co jsme zapsali, a první úkol, pokud jste
+o něj stál(a).“ (Web cíl nevypisuje – `data.md`.) **Krok 3 je hotový, až uživatel odkaz dostal.** Teprve potom
+nabídni zbytek: kde budou data, doklady, další kola.
 Varovné příznaky (`bezpecnost.md`) platí od první věty – akutní stav má přednost před čímkoli.
 
 | `cil_oblast` | 5 otázek | první hodnota |
