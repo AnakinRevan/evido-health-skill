@@ -220,24 +220,29 @@ pojišťovna, se smí připomenout i u tématu „ne“ – jednou a věcně (�
 - Zapiš do `leky.json` s `typ: "doplnek"` a `slozky[]`.
 
 ## Kolo 4 – životní styl
-- **Pohyb:** co, kolikrát týdně, jak dlouho, jak intenzivně; kroky za den, pokud je měří. **Posilování:** kolik minut
-  týdně (i 0) → `posilovani_min_tydne` – bez čísla začíná simulace Posilování odhadem a Prevence ho nehodnotí.
+- **Pohyb a sezení** – čísla pro Prevenci a simulace (bez nich začínají odhadem nebo u světového průměru). Stačí odhad
+  (`puvod: odhad`), ulož do profilu přes `zapis.py`. Sezení a posilování dej **na výběr kliknutím v jednom okně**
+  (Zásady); pásmo se zapíše jako text, web z něj vezme střed:
+  - **sezení** za den (práce + volno): „méně než 4 h“ / „4–6 h“ / „6–8 h“ / „8 h a víc“ → `sezeni_hodin_denne`
+    `3` / `"4–6"` / `"6–8"` / `"≥ 8"` (stejná pásma jako simulace Sezení);
+  - **posilování** týdně (činky, stroje, cviky s vlastní vahou, kruhový trénink): „vůbec“ / „do 30 min“ /
+    „30–60 min“ / „víc než hodinu“ → `posilovani_min_tydne` `0` / `"15–30"` / `"30–60"` / `90` (0 = neposiluje;
+    bez údaje Prevence posilování nehodnotí);
+  - jaký pohyb dělá a jak často, jeho slovy (jedna věta) → `pohyb`, a z toho kolik minut denně se **svižně hýbe**
+    (zrychlí se dech: rychlá chůze, kolo, zahrada) → `pohyb_svizny_min_denne` (číslo) – nedoptávej se zvlášť, co už řekl;
+  - zmíní-li běh: tempo nebo rychlost → měření `beh_rychlost` (km/h) a `beh_aspon_1x_tydne`; jinak `false`;
+  - **kroky** jen tehdy, když je měří telefon nebo hodinky → měření `kroky` (měsíční průměr).
 - **Od 65 let – pády** (každého, `kosti.md` → Od 65 let): tři otázky (pád za poslední rok, nejistota při chůzi, strach
   z pádu) → `pady_12m`.
 - **Čísla pro simulace** (web → Simulace; bez nich začínají u světového průměru). Ptej se jednoduše, stačí odhad
   (`puvod: odhad`), a ulož do profilu přes `zapis.py`:
-  - kolik hodin denně **sedí** (práce + volno) → `sezeni_hodin_denne` (číslo nebo „≥ 8“);
-  - z toho kolik ve volném čase **vsedě nebo vleže u obrazovky** (TV, mobil, počítač mimo práci) → `obrazovka_hodin_denne`
+  - ze sezení (výše) kolik ve volném čase **vsedě nebo vleže u obrazovky** (TV, mobil, počítač mimo práci) → `obrazovka_hodin_denne`
     (simulace Obrazovka na stránce Co kdyby);
   - jen když o jídlo stojí: jak běžně jí (maso, uzeniny, pečivo, zelenina a ovoce, sladké, slané) → Claude odhadne denní
     gramy a uloží `bilkoviny_g_denne`, `nasycene_tuky_g_denne`, `sul_g_denne`, `vlaknina_g_denne`, `volne_cukry_g_denne`,
     `ovoce_zelenina_g_denne`, `uzeniny_g_denne` (`puvod: odhad`; simulace Jídlo) – odhad mu řekni a nech ho opravit;
-  - kolik minut denně se **svižně hýbe** (zrychlí se dech: rychlá chůze, kolo, zahrada) → `pohyb_svizny_min_denne` (číslo);
-  - **běhá aspoň 1× týdně?** → `beh_aspon_1x_tydne` (`true`/`false`); když ano, obvyklé tempo nebo rychlost
-    → měření `beh_rychlost` (km/h);
-  - **kroky** za den, pokud je měří telefon nebo hodinky → měření `kroky` (měsíční průměr);
   - **zelenina nebo ovoce každý den?** → vstup FINDRISC `zelenina_ovoce_denne` v `hodnoceni.json` („ano → 0“ / „ne → 1“), skóre přepočítat.
-- **Práce:** sedavá / stojící / fyzická, směny, kolik hodin denně sedí.
+- **Práce:** sedavá / stojící / fyzická (na výběr kliknutím), směny → `prace`. Hodiny sezení už jsou výše.
 - **Spánek:** kdy chodí spát a vstává, kvalita, probouzení, chrápání nebo zástavy dechu (ví partner?), denní ospalost.
 - **Strava:** běžný den (24hodinový záznam – co včera snědl a vypil), pravidelnost, káva.
   **Stravovací omezení** – stejně jako u témat se ptej, **co nejí nebo nechce v jídelníčku** (ne „co jíte“).

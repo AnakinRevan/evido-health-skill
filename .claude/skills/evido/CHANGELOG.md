@@ -14,6 +14,8 @@ under "Unreleased" and become the next version at the next release.
 - **Web right after the quick start:** `zapis.py` rebuilds the local web after every write once the goal is recorded
   (`--bez-webu` skips it) and says when the local server is not running; the user gets the link at the end of the
   quick start and at the start of every later conversation.
+- **Lifestyle round shortened:** sitting is asked once (not again under work), activity questions merged, sitting
+  and strength training offered as clickable ranges.
 
 ## 0.1.0 – 2026-12-25 (first public release)
 
