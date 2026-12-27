@@ -66,6 +66,8 @@ Postup a otázky v `rozhovor.md`. Hned na začátku doporuč posbírat doklady (
 lékový záznam, očkovací průkaz) – s rozhovorem se ale nečeká. Všechno je dobrovolné; přeskočené → STAV.md „Odloženo“ /
 „Odmítnuto“ a nepřipomínat dokola.
 - Po kolech (5–7 otázek), ne dotazníkem. Nedomýšlej – nejasné → zeptej se, nebo zapiš s „(?)“.
+- Uživatel vždy ví, kde je: mapa 8 kroků na začátku a řádek „Krok N z 8“ u každého nového kroku. Otázky s pevnými
+  odpověďmi na výběr kliknutím (`AskUserQuestion`). Obojí v `rozhovor.md` → Zásady.
 - U každého údaje **původ** (`zprava` / `doklad` / `pamet` / `odhad`).
 - **Nikdy neukládej** rodné číslo, číslo pojištěnce, hesla a přihlašovací údaje – ani do přepisu zprávy.
 - **Kolo je hotové**, když jsi shrnul („rozumím správně, že…?“), uložil přes `zapis.py` a zapsal do STAV.md, kde rozhovor skončil.

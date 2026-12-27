@@ -9,6 +9,9 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Intake interview:** an 8-step overview shown at the start and a "Step N of 8" line at each new step, so the user
+  always knows what is left; questions with fixed answers are offered as clickable choices.
+
 ## 0.1.0 – 2026-12-25 (first public release)
 
 - **Intake interview** in short rounds: language and country first, consent to AI processing, a quick start by goal
