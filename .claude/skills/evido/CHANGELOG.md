@@ -16,6 +16,7 @@ under "Unreleased" and become the next version at the next release.
   quick start and at the start of every later conversation.
 - **Lifestyle round shortened:** sitting is asked once (not again under work), activity questions merged, sitting
   and strength training offered as clickable ranges.
+- **Body map:** the neck / thyroid marker moved lower, to where the thyroid actually lies (it sat just under the chin).
 
 ## 0.1.0 – 2026-12-25 (first public release)
 

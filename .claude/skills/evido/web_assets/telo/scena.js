@@ -46,7 +46,7 @@ window.EvTelo = (function () {
     const rez = (f, y, tl) => { const o = []; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - y) < tl && f(P[i])) o.push(P[i]); return o; };
     const A = {};
     A.hlava = hit([0, 2, .03], [0, -1, 0]); if (A.hlava) A.hlava.n = [0, 1, 0];   // temeno: vidět zepředu i zezadu, nepřekrývá oči
-    A.oci = pred(0, yf(.935)); A.krk = pred(0, yf(.865));
+    A.oci = pred(0, yf(.935)); A.krk = pred(0, yf(.84));   // štítná žláza: pod ohryzkem, nad jamkou mezi klíčními kostmi
     const hc = geo.srdce.boundingSphere.center; A.hrudnik = pred(hc.x, hc.y);
     const yp = K.pas ? K.pas.c[1] : yf(.61);
     A.bricho = pred(0, yp + .02); A.zada = zad(0, yp - .03);
