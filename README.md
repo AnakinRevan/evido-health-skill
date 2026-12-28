@@ -26,7 +26,7 @@ risk) are population estimates from published models, shown for education – no
 look-ups can miss things; always ask your doctor or pharmacist. Decisions about your health belong to you and your
 doctor.
 
-**Version 0.2.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
+**Version 0.3.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
 Czech. Claude talks in your language and can look up the rules of another country, but expect more manual steps.
 
 ## What it looks like
@@ -117,6 +117,14 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   [Remote Control docs](https://code.claude.com/docs/en/remote-control.md). Not tested on a phone yet – feedback welcome.
 - **Prefer an app to VS Code?** The Claude desktop app (Windows, macOS) has a **Code** tab that works with a local
   folder: open the Evido folder there and type the same sentences ([docs](https://code.claude.com/docs/en/desktop.md)).
+- **Evido as a Claude Project (read-only, no computer needed):** say "I want Evido in the Claude app". Claude prepares
+  two files for you to upload yourself: the skill (no personal data) and a snapshot of your data, plus instructions
+  for a Project in the Claude app (web, phone, desktop). There you can ask questions and send videos or articles to
+  check even when your computer is off, but nothing is saved: Claude sums up what should be recorded and you paste it
+  into Claude Code at home. Uploading the snapshot stores your health data in your Claude account – your choice;
+  a personal account is better than a work one. Needs skills and code execution enabled in claude.ai.
+- **Chat in the local app:** when the app runs from Claude Code on your computer, an **Ask Claude** button in the
+  bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy).
 
 ### What you can tell Claude
 
@@ -128,6 +136,7 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 | You measured something | "Blood pressure 128/82, weight 72 kg" |
 | A new medicine or supplement | "I started taking…" + photo of the box |
 | Going to the doctor | "Prepare a sheet for my doctor visit" |
+| Evido without your computer | "I want Evido in the Claude app" |
 | Prevention | "How am I doing with prevention?" |
 | Food, weight loss | "I want to lose weight", "make me a meal plan" |
 

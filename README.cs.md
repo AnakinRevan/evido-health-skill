@@ -24,7 +24,7 @@ pocházejí z publikovaných doporučených postupů a nejsou individuální lé
 k pochopení – nejsou předpovědí pro vás. Dohledání interakcí může něco minout; vždy se zeptejte lékaře nebo lékárníka.
 O vašem zdraví rozhodujete vy s lékařem.
 
-**Verze 0.2.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
+**Verze 0.3.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
 Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více ručními kroky.
 
 ## Jak to vypadá
@@ -114,6 +114,14 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   budeme rádi za zpětnou vazbu.
 - **Raději aplikaci než VS Code?** Aplikace Claude pro Windows a macOS má záložku **Code**, která pracuje s místní
   složkou: otevřete v ní složku Evido a pište stejné věty ([dokumentace](https://code.claude.com/docs/en/desktop.md)).
+- **Evido jako Projekt v aplikaci Claude (jen pro čtení, bez počítače):** napište „chci Evido v aplikaci Claude“.
+  Claude připraví dva soubory, které si sami nahrajete: skill (bez osobních údajů) a otisk vašich dat, k tomu pokyny
+  pro Projekt v aplikaci Claude (web, mobil, desktop). Tam se můžete ptát a posílat videa či články k ověření i při
+  vypnutém počítači, ale nic se neukládá: co je potřeba zapsat, Claude shrne a vy to doma vložíte do Claude Code.
+  Nahráním otisku se vaše zdravotní údaje uloží do vašeho účtu Claude – je to vaše volba; lepší je soukromý účet než
+  pracovní. V claude.ai musí být zapnuté skilly a spouštění kódu.
+- **Chat v aplikaci na počítači:** když web běží z Claude Code na vašem počítači, je vpravo dole tlačítko **Zeptat
+  se Clauda** a s Evidem můžete psát přímo na stránce (prototyp; ve verzi v mobilu není).
 
 ### Co můžete Claudovi napsat
 
@@ -125,6 +133,7 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 | Změřili jste se | „Tlak 128/82, váha 72 kg“ |
 | Nový lék nebo doplněk | „Začal jsem brát…“ + fotka krabičky |
 | Jdete k lékaři | „Připrav mi list na návštěvu“ |
+| Evido bez počítače | „Chci Evido v aplikaci Claude“ |
 | Prevence | „Jak jsem na tom s prevencí?“ |
 | Jídlo, hubnutí | „Chci zhubnout“, „připrav mi jídelníček“ |
 

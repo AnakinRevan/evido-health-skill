@@ -8247,6 +8247,10 @@ kresli()})()</script>""")
            '<li><b>iPhone (Safari):</b> otevřete adresu, přihlaste se, Sdílet → <b>Přidat na plochu</b>.</li>'
            '<li><b>Otisk prstu / Face ID:</b> v aplikaci Více → Nastavení → Zámek aplikace → Zapnout. Pak se po otevření a po minutě mimo aplikaci zeptá na otisk.</li>'
            '<li><b>Odhlásit</b> najdete v menu Více. Verze v telefonu se aktualizuje, když Claude uloží změny.</li></ul></div>' if ONLINE else '')
+        + '<div class="panel"><h2>Ptát se Clauda odjinud</h2><ul class="small" style="margin:0;padding-left:20px">'
+          '<li><b>Tady na počítači:</b> když web běží z Claude Code, je vpravo dole tlačítko <b>Zeptat se Clauda</b>.</li>'
+          '<li><b>Z mobilu, počítač zapnutý:</b> napište Claudovi „chci psát z mobilu“ – nastaví Remote Control a v aplikaci Claude v telefonu pak funguje všechno jako tady, včetně zápisu.</li>'
+          '<li><b>Bez zapnutého počítače:</b> napište „chci Evido v aplikaci Claude“. Claude připraví soubory pro Projekt v aplikaci Claude (skill a otisk vašich dat), které si tam sami nahrajete. Tam se můžete ptát a posílat videa k ověření, ale nic se nezapisuje – co je potřeba zapsat, vám Claude shrne a vy to vložíte sem. Otisk vašich dat se tím uloží do vašeho účtu Claude.</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
           + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare.</li>'
              if ONLINE else '<li>Web běží jen na tomto počítači (adresa 127.0.0.1) a není přístupný z internetu.</li>')

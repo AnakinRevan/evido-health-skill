@@ -10,3 +10,5 @@ web/dist/
 *.7z
 .wrangler/
 __pycache__/
+# Soubory pro claude.ai (tools/claude_ai.py) – kopie dat, vždy jde znovu vytvořit
+claude-ai/

@@ -23,6 +23,9 @@ Zdroj: https://code.claude.com/docs/en/remote-control.md (ověřeno 2026-12-27 p
 - **Povolení příkazů:** pravidla z `.claude/settings.json` platí dál; jak se v telefonu potvrzují ostatní příkazy,
   dokumentace nepopisuje → při prvním použití to s uživatelem vyzkoušej a řekni mu, ať u nejasného příkazu odmítne.
 
+## Evido jako Projekt v aplikaci Claude (bez zapnutého počítače)
+Jen pro čtení: skill + otisk dat v Projektu na claude.ai, zápis zůstává doma. Příprava a chování: `claude-ai.md`.
+
 ## Evido v aplikaci Claude Desktop (místo VS Code)
 Pro neprogramátory přívětivější než VS Code: aplikace Claude pro Windows a macOS má záložku **Code**, která pracuje
 s místní složkou (https://code.claude.com/docs/en/desktop.md). Postup: záložka Code → otevřít složku Evido → psát

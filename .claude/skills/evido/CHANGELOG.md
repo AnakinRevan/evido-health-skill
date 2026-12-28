@@ -9,11 +9,20 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+## 0.3.0 – 2026-12-28
+
+- **Evido as a Claude Project (read-only):** new tool `claude_ai.py` prepares, for the user to upload themselves, a ZIP
+  of the skill for claude.ai (no personal data), a one-file snapshot of the data and instructions for a Project in the
+  Claude app. There the user can ask questions and have videos or articles checked without the computer running;
+  nothing is written – Claude sums up what to record and the user pastes it into Claude Code at home. `claude_ai.py
+  rozbal` rebuilds a working copy of the data in the claude.ai sandbox so the checks and dose totals still run
+  (`reference/claude-ai.md`, README, the web's "How it works" page).
 - **Guide: chat with Claude from your phone** via Remote Control (everything stays on the computer) and using Evido
   in the Claude desktop app's Code tab instead of VS Code (README, `reference/mobil.md`).
 - **Chat with Claude in the local web (prototype):** an "Ask Claude" button on pages served by `web.py serve`
   runs Claude Code headless with the Evido skill and streams the answer; only Evido tools, reading, web search and
   notes are allowed, nothing that needs a permission prompt. Hidden on the deployed site.
+
 ## 0.2.0 – 2026-12-27
 
 - **Games clearer:** "More or less?" never compares two items with the same value (in every mode, including the
