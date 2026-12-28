@@ -41,6 +41,9 @@ Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte 
 ![Z výzkumu: zdravotní tvrzení ověřené proti studiím](docs/img/myty.png)
 **Z výzkumu** – nové studie k vašim tématům a tvrzení z podcastů nebo videí ověřená proti studiím: co říkají studie, kdo to tvrdí a zda má na věci doložený finanční zájem, s otevřenými zdroji. Hledání a filtry podle druhu a tématu.
 
+![Chat s Claudem v aplikaci na počítači](docs/img/chat.png)
+**Zeptejte se Clauda přímo v aplikaci (prototyp)** – když aplikace běží z Claude Code na vašem počítači, okno chatu odpovídá z vašich záznamů a umí zapsat nové údaje. Ve verzi v mobilu není.
+
 Na snímcích je **vymyšlená ukázková osoba** (testovací data v `.claude/skills/evido/tests/ukazka/`). Jedinou výjimkou
 je **stránka Diagnózy s 3D mapou těla**: pochází z vlastních záznamů autora, se souhlasem autora (jen místa na těle
 a počty – bez názvů diagnóz a dat).

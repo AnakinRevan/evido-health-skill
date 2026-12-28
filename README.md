@@ -43,6 +43,9 @@ Czech. Claude talks in your language and can look up the rules of another countr
 ![From research: a health claim checked against studies](docs/img/myty.png)
 **From research** – new studies on your topics and health claims from podcasts or videos checked against studies: what the studies say, who makes the claim and whether they have a documented financial interest, with open sources. Search and filters by kind and topic.
 
+![Chat with Claude in the app on a computer](docs/img/chat.png)
+**Ask Claude right in the app (prototype)** – when the app runs from Claude Code on your computer, a chat window answers from your own records and can save new information. Not in the phone copy.
+
 Screenshots show a **fictional demo person** (test data in `.claude/skills/evido/tests/ukazka/`). The only exception
 is the **Diagnoses page with the 3D body map**: it comes from the author's own records, with the author's consent
 (body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; Claude can translate it into your language.

@@ -20,7 +20,7 @@
     + ".ch-h button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:inherit;cursor:pointer}.ch-h button:hover{background:var(--surface-2)}"
     + ".ch-h button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}"
     + ".ch-m{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}"
-    + ".ch-b{max-width:88%;padding:8px 12px;border-radius:12px;line-height:1.45;overflow-wrap:anywhere}.ch-b p{margin:0 0 6px}.ch-b p:last-child{margin:0}.ch-b ul{margin:4px 0;padding-left:20px}"
+    + ".ch-b{max-width:88%;padding:8px 12px;border-radius:12px;line-height:1.45;overflow-wrap:anywhere}.ch-b p{margin:0 0 6px}.ch-b p:last-child{margin:0}.ch-b ul{margin:4px 0;padding-left:20px}.ch-b blockquote{margin:4px 0 8px;padding:2px 0 2px 10px;border-left:3px solid var(--accent)}"
     + ".ch-u{align-self:flex-end;background:var(--accent);color:#fff;white-space:pre-wrap}.ch-a{align-self:flex-start;background:var(--surface-2)}.ch-a a{color:var(--accent)}"
     + ".ch-s{align-self:flex-start;font-size:.875rem;color:var(--ink-2)}.ch-s:before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);animation:ch-pulz 1s ease-in-out infinite alternate}"
     + "@keyframes ch-pulz{from{opacity:.3}to{opacity:1}}@media (prefers-reduced-motion:reduce){.ch-s:before{animation:none}}"
@@ -36,16 +36,19 @@
 
   function esc(t) { return t.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function inline(t) {   // t už je escapovaný
-    return t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    return t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(„])\*([^*\s][^*]*?)\*(?=$|[\s.,;:!?)“])/g, "$1<i>$2</i>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   }
-  function md(t) {   // jen tučné, odkazy, odrážky a odstavce – vše ostatní jako prostý text
+  function md(t) {   // jen tučné, kurzíva, odkazy, odrážky, citace, nadpisy (tučně) a odstavce – jinak prostý text
     var out = [], seznam = false;
     esc(t).split(/\n/).forEach(function (r) {
+      var q = r.match(/^\s*&gt;\s?(.*)$/);
+      if (q) { if (seznam) { out.push("</ul>"); seznam = false; } if (q[1].trim()) out.push("<blockquote>" + inline(q[1]) + "</blockquote>"); return; }
+      var h = r.match(/^\s*#{1,6}\s+(.*)$/);
+      if (h) { if (seznam) { out.push("</ul>"); seznam = false; } out.push("<p><b>" + inline(h[1]) + "</b></p>"); return; }
       var m = r.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)$/);
       if (m) { if (!seznam) { out.push("<ul>"); seznam = true; } out.push("<li>" + inline(m[1]) + "</li>"); return; }
       if (seznam) { out.push("</ul>"); seznam = false; }
-      r = r.replace(/^#{1,6}\s+/, "");
       if (r.trim()) out.push("<p>" + inline(r) + "</p>");
     });
     if (seznam) out.push("</ul>");
