@@ -178,7 +178,10 @@ disku (BitLocker) a 2FA.
 neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
 jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde, stejně to funguje i u ChatGPT.
 Jak dlouho se text uchovává a k čemu se smí použít, určují podmínky vašeho účtu – zkontrolujte nastavení soukromí.“
-U firemního účtu dodej, že nastavení řídí správce organizace.
+Řekni i, že zpracování probíhá mimo EU (převážně v USA), a že si v nastavení soukromí účtu Claude může vypnout, aby se
+z jeho rozhovorů model učil („Model Improvement“) – rozhodnutí je jeho. U firemního účtu dodej, že nastavení řídí správce
+organizace a na zdravotní data je lepší soukromý účet. Evido nemá server ani databázi – autor jeho data nevidí; chrání je
+jeho počítač (heslo, šifrování disku).
 Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
 rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

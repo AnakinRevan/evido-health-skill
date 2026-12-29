@@ -8252,11 +8252,12 @@ kresli()})()</script>""")
           '<li><b>Z mobilu, počítač zapnutý:</b> napište Claudovi „chci psát z mobilu“ – nastaví Remote Control a v aplikaci Claude v telefonu pak funguje všechno jako tady, včetně zápisu.</li>'
           '<li><b>Bez zapnutého počítače:</b> napište „chci Evido v aplikaci Claude“. Claude připraví soubory pro Projekt v aplikaci Claude (skill a otisk vašich dat), které si tam sami nahrajete. Tam se můžete ptát a posílat videa k ověření, ale nic se nezapisuje – co je potřeba zapsat, vám Claude shrne a vy to vložíte sem. Otisk vašich dat se tím uloží do vašeho účtu Claude.</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
-          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare.</li>'
+          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare a není zašifrovaná vaším heslem – přihlášení a otisk řídí, kdo se dovnitř dostane.</li>'
              if ONLINE else '<li>Web běží jen na tomto počítači (adresa 127.0.0.1) a není přístupný z internetu.</li>')
           + 
           '<li>Ven odchází jen to, na co sami kliknete: „Outlook“ a „Google Kalendář“ v nabídce Kalendář (název a datum termínu), „Mapa“ (název pracoviště), odkazy na zdroje.</li>'
-          '<li>Claude neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery firmy Anthropic, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně funguje i ChatGPT). Jak dlouho se text uchovává, určuje nastavení soukromí vašeho účtu Claude.</li>'
+          '<li>Claude neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery firmy Anthropic, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně funguje i ChatGPT). Zpracování probíhá mimo EU (převážně v USA). Jak dlouho se text uchovává a jestli se z něj model smí učit, určuje nastavení soukromí vašeho účtu Claude (Model Improvement).</li>'
+          '<li>Evido nemá žádný server ani databázi uživatelů – autor vaše data nevidí. Chrání je váš počítač: heslo a šifrování disku (BitLocker, FileVault).</li>'
           '<li>Originály zpráv zůstávají ve složce <code>dokumenty/</code> a nejdou do gitu; rodné číslo ani hesla se neukládají.</li></ul></div>')
     # Nahlásit chybu (odkaz z patičky každé stránky): hlášení připraví Claude bez osobních údajů, odešle ho uživatel sám
     jak += ('<div class="panel" id="nahlasit"><h2>Nahlásit chybu nebo nápad</h2><ol class="small" style="margin:0;padding-left:20px">'

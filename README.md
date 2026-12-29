@@ -141,7 +141,7 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 | Going to the doctor | "Prepare a sheet for my doctor visit" |
 | Evido without your computer | "I want Evido in the Claude app" |
 | Prevention | "How am I doing with prevention?" |
-| Food, weight loss | "I want to lose weight", "make me a meal plan" |
+| Food, weight loss | "I want to lose weight", "how much should I eat?" |
 
 ## What it does
 - **Overview:** how you are doing at a glance, a "Watch out – discuss with your doctor" box (e.g. a risky medicine
@@ -159,20 +159,28 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   longer than it should.
 - **Doctor:** a patient card for paramedics and a new doctor, a printable sheet for your visit.
 - **Search** across all your records, with the matches highlighted.
-- **Extras:** meal plan, "what if" simulations, health games, From research (new studies and health claims checked
+- **Extras:** diet principles and how much to eat, "what if" simulations, health games, From research (new studies and health claims checked
   against studies).
 
 ## Your data stays with you
 - Everything personal lives in the `personal-data/` folder on your computer. It is **never sent** to the project on
-  GitHub.
+  GitHub. Evido has **no server and no user database** – the author never sees your data, so there is nothing to leak
+  centrally. Your computer is what protects it: use a login password and turn on disk encryption (BitLocker on
+  Windows, FileVault on a Mac); Claude reminds you.
 - What Claude reads is processed by Anthropic (as with any cloud AI). The skill explains this first and asks for your
   consent. Whether your chats may be used to train Anthropic's models is your choice: check the "Model Improvement"
   setting in Claude's privacy settings ([how it works](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)).
+  Anthropic processes the data outside the EU (mostly in the USA) under its own terms – read them before you decide,
+  especially for health data. On a work account your organisation's admin controls these settings; a personal account
+  is better for health data.
 - **Want Claude to see less?** Anonymise documents before you give them to Claude: black out or crop your name,
   national ID number, address, insurance number and the doctor's stamp (on paper with a marker before scanning, in
   a PDF or photo with any editor). Evido works the same without them. The health content itself (diagnoses,
   results, medicines) still has to be read, otherwise there is nothing to evaluate.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
+  The login and the fingerprint lock control **who gets in**; the copy itself is not encrypted with a password of yours,
+  so Cloudflare as the provider could technically read it. Skip phone access, or leave out the original reports
+  (PDFs and photos), if that bothers you.
 - National ID numbers, insurance numbers and passwords are never stored.
 - **Backup:** at the start Claude agrees a backup with you (folder sync via Google Drive / OneDrive, or an encrypted
   archive). Without a backup you lose your data if you lose your computer.
@@ -186,7 +194,7 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   phone access, the project in your Cloudflare account.
 
 ## Languages
-- The assistant talks and writes in your language. Content it writes (recommendations, transcripts, meal plan) stays
+- The assistant talks and writes in your language. Content it writes (recommendations, transcripts, diet principles) stays
   in that language – nothing is auto-translated.
 - The app interface is in **Czech**; the logo subtitle ("My health") follows your language. If you speak another
   language, Claude offers to translate the interface into it (only your language; it may need topping up after

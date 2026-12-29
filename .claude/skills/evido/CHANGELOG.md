@@ -9,6 +9,12 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Privacy explained more plainly** (README, the consent Claude asks for at the start, the web's "How it works"):
+  Evido has no server or user database; processing by Anthropic happens outside the EU (mostly the USA); the
+  "Model Improvement" setting decides whether chats may be used for training; a personal account is better than a
+  work one for health data; the phone copy's login and fingerprint lock control access, but the copy is not encrypted
+  with the user's password; protect the computer with a password and disk encryption.
+
 ## 0.3.0 – 2026-12-29
 
 - **Evido as a Claude Project (read-only):** new tool `claude_ai.py` prepares, for the user to upload themselves, a ZIP

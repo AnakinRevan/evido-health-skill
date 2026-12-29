@@ -138,7 +138,7 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 | Jdete k lékaři | „Připrav mi list na návštěvu“ |
 | Evido bez počítače | „Chci Evido v aplikaci Claude“ |
 | Prevence | „Jak jsem na tom s prevencí?“ |
-| Jídlo, hubnutí | „Chci zhubnout“, „připrav mi jídelníček“ |
+| Jídlo, hubnutí | „Chci zhubnout“, „kolik mám jíst?“ |
 
 ## Co umí
 - **Přehled:** jak na tom jste na první pohled, rámeček „Pozor – proberte s lékařem“ (např. riziková kombinace léků,
@@ -154,18 +154,26 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   podle doporučených postupů, otázky pro lékaře a upozornění „čas k lékaři“, když potíž trvá déle, než by měla.
 - **Lékař:** karta pacienta pro záchranáře a nového lékaře, list na návštěvu k vytištění.
 - **Hledání** ve všech vašich záznamech, nalezená slova jsou zvýrazněná.
-- **Bonus:** jídelníček, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
+- **Bonus:** zásady stravy a kolik jíst, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
 
 ## Vaše data zůstávají u vás
 - Všechno osobní je ve složce `personal-data/` ve vašem počítači. Do projektu na GitHubu se **nikdy neodešle**.
+  Evido nemá **žádný server ani databázi uživatelů** – autor vaše data nikdy nevidí, takže není co uniknout centrálně.
+  Chrání je váš počítač: heslo k přihlášení a zapnuté šifrování disku (BitLocker ve Windows, FileVault na Macu);
+  Claude vám to připomene.
 - Co Claude čte, zpracovává firma Anthropic (stejně jako u každé AI v cloudu). Skill to na začátku vysvětlí a zeptá
   se na souhlas. Jestli se vaše rozhovory smí použít k tréninku modelů Anthropic, rozhodujete vy: zkontrolujte
   nastavení „Model Improvement“ v nastavení soukromí Claude ([jak to funguje](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)).
+  Anthropic data zpracovává mimo EU (převážně v USA) podle svých podmínek – než se rozhodnete, přečtěte si je, hlavně
+  u zdravotních dat. U pracovního účtu tato nastavení řídí správce organizace; na zdravotní data je lepší soukromý účet.
 - **Chcete, aby Claude viděl méně?** Zprávy si před vložením anonymizujte: začerněte nebo ořízněte jméno, rodné
   číslo, adresu, číslo pojištěnce a razítko lékaře (na papíře fixou před skenováním, v PDF nebo fotce v libovolném
   editoru). Evido funguje stejně i bez nich. Samotný zdravotní obsah (diagnózy, výsledky, léky) ale přečíst musí,
   jinak není co vyhodnotit.
-- Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše).
+- Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše). Přihlášení a zámek
+  otiskem prstu řídí, **kdo se dovnitř dostane**; samotná kopie ale není zašifrovaná vaším heslem, takže Cloudflare jako
+  poskytovatel by ji technicky přečíst mohl. Pokud vám to vadí, mobil nezapínejte, nebo do něj nedávejte originály
+  zpráv (PDF a fotky).
 - Rodné číslo, číslo pojištěnce ani hesla se neukládají.
 - **Záloha:** Claude s vámi na začátku domluví zálohu (synchronizace složky přes Google Drive / OneDrive, nebo
   šifrovaný archiv). Bez zálohy o data při ztrátě počítače přijdete.
@@ -179,7 +187,7 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   ve vašem účtu Cloudflare.
 
 ## Jazyky
-- Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, jídelníček), zůstává v tomto jazyce – nic
+- Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, zásady stravy), zůstává v tomto jazyce – nic
   se automaticky nepřekládá.
 - Rozhraní aplikace je **česky**; podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Mluvíte-li jiným jazykem,
   Claude nabídne přeložit rozhraní do něj (jen do vašeho jazyka; po aktualizacích skillu může být potřeba překlad
