@@ -4645,9 +4645,12 @@ def zapis_soubor(jmeno, text):
         text = text.replace("<!--EVJ-->", evj, 1)
         # zdroj, který uživatel v knihovně nemá, nemá v textu nechat prázdnou citaci „( — )“
         text = text.replace(' (<span class="muted">—</span>)', "").replace('(<span class="muted">—</span>)', "")
-    if JAZYK != "cs" and jmeno.endswith(".html"):
+    if JAZYK != "cs" and (jmeno.endswith(".html") or jmeno == "hledat.js"):
         from preklad import preloz_html
-        text = preloz_html(text, JAZYK)
+        if jmeno == "hledat.js":   # index hledání = jeden skript (druhy výsledků, popisky, klíčová slova)
+            text = preloz_html("<script>" + text + "</script>", JAZYK)[len("<script>"):-len("</script>")]
+        else:
+            text = preloz_html(text, JAZYK)
     if VYNUCENY_JAZYK and jmeno.endswith(".html"):   # druhý jazyk v dist/<jazyk>/: PDF zpráv jsou sdílené o úroveň výš
         text = text.replace('"soubory/', '"../soubory/')
     if jmeno.endswith(".html"):

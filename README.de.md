@@ -59,7 +59,7 @@ App gleich aus, nur mit deutschen Texten.
 | ![Simulation Herz und Gefäße](docs/img/simulace.png) | ![Blatt für den Arztbesuch](docs/img/navsteva.png) |
 | **„Was wäre, wenn“-Simulationen** – die Schätzung eines veröffentlichten Modells, wie hoch das 10-Jahres-Risiko für Herzinfarkt und Schlaganfall bei Menschen mit Werten wie Ihren ist und welche Änderungen es senken | **Für den Arztbesuch** – Fragen, Beschwerden, Medikamente und Ergebnisse auf einem druckbaren Blatt |
 | <img src="docs/img/hra.png" width="280" alt="Gesundheitsspiel auf dem Handy (tschechische Oberfläche)"> | <img src="docs/img/telefon.png" width="280" alt="Übersicht auf dem Handy"> |
-| **Spiele** – spielerisch Gesundheitsbehauptungen prüfen, am Computer oder auf dem Handy; auf Deutsch gibt es das Quiz und „Wahrheit oder Lüge?“ (das abgebildete Spiel mit tschechischen Lebensmittelportionen wird auf Deutsch nicht angeboten) | **Auf dem Handy** – dieselbe App, nur zum Ansehen |
+| **Spiele** – spielerisch Gesundheitsbehauptungen prüfen, am Computer oder auf dem Handy; auf Deutsch gibt es das Quiz und „Wahr oder falsch?“ (das abgebildete Spiel mit tschechischen Lebensmittelportionen wird auf Deutsch nicht angeboten) | **Auf dem Handy** – dieselbe App, nur zum Ansehen |
 
 ![Aus der Forschung: eine Gesundheitsbehauptung, geprüft anhand von Studien](docs/img/myty.png)
 **Aus der Forschung** – neue Studien zu Ihren Themen und Gesundheitsbehauptungen aus Podcasts oder Videos, geprüft anhand von Studien: was die Studien sagen, wer die Behauptung aufstellt und ob ein belegtes finanzielles Interesse besteht, mit offenen Quellen. Suche und Filter nach Art und Thema.
@@ -207,7 +207,7 @@ Befehl?“, bevor Sie ihn erlauben.**
   den Arztbesuch.
 - **Suche** in allen Ihren Unterlagen, mit hervorgehobenen Treffern.
 - **Extras:** Ernährungsgrundsätze und wie viel Sie essen sollten, „Was wäre, wenn“-Simulationen, Spiele (auf Deutsch:
-  Quiz und „Wahrheit oder Lüge?“), Aus der Forschung (neue Studien und anhand von Studien geprüfte
+  Quiz und „Wahr oder falsch?“), Aus der Forschung (neue Studien und anhand von Studien geprüfte
   Gesundheitsbehauptungen).
 
 ## Ihre Daten bleiben bei Ihnen

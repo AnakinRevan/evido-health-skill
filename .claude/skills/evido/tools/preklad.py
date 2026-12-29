@@ -39,6 +39,9 @@ VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed"  
                            r"|chlupaté knedlíky|[Bb]ábovka|[Šš]kubánky|[Vv]lašský|[Pp]ochoutkový|pâté|Canapés|gélifié")
 JS_RETEZEC = re.compile(r'"([^"\\\n{}<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^"\\\n{}<>]*)"'
                         r"|'([^'\\\n{};<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^'\\\n{};<>]*)'")
+# druh výsledku hledání: „"k": "…"“ v indexu (hledat.js) a klíče mapy priorit „'…':číslo“ (evRad) – i bez diakritiky
+# („Prevence“, „Rodina“, „Strava“), které JS_RETEZEC nevidí; obojí se musí přeložit stejně
+DRUH_HLEDANI = re.compile(r'(?<="k": ")([^"\\\n]+)(?=")|(?<=[{,\s]\')([^\'\\\n]+)(?=\':\d)')
 JSON_USEK = re.compile(r'"\s*[,:]\s*"')   # „…", "…“ / „…": "…“ uvnitř '…' = úsek dat JSON, ne řetězec
 DESET = re.compile(r"(?<=\d),(?=\d)")
 MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -201,6 +204,7 @@ def preloz_html(html, jazyk):
                     if JSON_USEK.search(v):
                         return m.group(0)
                     return "'" + (J[v] if v in J else preloz_text(v, T)).replace("'", "’") + "'"
+                c = DRUH_HLEDANI.sub(lambda m: (lambda v: J.get(v) or T.get(v) or v)(m.group(1) or m.group(2)), c)
                 c = JS_RETEZEC.sub(lit, c)
                 for k in sorted(J, key=len, reverse=True):
                     c = c.replace(k, J[k].replace("'", "’"))   # apostrof by ukončil řetězec v '…'
@@ -260,18 +264,36 @@ def sestav(jazyk, cil):
         web.nacti = puv
 
 
+def hesla_slovnicku():
+    """Texty hesel českého slovníčku (web_assets/slovnik.json): v indexu hledání je jiný jazyk bere ze svého
+    slovnik.<jazyk>.json, takže se nepřekládají tabulkou."""
+    try:
+        sl = json.load(open(os.path.join(SKILL, "web_assets", "slovnik.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    g = set()
+    for h in sl:
+        g |= {h.get("kratce", ""), h.get("dlouze", ""), " ".join(h.get("termy", [])) + " " + h.get("dlouze", "")}
+        g |= set(h.get("termy", []))
+    return {x.strip() for x in g if x.strip()}
+
+
 def uzly_rozhrani(slozka):
     nalez = {}
+    hesla = hesla_slovnicku()
     for f in sorted(os.listdir(slozka)):
-        if not f.endswith(".html"):
+        if not f.endswith(".html") and f != "hledat.js":
             continue
         t = open(os.path.join(slozka, f), encoding="utf-8").read()
+        if f == "hledat.js":   # index hledání se překládá jako skript (web.py zapis_soubor)
+            t = "<script>" + t + "</script>"
         casti = SKRIPT.split(t)
         texty = []
         for i, c in enumerate(casti):
             if i % 2:
                 # řetězce s čísly jsou z dat (index hledání: počty, data odběrů) – překládají se vzory v „texty“, ne přesně
                 texty += [("js", m.strip()) for m in re.findall(r">([^<>`$]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^<>`$]*)<", c) if m.strip() and "Zq" not in m and not re.search(r"[=(){}\[\];'\"]", m)]
+                texty += [("js", a or b) for a, b in DRUH_HLEDANI.findall(c) if "Zq" not in (a or b) and not re.match(r"[a-z]:", a or b)]   # d:…, r:… = interní kód
                 texty += [("js", a or b) for a, b in JS_RETEZEC.findall(c)
                           if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))]
                 # řetězce s čísly (karty „Objevujte“, popisky) – jako vzor textu s {0}, překládá je tabulka „texty“
@@ -283,7 +305,7 @@ def uzly_rozhrani(slozka):
             texty += [("t", H.unescape(m[1])) for m in ATRIBUT.findall(c)]
         for druh, s in texty:
             s = s.strip()
-            if not s:
+            if not s or (f == "hledat.js" and s in hesla):
                 continue
             klic = s if druh == "js" else normalizuj(s)[0]
             bez = re.sub(r"\{X\}|\{D?\d+\}", "", klic)
@@ -378,10 +400,12 @@ def pokryti(jazyk):
         vse = list(ex.map(jedna, persony))
     tab = tabulka(jazyk)
     chybi, stare = {}, {}
-    for druh in ("texty", "js"):
-        pouzite = set().union(*[set(v[druh]) for v in vse])
-        chybi[druh] = sorted(pouzite - set(tab[druh]))
-        stare[druh] = sorted(set(tab[druh]) - pouzite)
+    # řetězec ve skriptu se překládá přesně z „js“, jinak z „texty“ (preloz_html → lit) – stačí, je-li v jedné z nich
+    pouzite = {d: set().union(*[set(v[d]) for v in vse]) for d in ("texty", "js")}
+    chybi["texty"] = sorted(pouzite["texty"] - set(tab["texty"]))
+    chybi["js"] = sorted(pouzite["js"] - set(tab["js"]) - set(tab["texty"]))
+    stare["texty"] = sorted(set(tab["texty"]) - pouzite["texty"] - pouzite["js"])
+    stare["js"] = sorted(set(tab["js"]) - pouzite["js"])
     return chybi, stare
 
 
@@ -397,7 +421,7 @@ def main(argv):
             tab = tabulka(jazyk)
             chybi = {"texty": {}, "js": {}}
             for (druh, k), stranka in sorted(uzly_rozhrani(tmp).items(), key=lambda x: (x[1], x[0][1])):
-                if k not in tab["texty" if druh == "t" else "js"]:
+                if k not in tab["texty" if druh == "t" else "js"] and not (druh == "js" and k in tab["texty"]):
                     chybi["texty" if druh == "t" else "js"][k] = ""
             p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")
             json.dump(chybi, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

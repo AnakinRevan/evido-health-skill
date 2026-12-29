@@ -20,7 +20,9 @@ under "Unreleased" and become the next version at the next release.
 - **Translation checks:** `preklad.py pokryti` lists interface texts missing from (or no longer used in) a language
   table across all test persons, `preklad.py prohlizec` opens every page in a headless browser and reports Czech words
   left on screen. Fixed along the way: a short phrase could overwrite part of a longer sentence before the sentence was
-  translated, and texts with a semicolon in the games were not translated at all.
+  translated, and texts with a semicolon in the games were not translated at all. Search in a non-Czech interface
+  (also English since 0.3) showed Czech result types, descriptions and keywords: the search index is now translated
+  too, and English and German search terms find the right pages.
 - **Safety checks now understand German lab reports and medicines** (first step towards German support, beta):
   critical lab values are recognised in mg/dl and g/dl and under German names (Glukose, Hämoglobin, Thrombozyten,
   Neutrophile, Kalzium) – before, a critical glucose or haemoglobin from a German lab would have gone unnoticed.
