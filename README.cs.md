@@ -1,6 +1,6 @@
 # Evido – Moje zdraví
 
-🇬🇧 [English](README.md) · 🇨🇿 **Česky** · 🇩🇪 [Deutsch](README.de.md)
+🇬🇧 [English](README.md) · 🇨🇿 **Česky** · 🇸🇰 [Slovensky](README.sk.md) · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – celé vaše zdraví na jednom místě. Skill pro Claude Code: 3D mapa těla, graf LDL cholesterolu, přehled zdraví a panel Objevujte](docs/img/banner-cs.png)
 

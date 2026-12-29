@@ -106,6 +106,13 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("prevence", "Lipidogram", False), ("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", False),
                       ("prevence", "Prostata", False),
                       ("kviz", "v ČR přeočkovávají", False), ("kviz", "Kolik hodin spánku", True)],   # otázky o pravidlech ČR jen v ČR
+             # slovenská data (Hemoglobín, Kreatinín, warfarín, „nefajčím“), balíček země SK (zeme.py SK)
+             "zuzana": [("index", "hemoglobin 68 g/l", True), ("index", "ještě dnes", True), ("index", "Lék na ředění krve + lék proti bolesti", True),
+                        ("simulace", "Máte fibrilaci síní", True), ("simulace", "nekouříte", True), ("simulace", "celkový cholesterol 5,6", True),
+                        ("pripady", 'href="tel:155"', True), ("karta", "INR 2,4", True),
+                        ("prevence", "Skríningová mamografia", True), ("prevence", "Preventívna prehliadka u všeobecného lekára", True),
+                        ("prevence", "Lipidogram", False), ("prevence", "Gesundheits-Check-up", False), ("prevence", "Preventívna prehliadka u urológa", False),
+                        ("kviz", "v ČR přeočkovávají", False)],
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
@@ -592,7 +599,8 @@ def main(argv):
         if preklady:
             testy.append((over_preklady, ""))
             chyby = preklady.result()
-            print(f"{'OK ' if not chyby else 'CHYBA'} překlady rozhraní (de, en): nic nechybí, nic navíc")
+            jaz = ", ".join(sorted(f[:-5] for f in os.listdir(os.path.join(SKILL, "web_assets", "preklady")) if f.endswith(".json")))
+            print(f"{'OK ' if not chyby else 'CHYBA'} překlady rozhraní ({jaz}): nic nechybí, nic navíc")
             for c in chyby:
                 print("   - " + c)
             selhalo += bool(chyby)

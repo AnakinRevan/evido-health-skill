@@ -1,6 +1,6 @@
 # Evido – My Health
 
-🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md) · 🇩🇪 [Deutsch](README.de.md)
+🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md) · 🇸🇰 [Slovensky](README.sk.md) · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – all your health records in one place. A Claude Code skill: 3D body map, LDL cholesterol chart, health overview and the Discover panel](docs/img/banner.png)
 

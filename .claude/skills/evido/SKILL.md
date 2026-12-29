@@ -8,7 +8,8 @@ description: >-
   zprávě od lékaře, výsledcích krve, očkování, hubnutí/přibírání, spánku, sportu nebo prevenci.
   Spouštěcí fráze: „evido“, „začneme“, „let's start“, „zdraví“, „health“, „byl jsem u doktora“, „tady je zpráva“, „doplňky“, „jídelníček“, „chci zhubnout“, „nasaď“, „deploy“,
   „chci to v mobilu“, „chci Evido v aplikaci Claude“, „evido-data“; německy „Lass uns anfangen“, „Gesundheit“,
-  „Ich war beim Arzt“, „Hier ist ein Befund“, „Öffne die Web-App“.
+  „Ich war beim Arzt“, „Hier ist ein Befund“, „Öffne die Web-App“; slovensky „Začnime“, „zdravie“, „bol som u lekára“,
+  „tu je správa“, „Otvor webovú aplikáciu“.
 ---
 
 # Evido – Moje zdraví / My Health

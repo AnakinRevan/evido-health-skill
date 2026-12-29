@@ -1,6 +1,6 @@
 # Evido – Meine Gesundheit
 
-🇬🇧 [English](README.md) · 🇨🇿 [Česky](README.cs.md) · 🇩🇪 **Deutsch**
+🇬🇧 [English](README.md) · 🇨🇿 [Česky](README.cs.md) · 🇸🇰 [Slovensky](README.sk.md) · 🇩🇪 **Deutsch**
 
 ![Evido – alle Ihre Gesundheitsunterlagen an einem Ort. Ein Skill für Claude Code: 3D-Körperkarte, LDL-Cholesterin-Verlauf, Gesundheitsübersicht und das Feld „Entdecken“](docs/img/banner.png)
 
@@ -305,6 +305,7 @@ Deutschland und Tschechien, Risikorechner, das Mythen-Spiel – sollte aber jema
   ```text
   .claude/skills/evido/   der Skill: SKILL.md, Anleitungen (reference/), Werkzeuge (tools/), Vorlage (template/), erfundene Testpersonen (tests/)
   .claude/skills/evido/zeme/DE/   Vorsorgeregeln und Quellen für Deutschland (Beta)
+  .claude/skills/evido/zeme/SK/   Vorsorgeregeln und Quellen für die Slowakei (Beta)
   docs/img/               Bildschirmfotos für dieses README (erfundene Demo-Person; Körperkarte aus den Unterlagen des Autors)
   personal-data/          Ihre persönlichen Daten – werden beim ersten Start angelegt, nie committet
   ```

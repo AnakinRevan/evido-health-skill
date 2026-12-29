@@ -1,0 +1,306 @@
+[
+ {
+  "id": "bmi",
+  "termy": [
+   "index telesnej hmotnosti",
+   "BMI"
+  ],
+  "kratce": "Index telesnej hmotnosti: váha (kg) delená druhou mocninou výšky (m).",
+  "dlouze": "Body Mass Index. Hrubé meradlo pomeru váhy a výšky. Nerozlíši svaly od tuku, preto sa dopĺňa obvodom pása."
+ },
+ {
+  "id": "pas",
+  "termy": [
+   "obvod pása",
+   "obvodu pása",
+   "obvodom pása"
+  ],
+  "kratce": "Meria sa v úrovni pupka po výdychu; ukazuje tuk v bruchu.",
+  "dlouze": "Obvod pása lepšie než BMI odhaduje tuk uložený v bruchu, ktorý súvisí s rizikom cukrovky a chorôb srdca. ESC u mužov uvádza hranice 94 cm (nepriberať) a 102 cm (schudnúť)."
+ },
+ {
+  "id": "hdl",
+  "termy": [
+   "HDL cholesterol",
+   "HDL-cholesterol",
+   "HDL"
+  ],
+  "kratce": "„Dobrý“ cholesterol – odvádza cholesterol z ciev do pečene.",
+  "dlouze": "High-density lipoprotein. Vyššie hodnoty bývajú priaznivé. Zvyšuje ho pravidelný aeróbny pohyb, chudnutie a nefajčenie."
+ },
+ {
+  "id": "ldl",
+  "termy": [
+   "LDL cholesterol",
+   "LDL-cholesterol",
+   "LDL"
+  ],
+  "kratce": "„Zlý“ cholesterol – pri vysokých hodnotách sa ukladá do stien ciev.",
+  "dlouze": "Low-density lipoprotein. Hlavný cieľ liečby a prevencie aterosklerózy; čím nižší, tým menšie riziko."
+ },
+ {
+  "id": "tag",
+  "termy": [
+   "triacylglyceroly",
+   "Triacylglyceroly",
+   "triglyceridy",
+   "Triglyceridy"
+  ],
+  "kratce": "Tuky v krvi; zvyšujú ich sladkosti, alkohol a nadváha.",
+  "dlouze": "Triacylglyceroly (TAG, triglyceridy) sú hlavná forma tuku v krvi. Merajú sa nalačno."
+ },
+ {
+  "id": "cholesterol",
+  "heslo": "Cholesterol, celkový",
+  "termy": [
+   "Cholesterol celkový",
+   "celkový cholesterol",
+   "Celkový cholesterol",
+   "lipidy",
+   "Lipidy"
+  ],
+  "kratce": "Celkové množstvo cholesterolu v krvi (súčet HDL, LDL a ďalších zložiek).",
+  "dlouze": "Samotný celkový cholesterol hovorí málo – dôležitejšie je, koľko z neho tvorí LDL a HDL."
+ },
+ {
+  "id": "glykemie",
+  "termy": [
+   "Glukóza nalačno",
+   "glukóza nalačno",
+   "glykémia nalačno",
+   "Glykémia",
+   "glykémia",
+   "Glukóza",
+   "glukóza"
+  ],
+  "kratce": "Hladina cukru v krvi ráno pred jedlom.",
+  "dlouze": "Glykémia nalačno je základný test na prediabetes a cukrovku. Odber ráno po najmenej 8 hodinách bez jedla."
+ },
+ {
+  "id": "ferritin",
+  "termy": [
+   "feritín",
+   "Feritín",
+   "ferritín",
+   "ferritin",
+   "Ferritin"
+  ],
+  "kratce": "Zásoba železa v tele.",
+  "dlouze": "Bielkovina, v ktorej telo skladuje železo. Nízky feritín znamená vyčerpané zásoby – častejšie u pravidelných darcov krvi."
+ },
+ {
+  "id": "krevni_obraz",
+  "termy": [
+   "krvný obraz",
+   "Krvný obraz",
+   "krvného obrazu"
+  ],
+  "kratce": "Počet červených a bielych krviniek, krvných doštičiek a hemoglobín.",
+  "dlouze": "Základný krvný test; okrem iného odhalí chudokrvnosť."
+ },
+ {
+  "id": "findrisc",
+  "termy": [
+   "FINDRISC"
+  ],
+  "kratce": "Dotazník (0–26 bodov), ktorý odhaduje riziko cukrovky 2. typu za 10 rokov.",
+  "dlouze": "Finnish Diabetes Risk Score. Body za vek, BMI, obvod pása, pohyb, zeleninu, lieky na tlak, skorší vysoký cukor a cukrovku v rodine. Pod 7 bodov nízke riziko, 7–11 mierne zvýšené."
+ },
+ {
+  "id": "score2",
+  "termy": [
+   "SCORE2"
+  ],
+  "kratce": "Výpočet 10-ročného rizika infarktu a mozgovej príhody pre vek 40–69 rokov.",
+  "dlouze": "Európsky nástroj (ESC 2021). Počíta z veku, pohlavia, fajčenia, krvného tlaku a cholesterolu. Pre mladších ako 40 rokov sa nepoužíva."
+ },
+ {
+  "id": "esc",
+  "termy": [
+   "ESC"
+  ],
+  "kratce": "Európska kardiologická spoločnosť – vydáva odporúčané postupy.",
+  "dlouze": "European Society of Cardiology. Jej odporúčania na prevenciu chorôb srdca a ciev z roku 2021 používa aj skill."
+ },
+ {
+  "id": "who",
+  "termy": [
+   "WHO"
+  ],
+  "kratce": "Svetová zdravotnícka organizácia.",
+  "dlouze": "World Health Organization. Okrem iného vydáva odporúčania k pohybu (2020)."
+ },
+ {
+  "id": "efsa",
+  "termy": [
+   "EFSA"
+  ],
+  "kratce": "Európsky úrad pre bezpečnosť potravín – stanovuje bezpečné dávky vitamínov a minerálov.",
+  "dlouze": "European Food Safety Authority. Určuje odporúčaný príjem a horné bezpečné hranice (UL) živín pre obyvateľov EÚ."
+ },
+ {
+  "id": "ul",
+  "termy": [
+   "horné bezpečné hranice",
+   "horná hranica",
+   "hornú hranicu",
+   "hornej hranice",
+   "horné hranice",
+   "hornými hranicami",
+   "UL"
+  ],
+  "kratce": "Najvyššia denná dávka, ktorá je podľa EFSA dlhodobo bezpečná.",
+  "dlouze": "Tolerable Upper Intake Level. Nejde o odporúčanú dávku – je to strop, nad ktorý sa dlhodobo neodporúča ísť."
+ },
+ {
+  "id": "ods",
+  "termy": [
+   "NIH ODS"
+  ],
+  "kratce": "Úrad pre doplnky výživy amerických Národných inštitútov zdravia.",
+  "dlouze": "NIH Office of Dietary Supplements. Vydáva odborné prehľady o vitamínoch, mineráloch a interakciách s liekmi."
+ },
+ {
+  "id": "cochrane",
+  "termy": [
+   "Cochrane"
+  ],
+  "kratce": "Nezávislá sieť, ktorá zhŕňa všetky kvalitné štúdie k jednej otázke.",
+  "dlouze": "Prehľady Cochrane patria k najspoľahlivejším zdrojom – kombinujú výsledky mnohých randomizovaných štúdií."
+ },
+ {
+  "id": "epa_dha",
+  "termy": [
+   "EPA+DHA",
+   "EPA",
+   "DHA",
+   "omega-3",
+   "Omega-3"
+  ],
+  "kratce": "Omega-3 mastné kyseliny z rýb a rybieho oleja.",
+  "dlouze": "Kyselina EPA (eikozapentaénová) a DHA (dokozahexaénová). EFSA považuje 250 mg denne za dostatočný príjem pre dospelých."
+ },
+ {
+  "id": "iu",
+  "termy": [
+   "IU"
+  ],
+  "kratce": "Medzinárodná jednotka; pri vitamíne D platí 40 IU = 1 µg.",
+  "dlouze": "International Unit. 1000 IU vitamínu D = 25 µg."
+ },
+ {
+  "id": "mmol",
+  "termy": [
+   "mmol/l",
+   "mmol/L"
+  ],
+  "kratce": "Milimol na liter – jednotka koncentrácie látky v krvi.",
+  "dlouze": "Bežná jednotka v slovenských aj českých laboratóriách (napr. cholesterol, glukóza)."
+ },
+ {
+  "id": "toks",
+  "termy": [
+   "test na okultné krvácanie do stolice",
+   "test na skryté krvácanie v stolici",
+   "TOKS",
+   "FIT"
+  ],
+  "kratce": "Test na skryté krvácanie v stolici – skríning rakoviny hrubého čreva.",
+  "dlouze": "Test okultného (skrytého) krvácania do stolice. Je súčasťou skríningu rakoviny hrubého čreva; od akého veku a ako často ho hradí poisťovňa, závisí od pravidiel vašej krajiny – Evido to ukáže v Prevencii. Pozitívny výsledok sa overuje kolonoskopiou."
+ },
+ {
+  "id": "kolonoskopie",
+  "termy": [
+   "kolonoskopia",
+   "kolonoskopie",
+   "kolonoskopiu",
+   "kolonoskopiou"
+  ],
+  "kratce": "Prehliadka hrubého čreva ohybnou kamerou.",
+  "dlouze": "Pri skríningu sa môže robiť namiesto testu na skryté krvácanie v stolici; lekár môže rovno odstrániť polypy."
+ },
+ {
+  "id": "mri",
+  "termy": [
+   "magnetická rezonancia",
+   "magnetickej rezonancie",
+   "MRI"
+  ],
+  "kratce": "Zobrazenie vnútra tela magnetom, bez röntgenového žiarenia.",
+  "dlouze": "Magnetická rezonancia – podrobné snímky mozgu, chrbtice, kĺbov."
+ },
+ {
+  "id": "mkn",
+  "termy": [
+   "MKCH-10",
+   "MKN-10"
+  ],
+  "kratce": "Medzinárodná klasifikácia chorôb – kódy diagnóz (napr. I10).",
+  "dlouze": "Kód, ktorým lekár označuje diagnózu v správe a pre poisťovňu. Na Slovensku sa označuje skratkou MKCH-10, v Česku MKN-10."
+ },
+ {
+  "id": "uvaha",
+  "termy": [
+   "Úvaha AI",
+   "úvaha AI"
+  ],
+  "kratce": "Súvislosť alebo návrh skillu, ktorý nestojí na odporúčanom postupe.",
+  "dlouze": "Berte to ako tip na zamyslenie alebo na prebratie s lekárom, nie ako odporúčanie."
+ },
+ {
+  "id": "postup",
+  "termy": [
+   "Podľa postupov",
+   "podľa postupov"
+  ],
+  "kratce": "Stojí na odporúčanom postupe alebo silnom dôkaze a overenom zdroji.",
+  "dlouze": "Takéto odporúčanie má uvedený zdroj (odborná spoločnosť, predpis, Cochrane a pod.)."
+ },
+ {
+  "id": "grade",
+  "termy": [
+   "●●●●",
+   "●●●○",
+   "●●○○",
+   "●○○○"
+  ],
+  "kratce": "Sila dôkazu: 4 bodky silný, 1 bodka veľmi neistý.",
+  "dlouze": "Podľa systému GRADE – nakoľko sa zhodujú kvalitné štúdie."
+ },
+ {
+  "id": "lipidogram",
+  "termy": [
+   "lipidový profil",
+   "lipidogram",
+   "Lipidogram"
+  ],
+  "kratce": "Odber krvi, ktorý zmeria krvné tuky: celkový cholesterol, HDL, LDL a triacylglyceroly.",
+  "dlouze": "Základ na odhad rizika chorôb srdca a ciev. Býva súčasťou preventívnej prehliadky u všeobecného lekára; ako často, závisí od pravidiel vašej krajiny – Evido to ukáže v Prevencii. Odber ráno nalačno."
+ },
+ {
+  "id": "inr",
+  "termy": [
+   "INR"
+  ],
+  "kratce": "Krvný test, ako rýchlo sa zrazí krv; hlavne na kontrolu liečby warfarínom.",
+  "dlouze": "International normalized ratio – čas zrážania krvi (protrombínový čas) prepočítaný tak, aby sa dali výsledky z rôznych laboratórií porovnať. Podľa neho lekár upravuje dávku warfarínu. Príliš vysoké INR znamená riziko nebezpečného krvácania, príliš nízke riziko zrazenín. Cieľové rozmedzie určuje lekár. Podľa MedlinePlus (americká National Library of Medicine)."
+ },
+ {
+  "id": "rel_riziko",
+  "termy": [
+   "relatívne riziko",
+   "relatívneho rizika"
+  ],
+  "kratce": "O koľko je riziko v jednej skupine vyššie alebo nižšie než v inej – „o 25 % nižšie“, nie „koľko ľudí zo 100“.",
+  "dlouze": "Pomer rizika v dvoch skupinách (anglicky risk ratio): 1 znamená bez rozdielu, pod 1 nižšie riziko, nad 1 vyššie. Rovnaké percento môže znamenať malý aj veľký skutočný rozdiel: keď ochorejú 4 ľudia zo 100, pokles o 25 % znamená 3 zo 100; keď 40 zo 100, znamená 30 zo 100. Preto sa číta spolu s absolútnym rizikom. Definícia podľa slovníka amerického National Cancer Institute (NCI)."
+ },
+ {
+  "id": "abs_riziko",
+  "termy": [
+   "absolútne riziko",
+   "absolútneho rizika"
+  ],
+  "kratce": "Šanca, že sa niečo stane za určitý čas – napríklad 5 ľudí zo 100 za 10 rokov.",
+  "dlouze": "Skutočná pravdepodobnosť, že choroba alebo príhoda nastane za daný čas (10 rokov, do konca života). Takéto číslo ukazuje simulácia Srdce a cievy. Rozdiel dvoch absolútnych rizík hovorí, koľkým ľuďom zo 100 zmena skutočne pomôže. Definícia podľa slovníka amerického National Cancer Institute (NCI)."
+ }
+]

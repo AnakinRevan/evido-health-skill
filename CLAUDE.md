@@ -5,7 +5,7 @@ personal data lives in `personal-data/`.
 
 At the start of every conversation:
 1. Load the `evido` skill and follow its section „Na začátku každé konverzace“ (start of every conversation).
-2. If the `personal-data/` folder is missing (first run, the user wrote "let's start" / „začneme“ / „Lass uns anfangen“), create it:
+2. If the `personal-data/` folder is missing (first run, the user wrote "let's start" / „začneme“ / „Začnime“ / „Lass uns anfangen“), create it:
    `python -I -X utf8 .claude/skills/evido/tools/zalozit.py` – then begin the intake interview (language and country first).
 3. Talk in the user's language (profile field `jazyk`), briefly and clearly, for a person with no medical or
    programming background.

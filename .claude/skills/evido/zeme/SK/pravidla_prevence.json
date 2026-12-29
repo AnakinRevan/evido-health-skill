@@ -1,0 +1,183 @@
+[
+ {
+  "id": "sk_preventivna_prehliadka",
+  "zeme": "SK",
+  "nazev": "Preventívna prehliadka u všeobecného lekára",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "od 18 rokov raz za 2 roky (darcovia krvi a ľudia sledovaní po liečbe rakoviny raz za rok): vyšetrenie celého tela, tlak a pulz, váha a výška, kontrola očkovania; z krvi a moču krvný obraz, cukor (glukóza), kreatinín, pečeňové testy ALT a GMT, moč. Platí zdravotná poisťovňa.",
+  "zdroj": "sk_zakon_577_2004",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_lipidy_40",
+  "zeme": "SK",
+  "nazev": "Cholesterol a tuky v krvi pri preventívnej prehliadke",
+  "pohlavi": "vse",
+  "od_veku": 40,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "u ľudí starších ako 40 rokov pri každej preventívnej prehliadke (raz za 2 roky): celkový, HDL, non-HDL a LDL cholesterol a triacylglyceroly; mladším len raz, v roku, keď dovŕšia 17 alebo 18 rokov",
+  "zdroj": "sk_zakon_577_2004",
+  "overeno_dne": "2026-12-29",
+  "hotovo_lab": "Cholesterol|LDL|HDL|Triacylglycerol|Triglycerid"
+ },
+ {
+  "id": "sk_ekg_40",
+  "zeme": "SK",
+  "nazev": "EKG a odhad rizika srdca a ciev pri preventívnej prehliadke",
+  "pohlavi": "vse",
+  "od_veku": 40,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "od 40 rokov pri každej preventívnej prehliadke (raz za 2 roky): EKG (12-zvodové s popisom) a stratifikácia kardiovaskulárneho rizika; ak ambulancia nemá EKG prístroj, vyšetrenie urobí iný lekár",
+  "zdroj": "sk_zakon_577_2004",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_kolorektalny_skrining",
+  "zeme": "SK",
+  "nazev": "Skríning rakoviny hrubého čreva – test stolice alebo kolonoskopia",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": 75,
+  "interval_mesicu": 24,
+  "podminka": "od 50 do 75 rokov test na skryté (okultné) krvácanie v stolici (TOKS) pri preventívnej prehliadke u všeobecného lekára raz za 2 roky, alebo namiesto neho skríningová kolonoskopia raz za 10 rokov. Po kompletnej kolonoskopii s negatívnym nálezom sa test stolice 10 rokov nerobí. Pri rakovine hrubého čreva v rodine sa test robí bez ohľadu na vek a kolonoskopia pri zvýšenom riziku raz za 5 rokov – opýtajte sa lekára. Zdravotná poisťovňa posiela pozvánky.",
+  "zdroj": "sk_zakon_577_2004",
+  "zdroje": [
+   "sk_zakon_577_2004",
+   "sk_noi_skriningy_2025"
+  ],
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C18",
+   "C19",
+   "C20",
+   "K50",
+   "K51"
+  ],
+  "vyluka_text": "kolorekt|karcin\\w* (hrubého čreva|konečník|rekta|kolon)|rakovin\\w* (hrubého čreva|konečník|tlust)|Crohn|ulcerózn\\w* kolitíd"
+ },
+ {
+  "id": "sk_gynekologicka_prehliadka",
+  "zeme": "SK",
+  "nazev": "Preventívna prehliadka u gynekológa",
+  "pohlavi": "zena",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "od 18 rokov (alebo od prvého tehotenstva) raz za rok: rozhovor a poradenstvo, gynekologické vyšetrenie vrátane vyšetrenia prsníkov pohmatom a ultrazvuk malej panvy. Preventívny ultrazvuk prsníkov už súčasťou nie je (od júla 2025).",
+  "zdroj": "sk_zakon_577_2004",
+  "zdroje": [
+   "sk_zakon_577_2004",
+   "sk_noi_skriningy_2025"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_skrining_krcka_maternice",
+  "zeme": "SK",
+  "nazev": "Skríning rakoviny krčka maternice (cytologický ster)",
+  "pohlavi": "zena",
+  "od_veku": 23,
+  "do_veku": 64,
+  "interval_mesicu": 36,
+  "podminka": "od 23 rokov ster z krčka maternice (cytológia) pri preventívnej prehliadke u gynekológa: prvé 2 roky po sebe raz za rok, potom raz za 3 roky; končí sa v 64 rokoch, ak boli posledné 3 nálezy v poriadku. Ženám, ktoré na prehliadky nechodia, posiela pozvánku zdravotná poisťovňa. Pripravuje sa prechod na HPV test od 35 rokov.",
+  "zdroj": "sk_noi_skriningy_2025",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C53"
+  ],
+  "vyluka_text": "karcin\\w* krčka maternice|rakovin\\w* krčka maternice|děložního hrdla|cervik\\w* karcin"
+ },
+ {
+  "id": "sk_mamograficky_skrining",
+  "zeme": "SK",
+  "nazev": "Skríningová mamografia (prevencia rakoviny prsníka)",
+  "pohlavi": "zena",
+  "od_veku": 45,
+  "do_veku": 74,
+  "interval_mesicu": 24,
+  "podminka": "od 45 do 74 rokov raz za 2 roky, len na skríningovom mamografickom pracovisku zo zoznamu ministerstva zdravotníctva; zdravotná poisťovňa posiela pozvánky. Ženám s vysokým rizikom (napr. potvrdený dedičný gén) môže lekár určiť mamografiu raz za rok.",
+  "zdroj": "sk_vszp_mamografia_2026",
+  "zdroje": [
+   "sk_vszp_mamografia_2026",
+   "sk_noi_skriningy_2025"
+  ],
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C50"
+  ],
+  "vyluka_text": "karcin\\w* prsník|rakovin\\w* prsník|karcinom\\w* prs|rakovin\\w* prs"
+ },
+ {
+  "id": "sk_urologicka_prehliadka",
+  "zeme": "SK",
+  "nazev": "Preventívna prehliadka u urológa (prostata, PSA)",
+  "pohlavi": "muz",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": 36,
+  "podminka": "od 50 rokov raz za 3 roky: vyšetrenie prostaty pohmatom cez konečník, vyšetrenie semenníkov, ultrazvuk obličiek a močových ciest, moč, kreatinín a PSA z krvi. Ak mal otec, brat alebo syn rakovinu prostaty, už od 40 rokov – raz za 3, 2 alebo 1 rok podľa hodnoty PSA.",
+  "zdroj": "sk_zakon_577_2004",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C61"
+  ],
+  "vyluka_text": "karcin\\w* prostat|rakovin\\w* prostat"
+ },
+ {
+  "id": "sk_zubna_prehliadka",
+  "zeme": "SK",
+  "nazev": "Preventívna prehliadka u zubného lekára",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "od 18 rokov raz za kalendárny rok (tehotné 2-krát počas tehotenstva): prehliadka zubov, ďasien a ústnej dutiny; ak treba, odstránenie povlakov a zubného kameňa",
+  "zdroj": "sk_zakon_577_2004",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_ockovanie_dt",
+  "zeme": "SK",
+  "nazev": "Preočkovanie proti záškrtu a tetanu",
+  "pohlavi": "vse",
+  "od_veku": 30,
+  "do_veku": null,
+  "interval_mesicu": 180,
+  "podminka": "prvé preočkovanie dospelých vo veku 30 rokov, potom každých 15 rokov (kombinovaná očkovacia látka dT); pri prekročení intervalu stačí jedna dávka, ak máte doložené základné očkovanie. Povinné, hradí zdravotná poisťovňa.",
+  "zdroj": "sk_uvz_ockovaci_kalendar_2026",
+  "zdroje": [
+   "sk_uvz_ockovaci_kalendar_2026",
+   "sk_vyhlaska_585_2008"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_ockovanie_chripka_59",
+  "zeme": "SK",
+  "nazev": "Očkovanie proti chrípke každú jeseň",
+  "pohlavi": "vse",
+  "od_veku": 59,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "odporúča sa ľuďom od 59 rokov každý rok s vakcínou na aktuálnu sezónu; v každom veku aj ľuďom so závažnými chronickými chorobami pľúc, srdca a ciev, látkovej premeny, obličiek alebo imunity. Od 18 rokov môže očkovať aj lekáreň na odporúčanie lekára. Na úhradu sa opýtajte lekára alebo poisťovne.",
+  "zdroj": "sk_vyhlaska_585_2008",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_ockovanie_pneumokok_59",
+  "zeme": "SK",
+  "nazev": "Očkovanie proti pneumokokom",
+  "pohlavi": "vse",
+  "od_veku": 59,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "odporúča sa ľuďom od 59 rokov jednou dávkou konjugovanej vakcíny; v každom veku aj ľuďom so závažnými chronickými chorobami pľúc, srdca a ciev, látkovej premeny, obličiek alebo imunity a pred odstránením sleziny. Na úhradu sa opýtajte lekára alebo poisťovne.",
+  "zdroj": "sk_vyhlaska_585_2008",
+  "overeno_dne": "2026-12-29"
+ }
+]

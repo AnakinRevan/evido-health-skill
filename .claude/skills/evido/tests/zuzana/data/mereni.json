@@ -1,0 +1,20 @@
+[
+ {
+  "id": "2026-12-15_tlak",
+  "datum": "2026-12-15",
+  "typ": "tlak",
+  "hodnota": "138/86",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-15_vaha",
+  "datum": "2026-12-15",
+  "typ": "vaha",
+  "hodnota": 72.0,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

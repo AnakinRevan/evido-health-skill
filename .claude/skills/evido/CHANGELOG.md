@@ -14,6 +14,12 @@ under "Unreleased" and become the next version at the next release.
   Numbers Claude reads from a scan or photo must be shown to the user and checked against the original before they are
   saved (unverified ones are marked), because charts, warnings and simulations are built on them. Family history keeps
   only the relationship, disease and age – never a relative's name or documents.
+- **Slovak interface and Slovakia as a country (beta):** the app can be built in Slovak; new country package `zeme/SK`
+  (`zeme.py SK`) with 12 preventive-care rules from Act 577/2004 Coll. (Annex 2), the national screening programmes
+  (NOI) and the vaccination decree 585/2008 Coll., with 5 national sources; Slovak glossary and `README.sk.md`. Safety
+  checks now recognise Slovak lab names (Hemoglobín, Kreatinín, Kálium, Vápnik – before, a critical haemoglobin written
+  with the Slovak long vowel would have gone unnoticed), smoking status ("nefajčím"), time limits ("dlhšie ako 3
+  týždne") and diagnoses (fibrilácia predsiení, cievna mozgová príhoda). New fictional test person `zuzana` (Slovakia).
 - **German and English interface, Germany as a second country (beta):** the app can now be built in German as well
   as Czech and English (UI language and country are separate settings). Both translations were made with AI help and
   are labelled beta until native speakers and a physician in Germany have checked them. New

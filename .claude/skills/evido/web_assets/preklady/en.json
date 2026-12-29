@@ -2066,7 +2066,10 @@
   "Prodělané · od {0}/{1}": "Past · since {0}/{1}",
   "diagnózy, zprávy a výsledky na 3D těle": "diagnoses, reports and results on a 3D body",
   "dotazník WHO-{0}": "WHO-{0} questionnaire",
-  "mapa těla 3D tělo postava orgány diagnózy na těle": "body map 3D body figure organs anatomy diagnoses on the body"
+  "mapa těla 3D tělo postava orgány diagnózy na těle": "body map 3D body figure organs anatomy diagnoses on the body",
+  "Podle potřeby": "As needed",
+  "Později: {0} test pro starší věk": "Later: {0} test for an older age",
+  "· za {0} dní": "· in {0} days"
  },
  "js": {
   ", při vysokém tlaku asi o": ", and with high blood pressure by about",

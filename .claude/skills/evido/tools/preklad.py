@@ -32,6 +32,18 @@ CISLO_RE = r"\d+(?:,\d+)?"
 CISLO = re.compile(r"(?<![\w{])\d+(?:,\d+)?(?![\w}])")
 ZASTUPCE = re.compile(r"Zq\d+")
 CESKE = re.compile(r"[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]")
+# ve slovenštině je většina české diakritiky taky – česky je jen ř, ů, ě a slova, která slovenština nemá
+CESKE_SK = re.compile(r"[řůěŘŮĚ]")
+# (ne „zdraví, výsledky, nastavení, také, nebo“ – i slovenské tvary: „o zdraví“, „v nastavení“, nebo = obloha)
+CESKA_SLOVA_SK = {"není", "jste", "jsou", "jsem", "když", "který", "která", "které", "kterou", "jako", "pouze", "jen",
+                  "pro", "zda", "co", "jak", "proč", "tady", "teď", "dnešní", "lékař", "léky", "zpráva", "zprávy", "potíže", "hledat"}
+
+
+def je_cesky(slovo, jazyk):
+    """Slovo, které v textu jazyka `jazyk` zůstalo česky (diakritika; u slovenštiny jen čistě česká písmena a slova)."""
+    if jazyk == "sk":
+        return bool(CESKE_SK.search(slovo)) or slovo.lower() in CESKA_SLOVA_SK
+    return bool(CESKE.search(slovo))
 # vlastní názvy s diakritikou, které v překladu zůstávají (úřady, značky) – nejsou nepřeložený text
 VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed"   # sautéed = anglický název zdroje (Ciqual)
                            # hra Víc, nebo míň?: databáze, výrobci, značky a česká jídla jménem; francouzské názvy záznamů Ciqual
@@ -318,7 +330,7 @@ def uzly_rozhrani(slozka):
     return nalez
 
 
-def prohlizec(slozka, vynech=()):
+def prohlizec(slozka, vynech=(), jazyk=""):
     """Česká slova ve viditelném textu stránek po spuštění skriptů → {slovo: [stránky]} (data jsou zástupci Zq…)."""
     import functools, http.server, socketserver, threading
     from playwright.sync_api import sync_playwright
@@ -360,7 +372,7 @@ def prohlizec(slozka, vynech=()):
                     nalez.setdefault(f"(stránka se nenačetla: {chyba})", []).append(f)
                     continue
                 for slovo in set(re.findall(r"[\wÀ-ž]+", VLASTNI_NAZVY.sub("", txt))):
-                    if CESKE.search(slovo):
+                    if je_cesky(slovo, jazyk):
                         nalez.setdefault(slovo, []).append(f)
             b.close()
     finally:
@@ -457,7 +469,7 @@ def main(argv):
         elif argv[1] == "prohlizec":
             sestav(jazyk, tmp)
             web = sys.modules["web"]   # stránky, které se v tomto jazyce nenabízejí (hra s českými jídly)
-            nalez = prohlizec(tmp, ("more-or-less.html",) if jazyk in web.JAZYKY_BEZ_JIDEL else ())
+            nalez = prohlizec(tmp, ("more-or-less.html",) if jazyk in web.JAZYKY_BEZ_JIDEL else (), jazyk)
             for slovo, st in sorted(nalez.items(), key=lambda x: (-len(x[1]), x[0])):
                 print(f"{slovo}: {', '.join(st[:6])}{' …' if len(st) > 6 else ''}")
             print(f"Česká slova na stránkách: {len(nalez)}")

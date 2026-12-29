@@ -1,0 +1,52 @@
+{
+ "jazyk": {
+  "hodnota": "sk",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "zeme": {
+  "hodnota": "SK",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "souhlas_ai": {
+  "hodnota": "ano",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "rok_narozeni": {
+  "hodnota": 1968,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohlavi": {
+  "hodnota": "zena",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "vyska_cm": {
+  "hodnota": 165,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "koureni": {
+  "hodnota": "nefajčím, prestala som v roku 2012",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohyb": {
+  "hodnota": "beh 2× týždenne, 30 minút",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "alkohol_davek_tydne": {
+  "hodnota": 2,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pojistovna": {
+  "hodnota": "Všeobecná zdravotná poisťovňa",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+}

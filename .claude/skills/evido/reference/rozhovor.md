@@ -50,7 +50,7 @@ Cíl: poznat člověka tak, jak by ho poznal pečlivý praktický lékař při p
   `jazyk_webu` zapiš jen tehdy, když výslovně chce jiný jazyk aplikace než rozhovoru.
 Ulož `jazyk` (ISO 639-1) a `zeme` (ISO 3166-1: `CZ`, `SK`, `DE`, …), `puvod: "pamet"`.
 Od té chvíle mluv a zapisuj v jazyce `jazyk` (i souhlas níže vysvětli v něm).
-- **Země s balíčkem (`zeme.py` vypíše dostupné; zatím `DE` – Německo, beta):** hned po zápisu `zeme` spusť
+- **Země s balíčkem (`zeme.py` vypíše dostupné; `DE` – Německo, `SK` – Slovensko, obojí beta):** hned po zápisu `zeme` spusť
   `zeme.py <ISO>` – česká pravidla prevence nahradí ověřenými pravidly té země i se zdroji; tísňová čísla a skupinu
   SCORE2 zná `tools/spolecne.py`. Uživateli řekni, že podpora země je ve zkušebním provozu (beta) a obsah zatím
   neprošel kontrolou lékaře z té země. Rozhraní aplikace je v jazyce uživatele, pokud pro něj existuje překlad

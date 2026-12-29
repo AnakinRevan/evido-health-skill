@@ -1,0 +1,33 @@
+[
+ {
+  "id": "warfarin",
+  "typ": "lek_rx",
+  "nazev": "Warfarin Orion 3 mg",
+  "ucinna_latka": "Warfarín",
+  "davkovani": "podľa INR",
+  "kdy": [
+   "vecere"
+  ],
+  "od": "2021",
+  "stav": "uziva",
+  "duvod": "fibrilácia predsiení",
+  "predepsal": "kardiolog_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "ibalgin",
+  "typ": "lek_otc",
+  "nazev": "Ibalgin 400 mg",
+  "ucinna_latka": "Ibuprofén",
+  "davkovani": "1 tableta pri bolesti",
+  "kdy": [
+   "dle_potreby"
+  ],
+  "od": "2026-12",
+  "stav": "uziva",
+  "duvod": "bolesť chrbta",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

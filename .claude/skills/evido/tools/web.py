@@ -281,8 +281,9 @@ def lab_kriticke(zaznamy, na_redeni=False, dni=30):
     out = []
     for k, r in posl.items():
         h, j = r["hodnota"], (r.get("jednotka") or "").lower()
+        kb = bez_diakritiky(k)   # i bez diakritiky: slovenské „hemoglobín, kreatinín, kálium, vápnik“ (každý tvar zvlášť – vzory s ^…$)
         for rx, ne, jedn, lo, hi, nazev in KRITICKE_LAB:
-            if re.search(rx, k) and not (ne and re.search(ne, k + " " + j)) and (jedn is None or any(x in j for x in jedn)):
+            if (re.search(rx, k) or re.search(rx, kb)) and not (ne and (re.search(ne, k + " " + j) or re.search(ne, kb + " " + j))) and (jedn is None or any(x in j for x in jedn)):
                 if (lo is not None and h <= lo) or (hi is not None and h >= hi):
                     out.append((nazev, r))
                 break
@@ -300,11 +301,11 @@ def koureni_stav(hodnota):
     s = str(hodnota or "").lower()
     if not s:
         return None
-    if any(x in s for x in ("bývalý", "bývalá", "dříve", "přestal", "former", "ex-smok", "quit", "ex-rauch", "ehemal", "früher", "aufgehört")):
+    if any(x in s for x in ("bývalý", "bývalá", "dříve", "přestal", "prestal", "predtým", "former", "ex-smok", "quit", "ex-rauch", "ehemal", "früher", "aufgehört")):
         return "byvaly"
-    if any(x in s for x in ("nekou", "nikdy", "never", "non-smok", "nonsmok", "nichtrauch", "nie geraucht")) or s in ("ne", "no", "nein"):
+    if any(x in s for x in ("nekou", "nefajč", "nikdy", "never", "non-smok", "nonsmok", "nichtrauch", "nie geraucht")) or s in ("ne", "no", "nein"):
         return "nekouri"
-    if any(x in s for x in ("kou", "kuř", "smok", "cigaret", "vape", "rauch", "zigarett")) or s in ("ano", "yes", "ja"):
+    if any(x in s for x in ("kou", "kuř", "fajč", "smok", "cigaret", "vape", "rauch", "zigarett")) or s in ("ano", "yes", "ja"):
         return "kouri"
     return None
 
@@ -438,17 +439,18 @@ def krize_veta():
 # lhůta „kdy k lékaři“ v textu potíže: „Trvá-li déle než 3 týdny“ → 21 dní
 _CISLOVKY = {"jeden": 1, "jedna": 1, "jeden a půl": 1.5, "dva": 2, "dvě": 2, "tři": 3, "čtyři": 4, "pět": 5, "šest": 6, "sedm": 7,
              "deset": 10, "čtrnáct": 14, "eine": 1, "einen": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6,
-             "sieben": 7, "zehn": 10, "vierzehn": 14, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
+             "sieben": 7, "zehn": 10, "vierzehn": 14,
+             "jedna a pol": 1.5, "tri": 3, "štyri": 4, "päť": 5, "šesť": 6, "sedem": 7, "desať": 10, "štrnásť": 14, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
 
 
 def lhuta_dni(text):
     """Počet dní z věty „déle než N dní / týdnů / měsíců“ (i anglicky „longer than N weeks“); None, když tam lhůta není."""
-    m = re.search(r"(?:déle než|víc než|více než|přes|longer than|more than|over|länger als|mehr als|über)\s+(\d+(?:[,.]\d+)?|" + "|".join(sorted(_CISLOVKY, key=len, reverse=True))
-                  + r")\s*(dn|den|dní|day|týd|week|měs|month|tag|woche|monat)", str(text or ""), re.I)
+    m = re.search(r"(?:déle než|víc než|více než|přes|dlhšie ako|dlhšie než|viac ako|viac než|longer than|more than|over|länger als|mehr als|über)\s+(\d+(?:[,.]\d+)?|" + "|".join(sorted(_CISLOVKY, key=len, reverse=True))
+                  + r")\s*(dn|den|deň|dní|day|týd|týž|week|měs|mesia|month|tag|woche|monat)", str(text or ""), re.I)
     if not m:
         return None
     n = _CISLOVKY.get(m.group(1).lower()) or float(m.group(1).replace(",", "."))
-    return round(n * {"dn": 1, "den": 1, "dní": 1, "day": 1, "tag": 1, "týd": 7, "week": 7, "woche": 7, "měs": 30, "month": 30, "monat": 30}[m.group(2).lower()])
+    return round(n * {"dn": 1, "den": 1, "deň": 1, "dní": 1, "day": 1, "tag": 1, "týd": 7, "týž": 7, "week": 7, "woche": 7, "měs": 30, "mesia": 30, "month": 30, "monat": 30}[m.group(2).lower()])
 
 
 def pripad_po_lhute(p, dnes=None):
@@ -2287,7 +2289,7 @@ def bezec(D, P):
     bf = (P.get("beh_aspon_1x_tydne") or {}).get("hodnota")
     if bf is not None:
         return bf is True or str(bf).strip().lower() in ("ano", "yes", "true", "1")
-    return bool(re.search(r"\bběh|\bběhá|\brunning\b|\bjogg|\blauf|\bläuft", str((P.get("pohyb") or {}).get("hodnota") or "").lower()))
+    return bool(re.search(r"\bběh|\bběhá|\bbeh|\bbehá|\brunning\b|\bjogg|\blauf|\bläuft", str((P.get("pohyb") or {}).get("hodnota") or "").lower()))
 
 
 def simulator_kondice(beh, odkazy, beh_f=None):
@@ -4526,7 +4528,7 @@ def otisk_vzhledu():
 # stránka smí načíst jen vlastní soubory, 3D model jako blob a obrázky data:; odesílat jen na sebe
 # formáty podle jazyka stránky (<html lang>, nastaví ho preklad.py): EVLOC = locale pro Intl, EVD = desetinný
 # oddělovač, evDat(r,m,d) = datum (cs „2. 12. 2026“, de „2.12.2026“, en „2 Dec 2026“) – jedno místo místo podmínek ve skriptech
-JS_LOKALE = ('var EVLG=document.documentElement.lang||"cs",EVLOC=EVLG==="en"?"en-GB":EVLG==="de"?"de-DE":"cs-CZ",EVD=EVLG==="en"?".":",";'
+JS_LOKALE = ('var EVLG=document.documentElement.lang||"cs",EVLOC=EVLG==="en"?"en-GB":EVLG==="de"?"de-DE":EVLG==="sk"?"sk-SK":"cs-CZ",EVD=EVLG==="en"?".":",";'
              'function evDat(r,m,d){r=+r;m=+m;d=+d;if(EVLG==="en")return new Date(Date.UTC(r,m-1,d)).toLocaleDateString("en-GB",'
              '{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});return EVLG==="de"?d+"."+m+"."+r:d+". "+m+". "+r}')
 
@@ -8018,7 +8020,7 @@ def build():
         pd = pf("pady_12m")
         n_p = pd.get("hodnota")
         # pád zapsaný v diagnózách (např. „zlomenina předloktí po pádu“) – nesmí zůstat „neuvedeno“
-        pad_dg = max((x for x in D["diagnozy"] if re.search(r"\bpád|\bupad|\bfall\b|\bsturz", str(x.get("nazev") or ""), re.I)), key=lambda x: str(x.get("od") or ""), default=None)
+        pad_dg = max((x for x in D["diagnozy"] if re.search(r"\bpád|\bupad|\bspad|\bfall\b|\bsturz", str(x.get("nazev") or ""), re.I)), key=lambda x: str(x.get("od") or ""), default=None)
         pad_txt = f'v diagnózách: {dg_nazev(pad_dg)}' + (f' ({str(pad_dg["od"])[:4]})' if pad_dg and pad_dg.get("od") else "") if pad_dg else ""
         radky_kosti.append(("pady", "Pády", (f"{n_p}× za poslední rok" if n_p else "žádný za poslední rok") if n_p is not None else pad_txt or "neuvedeno",
                             pd.get("puvod") if n_p is not None else None, pd.get("zjisteno") if n_p is not None else None,
@@ -8544,7 +8546,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     naroky = []
     # rizikové faktory nemocí srdce a cév z diagnóz (vysoký tlak, cukrovka, vysoký cholesterol) – pro intervaly „s rizikovými faktory“
     _rf_kv = any(re.match(r"I1[0-5]|E1[0-4]|E78", str(x.get("mkn10") or "").upper().replace(".", ""))
-                 or re.search(r"hypertenz|hyperton|bluthochdruck|vysok\w* (krevn\w* )?tlak|diabet|cukrovk|cholesterin|cholesterol", str(x.get("nazev") or ""), re.I) for x in _dg_platne)
+                 or re.search(r"hypertenz|hyperton|bluthochdruck|vysok\w* (krevn\w* |krvn\w* )?tlak|diabet|cukrovk|cholesterin|cholesterol", str(x.get("nazev") or ""), re.I) for x in _dg_platne)
 
     def interval_pr(pr):
         """→ (interval v měsících, poznámka): pole intervaly [{od_veku, mesicu, rizikove_faktory}] (seřazené podle věku)
@@ -8799,7 +8801,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     behy = sorted([m for m in D["mereni"] if m.get("typ") == "beh_rychlost"], key=lambda m: m["datum"])
     beh_f = P.get("beh_aspon_1x_tydne")
     _poh = P.get("pohyb") or {}
-    if not beh_f and re.search(r"\bběh|\bběhá|\brunning\b|\bjogg|\blauf|\bläuft", str(_poh.get("hodnota") or "").lower()):
+    if not beh_f and re.search(r"\bběh|\bběhá|\bbeh|\bbehá|\brunning\b|\bjogg|\blauf|\bläuft", str(_poh.get("hodnota") or "").lower()):
         beh_f = {"hodnota": True, "zjisteno": _poh.get("zjisteno")}   # běh zmíněný v popisu pohybu = běhá aspoň 1× týdně
     kondice_html = simulator_kondice(behy[-1] if behy else None, tuple(odkaz_pmid(pm) for pm in KONDICE_ZDROJE), beh_f)
     # SCORE2: neplatí s cukrovkou (E10–E14) ani po nemoci srdce a cév (I20–I25, I60–I74, G45) – i prodělané
@@ -8808,7 +8810,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     dg_t = lambda x: str(x.get("nazev") or "").lower()
     dg_dm = next((x for x in dg_vse if re.match(r"E1[0-4]", dg_m(x)) or re.search(r"\bdiabet|\bcukrovk", dg_t(x))), None)
     dm1 = bool(dg_dm) and (dg_m(dg_dm).startswith("E10") or bool(re.search(r"1\. ?typu|typ(u)?[- ]1\b|type 1", dg_t(dg_dm))))
-    s2_vyluka = ("srdce" if any(re.match(r"I2[0-5]|I6\d|I7[0-4]|G45", dg_m(x)) or re.search(r"infarkt|angina pectoris|ischemick\w* chorob\w* srdc|mrtvic|cévní mozkov|schlaganfall|koronar\w* herz|\bkhk\b|apoplex", dg_t(x)) for x in dg_vse)
+    s2_vyluka = ("srdce" if any(re.match(r"I2[0-5]|I6\d|I7[0-4]|G45", dg_m(x)) or re.search(r"infarkt|angina pectoris|ischemick\w* chorob\w* srdc|mrtvic|cévní mozkov|cievn\w* mozgov|mozgov\w* príhod|schlaganfall|koronar\w* herz|\bkhk\b|apoplex", dg_t(x)) for x in dg_vse)
                  else "cukrovka1" if dm1 else None)
     lab_posl = lambda k: max(skupiny.get(k) or [], key=lambda r: r["datum"], default=None)
     lab_vzor = lambda vz: max((r for k, v in skupiny.items() if re.search(vz, k.lower()) for r in v), key=lambda r: r["datum"], default=None)
@@ -8821,7 +8823,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                  "egfr_z": "lab" if gf else "kreatinin" if kr else None, "egfr_d": (gf or kr or {}).get("datum"),
                  "vdg": int(str(dg_dm["od"])[:4]) - rok_nar if dg_dm.get("od") and rok_nar and str(dg_dm["od"])[:4].isdigit() else None}
     # fibrilace / flutter síní (I48): SCORE2 riziko mrtvice z arytmie nezahrnuje – výrazně upozornit (výsledek zůstává)
-    s2_fs = any(dg_m(x).startswith("I48") or re.search(r"fibrilac\w* síní|flutter|atrial fibrillation|vorhofflimmern|vorhofflattern", dg_t(x)) for x in dg_vse)
+    s2_fs = any(dg_m(x).startswith("I48") or re.search(r"fibrilac\w* síní|fibrilác\w* predsien|flutter|atrial fibrillation|vorhofflimmern|vorhofflattern", dg_t(x)) for x in dg_vse)
     s2_pozor = ("Máte fibrilaci síní. Riziko mrtvice z ní tento výpočet nezahrnuje – posuzuje ho lékař jiným skóre. "
                 "Lék na ředění krve nikdy nevysazujte ani neměňte sami, ať vyjde číslo jakékoli.") if s2_fs else ""
     # rovnice jsou přepočtené jen pro skupinu zemí s vysokým rizikem (Česko); jiná země → skupinu podle ESC 2021 zapíše
@@ -9140,9 +9142,9 @@ def serve(port):
         pass
 
 
-JAZYKY_NAZEV = {"cs": "Čeština", "en": "English", "de": "Deutsch"}
-JAZYKY_BEZ_JIDEL = ("de", "en")   # hra Víc, nebo míň? (česká jídla a porce, engine kalorie.js česky) se v těchto jazycích nenabízí – stránka zůstane na přímé adrese
-DRUHY_JAZYK = {"cs": "en", "de": "en", "en": "cs"}   # druhý jazyk v Nastavení (přepínač); jen s hotovou tabulkou překladu
+JAZYKY_NAZEV = {"cs": "Čeština", "sk": "Slovenčina", "en": "English", "de": "Deutsch"}
+JAZYKY_BEZ_JIDEL = ("de", "en", "sk")   # hra Víc, nebo míň? (česká jídla a porce, engine kalorie.js česky) se v těchto jazycích nenabízí – stránka zůstane na přímé adrese
+DRUHY_JAZYK = {"cs": "en", "de": "en", "en": "cs", "sk": "cs"}   # druhý jazyk v Nastavení (přepínač); jen s hotovou tabulkou překladu
 
 
 def build_vse():

@@ -1,0 +1,16 @@
+[
+ {
+  "id": "vld_test",
+  "jmeno": "MUDr. Jana Vzorová (vymyslená)",
+  "obor": "prakticky",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "kardiolog_test",
+  "jmeno": "MUDr. Peter Príklad (vymyslený)",
+  "obor": "kardiologie",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]
