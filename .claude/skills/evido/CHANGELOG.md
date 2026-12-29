@@ -9,7 +9,7 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
-## 0.3.0 – 2026-12-28
+## 0.3.0 – 2026-12-29
 
 - **Evido as a Claude Project (read-only):** new tool `claude_ai.py` prepares, for the user to upload themselves, a ZIP
   of the skill for claude.ai (no personal data), a one-file snapshot of the data and instructions for a Project in the
