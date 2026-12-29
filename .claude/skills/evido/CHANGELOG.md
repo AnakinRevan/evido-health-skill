@@ -9,6 +9,14 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Safety checks now understand German lab reports and medicines** (first step towards German support, beta):
+  critical lab values are recognised in mg/dl and g/dl and under German names (Glukose, Hämoglobin, Thrombozyten,
+  Neutrophile, Kalzium) – before, a critical glucose or haemoglobin from a German lab would have gone unnoticed.
+  Phenprocoumon (Marcumar, Falithrom), the most common blood thinner in Germany, now triggers the same checks as
+  warfarin (INR, vitamin K, bleeding risk with painkillers). German lab names (Cholesterin gesamt, Triglyceride…),
+  smoking status, time limits ("länger als 3 Wochen"), diagnoses (Schlaganfall, Vorhofflimmern, Hypertonie) and the
+  German on-call number 116117 are recognised. New fictional test person `lena` (Germany, German data) checks all
+  of this automatically.
 - **Medical review – help wanted:** the READMEs and the app's "How it works" page now say plainly that the medical
   content has not yet been reviewed by a physician. New `docs/medical-review.md` (and Czech version) tells health
   professionals what to check – safety rules, sources, Czech preventive-care rules, risk calculators, lab change

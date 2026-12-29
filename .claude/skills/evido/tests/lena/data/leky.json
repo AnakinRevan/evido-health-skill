@@ -1,0 +1,64 @@
+[
+ {
+  "id": "marcumar",
+  "typ": "lek_rx",
+  "nazev": "Marcumar 3 mg",
+  "ucinna_latka": "Phenprocoumon",
+  "davkovani": "nach INR-Plan",
+  "kdy": [
+   "vecere"
+  ],
+  "od": "2022",
+  "stav": "uziva",
+  "duvod": "Vorhofflimmern",
+  "predepsal": "kardiologe_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "ramipril",
+  "typ": "lek_rx",
+  "nazev": "Ramipril 5 mg",
+  "ucinna_latka": "Ramipril",
+  "davkovani": "1 Tbl.",
+  "kdy": [
+   "snidane"
+  ],
+  "od": "2018",
+  "stav": "uziva",
+  "duvod": "Hypertonie",
+  "predepsal": "hausarzt_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "metformin",
+  "typ": "lek_rx",
+  "nazev": "Metformin 1000 mg",
+  "ucinna_latka": "Metformin",
+  "davkovani": "1 Tbl.",
+  "kdy": [
+   "snidane",
+   "vecere"
+  ],
+  "od": "2021",
+  "stav": "uziva",
+  "duvod": "Diabetes Typ 2",
+  "predepsal": "hausarzt_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "dolormin",
+  "typ": "lek_otc",
+  "nazev": "Dolormin 400 mg",
+  "ucinna_latka": "Ibuprofen",
+  "davkovani": "bei Bedarf",
+  "kdy": [],
+  "od": "2026",
+  "stav": "uziva",
+  "duvod": "Rückenschmerzen",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

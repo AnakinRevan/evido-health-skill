@@ -94,6 +94,13 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                         # víc než 3 novinky → hledání v Z výzkumu; vysazené léky → historie s hledáním
                         ("vyzkum", 'id="vz-q"', True), ("leky", 'id="hq"', True), ("leky", "Omeprazol STADA 20 mg", True),
                       ("leky", "prehled_leciv.html#/leciva/0257013", True), ("leky", ">Co to je</div>", True)],
+             # německá data (jednotky mg/dl a g/dl, německé názvy, Marcumar, Vorhofflimmern): bezpečnostní hlídání musí fungovat
+             "lena": [("index", "hemoglobin 6,8 g/dl", True), ("index", "ještě dnes", True), ("laborator", "skrytého krvácení", True),
+                      ("index", "Lék na ředění krve + lék proti bolesti", True), ("laborator", "Cholesterol celkový", True),
+                      ("simulace", "celkový cholesterol 5,3 mmol/l", True), ("simulace", "HDL 1,4 mmol/l", True),
+                      ("simulace", "Máte fibrilaci síní", True), ("simulace", "nekouříte", True),
+                      ("jidelnicek", "vitaminem K", True), ("karta", "INR 2,6", True), ("pripady", "TelefonSeelsorge", True),
+                      ("pripady", 'href="tel:112"', True)],
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),

@@ -17,7 +17,8 @@ CISLA_ZEME = {
     "SK": {"zachranka": "155", "krize": "0800 800 566", "krize_nazev": "Linka dôvery Nezábudka, nonstop"},
     "GB": {"zachranka": "999", "krize": "116 123", "krize_nazev": "Samaritans, nonstop", "rada": "111", "rada_nazev": "NHS 111"},
     "IE": {"zachranka": "112", "krize": "116 123", "krize_nazev": "Samaritans, nonstop"},
-    "DE": {"zachranka": "112", "krize": "0800 111 0 111", "krize_nazev": "TelefonSeelsorge, nonstop"},
+    "DE": {"zachranka": "112", "krize": "0800 111 0 111", "krize_nazev": "TelefonSeelsorge, nonstop",
+           "rada": "116117", "rada_nazev": "Ärztlicher Bereitschaftsdienst"},   # 116117.de, telefonseelsorge.de (ověřeno 2026-12-29)
     "AT": {"zachranka": "144", "krize": "142", "krize_nazev": "TelefonSeelsorge, nonstop"},
     "PL": {"zachranka": "112", "krize": "116 123", "krize_nazev": "Kryzysowy Telefon Zaufania"},
     "US": {"zachranka": "911", "krize": "988", "krize_nazev": "988 Suicide & Crisis Lifeline, nonstop"},
