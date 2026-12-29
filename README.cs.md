@@ -177,7 +177,8 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Chcete, aby Claude viděl méně?** Zprávy si před vložením anonymizujte: začerněte nebo ořízněte jméno, rodné
   číslo, adresu, číslo pojištěnce a razítko lékaře (na papíře fixou před skenováním, v PDF nebo fotce v libovolném
   editoru). Evido funguje stejně i bez nich. Samotný zdravotní obsah (diagnózy, výsledky, léky) ale přečíst musí,
-  jinak není co vyhodnotit.
+  jinak není co vyhodnotit. **Začernění ale není anonymita:** Anthropic ví, ze kterého účtu zprávy přišly, a kombinace
+  diagnóz, léků a dat vyšetření může člověka prozradit i bez jména. Začernění jen ubere údaje navíc.
 - Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše). Přihlášení a zámek
   otiskem prstu řídí, **kdo se dovnitř dostane**. **Zapněte šifrování vlastním heslem** (Claude ho nabídne, heslo
   zadáváte sami v terminálu) a kopie se před nahráním zašifruje – Cloudflare pak uchovává jen nečitelná data a telefon

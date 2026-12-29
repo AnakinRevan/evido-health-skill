@@ -201,5 +201,6 @@ z jeho rozhovorů model učil („Model Improvement“) – rozhodnutí je jeho.
 organizace a na zdravotní data je lepší soukromý účet. Evido nemá server ani databázi – autor jeho data nevidí; chrání je
 jeho počítač (heslo, šifrování disku).
 Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
-rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. Odpověď ulož do profilu `souhlas_ai`
+rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. Neslibuj
+anonymitu: Anthropic ví, z jakého účtu zprávy jsou, a diagnózy s daty mohou člověka prozradit i bez jména. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

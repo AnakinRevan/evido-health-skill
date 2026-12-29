@@ -230,7 +230,9 @@ Befehl?“, bevor Sie ihn erlauben.**
   Namen, Adresse, Versichertennummer und den Praxisstempel weg (auf Papier vor dem Scannen mit einem Stift, in einem PDF
   oder Foto mit einem beliebigen Bearbeitungsprogramm). Evido funktioniert ohne diese Angaben genauso. Den
   medizinischen Inhalt selbst (Diagnosen, Ergebnisse, Medikamente) muss es aber lesen, sonst gibt es nichts
-  auszuwerten.
+  auszuwerten. **Schwärzen ist aber keine Anonymität:** Anthropic weiß, von welchem Konto die Dokumente kommen, und die
+  Kombination aus Diagnosen, Medikamenten und Untersuchungsdaten kann eine Person auch ohne Namen erkennbar machen.
+  Schwärzen entfernt nur zusätzliche Angaben.
 - Wenn Sie den Zugriff vom Handy einschalten, liegt eine Kopie der App mit Ihren Daten in Ihrem eigenen
   Cloudflare-Konto (siehe oben). Anmeldung und Fingerabdruck-Sperre bestimmen, **wer hineinkommt**. **Schalten Sie die
   Verschlüsselung mit einem eigenen Passwort ein** (Claude bietet sie an; Sie geben das Passwort selbst in einem

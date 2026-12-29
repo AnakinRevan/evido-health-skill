@@ -184,7 +184,9 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Want Claude to see less?** Anonymise documents before you give them to Claude: black out or crop your name,
   national ID number, address, insurance number and the doctor's stamp (on paper with a marker before scanning, in
   a PDF or photo with any editor). Evido works the same without them. The health content itself (diagnoses,
-  results, medicines) still has to be read, otherwise there is nothing to evaluate.
+  results, medicines) still has to be read, otherwise there is nothing to evaluate. **Blacking out is not anonymity,
+  though:** Anthropic knows which account the documents came from, and a combination of diagnoses, medicines and test
+  dates can identify a person even without a name. Blacking out only removes the extra details.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
   The login and the fingerprint lock control **who gets in**. **Turn on encryption with your own password** (Claude
   offers it; you type the password yourself in a terminal) and the copy is encrypted before upload – Cloudflare then
