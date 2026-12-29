@@ -1,0 +1,63 @@
+name: Medical review / Odborná revize
+description: For health professionals – a finding in the medical content. / Pro zdravotníky – zjištění v obsahu.
+labels: [medical-review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! What to look at: [docs/medical-review.md](https://github.com/MiroTheNut/evido-health-skill/blob/main/docs/medical-review.md).
+        Děkuji! Co projít: [docs/medical-review.cs.md](https://github.com/MiroTheNut/evido-health-skill/blob/main/docs/medical-review.cs.md).
+        **Issues are public – never include patient data.** / **Hlášení jsou veřejná – nikdy žádné údaje pacientů.**
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Oblast
+      options:
+        - Safety rules, red flags / Bezpečnostní pravidla, varovné příznaky
+        - Sources / Zdroje
+        - Preventive-care rules / Pravidla prevence
+        - Risk calculators / Výpočty rizik
+        - Lab results / Laboratoř
+        - Symptoms, cases, bones / Potíže, případy, kosti
+        - Intake interview / Vstupní rozhovor
+        - Myths game / Hra o mýtech
+        - Other / Jiné
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where / Kde
+      description: File, rule or statement (e.g. „pravidla_prevence.json – mamografie“). / Soubor, pravidlo nebo výrok.
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding / Zjištění
+      description: What is wrong or missing, and what it should say. / Co je špatně nebo chybí a jak by to mělo být.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source / Zdroj
+      description: Guideline, study or regulation (link, version, date). / Doporučený postup, studie nebo předpis.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How serious / Jak vážné
+      options:
+        - Could harm or delay care / Mohlo by uškodit nebo oddálit péči
+        - Wrong or outdated / Chybné nebo zastaralé
+        - Unclear wording / Nejasná formulace
+  - type: input
+    id: profession
+    attributes:
+      label: Profession (optional) / Profese (nepovinné)
+      description: E.g. general practitioner, pharmacist. / Např. praktický lékař, lékárnice.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Soukromí
+      options:
+        - label: This contains no patient, personal or health data. / Neobsahuje údaje pacientů ani jiné osobní či zdravotní údaje.
+          required: true

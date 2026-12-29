@@ -26,6 +26,9 @@ risk) are population estimates from published models, shown for education – no
 look-ups can miss things; always ask your doctor or pharmacist. Decisions about your health belong to you and your
 doctor.
 
+**The medical content has not yet been reviewed by a physician.** Every recommendation must cite a guideline or study,
+but a professional check is still missing – see [Medical review](#medical-review--help-wanted).
+
 **Version 0.3.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
 Czech. Claude talks in your language and can look up the rules of another country, but expect more manual steps.
 
@@ -222,6 +225,12 @@ your personal data, shows it to you and saves it as a file. You send it yourself
 confirm there is no personal or health data). The same guide is in the app: footer → "Nahlásit chybu" (Report a bug).
 If you add screenshots, crop or cover anything personal first. Claude never sends anything on its own.
 Security problems or personal data posted by mistake: see [SECURITY.md](SECURITY.md).
+
+## Medical review – help wanted
+Are you a doctor, pharmacist, nurse or another health professional? The technical side of Evido is tested, but the
+medical content – safety rules, Czech preventive-care rules, risk calculators, the myths game – should be checked by
+someone from the field, not left to the AI. One area or even one rule helps, no installation needed:
+**[what to look at and how to report it](docs/medical-review.md)**.
 
 ## For advanced users
 - Clone instead of ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`

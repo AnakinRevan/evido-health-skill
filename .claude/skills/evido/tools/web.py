@@ -8239,6 +8239,7 @@ kresli()})()</script>""")
           '<li>Není zdravotnický prostředek: slouží ke vzdělávání a vedení osobních záznamů. Nestanovuje diagnózy a nenahrazuje lékaře, lékárníka ani jiné zdravotníky (sestru, fyzioterapeuta, nutričního terapeuta, psychologa…) – připravuje pro ně podklady a otázky.</li>'
           '<li>Pracuje s umělou inteligencí, jejíž výstupy mohou být chybné nebo neúplné. Autor Evida za ně ani za jejich použití neručí; důležité věci si ověřte u lékaře nebo lékárníka.</li>'
           '<li>Nemění ani nevysazuje léky. Změny léků jen po dohodě s lékařem.</li>'
+          '<li>Zdravotní obsah Evida (pravidla prevence, výpočty rizik, texty) zatím neprošel revizí lékaře – doporučení stojí na citovaných postupech a studiích. Autor hledá lékaře, kteří by ho prošli.</li>'
           + f'<li>Neřeší akutní stavy: <b>bolest na hrudi, náhlá dušnost, příznaky mrtvice, silné krvácení, bezvědomí → {tel(CISLA["zachranka"])}</b>'
           + f'; psychická krize → {krize_veta()}' + '.</li></ul></div>'
         + ('<div class="panel"><h2>Aplikace v telefonu</h2><ul class="small" style="margin:0;padding-left:20px">'

@@ -24,6 +24,9 @@ pocházejí z publikovaných doporučených postupů a nejsou individuální lé
 k pochopení – nejsou předpovědí pro vás. Dohledání interakcí může něco minout; vždy se zeptejte lékaře nebo lékárníka.
 O vašem zdraví rozhodujete vy s lékařem.
 
+**Zdravotní obsah zatím neprošel revizí lékaře.** Každé doporučení musí citovat doporučený postup nebo studii, odborná
+kontrola ale zatím chybí – viz [Odborná revize](#odborná-revize--hledám-lékaře).
+
 **Verze 0.3.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
 Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více ručními kroky.
 
@@ -214,6 +217,12 @@ osobních údajů, ukáže vám ho a uloží do souboru. Odešlete ho sami přes
 proto chce potvrdit, že v nich nejsou osobní ani zdravotní údaje). Stejný návod je i v aplikaci: patička → „Nahlásit
 chybu“. Přikládáte-li snímky obrazovky, nejdřív ořízněte nebo zakryjte vše osobní. Claude sám nic neodesílá.
 Bezpečnostní chyba nebo omylem zveřejněné osobní údaje: viz [SECURITY.md](SECURITY.md).
+
+## Odborná revize – hledám lékaře
+Jste lékař nebo lékařka, lékárník, sestra či jiný zdravotník? Technická stránka Evida je otestovaná, zdravotní obsah –
+bezpečnostní pravidla, česká pravidla prevence, výpočty rizik, hra o mýtech – by ale měl projít rukama někoho z oboru,
+ne zůstat na AI. Pomůže i jedna oblast nebo jediné pravidlo, nic instalovat nemusíte:
+**[co projít a jak dát vědět](docs/medical-review.cs.md)**.
 
 ## Pro pokročilé
 - Klonování místo ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`

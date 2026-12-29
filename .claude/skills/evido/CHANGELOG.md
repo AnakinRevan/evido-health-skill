@@ -9,6 +9,10 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Medical review – help wanted:** the READMEs and the app's "How it works" page now say plainly that the medical
+  content has not yet been reviewed by a physician. New `docs/medical-review.md` (and Czech version) tells health
+  professionals what to check – safety rules, sources, Czech preventive-care rules, risk calculators, lab change
+  thresholds, symptoms, intake interview, myths game – with a review status table and a new GitHub issue form.
 - **Hard privacy locks, enforced by Claude Code and git rather than by instructions:** `.claude/settings.json` now
   always asks a human before `git push` and denies `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` and
   edits to the settings file or git hooks. New `zamky.py` (run on first setup and checked at the start of each
