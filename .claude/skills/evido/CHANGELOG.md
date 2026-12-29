@@ -15,7 +15,8 @@ under "Unreleased" and become the next version at the next release.
   country package `zeme/DE` (applied with `zeme.py DE`): 20 preventive-care rules from the G-BA guidelines and the
   STIKO vaccination calendar (GKV check-up, skin, bowel, breast and cervical cancer screening, vaccinations) with 9
   national sources (new source type "national guidelines"), and a German glossary. Dates, decimal commas and number
-  formats follow the language. The *More or less?* food game (Czech dishes and portions) is offered only in Czech.
+  formats follow the language. The *More or less?* food game (Czech dishes and portions) is offered only in Czech, and quiz
+  questions about Czech rules (insurance-covered screening, helplines) are shown only to users in Czechia.
   New README in German (`README.de.md`) and German medical-review page.
 - **Translation checks:** `preklad.py pokryti` lists interface texts missing from (or no longer used in) a language
   table across all test persons, `preklad.py prohlizec` opens every page in a headless browser and reports Czech words

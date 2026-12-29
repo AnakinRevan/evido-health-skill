@@ -184,7 +184,7 @@ Befehl?“, bevor Sie ihn erlauben.**
 - **Arztberichte und Laborwerte:** Abschrift und Erklärung von Berichten (auch von Fotos), Laborwerte mit Verläufen für
   den gewählten Zeitraum und einer Zusammenfassung in einem Satz, Warnungen bei sehr ungewöhnlichen Werten. Deutsche
   Laboreinheiten wie mg/dl (Glukose, Cholesterin, Kreatinin) und g/dl (Hämoglobin) werden verstanden.
-- **Medikamente und Nahrungsergänzung:** Einnahmeplan, Gesamtdosen im Vergleich zu sicheren Höchstmengen, bekannte
+- **Arznei & Ergänzungen** (Medikamente und Nahrungsergänzungsmittel): Einnahmeplan, Gesamtdosen im Vergleich zu sicheren Höchstmengen, bekannte
   Wechselwirkungen, die beim Hinzufügen eines Medikaments oder auf Nachfrage in geprüften Quellen gesucht werden
   (z. B. ein Blutverdünner zusammen mit Ginkgo oder Ibuprofen; der in Deutschland verbreitete Blutverdünner
   Marcumar (Phenprocoumon) wird erkannt) – ersetzt nicht Ihre Apotheke.

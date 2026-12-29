@@ -5566,6 +5566,8 @@ def fakta_html(hra):
         otazky = json.load(open(os.path.join(ASSETS, "hra", "kviz.json"), encoding="utf-8")) if hra == "kviz" else []
     except (OSError, ValueError):
         otazky = []
+    # otázka o pravidlech jedné země (pole „zeme“: pojišťovna, screening, linky v ČR) jen uživateli z té země
+    otazky = [q for q in otazky if str(q.get("zeme") or ZEME).upper() == ZEME]
     otazky = otazky if len(otazky) >= 10 else []
     q_data = json.dumps(otazky, ensure_ascii=False).replace("</", "<\\/")
     IK_X = '<svg class="kl-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'

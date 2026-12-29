@@ -87,7 +87,7 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("simulace", 'data-p="sim-napoje sim-jidlo"', False), ("simulace", 'id="sim-napoje"', True),
                       ("simulace", "<span>energie 1 750 kcal denně (podle vašeho cíle)</span>", True),
                       ("kalorie.js", "UPF_TXT", True)],
-             "ukazka": [("prevence", "naposledy 18. 11. 2026, příště 11/2028", True),   # lipidogram od 40 let po 2 letech (intervaly)
+             "ukazka": [("kviz", "v ČR přeočkovávají", True), ("prevence", "naposledy 18. 11. 2026, příště 11/2028", True),   # lipidogram od 40 let po 2 letech (intervaly)
                         ("prevence", "naposledy 20. 11. 2025, příště 11/2027", True),   # EKG: vysoký tlak v diagnózách → 2 roky
                         ("prevence", "příště v plánu 20. 11. 2027", True), ("prevence", "Teď vám nic nechybí", False),
                         ("karta", "<th>Pojišťovna</th>", True), ("pripady", "čas k lékaři", False), ("index", "čas k lékaři", False),   # bolest zad: praktik ji už řešil (stav u_lekare) – lhůta splněná
@@ -104,7 +104,8 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       # balíček země DE (zeme.py DE): německá pravidla místo českých
                       ("prevence", "Gesundheits-Check-up beim Hausarzt", True), ("prevence", "Mammographie", True),
                       ("prevence", "Lipidogram", False), ("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", False),
-                      ("prevence", "Prostata", False)],
+                      ("prevence", "Prostata", False),
+                      ("kviz", "v ČR přeočkovávají", False), ("kviz", "Kolik hodin spánku", True)],   # otázky o pravidlech ČR jen v ČR
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
