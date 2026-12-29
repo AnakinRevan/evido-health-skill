@@ -16,7 +16,7 @@ under "Unreleased" and become the next version at the next release.
   only the relationship, disease and age – never a relative's name or documents.
 - **German and English interface, Germany as a second country (beta):** the app can now be built in German as well
   as Czech and English (UI language and country are separate settings). Both translations were made with AI help and
-  are labelled beta until native speakers, a physician in Germany and a regulatory review have checked them. New
+  are labelled beta until native speakers and a physician in Germany have checked them. New
   country package `zeme/DE` (applied with `zeme.py DE`): 20 preventive-care rules from the G-BA guidelines and the
   STIKO vaccination calendar (GKV check-up, skin, bowel, breast and cervical cancer screening, vaccinations) with 9
   national sources (new source type "national guidelines"), and a German glossary. Dates, decimal commas and number
