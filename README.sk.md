@@ -199,10 +199,17 @@ nič nehovorí, niečo maže alebo posiela dáta na internet, odpovedzte „Nie�
   editore). Evido funguje rovnako aj bez nich. Samotný zdravotný obsah (diagnózy, výsledky, lieky) však prečítať musí,
   inak nie je čo vyhodnotiť. **Začiernenie však nie je anonymita:** Anthropic vie, z ktorého účtu správy prišli, a
   kombinácia diagnóz, liekov a dátumov vyšetrení môže človeka prezradiť aj bez mena. Začiernenie len uberie údaje navyše.
+  **PDF s textom sa začierni samo:** skôr než ho Claude prečíta, `pdf_text.py` vo vašom počítači zakryje rodné číslo,
+  číslo poistenca, telefón, e-mail, číslo účtu (IBAN) a adresu – a po jednorazovom nastavení, ktoré spustíte sami
+  v termináli (`zacernit.py nastavit`, ukladajú sa len solené odtlačky), aj vaše meno a bydlisko. Skeny a fotky treba
+  naďalej začierniť ručne.
 - Keď zapnete mobil, kópia aplikácie s vašimi dátami je vo vašom účte Cloudflare (pozri vyššie). Prihlásenie a zámok
   odtlačkom prsta riadia, **kto sa dovnútra dostane**. **Zapnite šifrovanie vlastným heslom** (Claude ho ponúkne,
   heslo zadávate sami v termináli) a kópia sa pred nahraním zašifruje – Cloudflare potom uchováva len nečitateľné dáta
   a telefón ich rozšifruje, keď raz zadáte heslo. Bez neho kópia zašifrovaná vaším heslom nie je.
+- **Citlivé záznamy zostanú v počítači:** diagnóza, správa alebo záznam rodinnej anamnézy, ktoré označíte ako citlivé
+  (napr. psychiatria alebo genetika – Claude sa opýta), sa do kópie v mobile ani na kartu pacienta nedostanú. Claude
+  ich číta ďalej.
 - Rodné číslo, číslo poistenca ani heslá sa neukladajú.
 - **Záloha:** Claude s vami na začiatku dohodne zálohu (synchronizácia priečinka cez Google Drive / OneDrive, alebo
   šifrovaný archív). Bez zálohy o dáta pri strate počítača prídete.

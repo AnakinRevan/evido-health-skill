@@ -141,5 +141,31 @@
   "nalacno": true,
   "puvod": "pamet",
   "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-20_cholesterol_celkový",
+  "datum": "2026-12-20",
+  "parametr": "Cholesterol celkový",
+  "hodnota": 56,
+  "jednotka": "mmol/l",
+  "ref_od": null,
+  "ref_do": 5.0,
+  "priznak": "H",
+  "nalacno": true,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-20_vitamín_d",
+  "datum": "2026-12-20",
+  "parametr": "Vitamín D (25-OH)",
+  "hodnota": 62,
+  "jednotka": "nmol/l",
+  "ref_od": 75,
+  "ref_do": 250,
+  "priznak": "L",
+  "puvod": "doklad",
+  "poznamka": "přepis z fotky, neověřeno",
+  "zjisteno": "2026-12-20"
  }
 ]

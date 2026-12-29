@@ -112,7 +112,12 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                         ("pripady", 'href="tel:155"', True), ("karta", "INR 2,4", True),
                         ("prevence", "Skríningová mamografia", True), ("prevence", "Preventívna prehliadka u všeobecného lekára", True),
                         ("prevence", "Lipidogram", False), ("prevence", "Gesundheits-Check-up", False), ("prevence", "Preventívna prehliadka u urológa", False),
-                        ("kviz", "v ČR přeočkovávají", False)],
+                        ("kviz", "v ČR přeočkovávají", False),
+                        # nemožné číslo (cholesterol 56 mmol/l) a neověřený přepis z fotky: Laboratoř je označí, simulace je nepoužije
+                        ("laborator", "Takovou hodnotu člověk mít nemůže", True), ("laborator", "Číslo přepsané z fotky, zatím neověřené", True),
+                        ("simulace", "celkový cholesterol 56", False),
+                        # citlivá diagnóza (citlive: true): lokální web ano, karta pacienta ne (mobil viz over)
+                        ("diagnozy", "Depresívna epizóda", True), ("karta", "Depresívna", False)],
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
@@ -193,6 +198,19 @@ def over(persona, nechat):
                 obsah = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
                 if (text in obsah) != ma:
                     chyby.append(f"{stranka}: {'chybí' if ma else 'nemá tam být'} „{text}“")
+            if persona == "zuzana":   # kopie pro mobil (nasadit.py): záznam „citlive: true“ nikde, ani v hledání
+                mob = os.path.join(tmp, "mobil")
+                kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp,
+                                 {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_WEB_VEN": mob, "EVIDO_BEZ_CITLIVYCH": "1"})
+                if kod:
+                    chyby.append("web.py build bez citlivých: " + out[-400:])
+                else:
+                    for kor, _, jm in os.walk(mob):
+                        for f in jm:
+                            if f.endswith((".html", ".js")) and "Depresívna" in open(os.path.join(kor, f), encoding="utf-8").read():
+                                chyby.append(f"kopie pro mobil: citlivá diagnóza v {f}")
+                    if not os.path.isfile(os.path.join(mob, adresy.soubor("diagnozy.html"))):
+                        chyby.append("kopie pro mobil se nepostavila do EVIDO_WEB_VEN")
         return chyby, tmp
     finally:
         if not nechat:
@@ -474,6 +492,56 @@ def over_bezpecnost():
     return chyby
 
 
+def over_zacerneni():
+    """Začernění textu zprávy (zacerneni.py): vymyšlené osobní údaje zmizí, zdravotní obsah zůstane → seznam chyb."""
+    import re, zacerneni
+    chyby = []
+    tmp = tempfile.mkdtemp(prefix="evido-test-zacerneni-")
+    try:
+        zacerneni.uloz_hashe(zacerneni.vytvor_hashe(["Jan", "Vzorový"], ["Nová", "Testov"]), tmp)
+        hashe = zacerneni.nacti_hashe(tmp)
+        ulozeno = open(zacerneni.cesta(tmp), encoding="utf-8").read().lower()
+        if any(s in ulozeno for s in ("vzorov", "testov", "nova", '"jan"')):
+            chyby.append("zacerneni.json obsahuje čitelné jméno nebo adresu")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    text = ("Interní ambulance, MUDr. Petra Lékařová\n"
+            "Pacient: Jan Vzorový, nar. 1. 1. 1985, RČ 850101/1234\n"
+            "Bytem: Nová 12, 123 45 Testov\n"
+            "Tel.: +420 601 234 567, mobil 602123456, e-mail jan.vzorovy@example.com\n"
+            "Číslo pojištěnce: 8501011233\n"
+            "IBAN CZ65 0800 0000 1920 0014 5399\n"
+            "Kontaktní osoba: 0901 234 567 (SK), dátum narodenia: 1.1.1985\n"
+            "DE: Krankenversichertennummer A123456789, geb. 01.01.1985, +49 30 1234567\n"
+            "Bez lomítka: 8501011233Pacient\n"
+            "Pana Vzorového jsme vyšetřili, panu Janu Vzorovému doporučujeme kontrolu.\n"
+            "Anamnéza: I10 Esenciální hypertenze, odběr 12. 3. 2026, další kontrola 2026-06-12.\n"
+            "Hemoglobin 135 g/l, LDL 3,4 mmol/l, Leukocyty 6,5 10^9/l, Trombocyty 250 10^9/l, glykémie 5,2 mmol/l.\n"
+            "Doporučeno: kontrola za 3 měsíce, TK 135/85, puls 72/min, váha 82 kg.\n")
+    vysledek, pocty = zacerneni.zacernit(text, hashe)
+    for citlive in ("850101", "8501011233", "601 234 567", "602123456", "jan.vzorovy", "example.com", "1. 1. 1985",
+                    "1.1.1985", "01.01.1985", "CZ65", "5399", "Nová", "123 45", "Testov", "Vzorov", "0901 234 567",
+                    "A123456789", "30 1234567"):
+        if citlive.lower() in vysledek.lower():
+            chyby.append(f"zůstal citlivý údaj: {citlive}")
+    if re.search(r"\bJan[a-z]*\b", vysledek):
+        chyby.append("zůstalo křestní jméno")
+    for zdravotni in ("I10 Esenciální hypertenze", "odběr 12. 3. 2026", "kontrola 2026-06-12", "Hemoglobin 135 g/l",
+                      "LDL 3,4 mmol/l", "Leukocyty 6,5 10^9/l", "Trombocyty 250 10^9/l", "glykémie 5,2 mmol/l",
+                      "kontrola za 3 měsíce", "TK 135/85", "puls 72/min", "váha 82 kg", "MUDr. Petra Lékařová", "Pacient"):
+        if zdravotni not in vysledek:
+            chyby.append(f"zakryl zdravotní obsah: {zdravotni}")
+    for druh in ("jméno", "adresa", "rodné číslo", "telefon", "e-mail", "datum narození", "IBAN", "číslo pojištěnce"):
+        if not pocty.get(druh):
+            chyby.append(f"nic nezakryto jako [{druh}]")
+    bez, _ = zacerneni.zacernit(text)   # bez nastavených hashů: vzory ano, jméno zůstane
+    if "[rodné číslo]" not in bez or "Vzorového" not in bez:
+        chyby.append("bez hashů: vzory se nezakryly nebo se zakrylo jméno")
+    if "1234" in zacerneni.souhrn(pocty) or "Jan" in zacerneni.souhrn(pocty):
+        chyby.append("souhrn vypisuje hodnoty")
+    return chyby
+
+
 def over_preklady():
     """Každá tabulka překladu (web_assets/preklady/<jazyk>.json) pokrývá všechny texty rozhraní testovacích osob
     a nemá klíče, které se už nepoužívají (preklad.py pokryti) → seznam chyb."""
@@ -574,7 +642,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

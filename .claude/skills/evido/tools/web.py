@@ -10,10 +10,11 @@ Dotazníky (PHQ-2/GAD-2) se na web záměrně nedávají.
 """
 import datetime as dt, functools, hashlib, html, http.server, json, math, os, re, shutil, sys, unicodedata, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
-from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION
+from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna
 import adresy   # české názvy stránek v kódu → anglické adresy na webu (hry.html → /games)
 
-OUT = os.path.join(ROOT, "web", "dist")
+OUT = os.environ.get("EVIDO_WEB_VEN") or os.path.join(ROOT, "web", "dist")   # EVIDO_WEB_VEN: kopie pro mobil (nasadit.py)
+# EVIDO_BEZ_CITLIVYCH=1: kopie pro mobil bez záznamů „citlive: true“ (data.md) – nasadit.py ji staví do dočasné složky
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web_assets")
 DNES = dnes()   # EVIDO_DNES pevné datum pro testy
 
@@ -6126,6 +6127,11 @@ def build():
     D = {s: nacti_bezpecne(s, []) for s in ("zpravy", "laborator", "diagnozy", "leky", "plan", "doporuceni", "zdroje",
                                           "lekari", "ockovani", "mereni", "hodnoceni", "rodina", "zakroky", "pravidla_prevence", "rizika", "pripady", "dotazniky", "novinky", "jidelnicek", "autori", "alergie")}
     P = nacti_bezpecne("profil", {})
+    if os.environ.get("EVIDO_BEZ_CITLIVYCH"):
+        # citlivé záznamy (uživatel je nechce mít mimo počítač): pryč i výsledky a originály z citlivé zprávy
+        citl_zpr = {z.get("id") for z in D["zpravy"] if z.get("citlive")}
+        for s in ("diagnozy", "zpravy", "rodina", "pripady", "zakroky", "laborator"):
+            D[s] = [x for x in D[s] if not (isinstance(x, dict) and (x.get("citlive") or (s == "laborator" and x.get("zprava") in citl_zpr)))]
     # mimo normu: příznak H/L z laboratoře; chybí-li a číslo leží mimo meze, doplní se tady (jen v paměti) – všechna místa
     # webu pak čtou jeden údaj a výsledek mimo normu se neschová jen proto, že příznak nikdo nezapsal
     for x in D["laborator"]:
@@ -6135,8 +6141,16 @@ def build():
                 x["priznak"] = "H"
             elif isinstance(lo, (int, float)) and h < lo:
                 x["priznak"] = "L"
+    # nespolehlivé číslo (jen v paměti): fyziologicky nemožné pro parametr a jednotku, nebo přepis z fotky, který uživatel
+    # ještě neověřil – web ho ukáže s varováním a nepoužije do simulací a výpočtů rizika (SCORE2, eGFR…)
+    for x in D["laborator"]:
+        if isinstance(x.get("hodnota"), (int, float)) and not isinstance(x.get("hodnota"), bool):
+            if lab_neverohodna(x.get("parametr"), x["hodnota"], x.get("jednotka")):
+                x["_nespol"] = "nemozne"
+            elif re.search(r"neov[eě][rř]en", str(x.get("poznamka") or ""), re.I):
+                x["_nespol"] = "neovereno"
     global PSYCHIKA_WEB, ONLINE
-    _cf = os.path.join(os.path.dirname(OUT), "cloudflare.json")
+    _cf = os.path.join(ROOT, "web", "cloudflare.json")
     ONLINE = json.load(open(_cf, encoding="utf-8")) if os.path.isfile(_cf) else None
     PSYCHIKA_WEB = (P.get("web_psychika") or {}).get("hodnota") is True
     global CISLA, ZEME
@@ -6217,6 +6231,13 @@ def build():
     lab_des = {k: min(3, max((len(f"{r['hodnota']:g}".partition(".")[2]) for r in v if isinstance(r.get("hodnota"), (int, float))
                                  and "e" not in f"{r['hodnota']:g}"), default=0)) for k, v in _lab_sk.items()}
     cislo_lab = lambda x, k: (f"{x:.{lab_des.get(k, 0)}f}".replace(".", ",") if isinstance(x, (int, float)) and not isinstance(x, bool) and lab_des.get(k) is not None else cislo(x))
+    def lab_nespol_znacka(x):
+        if not x.get("_nespol"):
+            return ""
+        t = ("Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy."
+             if x["_nespol"] == "nemozne" else "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.")
+        return f' <span class="chip warn" title="{e(t)}">ověřit</span>'
+
     def lab_tabulka(radky, s_datem=False, skupiny=False):
         if not radky:
             return ""
@@ -6239,7 +6260,7 @@ def build():
             jedn = jednotka_hezky(x.get("jednotka")) if x.get("jednotka") not in (None, "neuvedeno", "bez jednotky") else ""
             dn = f' data-n=" {e(slova_hledani(str(x.get("parametr") or "") + " " + lab_skupina(x.get("parametr"))))}"' if skupiny else ""
             b.append(f'<tr class="{"mimo" if p in ("H", "L") else ""}"{dn}>{"<td class=num>" + datum(x.get("datum")) + "</td>" if s_datem else ""}<td>{e(re.sub(r"^[a-zěščřžýáíéúů](?=[a-zěščřžýáíéúů])", lambda m: m.group(0).upper(), str(x.get("parametr") or "")))}</td>'
-                     f'<td class="num hv">{cislo_lab(x.get("hodnota"), lab_klic(x.get("parametr") or ""))} {e(jedn)} {("↑" if p == "H" else "↓" if p == "L" else "")}</td>'
+                     f'<td class="num hv">{cislo_lab(x.get("hodnota"), lab_klic(x.get("parametr") or ""))} {e(jedn)} {("↑" if p == "H" else "↓" if p == "L" else "")}{lab_nespol_znacka(x)}</td>'
                      f'<td class="num muted mez">{("norma " + mez) if skupiny and mez else mez}</td></tr>')
         # se skupinami vlastní tabulka (na mobilu řádek = název vlevo, výsledek a norma vpravo); jinak skládaná .stk
         return f'<div class="tw"><table class="{"lab-t" if skupiny else "stk"}"><thead><tr>{h}</tr></thead><tbody>{"".join(b)}</tbody></table></div>'
@@ -6418,6 +6439,9 @@ def build():
         return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div></div>{stav}</div>'
                 f'<div class="lab-v">{cislo_lab(posl["hodnota"], k)}<small>{e(jedn)}</small></div>{svg_graf(body, jedn, ref, obdobi=True)}{zmena_html}{red_pozor}'
                 + ('<p class="small muted" style="margin:4px 0 0">Laboratoř u této hodnoty normu neuvedla – výklad proberte s lékařem.</p>' if ref == (None, None) and len(v) > 1 else '')
+                + ('<p class="small" style="margin:4px 0 0"><b>Poslední číslo je potřeba ověřit podle originálu zprávy.</b> '
+                   + ('Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu.' if posl.get("_nespol") == "nemozne" else 'Bylo přepsané z fotky a zatím ho nikdo nezkontroloval.')
+                   + ' Do simulací a výpočtů rizika se nepočítá.</p>' if posl.get("_nespol") else '')
                 + (sim_odkaz("srdce", "Co cholesterol znamená pro riziko infarktu a mrtvice? Vyzkoušejte")
                    if SIM_OK["srdce"] and k in ("Cholesterol celkový", "HDL cholesterol", "LDL cholesterol") else "")
                 + lab_dialog(k, v) + '</div>')
@@ -6434,7 +6458,7 @@ def build():
     egfr_radky = []
     for r in sorted(D["laborator"], key=lambda r: r.get("datum", "")):
         n, j = r.get("parametr", "").lower(), str(r.get("jednotka") or "").lower().replace("µ", "u").replace("μ", "u")
-        if (n.startswith("kreatinin") and "moč" not in n and "clear" not in n and isinstance(r.get("hodnota"), (int, float))
+        if (n.startswith("kreatinin") and "moč" not in n and "clear" not in n and isinstance(r.get("hodnota"), (int, float)) and not r.get("_nespol")
                 and isinstance(rok_nar, int) and pohl in ("muz", "muž", "zena", "žena") and j in ("umol/l", "mg/dl")):
             vek = int(r["datum"][:4]) - rok_nar
             if vek >= 18:
@@ -8308,7 +8332,7 @@ kresli()})()</script>""")
     zub = next((x for x in D["lekari"] if x.get("obor") == "zubni"), None)
     # aktivní diagnózy seskupené podle oblasti těla – stejné pořadí jako na stránce Diagnózy (nejvíc aktivních nahoře)
     skup_akt = {}
-    for x in dg_akt:
+    for x in (x for x in dg_akt if not x.get("citlive")):   # citlivou diagnózu karta neukazuje (ukazuje se ji kdekomu)
         skup_akt.setdefault(dg_oblast(x), []).append(x)
     karta_dg = "".join(f'<div class="kdg"><span class="kdg-h">{e(OBLASTI[o])}</span><ul>{"".join("<li>" + e(x.get("nazev").split("(")[0].strip()) + "</li>" for x in skup_akt[o])}</ul></div>'
                        for o in sorted(skup_akt, key=lambda o: (-len(skup_akt[o]), list(OBLASTI).index(o))))
@@ -8317,7 +8341,7 @@ kresli()})()</script>""")
     inr = max((x for x in D["laborator"] if (x.get("parametr") or "").strip().upper() == "INR"), key=lambda x: x.get("datum") or "", default=None)
     karta_zak = "<br>".join(e(x.get("nazev", "")) + (f' ({e(str(x["datum"])[:4])})' if x.get("datum") else "")
                             for x in sorted(D["zakroky"], key=lambda x: str(x.get("datum") or ""), reverse=True)
-                            if x.get("typ") in ("operace", "implantat"))
+                            if x.get("typ") in ("operace", "implantat") and not x.get("citlive"))
     karta_zak = karta_zak or e(" · ".join(v for v in (pv("operace"), pv("implantaty")) if v)) or "neuvedeno"
     # alergie a nežádoucí účinky: primárně alergie.json (data.md), text v profilu jen jako záloha starších dat;
     # anafylaxe a těžká reakce tučně – pro záchranáře nejdůležitější řádek
@@ -8812,8 +8836,10 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     dm1 = bool(dg_dm) and (dg_m(dg_dm).startswith("E10") or bool(re.search(r"1\. ?typu|typ(u)?[- ]1\b|type 1", dg_t(dg_dm))))
     s2_vyluka = ("srdce" if any(re.match(r"I2[0-5]|I6\d|I7[0-4]|G45", dg_m(x)) or re.search(r"infarkt|angina pectoris|ischemick\w* chorob\w* srdc|mrtvic|cévní mozkov|cievn\w* mozgov|mozgov\w* príhod|schlaganfall|koronar\w* herz|\bkhk\b|apoplex", dg_t(x)) for x in dg_vse)
                  else "cukrovka1" if dm1 else None)
-    lab_posl = lambda k: max(skupiny.get(k) or [], key=lambda r: r["datum"], default=None)
-    lab_vzor = lambda vz: max((r for k, v in skupiny.items() if re.search(vz, k.lower()) for r in v), key=lambda r: r["datum"], default=None)
+    # do výpočtů jen spolehlivá čísla (nemožná a neověřená z fotky ne – ukáže je jen Laboratoř s varováním)
+    sk_vyp = {k: [r for r in v if not r.get("_nespol")] for k, v in skupiny.items()}
+    lab_posl = lambda k: max(sk_vyp.get(k) or [], key=lambda r: r["datum"], default=None)
+    lab_vzor = lambda vz: max((r for k, v in sk_vyp.items() if re.search(vz, k.lower()) for r in v), key=lambda r: r["datum"], default=None)
     s2_dm = None
     if dg_dm and not dm1:
         gf = lab_vzor(r"egfr|ckd-epi|glomerul|odhad\w* gf")

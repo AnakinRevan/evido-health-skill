@@ -290,6 +290,18 @@ def hesla_slovnicku():
     return {x.strip() for x in g if x.strip()}
 
 
+# texty, které anonymní stavba nikdy neukáže (vznikají jen ze skutečných čísel nebo podle dnešního data) – v tabulkách
+# zůstávají, i když je pokryti v žádné personě nenajde; nový takový text sem přidej a přelož ručně
+JEN_S_DATY = {
+    "ověřit", "· za {0} dny", "· za {0} dní",   # značka nespolehlivé hodnoty; skloňování podle počtu dní do termínu
+    "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.",
+    "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.",
+    "Poslední číslo je potřeba ověřit podle originálu zprávy.",
+    "Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu. Do simulací a výpočtů rizika se nepočítá.",
+    "Bylo přepsané z fotky a zatím ho nikdo nezkontroloval. Do simulací a výpočtů rizika se nepočítá.",
+}
+
+
 def uzly_rozhrani(slozka):
     nalez = {}
     hesla = hesla_slovnicku()
@@ -416,7 +428,7 @@ def pokryti(jazyk):
     pouzite = {d: set().union(*[set(v[d]) for v in vse]) for d in ("texty", "js")}
     chybi["texty"] = sorted(pouzite["texty"] - set(tab["texty"]))
     chybi["js"] = sorted(pouzite["js"] - set(tab["js"]) - set(tab["texty"]))
-    stare["texty"] = sorted(set(tab["texty"]) - pouzite["texty"] - pouzite["js"])
+    stare["texty"] = sorted(set(tab["texty"]) - pouzite["texty"] - pouzite["js"] - JEN_S_DATY)
     stare["js"] = sorted(set(tab["js"]) - pouzite["js"])
     return chybi, stare
 

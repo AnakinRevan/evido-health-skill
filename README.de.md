@@ -233,12 +233,19 @@ Befehl?“, bevor Sie ihn erlauben.**
   auszuwerten. **Schwärzen ist aber keine Anonymität:** Anthropic weiß, von welchem Konto die Dokumente kommen, und die
   Kombination aus Diagnosen, Medikamenten und Untersuchungsdaten kann eine Person auch ohne Namen erkennbar machen.
   Schwärzen entfernt nur zusätzliche Angaben.
+  **PDFs mit Text werden automatisch geschwärzt:** Bevor Claude ein solches PDF liest, verdeckt `pdf_text.py` auf
+  Ihrem Computer Versichertennummer, Telefonnummern, E-Mail-Adressen, Kontonummern (IBAN) und Adressen – nach einer
+  einmaligen Einrichtung, die Sie selbst im Terminal starten (`zacernit.py nastavit`, gespeichert werden nur gesalzene
+  Hashes), auch Ihren Namen und Ihre Wohnadresse. Scans und Fotos müssen Sie weiterhin von Hand schwärzen.
 - Wenn Sie den Zugriff vom Handy einschalten, liegt eine Kopie der App mit Ihren Daten in Ihrem eigenen
   Cloudflare-Konto (siehe oben). Anmeldung und Fingerabdruck-Sperre bestimmen, **wer hineinkommt**. **Schalten Sie die
   Verschlüsselung mit einem eigenen Passwort ein** (Claude bietet sie an; Sie geben das Passwort selbst in einem
   Terminal ein), dann wird die Kopie vor dem Hochladen verschlüsselt – Cloudflare speichert nur unlesbare Daten, und
   Ihr Handy entschlüsselt sie, nachdem Sie das Passwort einmal eingegeben haben. Ohne diese Verschlüsselung ist die
   Kopie nicht mit einem eigenen Passwort geschützt.
+- **Sensible Einträge bleiben auf Ihrem Computer:** Eine Diagnose, ein Befund oder ein Eintrag zur Familienanamnese,
+  den Sie als sensibel markieren (z. B. Psychiatrie oder Genetik – Claude fragt nach), kommt nicht in die Handy-Kopie
+  und nicht auf den Notfallausweis. Claude liest ihn weiterhin.
 - Ausweisnummern, Versichertennummern und Passwörter werden nie gespeichert.
 - **Datensicherung:** Zu Beginn vereinbart Claude mit Ihnen eine Sicherung (Ordnersynchronisation über Google Drive /
   OneDrive oder ein verschlüsseltes Archiv). Ohne Sicherung verlieren Sie Ihre Daten, wenn Sie Ihren Computer

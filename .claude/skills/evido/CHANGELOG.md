@@ -9,6 +9,20 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Automatic blacking out of text PDFs:** `pdf_text.py` now hides personal details on the user's computer before
+  Claude reads the text – national ID numbers (CZ/SK, checked for validity), insurance numbers, IBANs, phone numbers,
+  e-mails, address lines and birth dates. New tool `zacernit.py`: after a one-time `nastavit` that the user runs in a
+  terminal, the user's own name and address are hidden too (including inflected forms); only salted hashes are stored
+  in the personal folder. Only counts are printed, never the hidden values. Scans and photos are not covered yet.
+- **Fixed checks for lab numbers:** a shared table of physiologically possible ranges per parameter and unit
+  (`spolecne.py`, e.g. total cholesterol 56 mmol/l or potassium 45 mmol/l are impossible – usually a shifted decimal
+  point or a mixed-up unit). `kontrola.py` warns about such values and about numbers missing from the report's
+  transcript. The app marks impossible and unverified photo-transcribed values "check" on the Lab page and leaves them
+  out of simulations and risk calculations (SCORE2, eGFR…).
+- **Sensitive records stay off the phone:** new field `citlive: true` on diagnoses, reports, family history, cases,
+  procedures and lab results. `nasadit.py nahrat` then uploads a separately built copy without them (and without the
+  results and originals of a sensitive report); the patient card leaves them out too. Claude and the local app still
+  see them.
 - **More honest about privacy and AI transcription:** the READMEs' privacy section now says up front that whatever
   Claude reads is processed on Anthropic's servers in the USA (the heading no longer says the data "stays with you").
   Numbers Claude reads from a scan or photo must be shown to the user and checked against the original before they are

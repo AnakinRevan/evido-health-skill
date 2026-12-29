@@ -2069,7 +2069,14 @@
   "📖 Album potravin": "📖 Album potravín",
   "Podle potřeby": "Podľa potreby",
   "Později: {0} test pro starší věk": "Neskôr: {0} test pre vyšší vek",
-  "· za {0} dní": "· o {0} dní"
+  "· za {0} dní": "· o {0} dní",
+  "ověřit": "overiť",
+  "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.": "Toto číslo nemôže byť správne – asi preklep pri prepise. Overte ho podľa originálu správy.",
+  "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.": "Číslo prepísané z fotky, zatiaľ neoverené. Porovnajte ho s originálom správy.",
+  "Poslední číslo je potřeba ověřit podle originálu zprávy.": "Posledné číslo treba overiť podľa originálu správy.",
+  "Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu. Do simulací a výpočtů rizika se nepočítá.": "Takú hodnotu človek mať nemôže – asi ide o preklep pri prepise. Do simulácií a výpočtov rizika sa nezapočítava.",
+  "Bylo přepsané z fotky a zatím ho nikdo nezkontroloval. Do simulací a výpočtů rizika se nepočítá.": "Bolo prepísané z fotky a zatiaľ ho nikto neskontroloval. Do simulácií a výpočtov rizika sa nezapočítava.",
+  "· za {0} dny": "· o {0} dni"
  },
  "js": {
   "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj váhy": "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj hmotnosti",

@@ -2069,7 +2069,14 @@
   "mapa těla 3D tělo postava orgány diagnózy na těle": "Körperkarte 3D Körper Figur Organe Diagnosen am Körper",
   "Podle potřeby": "Bei Bedarf",
   "Později: {0} test pro starší věk": "Später: {0} Test für ein höheres Alter",
-  "· za {0} dní": "· in {0} Tagen"
+  "· za {0} dní": "· in {0} Tagen",
+  "ověřit": "prüfen",
+  "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.": "Dieser Wert kann nicht stimmen – vermutlich ein Tippfehler beim Abschreiben. Prüfen Sie ihn am Originalbefund.",
+  "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.": "Von einem Foto abgeschrieben, noch nicht geprüft. Vergleichen Sie ihn mit dem Originalbefund.",
+  "Poslední číslo je potřeba ověřit podle originálu zprávy.": "Der letzte Wert muss am Originalbefund geprüft werden.",
+  "Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu. Do simulací a výpočtů rizika se nepočítá.": "Einen solchen Wert kann ein Mensch nicht haben – vermutlich ein Tippfehler beim Abschreiben. In Simulationen und Risikoberechnungen wird er nicht verwendet.",
+  "Bylo přepsané z fotky a zatím ho nikdo nezkontroloval. Do simulací a výpočtů rizika se nepočítá.": "Er wurde von einem Foto abgeschrieben und noch nicht geprüft. In Simulationen und Risikoberechnungen wird er nicht verwendet.",
+  "· za {0} dny": "· in {0} Tagen"
  },
  "js": {
   ", při vysokém tlaku asi o": ", bei hohem Blutdruck um etwa",

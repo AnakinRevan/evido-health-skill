@@ -2069,7 +2069,14 @@
   "mapa těla 3D tělo postava orgány diagnózy na těle": "body map 3D body figure organs anatomy diagnoses on the body",
   "Podle potřeby": "As needed",
   "Později: {0} test pro starší věk": "Later: {0} test for an older age",
-  "· za {0} dní": "· in {0} days"
+  "· za {0} dní": "· in {0} days",
+  "ověřit": "check",
+  "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.": "This number cannot be right – most likely a typo when it was copied. Check it against the original report.",
+  "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.": "Copied from a photo and not yet checked. Compare it with the original report.",
+  "Poslední číslo je potřeba ověřit podle originálu zprávy.": "The latest number needs checking against the original report.",
+  "Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu. Do simulací a výpočtů rizika se nepočítá.": "No one can have a value like this – most likely a typo when it was copied. It is left out of simulations and risk calculations.",
+  "Bylo přepsané z fotky a zatím ho nikdo nezkontroloval. Do simulací a výpočtů rizika se nepočítá.": "It was copied from a photo and nobody has checked it yet. It is left out of simulations and risk calculations.",
+  "· za {0} dny": "· in {0} days"
  },
  "js": {
   ", při vysokém tlaku asi o": ", and with high blood pressure by about",

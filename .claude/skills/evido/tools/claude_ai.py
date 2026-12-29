@@ -23,7 +23,7 @@ def _cil():
     from spolecne import ROOT   # až tady – `rozbal` běží v claude.ai, kde osobní složka ještě není
     return os.path.join(ROOT, "claude-ai")
 # do claude.ai jen to, co se tam dá použít: web, nasazení, testy a vývojové nástroje zůstávají doma (velké a k ničemu)
-NASTROJE = ["claude_ai.py", "spolecne.py", "kontrola.py", "davky.py", "pubmed.py", "sukl.py", "pdf_text.py"]
+NASTROJE = ["claude_ai.py", "spolecne.py", "kontrola.py", "davky.py", "pubmed.py", "sukl.py", "pdf_text.py", "zacerneni.py", "zacernit.py"]
 BEZ_NAVODU = {"design.md", "testy.md", "instalace.md", "mobil.md"}
 POKYNY = """Toto je můj projekt Evido – Moje zdraví (jen pro čtení).
 - Používej skill evido; moje data jsou v souboru evido-data-….json v tomto projektu (otisk k datu v souboru).

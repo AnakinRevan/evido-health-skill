@@ -187,11 +187,17 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   results, medicines) still has to be read, otherwise there is nothing to evaluate. **Blacking out is not anonymity,
   though:** Anthropic knows which account the documents came from, and a combination of diagnoses, medicines and test
   dates can identify a person even without a name. Blacking out only removes the extra details.
+  **PDFs with text are blacked out automatically:** before Claude reads such a PDF, `pdf_text.py` hides national ID
+  and insurance numbers, phone numbers, e-mails, bank accounts (IBAN) and addresses on your computer – and, after a
+  one-time setup you run yourself in a terminal (`zacernit.py nastavit`, only salted hashes are stored), also your name
+  and home address. Scans and photos still have to be blacked out by hand.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
   The login and the fingerprint lock control **who gets in**. **Turn on encryption with your own password** (Claude
   offers it; you type the password yourself in a terminal) and the copy is encrypted before upload – Cloudflare then
   stores only unreadable data, and your phone decrypts it after you enter the password once. Without it the copy is
   not encrypted with a password of yours.
+- **Sensitive records stay on your computer:** a diagnosis, report or family-history entry you mark as sensitive
+  (e.g. psychiatry or genetics – Claude asks) is left out of the phone copy and the patient card. Claude still reads it.
 - National ID numbers, insurance numbers and passwords are never stored.
 - **Backup:** at the start Claude agrees a backup with you (folder sync via Google Drive / OneDrive, or an encrypted
   archive). Without a backup you lose your data if you lose your computer.

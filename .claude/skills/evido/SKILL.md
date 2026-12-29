@@ -187,6 +187,7 @@ disku (BitLocker) a 2FA.
   v `.git/hooks/`. Zastaví-li tě zámek, řekni uživateli proč – nehledej jinou cestu.
 - Hesla, kódy a přihlašovací údaje nezadáváš ani nečteš: přihlášení a `nasadit.py heslo` spouští uživatel sám v terminálu.
 - Dotazy na externí služby jen obecně (Pomocníci); data ven nikdy nejdou přes `curl`, `wget` ani vlastní skript.
+- Záznam označený `citlive: true` (`data.md`) do mobilu ani na kartu pacienta nejde; u citlivé zprávy se jednou zeptej.
 **Tvrdé zámky** (vynucuje je Claude Code nebo git, ne model): `.claude/settings.json` – `git push` vždy čeká na potvrzení
 člověkem, `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané; `zamky.py` (spouští ho `zalozit.py`)
 nainstaluje git hooky – push repa skillu projde jen s čistou kontrolou osobních údajů, push osobní složky nikdy.
@@ -201,6 +202,7 @@ z jeho rozhovorů model učil („Model Improvement“) – rozhodnutí je jeho.
 organizace a na zdravotní data je lepší soukromý účet. Evido nemá server ani databázi – autor jeho data nevidí; chrání je
 jeho počítač (heslo, šifrování disku).
 Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
-rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. Neslibuj
+rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. PDF s textem
+čti jen přes `pdf_text.py` (začerní sám; jméno a adresu po `zacernit.py nastavit`, který spouští uživatel v terminálu). Neslibuj
 anonymitu: Anthropic ví, z jakého účtu zprávy jsou, a diagnózy s daty mohou člověka prozradit i bez jména. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

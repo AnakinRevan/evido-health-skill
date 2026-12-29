@@ -18,5 +18,15 @@
   "stanovil": "vld_test",
   "puvod": "pamet",
   "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "depresia",
+  "nazev": "Depresívna epizóda, stredne ťažká",
+  "mkn10": "F32.1",
+  "stav": "aktivni",
+  "od": "2024",
+  "citlive": true,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
  }
 ]

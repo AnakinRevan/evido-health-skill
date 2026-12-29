@@ -8,6 +8,15 @@ Zápis jen přes `tools/zapis.py`, kontrola `tools/kontrola.py` (schéma je v n�
 - `puvod` – odkud údaj je: `zprava` (je v archivu zpráv, pak `zdroj_id` = id zprávy) · `doklad` (průkaz, etiketa,
   fotka – `zdroj_id` = cesta v `dokumenty/`) · `pamet` (uživatel řekl) · `odhad` (dopočet/odhad skillu).
 - `zjisteno` – kdy byl údaj zapsán/ověřen. `poznamka` – volný text, nejasnosti „(?)“.
+- `poznamka: "přepis z fotky, neověřeno"` (laboratoř) – číslo přečtené z obrázku, které uživatel ještě nepotvrdil
+  (`zpravy.md` → 3. Vytěžit do dat). Web ho na stránce Laboratoř označí „ověřit“ a nepoužije do simulací a výpočtů rizika; po
+  potvrzení poznámku smaž. Totéž web udělá sám s číslem, které je pro parametr a jednotku fyziologicky nemožné
+  (`spolecne.py` → `LAB_VEROHODNOST`; kontrola.py upozorní i na číslo, které chybí v přepisu zprávy).
+- `citlive: true` (diagnozy, zpravy, rodina, pripady, zakroky, laborator) – záznam, který uživatel nechce mít mimo
+  počítač (např. psychiatrie, HIV, gynekologie, genetika – rozhoduje on, zeptej se u takové zprávy). Do kopie v mobilu
+  (`nasadit.py nahrat`) se nenahraje – u zprávy ani její výsledky a originál – a karta pacienta ho neukazuje. Claude ho
+  čte dál a lokální web ho ukazuje. Volný text jinde (shrnutí, STAV.md, doporučení) nefiltruje – citlivou věc tam
+  nepiš konkrétně.
 
 ## Soubory
 | soubor | co | hlavní pole |

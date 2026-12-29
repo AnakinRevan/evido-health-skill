@@ -147,6 +147,20 @@ def k_nahrani(dist, pdf, cil):
     return cil
 
 
+CITLIVE_SOUBORY = ("diagnozy", "zpravy", "rodina", "pripady", "zakroky", "laborator")
+
+
+def pocet_citlivych():
+    """Kolik záznamů má „citlive: true“ (data.md) – ty se do mobilu nenahrají."""
+    n = 0
+    for s in CITLIVE_SOUBORY:
+        try:
+            n += sum(1 for x in nacti(s) if isinstance(x, dict) and x.get("citlive"))
+        except (OSError, ValueError):
+            pass
+    return n
+
+
 def node():
     for p in (shutil.which("node"), os.path.join(FNM_NODE, "node.exe"), os.path.join(FNM_NODE, "node")):
         if p and os.path.isfile(p):
@@ -239,21 +253,33 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
         if not over([k["adresa"] + "/", k["adresa"] + "/reports"]):
             print("\nNIC NENAHRÁNO: web není chráněný přihlášením. Nastavte Access (nasadit.py zalozit vypíše návod).")
             return 1
-        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py"), "build"], cwd=KOREN)
+        web_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py")
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", web_py, "build"], cwd=KOREN)
         if r.returncode != 0:
             return 1
-        open(os.path.join(DIST, "_headers"), "w", encoding="utf-8").write(hlavicky(DIST))
-        open(os.path.join(DIST, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
-        open(os.path.join(DIST, "_redirects"), "w", encoding="utf-8").write(adresy.presmerovani())   # staré české adresy → anglické
+        tmp = tempfile.mkdtemp(prefix="evido-nasazeni-")
+        zdroj = DIST
+        citl = pocet_citlivych()
+        if citl:   # citlivé záznamy zůstávají jen v počítači: kopie pro mobil se sestaví zvlášť, bez nich
+            zdroj = os.path.join(tmp, "mobil")
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", web_py, "build"], cwd=KOREN,
+                               env={**os.environ, "EVIDO_WEB_VEN": zdroj, "EVIDO_BEZ_CITLIVYCH": "1"})
+            if r.returncode != 0:
+                shutil.rmtree(tmp, ignore_errors=True)
+                print("NIC NENAHRÁNO: kopii bez citlivých záznamů se nepodařilo sestavit.")
+                return 1
+            print(f"Citlivé záznamy ({citl}) zůstávají jen v tomto počítači – do mobilu se nenahrají.")
+        open(os.path.join(zdroj, "_headers"), "w", encoding="utf-8").write(hlavicky(zdroj))
+        open(os.path.join(zdroj, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
+        open(os.path.join(zdroj, "_redirects"), "w", encoding="utf-8").write(adresy.presmerovani())   # staré české adresy → anglické
         pdf = pdf_online()
         if pdf is None:
             print("Pozn.: v profilu chybí souhlas s nahráním originálů zpráv do mobilu (ulozeni.pdf_online) – nenahrávám je, "
                   "v mobilu bude jen přepis. Chcete-li je tam mít, řekněte to Claudovi.")
         elif not pdf:
             print("Originály zpráv (PDF, fotky) se podle vaší volby nenahrávají – v mobilu bude jen přepis.")
-        tmp = tempfile.mkdtemp(prefix="evido-nasazeni-")
         try:
-            r = spust(["pages", "deploy", k_nahrani(DIST, pdf, os.path.join(tmp, "dist")), "--project-name", k["projekt"],
+            r = spust(["pages", "deploy", k_nahrani(zdroj, pdf, os.path.join(tmp, "dist")), "--project-name", k["projekt"],
                        "--branch", "main", "--commit-dirty=true"], True)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

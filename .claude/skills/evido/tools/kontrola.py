@@ -9,7 +9,7 @@ Použití (z kořene projektu): kontrola.py [--tiche]
 """
 import datetime as dt, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
-from spolecne import ROOT, DATA, nacti, dnes, CISLA_ZEME, ESC_REGION
+from spolecne import ROOT, DATA, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna, cislo_v_textu
 
 DNES = dnes()   # EVIDO_DNES pevné datum pro testy
 DATUM = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -553,6 +553,13 @@ def main(argv):
                 chyby.append(f"{kde}: {typ} {h} – záporná hodnota")
             elif typ == "vyska" and not 50 <= h <= 250:
                 upoz.append(f"{kde}: výška {h} cm je mimo rozumný rozsah 50–250 cm – překlep?")
+    prepisy_text = {}   # id zprávy → text přepisu (číslo v laboratoř.json by v něm mělo být)
+    for z in data.get("zpravy") or []:
+        if isinstance(z, dict) and z.get("prepis"):
+            try:
+                prepisy_text[z.get("id")] = open(os.path.join(ROOT, z["prepis"]), encoding="utf-8-sig").read()
+            except OSError:
+                pass
     for x in data.get("laborator") or []:
         if not isinstance(x, dict):
             continue
@@ -564,6 +571,14 @@ def main(argv):
                 or (pr == "L" and ((cis(lo) and h > lo) or (not cis(lo) and cis(hi) and h > hi)))):
             upoz.append(f"{kde}: priznak {pr} nesedí s hodnotou {h} a normou {lo}–{hi} – ověř podle zprávy "
                         "(web podle příznaku kreslí šipku)")
+        duvod = lab_neverohodna(x.get("parametr"), h, x.get("jednotka"))
+        if duvod:
+            upoz.append(f"{kde}: {x.get('parametr')} {duvod} – ověř podle originálu "
+                        "(web hodnotu označí a nepoužije do simulací)")
+        prep = prepisy_text.get(x.get("zprava"))
+        if cis(h) and prep is not None and not cislo_v_textu(h, prep):
+            upoz.append(f"{kde}: hodnota {h:g} ({x.get('parametr')}) není v přepisu zprávy {x.get('zprava')} – "
+                        "ověř přepis i data podle originálu")
     for x in data.get("pripady") or []:
         a = x.get("anamneza") if isinstance(x, dict) else None
         s = a.get("sila") if isinstance(a, dict) else None

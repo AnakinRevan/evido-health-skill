@@ -12,8 +12,14 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
 - `dokumenty/` je v `.gitignore` – originály nejdou do gitu (záloha zvlášť, šifrovaně – `tools/zaloha.py`).
 
 ## 2. Text
-- PDF s textem: `python -I -X utf8 SKILL_DIR/tools/pdf_text.py dokumenty/RRRR/<id>.pdf` → koncept do `pracovni/`.
-  Stránky, které nástroj označí „SKEN“, a fotky přečti jako obrázek (Read).
+- PDF s textem: `python -I -X utf8 SKILL_DIR/tools/pdf_text.py dokumenty/RRRR/<id>.pdf` → začerněný koncept do `pracovni/`.
+  **PDF s textem čti jen přes `pdf_text.py`** (Claude vidí jen začerněný text se značkami [jméno], [adresa], [rodné číslo] …);
+  samotné PDF neotevírej (Read). Značky do přepisu nepřepisuj zpět ani je nedohledávej.
+- Jméno a adresu uživatele začerní jen po jednorázovém nastavení: když `zacernit.py stav` hlásí „není nastaveno“, doporuč
+  uživateli spustit v terminálu `python -I -X utf8 .claude/skills/evido/tools/zacernit.py nastavit` (příkaz mu dej
+  k ručnímu spuštění – sám ho nespouštěj a jméno ani adresu po něm nechtěj). Vložený text nebo přepis začerní
+  `zacernit.py text <soubor>`.
+- Stránky, které nástroj označí „SKEN“, a fotky zatím přečti jako obrázek (Read) – začernění obrázků přijde později.
 - Fotky z mobilu → postup níže „Hromadně: fotky papírových zpráv“.
 - Přepis do `prepisy/<id>.md`: hlavička (datum, pracoviště, lékař, oddělení), pak text **věrně** (zkratky ponech,
   vysvětlivky až ve shrnutí). **Vynech rodné číslo, číslo pojištěnce, adresu a telefon pacienta.** Nečitelné „[?]“.
@@ -28,6 +34,11 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
   AI se u čísel plete (desetinná čárka, 1/7, µ/m, posunutý řádek). Zapiš až po potvrzení; při „nevím“ zapiš
   s poznámkou `poznamka: "přepis z fotky, neověřeno"`. Sám zkontroluj, že příznak H/L sedí s mezemi, a hodnotu mimo
   běžný rozsah (řádově jinou než minule) ověř zvlášť – na takových číslech stojí grafy, upozornění i simulace.
+  Neověřené a fyziologicky nemožné číslo web označí „ověřit“ a do simulací ani výpočtů rizika ho nepočítá; kontrola.py
+  navíc upozorní na číslo, které v přepisu zprávy (`prepisy/`) není.
+- **Citlivá zpráva** (psychiatrie, psychologie, HIV a pohlavní nemoci, gynekologie a porody, genetika, závislosti):
+  zeptej se jednou, jestli ji uživatel chce mít i v mobilu. Nechce-li, dej zprávě, jejím diagnózám a výsledkům
+  `citlive: true` (data.md) – do mobilu a na kartu pacienta se nedostanou.
 - `diagnozy.json`: nové nebo změněné (stav `aktivni` / `prodelana` / `podezreni`, `stanovil`).
 - `leky.json`: nové/změněné/vysazené léky (`predepsal`).
 - `plan.json`: kontroly a vyšetření, která lékař doporučil (`od: "lekar"`, `zprava` = id).
