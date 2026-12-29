@@ -7,7 +7,7 @@ Skill se zkouší na **vymyšlených osobách**, nikdy na datech skutečného u�
 `tools/testy.py` – pro nového uživatele a každou personu založí dočasnou složku, spustí `kontrola.py` a `web.py build`
 a ověří stránky. Spusť po každé změně nástrojů nebo webu; musí hlásit „N/N v pořádku“ (všechno OK).
 Nástroje běží s `EVIDO_ROOT` = dočasná složka persony (skutečná `personal-data/` se nečte) a s pevným dnem
-`EVIDO_DNES` (výchozí 2026-12-25). Navíc: výpočty proti referenčním případům, bezpečnost odkazů, shoda licencí, běh
+`EVIDO_DNES` (výchozí 2026-12-25); web se pro očekávání staví česky (`EVIDO_BEZ_PREKLADU=1`, i u osob s jiným jazykem), osoba z jiné země dostane balíček své země (`zeme.py`). Překlady rozhraní hlídá zvlášť krok „překlady rozhraní“ (`preklad.py pokryti` pro každou tabulku v `web_assets/preklady/`). Navíc: výpočty proti referenčním případům, bezpečnost odkazů, shoda licencí, běh
 z čisté kopie skillu (`--jen novy`) a persona `xss` (škodlivé HTML v textech i výčtech – kontrola je odmítne, web je
 jen zobrazí; s playwright se otevřou všechny stránky a nesmí vyskočit dialog). `--jen <persona>` pro rychlý běh.
 

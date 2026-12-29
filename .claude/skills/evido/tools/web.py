@@ -6110,7 +6110,10 @@ def build():
     global PODTITUL_PROFIL, JAZYK_UZIVATELE
     JAZYK_UZIVATELE = VYNUCENY_JAZYK or str((_p.get("jazyk_webu") or {}).get("hodnota") or (_p.get("jazyk") or {}).get("hodnota") or "cs").lower()
     # rozhraní v jazyce uživatele jen s hotovým překladem (web_assets/preklady/<jazyk>.json), jinak česky
-    JAZYK = JAZYK_UZIVATELE if VYNUCENY_JAZYK or JAZYK_UZIVATELE == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{JAZYK_UZIVATELE}.json")) else "cs"
+    # EVIDO_BEZ_PREKLADU=1 (testy.py): hlavní web česky, ať očekávané české texty platí i u osoby s jiným jazykem
+    # (překlad hlídá preklad.py pokryti / prohlizec); podtitulek loga a druhý jazyk zůstávají
+    JAZYK = (VYNUCENY_JAZYK if VYNUCENY_JAZYK else "cs" if os.environ.get("EVIDO_BEZ_PREKLADU") else
+             JAZYK_UZIVATELE if JAZYK_UZIVATELE == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{JAZYK_UZIVATELE}.json")) else "cs")
     PODTITUL_PROFIL = str((_p.get("nazev_aplikace") or {}).get("hodnota") or "").strip() or None
     nacti_slovnik()
     D = {s: nacti_bezpecne(s, []) for s in ("zpravy", "laborator", "diagnozy", "leky", "plan", "doporuceni", "zdroje",
@@ -6903,6 +6906,8 @@ def build():
     hry = [("kalorie.html", "food", "Víc, nebo míň?", "Kolik energie mají běžné porce? Víc, nebo míň, odhad čísla i řazení – a album poznaných potravin. Kalorie jsou jen energie: žádné jídlo není zakázané.", "Hrát"),
            ("pravda.html", "verify", "Pravda, nebo lež?", "Tvrzení o zdraví, jaká slýcháte kolem sebe. Platí, nebo ne? Táhněte kartu nahoru, nebo dolů.", "Hrát"),
            ("kviz.html", "help", "Kvíz", "Otázky o spánku, jídle, pohybu, prevenci a duševním zdraví. Čtyři odpovědi, jedna správná.", "Hrát")]
+    if JAZYK in JAZYKY_BEZ_JIDEL:   # hra s českými jídly (Svíčková, rohlík) v jazyce, kde by nedávala smysl: karta ani hledání
+        hry = [h for h in hry if h[0] != "kalorie.html"]
     zapis_soubor("hry.html", stranka("Hry", hlava("Hry", "Krátké hry o zdraví. Všechna čísla a tvrzení mají ověřený zdroj; hry nepracují s vašimi daty.")
         + '<div style="display:grid;gap:12px">' + "".join(
             f'<a class="panel hr-karta" href="{u}"><span class="hr-ik">{ikona(i)}</span><span class="hr-tx"><b>{t}'
@@ -6919,7 +6924,8 @@ def build():
     if ZKUSEBNI:   # do běžného webu (a vydání) nepatří; autor si ji zapne EVIDO_ZKUSEBNI=1
         zapis_soubor("podnuz.html", stranka("Pod nůž!", podnuz_html(), "hry.html", pata=False))
     hledani.append({"t": "Hry", "k": "Stránka", "u": "hry.html", "s": "hry o zdraví: kalorie, mýty, kvíz", "x": "hry hra zábava kalorie víc míň pravda lež kvíz mýty"})
-    hledani.append({"t": "Víc, nebo míň?", "k": "Stránka", "u": "kalorie.html", "s": "hra: hádejte kalorie v porcích", "x": "hra kalorie porce víc míň energie"})
+    if JAZYK not in JAZYKY_BEZ_JIDEL:
+        hledani.append({"t": "Víc, nebo míň?", "k": "Stránka", "u": "kalorie.html", "s": "hra: hádejte kalorie v porcích", "x": "hra kalorie porce víc míň energie"})
     hledani.append({"t": "Pravda, nebo lež?", "k": "Stránka", "u": "pravda.html", "s": "hra: platí tvrzení o zdraví, nebo ne?", "x": "hra pravda lež mýtus fakt tvrzení"})
     hledani.append({"t": "Kvíz", "k": "Stránka", "u": "kviz.html", "s": "hra: otázka a čtyři odpovědi o zdraví", "x": "hra kvíz otázky mýtus fakt tvrzení"})
     i_sim_hledani = len(hledani)   # simulace se sem doplní až po sestavení stránky Simulace – jen ty, které uživatel má
@@ -6970,9 +6976,10 @@ def build():
         hledani.append({"t": dg_nazev(x), "k": "Diagnóza", "u": "diagnozy.html", "s": f'{str(MAPA_STAV.get(x.get("stav"), x.get("stav") or "")).capitalize()} · od {datum(x.get("od"))}', "x": " ".join(str(x.get(k) or "") for k in ("nazev", "laicky", "mkn10", "poznamka"))})
 
     # ===== zdroje – knihovna: seznam + detail každého zdroje =====
-    TYPZ = {"guideline_cz": "České postupy a předpisy", "guideline_int": "Mezinárodní doporučené postupy", "cochrane": "Systematické přehledy",
+    TYPZ = {"guideline_cz": "České postupy a předpisy", "guideline_narodni": "Národní postupy a předpisy", "guideline_int": "Mezinárodní doporučené postupy", "cochrane": "Systematické přehledy",
             "metaanalyza": "Systematické přehledy", "rct": "Studie", "observacni": "Studie", "efsa": "Bezpečné dávky (EFSA, NIH)", "ods": "Bezpečné dávky (EFSA, NIH)", "jine": "Ostatní (pojišťovna, odborná stanoviska)"}
     TYP1 = {"guideline_cz": ("český postup / předpis", "Oficiální český předpis nebo doporučený postup."),
+            "guideline_narodni": ("národní postup / předpis", "Oficiální předpis nebo doporučený postup země, kde žijete."),
             "guideline_int": ("mezinárodní doporučený postup", "Doporučení odborné společnosti nebo WHO – shrnuje mnoho studií."),
             "cochrane": ("Cochrane přehled", "Systematický přehled všech kvalitních studií k otázce – nejspolehlivější typ souhrnu."),
             "metaanalyza": ("metaanalýza", "Statistické spojení výsledků více studií."),
@@ -7017,7 +7024,7 @@ def build():
         typ, typ_pop = TYP1.get(z.get("typ"), (z.get("typ"), ""))
         g = z.get("grade") or ""
         stari = DNES.year - int(z["rok"]) if str(z.get("rok") or "").isdigit() else None
-        stary_postup = stari is not None and stari >= 5 and z.get("typ") in ("guideline_cz", "guideline_int")
+        stary_postup = stari is not None and stari >= 5 and z.get("typ") in ("guideline_cz", "guideline_narodni", "guideline_int")
         overeno_staro = z.get("overeno_dne") and (DNES - jako_datum(z["overeno_dne"])).days > 365
         url = zdroj_url(z)
         pou = pouziti.get(z["id"], [])
@@ -9129,6 +9136,7 @@ def serve(port):
 
 
 JAZYKY_NAZEV = {"cs": "Čeština", "en": "English", "de": "Deutsch"}
+JAZYKY_BEZ_JIDEL = ("de", "en")   # hra Víc, nebo míň? (česká jídla a porce, engine kalorie.js česky) se v těchto jazycích nenabízí – stránka zůstane na přímé adrese
 DRUHY_JAZYK = {"cs": "en", "de": "en", "en": "cs"}   # druhý jazyk v Nastavení (přepínač); jen s hotovou tabulkou překladu
 
 

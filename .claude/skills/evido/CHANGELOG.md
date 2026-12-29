@@ -9,6 +9,18 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **German and English interface, Germany as a second country (beta):** the app can now be built in German as well
+  as Czech and English (UI language and country are separate settings). Both translations were made with AI help and
+  are labelled beta until native speakers, a physician in Germany and a regulatory review have checked them. New
+  country package `zeme/DE` (applied with `zeme.py DE`): 20 preventive-care rules from the G-BA guidelines and the
+  STIKO vaccination calendar (GKV check-up, skin, bowel, breast and cervical cancer screening, vaccinations) with 9
+  national sources (new source type "national guidelines"), and a German glossary. Dates, decimal commas and number
+  formats follow the language. The *More or less?* food game (Czech dishes and portions) is offered only in Czech.
+  New README in German (`README.de.md`) and German medical-review page.
+- **Translation checks:** `preklad.py pokryti` lists interface texts missing from (or no longer used in) a language
+  table across all test persons, `preklad.py prohlizec` opens every page in a headless browser and reports Czech words
+  left on screen. Fixed along the way: a short phrase could overwrite part of a longer sentence before the sentence was
+  translated, and texts with a semicolon in the games were not translated at all.
 - **Safety checks now understand German lab reports and medicines** (first step towards German support, beta):
   critical lab values are recognised in mg/dl and g/dl and under German names (Glukose, Hämoglobin, Thrombozyten,
   Neutrophile, Kalzium) – before, a critical glucose or haemoglobin from a German lab would have gone unnoticed.

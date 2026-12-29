@@ -1,0 +1,346 @@
+[
+ {
+  "id": "de_gesundheitsuntersuchung",
+  "zeme": "DE",
+  "nazev": "Gesundheits-Check-up beim Hausarzt",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "intervaly": [
+   {
+    "od_veku": 35,
+    "mesicu": 36
+   }
+  ],
+  "podminka": "einmalig zwischen 18 und 34 Jahren, ab 35 alle 3 Jahre; Gespräch, körperliche Untersuchung, Blutdruck, Überprüfung Ihres Impfstatus und Beratung. Bezahlt die gesetzliche Krankenkasse.",
+  "zdroj": "gba_gu_rl",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_checkup_labor_35",
+  "zeme": "DE",
+  "nazev": "Blutfette, Blutzucker und Urintest beim Check-up",
+  "pohlavi": "vse",
+  "od_veku": 35,
+  "do_veku": null,
+  "interval_mesicu": 36,
+  "podminka": "ab 35 alle 3 Jahre im Rahmen des Check-ups (Cholesterin, LDL, HDL, Triglyceride, Nüchternblutzucker, Urin-Teststreifen); zwischen 18 und 34 nur bei Risiken wie Übergewicht, Bluthochdruck oder Erkrankungen in der Familie",
+  "zdroj": "gba_gu_rl",
+  "overeno_dne": "2026-12-29",
+  "hotovo_lab": "Cholesterin|LDL|HDL|Triglycerid"
+ },
+ {
+  "id": "de_hepatitis_b_screening",
+  "zeme": "DE",
+  "nazev": "Einmaliger Test auf Hepatitis B",
+  "pohlavi": "vse",
+  "od_veku": 35,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "einmalig ab 35 Jahren beim Check-up (Bluttest auf HBs-Antigen); fragen Sie Ihre Hausarztpraxis danach",
+  "zdroj": "gba_gu_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "B16",
+   "B18.0",
+   "B18.1"
+  ],
+  "vyluka_text": "Hepatitis[- ]B",
+  "hotovo_lab": "HBs-?Ag|HBs-Antigen"
+ },
+ {
+  "id": "de_hepatitis_c_screening",
+  "zeme": "DE",
+  "nazev": "Einmaliger Test auf Hepatitis C",
+  "pohlavi": "vse",
+  "od_veku": 35,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "einmalig ab 35 Jahren beim Check-up (Bluttest auf HCV-Antikörper); fragen Sie Ihre Hausarztpraxis danach",
+  "zdroj": "gba_gu_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "B17.1",
+   "B18.2"
+  ],
+  "vyluka_text": "Hepatitis[- ]C",
+  "hotovo_lab": "HCV|Hepatitis-C-Antik"
+ },
+ {
+  "id": "de_bauchaorta_ultraschall",
+  "zeme": "DE",
+  "nazev": "Einmaliger Ultraschall der Bauchschlagader (Aneurysma)",
+  "pohlavi": "muz",
+  "od_veku": 65,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "für Männer einmalig ab 65 Jahren, beim Hausarzt oder einer Fachärztin bzw. einem Facharzt",
+  "zdroj": "gba_gu_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "I71"
+  ],
+  "vyluka_text": "Aneurysma|Aortenaneurysma"
+ },
+ {
+  "id": "de_hautkrebs_screening",
+  "zeme": "DE",
+  "nazev": "Hautkrebs-Früherkennung",
+  "pohlavi": "vse",
+  "od_veku": 35,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "ab 35 alle 2 Jahre: Untersuchung der gesamten Haut bei der Hausarztpraxis (mit Zusatzqualifikation) oder in der Hautarztpraxis",
+  "zdroj": "gba_kfe_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C43"
+  ],
+  "vyluka_text": "Melanom"
+ },
+ {
+  "id": "de_prostata_genital_untersuchung",
+  "zeme": "DE",
+  "nazev": "Krebsfrüherkennung für Männer (Prostata und Genitalien)",
+  "pohlavi": "muz",
+  "od_veku": 45,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "ab 45 jährlich: Abtasten der Prostata vom After aus, Untersuchung der äußeren Genitalien und Lymphknoten. Ein PSA-Bluttest zur Früherkennung ist keine Kassenleistung.",
+  "zdroj": "gba_kfe_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C61"
+  ],
+  "vyluka_text": "Prostatakarzinom|Prostatakrebs"
+ },
+ {
+  "id": "de_darmkrebs_screening",
+  "zeme": "DE",
+  "nazev": "Darmkrebs-Früherkennung – Stuhltest oder Darmspiegelung",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": null,
+  "interval_mesicu": 24,
+  "podminka": "ab 50 (Frauen und Männer) entweder alle 2 Jahre ein Test auf verborgenes Blut im Stuhl oder eine Darmspiegelung (Koloskopie); insgesamt höchstens 2 Darmspiegelungen im Abstand von mindestens 10 Jahren, eine Darmspiegelung ab 65 zählt als zweite. Nach einer Darmspiegelung ist 10 Jahre lang keine weitere Früherkennung nötig. Die Krankenkasse lädt mit 50, 55, 60 und 65 ein.",
+  "zdroj": "gba_okfe_rl",
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C18",
+   "C19",
+   "C20",
+   "K50",
+   "K51"
+  ],
+  "vyluka_text": "Kolonkarzinom|Rektumkarzinom|kolorektal|Darmkrebs|Morbus Crohn|Colitis ulcerosa"
+ },
+ {
+  "id": "de_gebaermutterhals_screening",
+  "zeme": "DE",
+  "nazev": "Gebärmutterhalskrebs-Früherkennung beim Frauenarzt",
+  "pohlavi": "zena",
+  "od_veku": 20,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "intervaly": [
+   {
+    "od_veku": 35,
+    "mesicu": 36
+   }
+  ],
+  "podminka": "20–34 Jahre: jährlich Zellabstrich (Pap-Test); ab 35: alle 3 Jahre Kombination aus Zellabstrich und HPV-Test. Die jährliche gynäkologische Untersuchung (ab 30 mit Abtasten der Brust) bleibt auch ab 35 möglich.",
+  "zdroj": "gba_okfe_rl",
+  "zdroje": [
+   "gba_okfe_rl",
+   "gba_kfe_rl"
+  ],
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C53"
+  ],
+  "vyluka_text": "Zervixkarzinom|Gebärmutterhalskrebs"
+ },
+ {
+  "id": "de_mammographie_screening",
+  "zeme": "DE",
+  "nazev": "Mammographie-Screening (Brustkrebs-Früherkennung)",
+  "pohlavi": "zena",
+  "od_veku": 50,
+  "do_veku": 75,
+  "interval_mesicu": 24,
+  "podminka": "zwischen 50 und 75 alle 2 Jahre mit schriftlicher Einladung in eine Screening-Einheit. Eine Ausweitung auf Frauen von 45 bis 49 ist beschlossen, aber noch nicht in Kraft.",
+  "zdroj": "gba_kfe_rl",
+  "zdroje": [
+   "gba_kfe_rl",
+   "gba_beschluss_mammographie_45"
+  ],
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C50"
+  ],
+  "vyluka_text": "Mammakarzinom|Brustkrebs"
+ },
+ {
+  "id": "de_lungenkrebs_ldct",
+  "zeme": "DE",
+  "nazev": "Lungenkrebs-Früherkennung mit Niedrigdosis-CT für starke Raucher",
+  "pohlavi": "vse",
+  "od_veku": 50,
+  "do_veku": 75,
+  "interval_mesicu": 12,
+  "jen_kuraci": true,
+  "podminka": "seit April 2026 für aktive und ehemalige starke Raucherinnen und Raucher von 50 bis 75: mindestens 25 Jahre geraucht und mindestens 15 Packungsjahre, Rauchpausen nicht länger als 10 Jahre; ärztliches Gespräch vorab, dann jährlich ein Niedrigdosis-CT",
+  "zdroj": "gba_kfe_rl",
+  "zdroje": [
+   "gba_kfe_rl",
+   "gba_krebsfrueherkennung"
+  ],
+  "overeno_dne": "2026-12-29",
+  "vyluka_mkn": [
+   "C34"
+  ],
+  "vyluka_text": "Lungenkrebs|Bronchialkarzinom|Lungenkarzinom"
+ },
+ {
+  "id": "de_zahnvorsorge",
+  "zeme": "DE",
+  "nazev": "Kontrolluntersuchung beim Zahnarzt",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 6,
+  "podminka": "einmal je Kalenderhalbjahr, gegebenenfalls mit Entfernung von Zahnstein; lassen Sie die Untersuchung im Bonusheft eintragen",
+  "zdroj": "bmg_zahnvorsorge",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_td",
+  "zeme": "DE",
+  "nazev": "Auffrischimpfung gegen Tetanus und Diphtherie",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": 120,
+  "podminka": "alle 10 Jahre nach der letzten Impfung; die nächste fällige Impfung einmalig als Kombination mit Keuchhusten (Tdap)",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_keuchhusten",
+  "zeme": "DE",
+  "nazev": "Impfung gegen Keuchhusten (mit der Tetanus-Auffrischung)",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "einmalig im Erwachsenenalter mit der nächsten fälligen Tetanus-Diphtherie-Auffrischung (Tdap-Kombinationsimpfstoff)",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_masern",
+  "zeme": "DE",
+  "nazev": "Masern-Impfung (MMR) für nach 1970 Geborene",
+  "pohlavi": "vse",
+  "od_veku": 18,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "rok_narozeni_od": 1971,
+  "podminka": "einmalige MMR-Impfung, wenn Sie nach 1970 geboren sind und ungeimpft sind, als Kind nur einmal geimpft wurden oder Ihren Impfstatus nicht kennen",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_grippe_60",
+  "zeme": "DE",
+  "nazev": "Grippeimpfung jeden Herbst",
+  "pohlavi": "vse",
+  "od_veku": 60,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "ab 60 jährlich im Herbst/Winter mit einem Hochdosis- oder adjuvantierten Impfstoff; jüngeren nur bei bestimmten Erkrankungen, in der Schwangerschaft oder aus beruflichen Gründen empfohlen",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_pneumokokken_60",
+  "zeme": "DE",
+  "nazev": "Impfung gegen Pneumokokken",
+  "pohlavi": "vse",
+  "od_veku": 60,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "ab 60 einmalig mit dem Impfstoff PCV20; wer früher den Impfstoff PPSV23 bekommen hat, frühestens 6 Jahre danach. Ob später aufgefrischt werden muss, ist noch offen.",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_guertelrose_60",
+  "zeme": "DE",
+  "nazev": "Impfung gegen Gürtelrose (Herpes zoster)",
+  "pohlavi": "vse",
+  "od_veku": 60,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "ab 60: 2 Impfungen mit dem Totimpfstoff im Abstand von 2 bis 6 Monaten; bei geschwächtem Immunsystem oder schweren chronischen Erkrankungen schon ab 18 – fragen Sie Ihre Ärztin oder Ihren Arzt",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_covid_75",
+  "zeme": "DE",
+  "nazev": "COVID-19-Impfung jeden Herbst",
+  "pohlavi": "vse",
+  "od_veku": 75,
+  "do_veku": null,
+  "interval_mesicu": 12,
+  "podminka": "ab 75 jährlich, am besten im Spätsommer/Frühherbst, mit einem angepassten Impfstoff; jüngeren nur bei bestimmten Grunderkrankungen oder in Pflegeeinrichtungen – fragen Sie Ihre Ärztin oder Ihren Arzt (seit Juli 2026, vorher ab 60)",
+  "zdroj": "stiko_covid_2026",
+  "zdroje": [
+   "stiko_covid_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "de_impfung_rsv_75",
+  "zeme": "DE",
+  "nazev": "Impfung gegen RSV (Atemwegsvirus)",
+  "pohlavi": "vse",
+  "od_veku": 75,
+  "do_veku": null,
+  "interval_mesicu": null,
+  "podminka": "ab 75 einmalig, möglichst im Spätsommer/Herbst vor der RSV-Saison; von 60 bis 74 bei schweren chronischen Erkrankungen (z. B. Lunge, Herz, Nieren, Diabetes mit Komplikationen, geschwächtes Immunsystem) oder in einer Pflegeeinrichtung – fragen Sie Ihre Ärztin oder Ihren Arzt",
+  "zdroj": "stiko_2026",
+  "zdroje": [
+   "stiko_2026",
+   "gba_si_rl"
+  ],
+  "overeno_dne": "2026-12-29"
+ }
+]

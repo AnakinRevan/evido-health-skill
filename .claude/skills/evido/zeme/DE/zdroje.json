@@ -1,0 +1,110 @@
+[
+ {
+  "id": "gba_gu_rl",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Gesundheitsuntersuchungs-Richtlinie (GU-RL) – allgemeine Gesundheitsuntersuchung, Ultraschallscreening auf Bauchaortenaneurysmen, Screening auf Hepatitis B und C",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2020,
+  "url": "https://www.g-ba.de/downloads/62-492-2383/GU-RL_2020-11-20_iK-2021-02-12.pdf",
+  "verze": "zuletzt geändert 20.11.2020, in Kraft seit 12.02.2021 (laut g-ba.de/richtlinien/10 aktuell gültig, Stand 2026-12-29)",
+  "laicky": "Regelt den Gesundheits-Check-up: einmal zwischen 18 und 34 Jahren, ab 35 alle drei Jahre; ab 35 einmalig ein Test auf Hepatitis B und C, für Männer ab 65 einmalig ein Ultraschall der Bauchschlagader.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "gba_kfe_rl",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Krebsfrüherkennungs-Richtlinie (KFE-RL)",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2025,
+  "url": "https://www.g-ba.de/downloads/62-492-4074/KFE-RL_2025-12-18_iK-2026-03-12.pdf",
+  "verze": "zuletzt geändert 18.12.2025, in Kraft seit 12.03.2026",
+  "laicky": "Regelt die Krebsfrüherkennung: Hautkrebs-Screening ab 35 alle zwei Jahre, Untersuchung von Prostata und Genitale für Männer ab 45 jährlich, Mammographie für Frauen von 50 bis 75 alle zwei Jahre, Lungenkrebs-Früherkennung für starke Raucherinnen und Raucher von 50 bis 75.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "gba_okfe_rl",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Richtlinie für organisierte Krebsfrüherkennungsprogramme (oKFE-RL) – Darmkrebs und Zervixkarzinom",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2026,
+  "url": "https://www.g-ba.de/downloads/62-492-4233/oKFE-RL-2026-08-20-iK-2026-10-02.pdf",
+  "verze": "zuletzt geändert 20.08.2026, in Kraft seit 02.10.2026",
+  "laicky": "Organisierte Programme: Darmkrebs-Früherkennung ab 50 (Stuhltest alle zwei Jahre oder Darmspiegelung) und Gebärmutterhalskrebs-Früherkennung ab 20 jährlich, ab 35 alle drei Jahre mit HPV-Test.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "gba_krebsfrueherkennung",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Krebsfrüherkennung – Themenseite (Übersicht der Programme für Erwachsene)",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2026,
+  "url": "https://www.g-ba.de/themen/methodenbewertung/ambulant/frueherkennung-krankheiten/erwachsene/krebsfrueherkennung/",
+  "verze": "abgerufen 2026-12-29 (jüngste Einträge vom 15.10.2026)",
+  "laicky": "Übersicht des G-BA über alle Krebsfrüherkennungs-Programme für Erwachsene.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "gba_beschluss_mammographie_45",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Beschluss: Krebsfrüherkennungs-Richtlinie – Erweiterung der unteren Altersgrenze beim Mammographie-Screening (45–49 Jahre)",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2026,
+  "url": "https://www.g-ba.de/beschluesse/8061/",
+  "verze": "Beschluss vom 15.10.2026, Status am 2026-12-29: noch nicht in Kraft",
+  "laicky": "Beschluss, das Mammographie-Screening auf Frauen ab 45 auszuweiten – Stand Dezember 2026 noch nicht in Kraft.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "bmg_zahnvorsorge",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Alle Zahnvorsorgeuntersuchungen im Überblick",
+  "autori": "Bundesministerium für Gesundheit (BMG)",
+  "rok": 2026,
+  "url": "https://www.bundesgesundheitsministerium.de/zahnvorsorgeuntersuchungen",
+  "verze": "Stand: 3. September 2026",
+  "laicky": "Erwachsene haben einmal je Kalenderhalbjahr Anspruch auf eine zahnärztliche Kontrolluntersuchung.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "stiko_2026",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Empfehlungen der Ständigen Impfkommission (STIKO) beim RKI 2026, Epidemiologisches Bulletin 4/2026",
+  "autori": "Robert Koch-Institut (RKI) / STIKO",
+  "rok": 2026,
+  "url": "https://www.rki.de/DE/Aktuelles/Publikationen/Epidemiologisches-Bulletin/2026/04_26.pdf",
+  "verze": "22.01.2026",
+  "laicky": "Aktuelle Impfempfehlungen der Ständigen Impfkommission für Erwachsene (u. a. Tetanus und Diphtherie, Keuchhusten, Masern, Grippe, Pneumokokken, Gürtelrose, RSV).",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "stiko_covid_2026",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Beschluss und wissenschaftliche Begründung der STIKO zur Aktualisierung der COVID-19-Impfempfehlung und zum Wegfall der Basisimmunität, Epidemiologisches Bulletin 28/2026",
+  "autori": "Robert Koch-Institut (RKI) / STIKO",
+  "rok": 2026,
+  "url": "https://www.rki.de/DE/Aktuelles/Publikationen/Epidemiologisches-Bulletin/2026/28_26.pdf",
+  "verze": "09.07.2026",
+  "laicky": "Die STIKO empfiehlt die jährliche COVID-19-Auffrischimpfung als Standard ab 75 Jahren.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "gba_si_rl",
+  "typ": "guideline_narodni",
+  "zeme": "DE",
+  "nazev": "Schutzimpfungs-Richtlinie (SI-RL) – Impfungen als Kassenleistung",
+  "autori": "Gemeinsamer Bundesausschuss (G-BA)",
+  "rok": 2026,
+  "url": "https://www.g-ba.de/downloads/62-492-4246/SI-RL_2026-09-03_iK-2026-10-29_AT-28-10-2026-B6.pdf",
+  "verze": "zuletzt geändert 03.09.2026, in Kraft seit 29.10.2026",
+  "laicky": "Legt fest, welche Impfungen die gesetzliche Krankenkasse bezahlt.",
+  "overeno_dne": "2026-12-29"
+ }
+]

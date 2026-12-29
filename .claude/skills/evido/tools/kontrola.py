@@ -60,7 +60,7 @@ SCHEMA = {
              "oddeleni": ODDELENI}, ["termin"], False),
     "doporuceni": (["datum", "tema", "text", "druh", "stav"], {"druh": {"postup", "lekar", "uvaha"},
                    "stav": {"aktivni", "splneno", "neplati"}}, ["datum"], False),
-    "zdroje": (["typ", "nazev", "rok"], {"typ": {"guideline_cz", "guideline_int", "cochrane", "metaanalyza", "rct",
+    "zdroje": (["typ", "nazev", "rok"], {"typ": {"guideline_cz", "guideline_narodni", "guideline_int", "cochrane", "metaanalyza", "rct",
                "observacni", "spc", "ods", "efsa", "jine"}, "grade": {"vysoka", "stredni", "nizka", "velmi_nizka"}},
                ["overeno_dne"], False),
     "pravidla_prevence": (["nazev", "pohlavi", "zdroj", "overeno_dne"], {"pohlavi": {"muz", "zena", "vse"}}, ["overeno_dne"], False),
@@ -504,7 +504,7 @@ def main(argv):
         elif platne_datum(str(p["overeno_dne"])) and (DNES - platne_datum(str(p["overeno_dne"]))).days > 365:
             upoz.append(f"zdroje[{p['id']}]: ověřeno před víc než rokem – ověř znovu")
         # síla důkazu (GRADE) dává smysl jen u studií; postupy, SPC, EFSA/ODS a úřední údaje ji nemají
-        if not p.get("grade") and p.get("typ") not in ("spc", "guideline_cz", "guideline_int", "efsa", "ods", "jine"):
+        if not p.get("grade") and p.get("typ") not in ("spc", "guideline_cz", "guideline_narodni", "guideline_int", "efsa", "ods", "jine"):
             upoz.append(f"zdroje[{p['id']}]: chybí síla důkazu (grade)")
 
     # doporučení: „podle postupů“ musí mít zdroj

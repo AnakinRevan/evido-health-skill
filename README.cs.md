@@ -1,6 +1,6 @@
 # Evido – Moje zdraví
 
-🇬🇧 [English](README.md) · 🇨🇿 **Česky**
+🇬🇧 [English](README.md) · 🇨🇿 **Česky** · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – celé vaše zdraví na jednom místě. Skill pro Claude Code: 3D mapa těla, graf LDL cholesterolu, přehled zdraví a panel Objevujte](docs/img/banner-cs.png)
 
@@ -27,8 +27,10 @@ O vašem zdraví rozhodujete vy s lékařem.
 **Zdravotní obsah zatím neprošel revizí lékaře.** Každé doporučení musí citovat doporučený postup nebo studii, odborná
 kontrola ale zatím chybí – viz [Odborná revize](#odborná-revize--hledám-lékaře).
 
-**Verze 0.3.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
-Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více ručními kroky.
+**Postavené hlavně pro Česko, Německo ve zkušebním provozu:** ukázka a připravená pravidla prevence jsou české; Německo
+má vlastní pravidla, tísňová čísla a laboratorní jednotky ve zkušebním provozu a rozhraní aplikace je i anglicky
+a německy (zkušební provoz). Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více
+ručními kroky.
 
 ## Jak to vypadá
 
@@ -193,9 +195,12 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 ## Jazyky
 - Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, zásady stravy), zůstává v tomto jazyce – nic
   se automaticky nepřekládá.
-- Rozhraní aplikace je **česky**; podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Mluvíte-li jiným jazykem,
-  Claude nabídne přeložit rozhraní do něj (jen do vašeho jazyka; po aktualizacích skillu může být potřeba překlad
-  doplnit).
+- Rozhraní aplikace je **česky**, **anglicky** a **německy** (angličtina a němčina ve zkušebním provozu – přeloženo
+  s pomocí AI, zatím bez kontroly rodilými mluvčími). Podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Pro jiný
+  jazyk Claude nabídne přeložit rozhraní do něj (po aktualizacích skillu může být potřeba překlad doplnit).
+- **Země:** připravená pravidla prevence, tísňová čísla a jednotky jsou pro **Česko** a ve zkušebním provozu pro
+  **Německo** (zákonné pojištění – pravidla G-BA a STIKO; Evido rozumí německým jednotkám mg/dl). Pro jiné země
+  Claude místní pravidla dohledá.
 - Vlastní pokyny skillu jsou česky; Claude se jimi řídí v jakémkoli jazyce.
 
 ## Časté otázky
@@ -205,10 +210,12 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   vždy ověřte u lékaře nebo lékárníka.
 - **Co když přestanu?** Data zůstanou ve vaší složce jako běžné soubory (JSON, PDF). Aplikace funguje i bez Clauda,
   jen se už nebude aktualizovat.
-- **Funguje to i mimo Česko?** Částečně. Claude mluví vaším jazykem, rozhraní aplikace je ale česky (Claude ho umí
-  přeložit). Tísňová čísla jsou připravená pro několik zemí, pravidla prevence jen pro Česko: jinde musí Claude
-  pravidla vaší země dohledat a odhady rizika srdce přiřadit k rizikové skupině vaší země. Počítejte s více ručními
-  kroky a výsledky si ověřte u lékaře.
+- **Funguje to i mimo Česko?** Německo je podporované ve zkušební verzi (beta): rozhraní německy nebo anglicky,
+  německá pravidla prevence (prohlídky a screeningy hrazené GKV, očkování podle STIKO) a německé jednotky (mg/dl).
+  Jinde to funguje částečně: Claude mluví vaším jazykem a rozhraní může být česky, anglicky nebo německy, ale pravidla
+  prevence vaší země musí Claude dohledat a odhady rizika srdce přiřadit k rizikové skupině vaší země. Počítejte
+  s více ručními kroky a výsledky si ověřte u lékaře. Hra *Víc, nebo míň?* pracuje s českými jídly a porcemi, proto je
+  jen v češtině.
 
 ## Zpětná vazba
 Našli jste chybu nebo máte nápad? Řekněte Claudovi „připrav report pro autora Evida“. Sepíše krátké hlášení bez vašich

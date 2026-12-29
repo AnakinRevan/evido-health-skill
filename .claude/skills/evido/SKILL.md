@@ -7,7 +7,8 @@ description: >-
   plánuje prevenci a radí se stravou (zásady a kolik jíst). Použij, když uživatel mluví o svém zdraví, lécích, doplňcích,
   zprávě od lékaře, výsledcích krve, očkování, hubnutí/přibírání, spánku, sportu nebo prevenci.
   Spouštěcí fráze: „evido“, „začneme“, „let's start“, „zdraví“, „health“, „byl jsem u doktora“, „tady je zpráva“, „doplňky“, „jídelníček“, „chci zhubnout“, „nasaď“, „deploy“,
-  „chci to v mobilu“, „chci Evido v aplikaci Claude“, „evido-data“.
+  „chci to v mobilu“, „chci Evido v aplikaci Claude“, „evido-data“; německy „Lass uns anfangen“, „Gesundheit“,
+  „Ich war beim Arzt“, „Hier ist ein Befund“, „Öffne die Web-App“.
 ---
 
 # Evido – Moje zdraví / My Health

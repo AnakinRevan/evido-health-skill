@@ -37,8 +37,9 @@ VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed"  
                            # hra Víc, nebo míň?: databáze, výrobci, značky a česká jídla jménem; francouzské názvy záznamů Ciqual
                            r"|Plzeňský Prazdroj|Nestlé|Studentská pečeť|Dobré ráno|Tuzemák|Větrník|Svíčková|chlebíček"
                            r"|chlupaté knedlíky|[Bb]ábovka|[Šš]kubánky|[Vv]lašský|[Pp]ochoutkový|pâté|Canapés|gélifié")
-JS_RETEZEC = re.compile(r'"([^"\\\n{};<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^"\\\n{};<>]*)"'
+JS_RETEZEC = re.compile(r'"([^"\\\n{}<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^"\\\n{}<>]*)"'
                         r"|'([^'\\\n{};<>]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^'\\\n{};<>]*)'")
+JSON_USEK = re.compile(r'"\s*[,:]\s*"')   # „…", "…“ / „…": "…“ uvnitř '…' = úsek dat JSON, ne řetězec
 DESET = re.compile(r"(?<=\d),(?=\d)")
 MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -189,10 +190,21 @@ def preloz_html(html, jazyk):
     for i, c in enumerate(casti):
         if i % 2:   # skript / styl: přesně zadané řetězce, pak české řetězcové literály přes tabulku textů
             if c.startswith("<script"):
+                # nejdřív celé literály (přesně z „js“, jinak vzor z „texty“), teprve pak kousky – jinak by krátký klíč
+                # („denně“) přepsal kus delší věty a ta by se v tabulce už nenašla.
+                # '…' s úsekem JSON uvnitř („McDonald's“ mezi dvěma apostrofy) není řetězec – nesahat
+                def lit(m):
+                    if m.group(1) is not None:
+                        v = m.group(1)
+                        return '"' + (J[v] if v in J else preloz_text(v, T)).replace('"', "'") + '"'
+                    v = m.group(2)
+                    if JSON_USEK.search(v):
+                        return m.group(0)
+                    return "'" + (J[v] if v in J else preloz_text(v, T)).replace("'", "’") + "'"
+                c = JS_RETEZEC.sub(lit, c)
                 for k in sorted(J, key=len, reverse=True):
                     c = c.replace(k, J[k].replace("'", "’"))   # apostrof by ukončil řetězec v '…'
-                c = JS_RETEZEC.sub(lambda m: ('"' + preloz_text(m.group(1), T).replace('"', "'") + '"') if m.group(1) is not None
-                                   else ("'" + preloz_text(m.group(2), T).replace("'", "’") + "'"), c)
+
             out.append(c)
             continue
         c = UZEL.sub(lambda m: ">" + H.escape(preloz_text(H.unescape(m.group(1)), T), quote=False) + "<", c)
@@ -261,7 +273,11 @@ def uzly_rozhrani(slozka):
                 # řetězce s čísly jsou z dat (index hledání: počty, data odběrů) – překládají se vzory v „texty“, ne přesně
                 texty += [("js", m.strip()) for m in re.findall(r">([^<>`$]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^<>`$]*)<", c) if m.strip() and "Zq" not in m and not re.search(r"[=(){}\[\];'\"]", m)]
                 texty += [("js", a or b) for a, b in JS_RETEZEC.findall(c)
-                          if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b)]
+                          if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))]
+                # řetězce s čísly (karty „Objevujte“, popisky) – jako vzor textu s {0}, překládá je tabulka „texty“
+                # (preloz_html je v literálech hledá přes preloz_text); s textem z dat (Zq…) ne
+                texty += [("t", a or b) for a, b in JS_RETEZEC.findall(c)
+                          if len(a or b) < 300 and "Zq" not in (a or b) and re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))]
                 continue
             texty += [("t", H.unescape(m)) for m in UZEL.findall(c)]
             texty += [("t", H.unescape(m[1])) for m in ATRIBUT.findall(c)]
@@ -280,7 +296,7 @@ def uzly_rozhrani(slozka):
     return nalez
 
 
-def prohlizec(slozka):
+def prohlizec(slozka, vynech=()):
     """Česká slova ve viditelném textu stránek po spuštění skriptů → {slovo: [stránky]} (data jsou zástupci Zq…)."""
     import functools, http.server, socketserver, threading
     from playwright.sync_api import sync_playwright
@@ -300,17 +316,26 @@ def prohlizec(slozka):
     try:
         with sync_playwright() as p:
             b = p.chromium.launch()
-            pg = b.new_page()
+            JS = ("document.body.innerText+' '+[...document.querySelectorAll('[title],[placeholder],[aria-label]')]"
+                  ".map(e=>(e.title||'')+' '+(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')).join(' ')")
             for f in sorted(os.listdir(slozka)):
-                if not f.endswith(".html"):
+                if not f.endswith(".html") or f in vynech:
                     continue
-                try:
-                    pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/{f}", wait_until="load", timeout=20000)
-                    pg.wait_for_timeout(150)
-                    txt = pg.evaluate("document.body.innerText+' '+[...document.querySelectorAll('[title],[placeholder],[aria-label]')]"
-                                      ".map(e=>(e.title||'')+' '+(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')).join(' ')")
-                except Exception as x:
-                    nalez.setdefault(f"(stránka se nenačetla: {str(x)[:60]})", []).append(f)
+                txt, chyba = None, ""
+                for _ in range(2):   # každá stránka v čisté záložce; přesměrování/pád jedné nesmí shodit další
+                    pg = b.new_page()
+                    try:
+                        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/{f}", wait_until="load", timeout=20000)
+                        pg.wait_for_timeout(300)
+                        pg.wait_for_load_state("load")
+                        txt = pg.evaluate(JS)
+                        break
+                    except Exception as x:
+                        chyba = str(x)[:60]
+                    finally:
+                        pg.close()
+                if txt is None:
+                    nalez.setdefault(f"(stránka se nenačetla: {chyba})", []).append(f)
                     continue
                 for slovo in set(re.findall(r"[\wÀ-ž]+", VLASTNI_NAZVY.sub("", txt))):
                     if CESKE.search(slovo):
@@ -335,6 +360,13 @@ def pokryti(jazyk):
             subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zalozit.py"), "--cil", tmp]
                            + ([] if persona == "novy" else ["--persona", persona]), cwd=tmp, capture_output=True)
             env = {**os.environ, "EVIDO_ROOT": os.path.join(tmp, "personal-data")}
+            try:   # osoba z jiné země dostane balíček své země (pravidla prevence, národní zdroje) – jako v testy.py
+                zeme = json.load(open(os.path.join(tmp, "personal-data", "data", "profil.json"), encoding="utf-8")).get("zeme", {}).get("hodnota") or "CZ"
+            except (OSError, ValueError):
+                zeme = "CZ"
+            if zeme != "CZ" and os.path.isdir(os.path.join(SKILL, "zeme", zeme)):
+                subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zeme.py"), zeme],
+                               cwd=tmp, env=env, capture_output=True)
             r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
                                cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8")
             if r.returncode:
@@ -393,13 +425,15 @@ def main(argv):
                 for k in stare[druh]:
                     print(f"ZASTARALÉ ({druh}): {k[:110]}")
             p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")   # k přeložení (jen texty rozhraní, nic z dat)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
             json.dump({d: {k: "" for k in chybi[d]} for d in chybi}, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             n_ch, n_st = sum(map(len, chybi.values())), sum(map(len, stare.values()))
             print(f"Chybí: {n_ch}, zastaralé: {n_st}")
             return 1 if n_ch or n_st else 0
         elif argv[1] == "prohlizec":
             sestav(jazyk, tmp)
-            nalez = prohlizec(tmp)
+            web = sys.modules["web"]   # stránky, které se v tomto jazyce nenabízejí (hra s českými jídly)
+            nalez = prohlizec(tmp, ("more-or-less.html",) if jazyk in web.JAZYKY_BEZ_JIDEL else ())
             for slovo, st in sorted(nalez.items(), key=lambda x: (-len(x[1]), x[0])):
                 print(f"{slovo}: {', '.join(st[:6])}{' …' if len(st) > 6 else ''}")
             print(f"Česká slova na stránkách: {len(nalez)}")

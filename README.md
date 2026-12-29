@@ -1,6 +1,6 @@
 # Evido – My Health
 
-🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md)
+🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md) · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – all your health records in one place. A Claude Code skill: 3D body map, LDL cholesterol chart, health overview and the Discover panel](docs/img/banner.png)
 
@@ -29,8 +29,9 @@ doctor.
 **The medical content has not yet been reviewed by a physician.** Every recommendation must cite a guideline or study,
 but a professional check is still missing – see [Medical review](#medical-review--help-wanted).
 
-**Version 0.3.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
-Czech. Claude talks in your language and can look up the rules of another country, but expect more manual steps.
+**Built mainly for Czechia, Germany in beta:** the demo and the ready-made preventive-care rules are Czech; Germany has
+its own rules, emergency numbers and lab units in beta, and the app interface is also in English and German (beta).
+Claude talks in your language and can look up the rules of another country, but expect more manual steps.
 
 ## What it looks like
 
@@ -201,9 +202,13 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 ## Languages
 - The assistant talks and writes in your language. Content it writes (recommendations, transcripts, diet principles) stays
   in that language – nothing is auto-translated.
-- The app interface is in **Czech**; the logo subtitle ("My health") follows your language. If you speak another
-  language, Claude offers to translate the interface into it (only your language; it may need topping up after
+- The app interface is available in **Czech**, **English** and **German** (English and German are in beta – translated
+  with AI help and not yet checked by native-speaking reviewers). The logo subtitle ("My health") follows your
+  language. For another language, Claude offers to translate the interface into it (it may need topping up after
   updates of the skill).
+- **Countries:** the ready-made preventive-care rules, emergency numbers and units are for **Czechia** and, in beta,
+  **Germany** (statutory health insurance – G-BA and STIKO rules; German lab units mg/dl are understood). For other
+  countries Claude looks up the local rules for you.
 - The skill's own instructions are written in Czech; Claude follows them in any language.
 
 ## Frequently asked questions
@@ -213,10 +218,12 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   changes without your doctor. Check anything important with your doctor or pharmacist.
 - **What if I stop?** Your data stays in your folder as ordinary files (JSON, PDF). The app keeps working without
   Claude; it just stops updating.
-- **Does it work outside Czechia?** Partly. Claude talks in your language, but the app interface is in Czech (Claude
-  can translate it). Emergency numbers are ready for a few countries, preventive-care rules only for Czechia: elsewhere
-  Claude has to look up your country's rules, and the heart-risk scores have to be matched to your country's risk
-  region. Expect more manual steps and check the results with your doctor.
+- **Does it work outside Czechia?** Germany is supported in beta: German or English interface, German preventive-care
+  rules (GKV check-ups and cancer screening, STIKO vaccinations) and German units (mg/dl). Elsewhere it works partly:
+  Claude talks in your language and the interface can be Czech, English or German, but Claude has to look up your
+  country's preventive-care rules, and the heart-risk scores have to be matched to your country's risk region. Expect
+  more manual steps and check the results with your doctor. The *More or less?* food game uses Czech dishes and
+  portions, so it is offered only in Czech.
 
 ## Feedback
 Found a bug or have an idea? Tell Claude "prepare a report for the author of Evido". It writes a short report without

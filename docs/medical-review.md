@@ -1,6 +1,6 @@
 # Medical review – help wanted
 
-[Česky](medical-review.cs.md)
+[Česky](medical-review.cs.md) · [Deutsch](medical-review.de.md)
 
 Evido helps one person keep their health records in order and understand them, using Claude (an AI model). The
 technical side is tested automatically. **The medical content has not yet been reviewed by a physician.** The AI
@@ -20,6 +20,7 @@ You do not need to install anything or review everything. One area, or even one 
 | Symptoms, cases, bones | not yet |
 | Intake interview | not yet |
 | Myths game statements | not yet |
+| Preventive rules for Germany (beta) | not yet |
 
 Once an area is reviewed, it is listed here with the date and (if you agree) your name and profession.
 
@@ -48,6 +49,11 @@ The skill's internal files are in Czech, because the ready-made content is Czech
    for a lay person, and is anything important missing?
 8. **Myths game** – [kviz.json](../.claude/skills/evido/web_assets/hra/kviz.json) (55 statements with sources). Is each
    verdict correct and fairly worded?
+
+9. **Preventive rules for Germany (beta)** –
+   [zeme/DE/pravidla_prevence.json](../.claude/skills/evido/zeme/DE/pravidla_prevence.json) (20 rules from G-BA
+   directives and STIKO, each with source and date; details in German: [medical-review.de.md](medical-review.de.md)).
+   The exclusions by diagnosis (ICD-10 codes) were chosen by the AI and need a doctor's check.
 
 To see the app itself without installing it, look at the screenshots in the [README](../README.md#what-it-looks-like)
 (a made-up demo person, no real data).

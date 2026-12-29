@@ -100,7 +100,11 @@ OCEKAVANI = {"jana": [("leky", "Warfarin", True), ("diagnozy", "I48", True), ("p
                       ("simulace", "celkový cholesterol 5,3 mmol/l", True), ("simulace", "HDL 1,4 mmol/l", True),
                       ("simulace", "Máte fibrilaci síní", True), ("simulace", "nekouříte", True),
                       ("jidelnicek", "vitaminem K", True), ("karta", "INR 2,6", True), ("pripady", "TelefonSeelsorge", True),
-                      ("pripady", 'href="tel:112"', True)],
+                      ("pripady", 'href="tel:112"', True), ("pripady", 'href="tel:116117"', True),
+                      # balíček země DE (zeme.py DE): německá pravidla místo českých
+                      ("prevence", "Gesundheits-Check-up beim Hausarzt", True), ("prevence", "Mammographie", True),
+                      ("prevence", "Lipidogram", False), ("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", False),
+                      ("prevence", "Prostata", False)],
              "alex": [("prevence", "Pravidla prevence pro vaši zemi zatím nejsou", True), ("prevence", "Lipidogram", False),   # GB: česká pravidla se neukazují
                       ("prevence", "Teď vám nic nechybí", False), ("karta", "<th>Pojišťovna</th>", False), ("karta", "<th>Kontakt v nouzi</th>", True),
                       ("pripady", 'href="tel:999"', True), ("pripady", "Samaritans", True),
@@ -131,6 +135,15 @@ def over(persona, nechat):
         kod, out = spust([os.path.join(TOOLS, "zalozit.py"), "--cil", tmp] + ([] if persona == "novy" else ["--persona", persona]), tmp)
         if kod:
             return [f"zalozit.py: {out}"], tmp
+        # země s balíčkem (zeme/<ISO>/): použít ho jako Claude při rozhovoru (zeme.py) – česká pravidla ze šablony nahradí
+        try:
+            zeme_p = str(json.load(open(os.path.join(tmp, "personal-data", "data", "profil.json"), encoding="utf-8")).get("zeme", {}).get("hodnota") or "CZ")
+        except (OSError, ValueError, AttributeError):
+            zeme_p = "CZ"
+        if zeme_p != "CZ" and os.path.isdir(os.path.join(SKILL, "zeme", zeme_p)):
+            kod, out = spust([os.path.join(TOOLS, "zeme.py"), zeme_p], tmp)
+            if kod:
+                chyby.append("zeme.py: " + out[-300:])
         kod, out = spust([os.path.join(TOOLS, "kontrola.py")], tmp)
         if persona == "xss":   # škodlivá data: kontrola je má odmítnout, ale nesmí spadnout
             if "Traceback" in out or "chyb 0" in out:
@@ -147,7 +160,7 @@ def over(persona, nechat):
                 ma = next((r["procent"] for r in latky if r["latka"].startswith(latka)), "nic" if not kod else out[-200:])
                 if ma != pct:
                     chyby.append(f"davky.py: {latka} čekám {pct} % hranice, je {ma}")
-        kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp)
+        kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp, {"EVIDO_BEZ_PREKLADU": "1"})   # očekávání jsou česky
         if kod:
             chyby.append("web.py build: " + out[-600:])
         else:
@@ -453,6 +466,28 @@ def over_bezpecnost():
     return chyby
 
 
+def over_preklady():
+    """Každá tabulka překladu (web_assets/preklady/<jazyk>.json) pokrývá všechny texty rozhraní testovacích osob
+    a nemá klíče, které se už nepoužívají (preklad.py pokryti) → seznam chyb."""
+    chyby = []
+    slozka = os.path.join(SKILL, "web_assets", "preklady")
+    for f in sorted(os.listdir(slozka)) if os.path.isdir(slozka) else []:
+        if not f.endswith(".json"):
+            continue
+        tmp = tempfile.mkdtemp(prefix="evido-test-preklad-")
+        os.makedirs(os.path.join(tmp, "data"))
+        open(os.path.join(tmp, "data", "STAV.md"), "w", encoding="utf-8").close()   # prázdná osobní složka (nástroje ji vyžadují)
+        try:   # seznam chybějících se zapíše do dočasné složky, ne do osobní
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "preklad.py"), "pokryti", f[:-5]],
+                               cwd=tmp, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "EVIDO_ROOT": tmp})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if r.returncode:
+            radky = [l for l in (r.stdout + r.stderr).strip().splitlines() if l.strip()]
+            chyby.append(f"{f}: " + " | ".join(radky[-4:])[:400] + " (doplň: preklad.py pokryti " + f[:-5] + ")")
+    return chyby
+
+
 def over_zamky():
     """Tvrdé zámky: settings.json žádá potvrzení pushe a zakazuje obcházení; hook osobní složky push vždy zastaví."""
     import json, zamky
@@ -536,6 +571,7 @@ def main(argv):
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)
     kopie = pool.submit(over_cista_kopie) if not jen else None
+    preklady = pool.submit(over_preklady) if not jen else None
     bezi = [(p, pool.submit(over, p, nechat)) for p in persony]
     selhalo = 0
     try:
@@ -549,6 +585,13 @@ def main(argv):
             testy.append((over_cista_kopie, ""))
             chyby = kopie.result()
             print(f"{'OK ' if not chyby else 'CHYBA'} testy z čisté kopie skillu (bez personal-data/)")
+            for c in chyby:
+                print("   - " + c)
+            selhalo += bool(chyby)
+        if preklady:
+            testy.append((over_preklady, ""))
+            chyby = preklady.result()
+            print(f"{'OK ' if not chyby else 'CHYBA'} překlady rozhraní (de, en): nic nechybí, nic navíc")
             for c in chyby:
                 print("   - " + c)
             selhalo += bool(chyby)

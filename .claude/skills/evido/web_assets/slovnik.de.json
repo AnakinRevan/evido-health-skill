@@ -1,0 +1,352 @@
+[
+ {
+  "id": "bmi",
+  "termy": [
+   "Body-Mass-Index",
+   "Body Mass Index",
+   "BMI"
+  ],
+  "kratce": "Körpermasseindex: Gewicht (kg) geteilt durch die Körpergröße (m) zum Quadrat.",
+  "dlouze": "Body-Mass-Index. Ein grobes Maß für das Verhältnis von Gewicht und Größe. Er unterscheidet nicht zwischen Muskeln und Fett, deshalb wird er durch den Taillenumfang ergänzt."
+ },
+ {
+  "id": "pas",
+  "termy": [
+   "Taillenumfang",
+   "Taillenumfangs",
+   "Bauchumfang",
+   "Bauchumfangs"
+  ],
+  "kratce": "Wird auf Höhe des Bauchnabels nach dem Ausatmen gemessen; zeigt das Fett im Bauchraum.",
+  "dlouze": "Der Taillenumfang schätzt das im Bauch eingelagerte Fett besser als der BMI; dieses Fett hängt mit dem Risiko für Diabetes und Herzkrankheiten zusammen. Die ESC nennt für Männer die Grenzen 94 cm (nicht zunehmen) und 102 cm (abnehmen)."
+ },
+ {
+  "id": "hdl",
+  "termy": [
+   "HDL-Cholesterin",
+   "HDL-Cholesterol",
+   "HDL Cholesterin",
+   "HDL-C",
+   "HDL"
+  ],
+  "kratce": "„Gutes“ Cholesterin – transportiert Cholesterin aus den Blutgefäßen zur Leber.",
+  "dlouze": "High-Density-Lipoprotein. Höhere Werte sind meist günstig. Es steigt durch regelmäßige Ausdauerbewegung, Abnehmen und Nichtrauchen."
+ },
+ {
+  "id": "ldl",
+  "termy": [
+   "LDL-Cholesterin",
+   "LDL-Cholesterol",
+   "LDL Cholesterin",
+   "LDL-C",
+   "LDL"
+  ],
+  "kratce": "„Schlechtes“ Cholesterin – lagert sich bei hohen Werten in den Gefäßwänden ab.",
+  "dlouze": "Low-Density-Lipoprotein. Das wichtigste Ziel bei der Behandlung und Vorbeugung der Arteriosklerose; je niedriger, desto geringer das Risiko."
+ },
+ {
+  "id": "tag",
+  "termy": [
+   "Triacylglyceride",
+   "Triacylglycerole",
+   "Triglyceriden",
+   "Triglyzeriden",
+   "Triglyceride",
+   "Triglyzeride",
+   "TAG"
+  ],
+  "kratce": "Fette im Blut; Süßigkeiten, Alkohol und Übergewicht erhöhen sie.",
+  "dlouze": "Triglyceride (Triacylglycerole, TAG) sind die wichtigste Form von Fett im Blut. Sie werden nüchtern gemessen."
+ },
+ {
+  "id": "cholesterol",
+  "heslo": "Cholesterin, gesamt",
+  "termy": [
+   "Gesamtcholesterin",
+   "Gesamt-Cholesterin",
+   "Cholesterin gesamt",
+   "Cholesterin, gesamt",
+   "Blutfetten",
+   "Blutfette",
+   "Lipide"
+  ],
+  "kratce": "Die gesamte Menge an Cholesterin im Blut (Summe aus HDL, LDL und weiteren Anteilen).",
+  "dlouze": "Das Gesamtcholesterin allein sagt wenig aus – wichtiger ist, wie viel davon auf LDL und HDL entfällt."
+ },
+ {
+  "id": "glykemie",
+  "termy": [
+   "Nüchternblutzucker",
+   "Nüchtern-Blutzucker",
+   "Blutzucker nüchtern",
+   "Nüchternglukose",
+   "Nüchtern-Glukose",
+   "Glukose nüchtern",
+   "Glucose nüchtern",
+   "Blutzuckers",
+   "Blutzucker",
+   "Glukose",
+   "Glucose"
+  ],
+  "kratce": "Der Zuckerspiegel im Blut morgens vor dem Essen.",
+  "dlouze": "Der Nüchternblutzucker ist der grundlegende Test auf Prädiabetes und Diabetes. Die Blutabnahme erfolgt morgens nach mindestens 8 Stunden ohne Essen."
+ },
+ {
+  "id": "ferritin",
+  "termy": [
+   "Ferritin"
+  ],
+  "kratce": "Der Eisenspeicher des Körpers.",
+  "dlouze": "Ein Eiweiß, in dem der Körper Eisen speichert. Ein niedriger Ferritinwert bedeutet erschöpfte Speicher – häufiger bei regelmäßigen Blutspenderinnen und Blutspendern."
+ },
+ {
+  "id": "krevni_obraz",
+  "termy": [
+   "großes Blutbild",
+   "Großes Blutbild",
+   "kleines Blutbild",
+   "Kleines Blutbild",
+   "Blutbild",
+   "Blutbilds",
+   "Blutbildes"
+  ],
+  "kratce": "Anzahl der roten und weißen Blutkörperchen, der Blutplättchen sowie das Hämoglobin.",
+  "dlouze": "Ein grundlegender Bluttest; er deckt unter anderem eine Blutarmut auf."
+ },
+ {
+  "id": "findrisc",
+  "termy": [
+   "Finnish Diabetes Risk Score",
+   "FINDRISC",
+   "FINDRISK"
+  ],
+  "kratce": "Fragebogen (0–26 Punkte), der das Risiko für Typ-2-Diabetes in den nächsten 10 Jahren schätzt.",
+  "dlouze": "Finnish Diabetes Risk Score. Punkte für Alter, BMI, Taillenumfang, Bewegung, Gemüse, Blutdruckmedikamente, früher erhöhten Blutzucker und Diabetes in der Familie. Unter 7 Punkten geringes Risiko, 7–11 leicht erhöht."
+ },
+ {
+  "id": "score2",
+  "termy": [
+   "SCORE2"
+  ],
+  "kratce": "Berechnung des 10-Jahres-Risikos für Herzinfarkt und Schlaganfall im Alter von 40–69 Jahren.",
+  "dlouze": "Ein europäisches Instrument (ESC 2021). Es rechnet mit Alter, Geschlecht, Rauchen, Blutdruck und Cholesterin. Für Menschen unter 40 Jahren wird es nicht verwendet."
+ },
+ {
+  "id": "esc",
+  "termy": [
+   "Europäische Gesellschaft für Kardiologie",
+   "European Society of Cardiology",
+   "ESC"
+  ],
+  "kratce": "Europäische Gesellschaft für Kardiologie – gibt Leitlinien heraus.",
+  "dlouze": "European Society of Cardiology. Ihre Leitlinien zur Vorbeugung von Herz-Kreislauf-Erkrankungen aus dem Jahr 2021 verwendet auch diese App."
+ },
+ {
+  "id": "who",
+  "termy": [
+   "Weltgesundheitsorganisation",
+   "World Health Organization",
+   "WHO"
+  ],
+  "kratce": "Weltgesundheitsorganisation.",
+  "dlouze": "World Health Organization. Sie gibt unter anderem Empfehlungen zur Bewegung heraus (2020)."
+ },
+ {
+  "id": "efsa",
+  "termy": [
+   "Europäische Behörde für Lebensmittelsicherheit",
+   "European Food Safety Authority",
+   "EFSA"
+  ],
+  "kratce": "Europäische Behörde für Lebensmittelsicherheit – legt sichere Mengen für Vitamine und Mineralstoffe fest.",
+  "dlouze": "European Food Safety Authority. Sie legt die empfohlene Zufuhr und die tolerierbaren Obergrenzen (UL) für Nährstoffe für die Menschen in der EU fest."
+ },
+ {
+  "id": "ul",
+  "termy": [
+   "tolerierbare Obergrenze",
+   "tolerierbaren Obergrenzen",
+   "tolerierbaren Obergrenze",
+   "sichere Obergrenze",
+   "sicheren Obergrenze",
+   "sicheren Obergrenzen",
+   "Tolerable Upper Intake Level",
+   "UL"
+  ],
+  "kratce": "Die höchste tägliche Menge, die laut EFSA auf Dauer sicher ist.",
+  "dlouze": "Tolerable Upper Intake Level. Das ist keine empfohlene Dosis – es ist eine Obergrenze, die man auf Dauer nicht überschreiten sollte."
+ },
+ {
+  "id": "ods",
+  "termy": [
+   "NIH Office of Dietary Supplements",
+   "Office of Dietary Supplements",
+   "NIH ODS"
+  ],
+  "kratce": "Amt für Nahrungsergänzungsmittel der US-amerikanischen National Institutes of Health.",
+  "dlouze": "NIH Office of Dietary Supplements. Veröffentlicht fachliche Übersichten zu Vitaminen, Mineralstoffen und Wechselwirkungen mit Medikamenten."
+ },
+ {
+  "id": "cochrane",
+  "termy": [
+   "Cochrane"
+  ],
+  "kratce": "Ein unabhängiges Netzwerk, das alle guten Studien zu einer Frage zusammenfasst.",
+  "dlouze": "Cochrane-Reviews gehören zu den verlässlichsten Quellen – sie fassen die Ergebnisse vieler randomisierter Studien zusammen."
+ },
+ {
+  "id": "epa_dha",
+  "termy": [
+   "Omega-3-Fettsäuren",
+   "omega-3-Fettsäuren",
+   "EPA+DHA",
+   "EPA und DHA",
+   "Omega-3",
+   "omega-3",
+   "EPA",
+   "DHA"
+  ],
+  "kratce": "Omega-3-Fettsäuren aus Fisch und Fischöl.",
+  "dlouze": "EPA (Eicosapentaensäure) und DHA (Docosahexaensäure). Die EFSA hält 250 mg pro Tag für eine ausreichende Zufuhr bei Erwachsenen."
+ },
+ {
+  "id": "iu",
+  "termy": [
+   "Internationale Einheiten",
+   "Internationale Einheit",
+   "I.E.",
+   "IE",
+   "IU"
+  ],
+  "kratce": "Internationale Einheit (I.E., englisch IU); bei Vitamin D gilt 40 I.E. = 1 µg.",
+  "dlouze": "International Unit. 1000 I.E. Vitamin D = 25 µg."
+ },
+ {
+  "id": "mmol",
+  "termy": [
+   "mmol/l",
+   "mmol/L",
+   "mg/dl",
+   "mg/dL"
+  ],
+  "kratce": "Millimol pro Liter – eine Einheit für die Konzentration eines Stoffes im Blut. In Deutschland ist oft mg/dl (Milligramm pro Deziliter) üblich.",
+  "dlouze": "In deutschen Laboren werden z. B. Cholesterin und Glukose meist in mg/dl angegeben, manchmal in mmol/l. Umrechnung von mmol/l in mg/dl: Cholesterin (Gesamt, HDL, LDL) × 38,67; Triglyceride × 88,57; Glukose × 18,02. Beispiel: 5,0 mmol/l Cholesterin = 193 mg/dl, 5,0 mmol/l Glukose = 90 mg/dl."
+ },
+ {
+  "id": "toks",
+  "termy": [
+   "immunologischer Stuhltest",
+   "immunologischen Stuhltest",
+   "Test auf okkultes Blut im Stuhl",
+   "iFOBT",
+   "FOBT",
+   "FIT"
+  ],
+  "kratce": "Test auf verborgenes Blut im Stuhl – Früherkennung (Screening) von Darmkrebs.",
+  "dlouze": "Test auf okkultes (verborgenes) Blut im Stuhl. In Deutschland bezahlt die Krankenkasse ab 50 Jahren alle 2 Jahre einen immunologischen Stuhltest (iFOBT) – oder stattdessen eine Darmspiegelung (insgesamt höchstens zwei). Ein positives Ergebnis wird mit einer Darmspiegelung abgeklärt. Nach der Richtlinie des G-BA für organisierte Krebsfrüherkennungsprogramme (oKFE-RL, in Kraft seit 2.10.2026)."
+ },
+ {
+  "id": "kolonoskopie",
+  "termy": [
+   "Darmspiegelungen",
+   "Darmspiegelung",
+   "Koloskopien",
+   "Koloskopie"
+  ],
+  "kratce": "Untersuchung des Dickdarms mit einer biegsamen Kamera.",
+  "dlouze": "Bei der Früherkennung alle 10 Jahre statt des Stuhltests; die Ärztin oder der Arzt kann Polypen gleich entfernen."
+ },
+ {
+  "id": "mri",
+  "termy": [
+   "Magnetresonanztomographie",
+   "Magnetresonanztomografie",
+   "Kernspintomographie",
+   "Kernspintomografie",
+   "MRT",
+   "MRI"
+  ],
+  "kratce": "Bildgebung des Körperinneren mit einem Magneten, ohne Röntgenstrahlen.",
+  "dlouze": "Magnetresonanztomographie (MRT) – detaillierte Bilder von Gehirn, Wirbelsäule und Gelenken."
+ },
+ {
+  "id": "mkn",
+  "termy": [
+   "ICD-10-GM",
+   "ICD-10"
+  ],
+  "kratce": "Internationale Klassifikation der Krankheiten – Codes für Diagnosen (z. B. I10).",
+  "dlouze": "Der Code, mit dem die Ärztin oder der Arzt eine Diagnose im Bericht und für die Krankenkasse kennzeichnet. In Deutschland wird die Fassung ICD-10-GM verwendet."
+ },
+ {
+  "id": "uvaha",
+  "termy": [
+   "KI-Einschätzung",
+   "KI-Einschätzungen"
+  ],
+  "kratce": "Ein Zusammenhang oder Vorschlag der App, der nicht auf einer Leitlinie beruht.",
+  "dlouze": "Verstehen Sie das als Anregung zum Nachdenken oder zum Besprechen mit Ihrer Ärztin oder Ihrem Arzt, nicht als Empfehlung."
+ },
+ {
+  "id": "postup",
+  "termy": [
+   "Empfohlen laut Leitlinien",
+   "Laut Leitlinien",
+   "laut Leitlinien"
+  ],
+  "kratce": "Beruht auf einer Leitlinie oder starker Evidenz und einer geprüften Quelle.",
+  "dlouze": "Eine solche Empfehlung nennt ihre Quelle (Fachgesellschaft, Vorschrift, Cochrane usw.)."
+ },
+ {
+  "id": "grade",
+  "termy": [
+   "●●●●",
+   "●●●○",
+   "●●○○",
+   "●○○○"
+  ],
+  "kratce": "Evidenzstärke: 4 Punkte stark, 1 Punkt sehr unsicher.",
+  "dlouze": "Nach dem GRADE-System – wie gut gute Studien übereinstimmen."
+ },
+ {
+  "id": "lipidogram",
+  "termy": [
+   "Lipidprofils",
+   "Lipidprofil",
+   "Lipidstatus",
+   "Fettstoffwechselwerte"
+  ],
+  "kratce": "Blutabnahme, die die Blutfette misst: Gesamtcholesterin, HDL, LDL und Triglyceride.",
+  "dlouze": "Grundlage für die Schätzung des Risikos für Herz-Kreislauf-Erkrankungen. In Deutschland gehört es ab 35 Jahren zum Gesundheits-Check-up beim Hausarzt (alle 3 Jahre von der Krankenkasse bezahlt); von 18 bis 34 Jahren gibt es einen einmaligen Check-up, bei dem das Lipidprofil nur bei erhöhtem Risiko bestimmt wird. Blutabnahme morgens nüchtern."
+ },
+ {
+  "id": "inr",
+  "termy": [
+   "INR"
+  ],
+  "kratce": "Bluttest, wie schnell das Blut gerinnt; vor allem zur Kontrolle einer Behandlung mit Phenprocoumon (z. B. Marcumar) oder Warfarin.",
+  "dlouze": "International Normalized Ratio – die Gerinnungszeit (Prothrombinzeit) so umgerechnet, dass sich Ergebnisse aus verschiedenen Laboren vergleichen lassen. Danach passt die Ärztin oder der Arzt die Dosis von Phenprocoumon oder Warfarin an. Ein zu hoher INR-Wert bedeutet ein Risiko für gefährliche Blutungen, ein zu niedriger ein Risiko für Blutgerinnsel. Den Zielbereich legt die Ärztin oder der Arzt fest. Nach MedlinePlus (US-amerikanische National Library of Medicine)."
+ },
+ {
+  "id": "rel_riziko",
+  "termy": [
+   "relatives Risiko",
+   "Relatives Risiko",
+   "relativen Risikos",
+   "relativen Risiko"
+  ],
+  "kratce": "Um wie viel das Risiko in einer Gruppe höher oder niedriger ist als in einer anderen – „um 25 % niedriger“, nicht „wie viele Menschen von 100“.",
+  "dlouze": "Das Verhältnis der Risiken in zwei Gruppen (englisch risk ratio): 1 bedeutet kein Unterschied, unter 1 geringeres Risiko, über 1 höheres. Dieselbe Prozentzahl kann einen kleinen oder großen tatsächlichen Unterschied bedeuten: Wenn 4 von 100 Menschen erkranken, bedeutet ein Rückgang um 25 % 3 von 100; wenn 40 von 100, bedeutet er 30 von 100. Deshalb liest man es zusammen mit dem absoluten Risiko. Definition nach dem Wörterbuch des US-amerikanischen National Cancer Institute (NCI)."
+ },
+ {
+  "id": "abs_riziko",
+  "termy": [
+   "absolutes Risiko",
+   "Absolutes Risiko",
+   "absoluten Risikos",
+   "absoluten Risiko"
+  ],
+  "kratce": "Die Wahrscheinlichkeit, dass etwas in einem bestimmten Zeitraum passiert – zum Beispiel 5 von 100 Menschen in 10 Jahren.",
+  "dlouze": "Die tatsächliche Wahrscheinlichkeit, dass eine Krankheit oder ein Ereignis in einem bestimmten Zeitraum eintritt (10 Jahre, bis zum Lebensende). Eine solche Zahl zeigt die Simulation Herz und Gefäße. Der Unterschied zwischen zwei absoluten Risiken sagt, wie vielen Menschen von 100 eine Änderung tatsächlich hilft. Definition nach dem Wörterbuch des US-amerikanischen National Cancer Institute (NCI)."
+ }
+]
