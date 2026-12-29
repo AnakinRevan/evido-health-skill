@@ -268,7 +268,7 @@ def over_vyroky_kladne():
 
 
 def over_originaly():
-    """Originály zpráv: do webu jen soubory uvnitř osobní složky (web.uvnitr); bez pdf_online=true se nahraje kopie webu
+    """Originály zpráv a šifrovaná kopie: do webu jen soubory uvnitř osobní složky (web.uvnitr); bez pdf_online=true se nahraje kopie webu
     bez soubory/ a lokální web zůstane celý (nasadit.k_nahrani – bez Cloudflare) → seznam chyb."""
     import web, nasadit
     chyby = []
@@ -283,8 +283,10 @@ def over_originaly():
         for soubor, ma in (("web/dist/soubory/zprava.pdf", True), ("../mimo.pdf", False), (os.path.join(tmp, "mimo.pdf"), False)):
             if web.uvnitr(os.path.join(koren, soubor), koren) != ma:
                 chyby.append(f"uvnitr: „{soubor}“ {'má' if ma else 'nemá'} být uvnitř osobní složky")
-        if nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani")) != dist:
-            chyby.append("k_nahrani(pdf_online=true): má se nahrát celý web")
+        nasadit.SIFRA = os.path.join(tmp, "zadny-klic.json")   # bez šifrování (klíč uživatele testy nepoužívají)
+        cil = nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani"))
+        if cil == dist or not os.path.isfile(os.path.join(cil, "soubory", "zprava.pdf")):
+            chyby.append("k_nahrani(pdf_online=true): má se nahrát kopie celého webu i s originály")
         for pdf in (False, None):   # bez výslovného souhlasu originály nenahrávat
             cil = nasadit.k_nahrani(dist, pdf, os.path.join(tmp, "k-nahrani"))
             if cil == dist or os.path.exists(os.path.join(cil, "soubory")):
@@ -293,6 +295,35 @@ def over_originaly():
                 chyby.append(f"k_nahrani(pdf_online={pdf}): chybí stránky webu")
         if not os.path.isfile(os.path.join(dist, "soubory", "zprava.pdf")):
             chyby.append("k_nahrani: lokální web přišel o originály zpráv")
+        # šifrovaná kopie (nasadit.py heslo): stránky jen jako obal s heslem, originály nečitelné, neznámý soubor = stop
+        try:
+            uzel = nasadit.node()
+        except SystemExit:
+            uzel = None
+        if uzel:
+            import base64, hashlib
+            open(os.path.join(dist, "index.html"), "w", encoding="utf-8").write("<html lang=\"cs\"><title>Přehled · Evido</title>TAJNE-DATA</html>")
+            open(os.path.join(dist, "soubory", "zprava.pdf"), "w", encoding="utf-8").write("TAJNE-PDF")
+            nasadit.SIFRA = os.path.join(tmp, "sifra.json")
+            sul = os.urandom(16)
+            json.dump({"klic": hashlib.pbkdf2_hmac("sha256", b"testovaci-heslo", sul, 100000, 32).hex(),
+                       "sul": base64.b64encode(sul).decode(), "kol": 100000}, open(nasadit.SIFRA, "w"))
+            cil = nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani"))
+            for f in ("index.html", os.path.join("en", "index.html"), os.path.join("soubory", "zprava.pdf")):
+                obsah = open(os.path.join(cil, f), "rb").read()
+                if b"TAJNE" in obsah or (f.endswith(".html") and b"x-evido-sifra" not in obsah):
+                    chyby.append(f"šifrovaná kopie: {f} není zašifrovaný")
+            sj = os.path.join(cil, "sifra.js")
+            if not os.path.isfile(sj) or "__SUL__" in open(sj, encoding="utf-8").read():
+                chyby.append("šifrovaná kopie: chybí sifra.js se solí")
+            open(os.path.join(dist, "neco-noveho.json"), "w", encoding="utf-8").write("{}")
+            try:
+                nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani"))
+                chyby.append("šifrovaná kopie: neznámý soubor (neco-noveho.json) nezastavil nahrání")
+            except SystemExit:
+                pass
+            if "TAJNE-PDF" not in open(os.path.join(dist, "soubory", "zprava.pdf"), encoding="utf-8").read():
+                chyby.append("šifrování změnilo lokální web (má jen kopii)")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return chyby

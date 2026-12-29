@@ -9,6 +9,12 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Phone copy encrypted with your own password (optional, recommended):** `nasadit.py heslo` (the user types the
+  password in a terminal; only a key derived from it is kept on the computer) makes every upload encrypt the copy
+  first – pages, search index, original reports and calendar files (AES-256-GCM, key via PBKDF2-SHA256 with 600,000
+  rounds). Cloudflare stores only unreadable data; the phone asks for the password once, keeps a non-exportable key
+  and decrypts in the browser. Logging out or removing the app lock forgets the key. An unknown file type stops the
+  upload, so new kinds of personal files cannot slip out unencrypted. The local web is unchanged.
 - **Privacy explained more plainly** (README, the consent Claude asks for at the start, the web's "How it works"):
   Evido has no server or user database; processing by Anthropic happens outside the EU (mostly the USA); the
   "Model Improvement" setting decides whether chats may be used for training; a personal account is better than a

@@ -107,7 +107,8 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Aplikaci** otevřete větou „otevři web“. Běží jen ve vašem počítači.
 - **Mobil (zkušební):** napište „chci to v mobilu“ a Claude vás krok za krokem provede. Kopie aplikace **i s vašimi
   daty** se pak nahraje do **vašeho vlastního účtu Cloudflare**, chráněná přihlášením Cloudflare Access (váš e-mail
-  a jednorázový kód). Cloudflare tu kopii uchovává (není šifrovaná vaším heslem), přihlásit se můžete jen vy.
+  a jednorázový kód), přihlásit se můžete jen vy. Doporučujeme kopii zašifrovat vlastním heslem – Cloudflare pak
+  uchovává jen nečitelná data.
   Chcete-li mít všechno jen v počítači, mobil vynechte.
 - **Psát Claudovi z mobilu (Remote Control):** aplikace v mobilu výše je na prohlížení. Chcete-li z telefonu s Evidem
   *mluvit* – přidat zprávu, na něco se zeptat –, spusťte v terminálu ve složce Evido `claude remote-control`, nechte ho
@@ -171,9 +172,9 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   editoru). Evido funguje stejně i bez nich. Samotný zdravotní obsah (diagnózy, výsledky, léky) ale přečíst musí,
   jinak není co vyhodnotit.
 - Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše). Přihlášení a zámek
-  otiskem prstu řídí, **kdo se dovnitř dostane**; samotná kopie ale není zašifrovaná vaším heslem, takže Cloudflare jako
-  poskytovatel by ji technicky přečíst mohl. Pokud vám to vadí, mobil nezapínejte, nebo do něj nedávejte originály
-  zpráv (PDF a fotky).
+  otiskem prstu řídí, **kdo se dovnitř dostane**. **Zapněte šifrování vlastním heslem** (Claude ho nabídne, heslo
+  zadáváte sami v terminálu) a kopie se před nahráním zašifruje – Cloudflare pak uchovává jen nečitelná data a telefon
+  je rozšifruje, až jednou zadáte heslo. Bez něj kopie zašifrovaná vaším heslem není.
 - Rodné číslo, číslo pojištěnce ani hesla se neukládají.
 - **Záloha:** Claude s vámi na začátku domluví zálohu (synchronizace složky přes Google Drive / OneDrive, nebo
   šifrovaný archiv). Bez zálohy o data při ztrátě počítače přijdete.

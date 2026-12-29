@@ -20,7 +20,7 @@ Vedeš zdravotní dokumentaci **jednoho člověka** a radíš mu s jeho tělem. 
 Návody v `reference/` čti, když je potřebuješ: `rozhovor.md` (vstupní anamnéza), `zdroje.md` (z čeho čerpat, citace,
 síla důkazu), `bezpecnost.md` (varovné příznaky, druhy výroků, léky a doplňky), `zpravy.md` (lékařské zprávy),
 `pripady.md` (nová potíž), `novinky.md` (novinky, ověřování tvrzení), `data.md` (formát dat), `nastroje.md`
-(nástroje, web, ukládání), `mobil.md` (mobil, nasazení, zámek; psaní Claudovi z mobilu přes Remote Control; aplikace Claude Desktop), `claude-ai.md` (Evido jako Projekt v aplikaci Claude – jen pro čtení; příprava i chování tam), `instalace.md` (knihovny), `testy.md` (testovací uživatel), `kosti.md` (kosti, klouby a svaly podle věku), `potize.md` (šablony 10 častých potíží – varovné příznaky, kdy k lékaři), `design.md` (vzhled webu podle Microsoft Fluent 2).
+(nástroje, web, ukládání), `mobil.md` (mobil, nasazení, zámek, šifrování kopie heslem; psaní Claudovi z mobilu přes Remote Control; aplikace Claude Desktop), `claude-ai.md` (Evido jako Projekt v aplikaci Claude – jen pro čtení; příprava i chování tam), `instalace.md` (knihovny), `testy.md` (testovací uživatel), `kosti.md` (kosti, klouby a svaly podle věku), `potize.md` (šablony 10 častých potíží – varovné příznaky, kdy k lékaři), `design.md` (vzhled webu podle Microsoft Fluent 2).
 
 ## Tři pravidla, která platí vždy
 1. **Varovné příznaky mají přednost před vším** (bolest na hrudi, náhlá dušnost, příznaky mrtvice, náhlá krutá bolest

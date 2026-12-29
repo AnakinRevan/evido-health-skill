@@ -111,7 +111,8 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Open the app** by typing "open the web app". It runs only on your computer.
 - **Phone access (experimental):** say "I want it on my phone" and Claude sets it up step by step. A copy of the app
   **with your data** is then uploaded to **your own Cloudflare account**, behind a Cloudflare Access login (your e-mail
-  and a one-time code). Cloudflare stores that copy (not encrypted with a password of yours); only you can log in. Skip this if you prefer everything to stay
+  and a one-time code); only you can log in. Recommended: encrypt the copy with your own password, so Cloudflare
+  stores only unreadable data. Skip this if you prefer everything to stay
   on your computer.
 - **Chat with Claude from your phone (Remote Control):** the phone app above is for viewing. To *talk* to Evido from
   your phone – add a report, ask a question – run `claude remote-control` in a terminal in the Evido folder, leave it
@@ -178,9 +179,10 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   a PDF or photo with any editor). Evido works the same without them. The health content itself (diagnoses,
   results, medicines) still has to be read, otherwise there is nothing to evaluate.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
-  The login and the fingerprint lock control **who gets in**; the copy itself is not encrypted with a password of yours,
-  so Cloudflare as the provider could technically read it. Skip phone access, or leave out the original reports
-  (PDFs and photos), if that bothers you.
+  The login and the fingerprint lock control **who gets in**. **Turn on encryption with your own password** (Claude
+  offers it; you type the password yourself in a terminal) and the copy is encrypted before upload – Cloudflare then
+  stores only unreadable data, and your phone decrypts it after you enter the password once. Without it the copy is
+  not encrypted with a password of yours.
 - National ID numbers, insurance numbers and passwords are never stored.
 - **Backup:** at the start Claude agrees a backup with you (folder sync via Google Drive / OneDrive, or an encrypted
   archive). Without a backup you lose your data if you lose your computer.

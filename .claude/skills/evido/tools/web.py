@@ -4252,7 +4252,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('.term');docume
 /* nabídka kalendáře: zavřít kliknutím jinam, výběrem volby nebo klávesou Esc */
 const evStk=()=>document.querySelectorAll('table.stk').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.querySelector('.sr')?'':th.textContent.replace(/[▲▼]/g,'').trim());t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(h[i])td.dataset.l=h[i]}))});document.addEventListener('DOMContentLoaded',evStk);document.addEventListener('evido-nova',evStk);(function(){const f=document.querySelector('.side form[role=search]');if(!f)return;const i=f.querySelector('input'),x=f.querySelector('.hl-x'),nav=f.querySelector('.hl-nav');let akt=-1,nac=null;const T0='Nic nenalezeno.',TV='Všechny výsledky';
 """ + JS_NORM + JS_ESC + JS_ZVYRAZNI + """
-const nacti=()=>nac||(nac=new Promise(r=>{if(typeof IDX!=='undefined')return r();const sc=document.createElement('script');sc.src='hledat.js';sc.onload=sc.onerror=r;document.head.appendChild(sc)}));
+const nacti=()=>nac||(nac=new Promise(r=>{if(typeof IDX!=='undefined')return r();if(window.evSifra)return evSifra.skript('hledat.js').then(r,r);const sc=document.createElement('script');sc.src='hledat.js';sc.onload=sc.onerror=r;document.head.appendChild(sc)}));
 const zavri=()=>{if(window.CSS&&CSS.highlights)CSS.highlights.delete('ev-hledat-m');nav.hidden=true;i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant');akt=-1};
 function ukaz(){x.hidden=!i.value;const t=norm(i.value).split(/\\s+/).filter(Boolean);if(!t.length||typeof IDX==='undefined'){zavri();return}
  const s=evSlova(IDX.map(o=>o.n),t);let r=evRad(IDX.filter(o=>s.every(w=>evMa(o.n,w))),s);if(!r.length&&s.length>1)r=IDX.map((o,k)=>[s.filter(w=>evMa(o.n,w)).length,k,o]).filter(z=>z[0]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(z=>z[2]);const top=r.slice(0,6);
@@ -4318,7 +4318,7 @@ function vhodny(a,ev){
  if(u.hash&&u.pathname===location.pathname.replace(/(^|[/])index[.]html$/,'$1').replace(/[.]html$/,'')&&u.search===location.search)return null;
  return u}
 function stahni(h){h=h.split('#')[0];if(!cekaji[h]){cekaji[h]=fetch(h,{credentials:'same-origin'}).then(function(r){
-  if(!r.ok||r.redirected||!/text[/]html/.test(r.headers.get('content-type')||''))throw 0;return r.text()});
+  if(!r.ok||r.redirected||!/text[/]html/.test(r.headers.get('content-type')||''))throw 0;return r.text()}).then(function(t){return window.evSifra?evSifra.otevri(t):t});   // šifrovaná kopie v mobilu (sifra.js)
  cekaji[h].catch(function(){delete cekaji[h]});setTimeout(function(){delete cekaji[h]},20000)}return cekaji[h]}
 function skripty(){var ch=Promise.resolve();[].slice.call(M.querySelectorAll('script')).forEach(function(o){
  if(o.type&&!/javascript/.test(o.type))return;
@@ -4380,7 +4380,7 @@ function overit(){if(bezi)return Promise.reject("bezi");bezi=true;var id=ls("zam
 function odemknout(auto){var m=document.getElementById("zamek-msg");if(m)m.textContent="";
  overit().then(function(){H.classList.remove("zamceno")},function(e){if(e!=="bezi"&&m&&!auto)m.textContent="Neověřeno. Zkuste to znovu."})}
 window.zamekOdemknout=function(){odemknout(false)};
-window.zamekZrusit=function(){if(!confirm("Zrušit zámek? Budete se muset znovu přihlásit kódem z e-mailu."))return;ls("zamek_id",null);location.href=evOnline()?"/cdn-cgi/access/logout":"index.html"};
+window.zamekZrusit=function(){if(!confirm("Zrušit zámek? Budete se muset znovu přihlásit kódem z e-mailu."))return;ls("zamek_id",null);(window.evSifra?evSifra.zapomen():Promise.resolve()).then(function(){location.href=evOnline()?"/cdn-cgi/access/logout":"index.html"})};
 function cerstve(){if(ls("zamek_id")&&!H.classList.contains("zamceno"))ss("odemceno",String(Date.now()))}
 cerstve();addEventListener("pagehide",cerstve);document.addEventListener("click",cerstve,true);
 document.addEventListener("visibilitychange",function(){if(!ls("zamek_id"))return;
@@ -8252,7 +8252,8 @@ kresli()})()</script>""")
           '<li><b>Z mobilu, počítač zapnutý:</b> napište Claudovi „chci psát z mobilu“ – nastaví Remote Control a v aplikaci Claude v telefonu pak funguje všechno jako tady, včetně zápisu.</li>'
           '<li><b>Bez zapnutého počítače:</b> napište „chci Evido v aplikaci Claude“. Claude připraví soubory pro Projekt v aplikaci Claude (skill a otisk vašich dat), které si tam sami nahrajete. Tam se můžete ptát a posílat videa k ověření, ale nic se nezapisuje – co je potřeba zapsat, vám Claude shrne a vy to vložíte sem. Otisk vašich dat se tím uloží do vašeho účtu Claude.</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
-          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare a není zašifrovaná vaším heslem – přihlášení a otisk řídí, kdo se dovnitř dostane.</li>'
+          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). ' + ('Kopie je u Cloudflare zašifrovaná vaším heslem – server vidí jen nečitelná data; v telefonu ji odemkne heslo a pak otisk.</li>'
+             if os.path.isfile(os.path.join(ROOT, "web", "sifra.json")) else 'Kopie je uložená u Cloudflare a není zašifrovaná vaším heslem – přihlášení a otisk řídí, kdo se dovnitř dostane. Šifrování vlastním heslem zapnete: řekněte Claudovi „zašifruj mobil“.</li>')
              if ONLINE else '<li>Web běží jen na tomto počítači (adresa 127.0.0.1) a není přístupný z internetu.</li>')
           + 
           '<li>Ven odchází jen to, na co sami kliknete: „Outlook“ a „Google Kalendář“ v nabídce Kalendář (název a datum termínu), „Mapa“ (název pracoviště), odkazy na zdroje.</li>'
