@@ -796,12 +796,11 @@ def spark(hodnoty, w=120, h=36):
 # grafy (laboratoř, obvod pasu) se kreslí v prohlížeči v opravdové šířce – na telefonu i na širokém panelu stejně velké písmo
 JS_GRAF = """<script>
 (function(){
-const en=document.documentElement.lang==='en';
-const fmt=s=>{const p=s.split('-').map(Number);if(p.length===2)return p[1]+'/'+p[0];return en?new Date(Date.UTC(p[0],p[1]-1,p[2]||1)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):p[2]+'. '+p[1]+'. '+p[0]};
+const fmt=s=>{const p=s.split('-').map(Number);if(p.length===2)return p[1]+'/'+p[0];return evDat(p[0],p[1],p[2]||1)};
 const t=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],(p[1]||1)-1,p[2]||1)};
 """ + JS_ESC + """
 const MALO='Méně než 2 měření v letech';
-const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return en?r:r.replace('.',',')};
+const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return r.replace('.',EVD)};
 function kresli(box){const W=box.clientWidth;if(!W)return;const G=JSON.parse(box.querySelector('script').textContent),pe=box.querySelector('.graf-p'),O=window.evidoObdobi;const b=box.classList.contains('obd')&&O?G.b.filter(x=>{const y=+x[0].slice(0,4);return y>=O.a&&y<=O.b}):G.b;box.querySelectorAll('svg,.graf-msg').forEach(el=>el.remove());if(b.length<2){if(O&&box.classList.contains('obd'))box.insertAdjacentHTML('beforeend','<p class="graf-msg muted small">'+MALO+' '+O.a+'–'+O.b+'.</p>');return}
  const H=W<480?190:210,x0=40,x1=W-16,y0=20,y1=H-28,spol=box.classList.contains('obd')&&O&&O.t0!=null;
  const ys=b.map(x=>x[1]).concat([G.lo,G.hi].filter(v=>v!==null));let ymin=Math.min(...ys),ymax=Math.max(...ys);if(ymin===ymax){ymin-=1;ymax+=1}
@@ -852,8 +851,8 @@ JS_VAHA = """<script>
 const D=JSON.parse(document.getElementById('vaha-data').textContent);
 const box=document.getElementById('vaha-graf'),od=document.getElementById('vaha-od'),doo=document.getElementById('vaha-do');
 const PUV={doklad:'od lékaře',zprava:'od lékaře',pamet:'vaše odpověď',odhad:'odhad'};
-const ND=D.body.some(x=>Math.round(x[1]*10)%10)?1:0,cz=v=>(Math.round(v*10)/10).toFixed(ND).replace('.',',');   /* stejný počet desetin u všech popisků */
-const fmt=s=>{const p=s.split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]:p.length===2?(+p[1])+'/'+p[0]:s};
+const ND=D.body.some(x=>Math.round(x[1]*10)%10)?1:0,cz=v=>(Math.round(v*10)/10).toFixed(ND).replace('.',EVD);   /* stejný počet desetin u všech popisků */
+const fmt=s=>{const p=s.split('-');return p.length===3?evDat(p[0],p[1],p[2]):p.length===2?(+p[1])+'/'+p[0]:s};
 const t=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],(p[1]||1)-1,p[2]||1)};
 function draw(){
  let a=+od.value,b=+doo.value;if(a>b){[a,b]=[b,a];od.value=a;doo.value=b}
@@ -903,7 +902,7 @@ function draw(){
  /* značky osy: roky (období ≥ 2 roky), jinak měsíce po 1/2/3/6 – aby se popisky nepřekrývaly */
  const sir=x1-x0-28,zn=[],let_=(t1-t0)/31557600000;
  if(let_>=2){const k=Math.max(1,Math.ceil((b2-a+1)*44/sir));for(let r=a;r<=b2;r+=k)zn.push([Date.UTC(r,0,1),String(r)])}
- else{const mes=Math.max(1,Math.round(let_*12)),k=[1,2,3,6,12].find(q=>sir/(mes/q)>=44)||12;for(let r=a;r<=b2;r++)for(let m=0;m<12;m+=k){const tt=Date.UTC(r,m,1);if(tt<=t1)zn.push([tt,m===0||!zn.length?String(r):new Date(tt).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'cs-CZ',{month:'short',timeZone:'UTC'}).replace('.','')])}}
+ else{const mes=Math.max(1,Math.round(let_*12)),k=[1,2,3,6,12].find(q=>sir/(mes/q)>=44)||12;for(let r=a;r<=b2;r++)for(let m=0;m<12;m+=k){const tt=Date.UTC(r,m,1);if(tt<=t1)zn.push([tt,m===0||!zn.length?String(r):new Date(tt).toLocaleDateString(EVLOC,{month:'short',timeZone:'UTC'}).replace('.','')])}}
  const XT=tt=>x0+14+sir*((tt-t0)/((t1-t0)||1));
  zn.forEach(([tt,l])=>{const xx=XT(tt);s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+y1+'" y2="'+(y1+4)+'" class="mrizka"/><text x="'+xx+'" y="'+(H-10)+'" class="osa" text-anchor="'+(xx>W-20?'end':'middle')+'">'+l+'</text>'});
  box.innerHTML=s+'</svg>';window.evidoObdobi.t0=t0;window.evidoObdobi.t1=t1;window.evidoObdobi.z=zn;ozn();
@@ -1304,9 +1303,9 @@ function kresli(){
  q('.ck-tip').replaceChildren(t);
  q('.ck-reset').hidden=['vaha','pas','pohyb','zel','roky'].every(k=>s[k]===S0[k]);
  const vv=q('#ck-v'),pp=q('#ck-pas');
- [[vv,'vaha','.ck-vv','.ck-vd',' kg'],[pp,'pas','.ck-pv','.ck-pd',' cm']].forEach(([el,k,a,b,j])=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');q(a).textContent=String(s[k]).replace('.',',');
-  el.setAttribute('aria-valuetext',String(s[k]).replace('.',',')+j);
-  const dd=Math.round((s[k]-S0[k])*10)/10;q(b).textContent=dd?(dd>0?'+':'−')+String(Math.abs(dd)).replace('.',',')+j:''});
+ [[vv,'vaha','.ck-vv','.ck-vd',' kg'],[pp,'pas','.ck-pv','.ck-pd',' cm']].forEach(([el,k,a,b,j])=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');q(a).textContent=String(s[k]).replace('.',EVD);
+  el.setAttribute('aria-valuetext',String(s[k]).replace('.',EVD)+j);
+  const dd=Math.round((s[k]-S0[k])*10)/10;q(b).textContent=dd?(dd>0?'+':'−')+String(Math.abs(dd)).replace('.',EVD)+j:''});
  
  R.querySelectorAll('.ck-seg').forEach(g=>g.querySelectorAll('button').forEach(bt=>bt.setAttribute('aria-pressed',String(+bt.dataset.v===s[g.dataset.k]))))}
 const vEl=q('#ck-v'),pEl=q('#ck-pas'),nastavPas=()=>{s.pas=Math.max(+pEl.min,Math.min(+pEl.max,Math.round(predp()+s.off)));pEl.value=s.pas};
@@ -1402,7 +1401,7 @@ JS_KROKY = r"""<script>
 (function(){
 const R=document.getElementById('sim-kroky');if(!R)return;
 const D=JSON.parse(R.querySelector('.kr-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const B=D.body,L=document.documentElement.lang==='en'?'en-GB':'cs-CZ';
+const B=D.body,L=EVLOC;
 /* body = průměry čtyř skupin (Paluch 2022), mezi nimi čára jen spojená; nad 60 let riziko za 7 800 kroky už neklesá */
 const rr=k=>{if(k<=B[0][0])return 1;for(let i=1;i<B.length;i++)if(k<=B[i][0]){const a=B[i-1],b=B[i];return a[1]+(b[1]-a[1])*(k-a[0])/(b[0]-a[0])}return B[B.length-1][1]};
 const rrv=k=>D.vek>=60?Math.max(rr(k),rr(7842)):rr(k);
@@ -1687,7 +1686,7 @@ JS_TLAK = r"""<script>
 (function(){
 const R=document.getElementById('sim-tlak');if(!R)return;
 const D=JSON.parse(R.querySelector('.tl-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{maximumFractionDigits:1});
 const MIN=100,MAX=180,X=v=>(Math.max(MIN,Math.min(MAX,v))-MIN)/(MAX-MIN)*100;
 const s={bmi:D.bmi,sul:0,dash:0,pohyb:0},S0=Object.assign({},s);
 /* BMI: hubnutí při nadváze (nad BMI 25, nejvýš 15 kg) −1,05 mmHg/kg (Neter 2003, RCT); jinak (přibírání, pod BMI 25)
@@ -1968,7 +1967,7 @@ JS_SRDCE = r"""<script>
 (function(){
 const R=document.getElementById('sim-srdce');if(!R)return;
 const D=JSON.parse(R.querySelector('.s2-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 /* 40–69 let SCORE2 (Eur Heart J 2021), s cukrovkou 2. typu SCORE2-Diabetes (2023), od 70 let SCORE2-OP (2021);
    vždy přepočet na high-risk region (Česko). Stejný výpočet je v Pythonu (score2). */
 function riz(v){let lp,r,sk;const c=v.kou;
@@ -2252,7 +2251,7 @@ JS_KONDICE = r"""<script>
 (function(){
 const R=document.getElementById('sim-kondice');if(!R)return;
 const D=JSON.parse(R.querySelector('.ko-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 let J=0;try{J=+localStorage.getItem('evKoJ')||0}catch(e){}
 const s={v:D.v,tr:0,j:J,f:D.f},S0=Object.assign({},s),el=q('#ko-v');
 el.parentNode.style.setProperty('--d',(D.v-el.min)/(el.max-el.min));
@@ -2491,7 +2490,7 @@ JS_OBRAZOVKA = r"""<script>
 (function(){
 const R=document.getElementById('sim-obrazovka');if(!R)return;
 const D=JSON.parse(R.querySelector('.ob-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L='cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 // roky jako „5 let a 11 měsíců“ (přirozenější než „5,9 roku“)
 const tv=(n,a,b,c)=>n+' '+(n===1?a:n>=2&&n<=4?b:c),roky=x=>{const m=Math.round(x*12),y=Math.floor(m/12),o=m%12;return m===0?'0 let':[y?tv(y,'rok','roky','let'):'',o?tv(o,'měsíc','měsíce','měsíců'):''].filter(Boolean).join(' a ')};
 const h=q('#ob-h'),v=q('#ob-v'),c=q('#ob-c'),s={m:0},S0={h:+h.value,v:v?+v.value:D.vek,c:+c.value,m:0};
@@ -2835,7 +2834,7 @@ JS_NAPOJE = r"""<script>
 (function(){
 const R=document.getElementById('sim-napoje');if(!R)return;
 const D=JSON.parse(R.querySelector('.sn-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const el=q('#sn-p'),f=(x,d)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const el=q('#sn-p'),f=(x,d)=>x.toLocaleString(EVLOC,{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const S0={p:+el.value,d:0},s=Object.assign({},S0),MAX=D.lc*2,X=g=>Math.min(100,g/MAX*100);
 const pr=r=>'+'+Math.round((r-1)*100)+' %',porce=n=>n===0?'porcí':'porce';   /* 0 porcí, 0,5 / 1 / 1,5 / 2 / 3 porce */
 /* stupnice 0 až 2× limit WHO: pásma ideál / limit podle energie uživatele (D.ic / D.lc), značka = nastaveno, čárka = výchozí */
@@ -3150,7 +3149,7 @@ JS_MAKRA = r"""<script>
 (function(){
 const R=document.getElementById('mk-kalk');if(!R)return;
 const D=JSON.parse(R.querySelector('.mk-data').textContent),q=s=>R.querySelector(s),s=Object.assign({cil:'u',akt:0,pos:0},D.s0||{});
-const PAL=[1.55,1.85,2.2],L='cs-CZ',c=x=>Math.round(x).toLocaleString(L),r50=x=>Math.round(x/50)*50;
+const PAL=[1.55,1.85,2.2],L=EVLOC,c=x=>Math.round(x).toLocaleString(L),r50=x=>Math.round(x/50)*50;
 const bmr=10*D.kg+6.25*D.cm-5*D.vek+(D.muz?5:-161),bmi=D.kg/Math.pow(D.cm/100,2),kgB=bmi>30?30*Math.pow(D.cm/100,2):D.kg;
 function kresli(){
  const tdee=bmr*PAL[s.akt],kcal=r50(s.cil==='z'?tdee-600:s.cil==='p'?tdee*1.1:tdee);
@@ -3165,11 +3164,11 @@ function kresli(){
  if(vic){gkg=Math.round(B/kgB*10)/10;proc='víc, aby sacharidy nebyly nad 60 % energie'}
  q('.mk-kcal').textContent=c(kcal);
  q('.mk-b').style.flexGrow=pB;q('.mk-t').style.flexGrow=pT;q('.mk-s').style.flexGrow=pS;
- q('.mk-bg').textContent=c(B);q('.mk-bp').textContent=Math.round(pB)+' %';q('.mk-bk').textContent=String(gkg).replace('.',',')+' g na kg'+(bmi>30?' (z váhy při BMI 30)':'')+' – '+proc;
+ q('.mk-bg').textContent=c(B);q('.mk-bp').textContent=Math.round(pB)+' %';q('.mk-bk').textContent=String(gkg).replace('.',EVD)+' g na kg'+(bmi>30?' (z váhy při BMI 30)':'')+' – '+proc;
  q('.mk-tg').textContent=c(T);q('.mk-tp').textContent=Math.round(pT)+' %';const tH=pT>30.5?35:30;q('.mk-tk').textContent='rozmezí '+c(kcal*.2/9)+'–'+c(kcal*tH/900)+' g (20–'+tH+' % energie)';
  q('.mk-sg').textContent=c(S);q('.mk-sp').textContent=Math.round(pS)+' %';q('.mk-sk').textContent=pS<44.5?'méně než obvyklých 45–60 % – při hubnutí s více bílkovinami to tak vychází':pS>60.5?'víc než obvyklých 45–60 % – část klidně nahraďte bílkovinami nebo tuky (do 30 %)':'doporučení 45–60 % energie';
  /* tempo je odhad z rovnic; skutečné tempo z vážení (D.tt) má přednost – ať si texty Zásad a kalkulačky neodporují */
- const tt=D.tt!==null&&D.tt!==undefined&&Math.abs(D.tt)>=.1?' Podle vašeho vážení teď '+(D.tt<0?'ubývá':'přibývá')+' asi '+String(Math.abs(D.tt)).replace('.',',')+' kg týdně – to je pro vás skutečné tempo.':'';
+ const tt=D.tt!==null&&D.tt!==undefined&&Math.abs(D.tt)>=.1?' Podle vašeho vážení teď '+(D.tt<0?'ubývá':'přibývá')+' asi '+String(Math.abs(D.tt)).replace('.',EVD)+' kg týdně – to je pro vás skutečné tempo.':'';
  q('.mk-tempo').textContent=s.cil==='z'?'Odhad: zpočátku asi 0,5–1 kg za týden, časem se hubnutí zpomalí – tělo se přizpůsobí.'+tt
   :s.cil==='p'?'Asi o desetinu víc, než spálíte – hlavně pro nabírání svalů při posilování (důkazy jsou slabší).'+(D.tt>0?tt:'')
   :'Tolik, kolik asi spálíte. Když se váha po několika týdnech mění, upravte.';
@@ -3313,7 +3312,7 @@ JS_JPREP = r"""<script>
 const P=document.getElementById('jd-prepocet'),R=document.getElementById('mk-kalk');if(!P||!R)return;
 const D=JSON.parse(P.querySelector('.jp-data').textContent),q=s=>P.querySelector(s);
 const T=k=>{const e=P.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')},tx=k=>T(k).textContent;
-const c=x=>Math.round(x).toLocaleString('cs-CZ'),pop=m=>tx('a-'+m.akt)+', '+tx('p-'+m.pos);
+const c=x=>Math.round(x).toLocaleString(EVLOC),pop=m=>tx('a-'+m.akt)+', '+tx('p-'+m.pos);
 let radek='';
 function kresli(m){
  const pl=D.plan,stej=pl&&pl.cil===m.cil&&pl.akt===m.akt&&pl.pos===m.pos;
@@ -3455,7 +3454,7 @@ JS_JIDLO = r"""<script>
 (function(){
 const R=document.getElementById('sim-jidlo');if(!R)return;
 const D=JSON.parse(R.querySelector('.jd-data').textContent),q=s=>R.querySelector(s),I=[...R.querySelectorAll('.ck-ovl input[type=range]')];
-const f=(x,d)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}),pr=r=>Math.round((1-r)*100)+' %';
+const f=(x,d)=>x.toLocaleString(EVLOC,{minimumFractionDigits:d||0,maximumFractionDigits:d||0}),pr=r=>Math.round((1-r)*100)+' %';
 const S0={};I.forEach(el=>{S0[el.id]=+el.value;el.parentNode.style.setProperty('--d',(el.value-el.min)/(el.max-el.min))});
 const val=id=>+q('#'+id).value;
 function radek(k,ch,txt){const r=q('.jd-r-'+k);const c=r.querySelector('.chip');c.className='chip '+ch[0];c.textContent=ch[1];r.querySelector('.jd-t').innerHTML=txt;return ch[0]==='ok'||ch[0]===''}
@@ -3917,7 +3916,8 @@ h1.bc-1{display:flex;align-items:center;min-width:0;white-space:nowrap}h1.bc-1 .
 /* seznamy */
 .list{list-style:none;margin:0;padding:0}.list>li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 /* dlouhé slovo (DOI, URL, název) se zalomí uvnitř položky / hlavičky, místo aby stránku roztáhlo do šířky */
-main{overflow-wrap:break-word}.list>li>*,.head>div{min-width:0}.list>li:first-child{border-top:0;padding-top:2px}
+main{overflow-wrap:break-word}html[lang=de] main :is(p,li,td,dd,label,.small,h2,h3){hyphens:auto}   /* dlouhá německá složená slova se dělí podle slabik, nepřetékají */
+.list>li>*,.head>div{min-width:0}.list>li:first-child{border-top:0;padding-top:2px}
 .list .when{min-width:112px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.list .when b{font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .zpr.plain::before{display:none}
 .rec{display:flex;flex-direction:column;gap:6px;padding:12px 0 12px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.rec:first-child{border-top:0;padding-top:0}
@@ -4477,7 +4477,7 @@ vykresli();tecky()})()"""
 
 JS_ZMENY = r"""let ul=null;try{ul=JSON.parse(localStorage.getItem(K))}catch(x){}
 """ + JS_ESC + r"""
-const cz=d=>{const p=d.split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]:d};
+const cz=d=>{const p=d.split('-');return p.length===3?evDat(p[0],p[1],p[2]):d};
 const li=z=>`<li><span class="zt">${esc(z.t)}</span><a href="${esc(z.u)}">${esc(z.x)}</a>${z.n?`<span class="chip ${z.n==='nové'?'accent':'neutral'}">${z.n}</span>`:''}</li>`;
 // víc změn stejného druhu (a stejného stavu nové / změněno) = jeden řádek „3 doporučení →“ na stránku druhu
 const TV={'Zpráva':['zpráva','zprávy','zpráv'],'Laboratoř':['odběr','odběry','odběrů'],'Skutečná změna':['skutečná změna','skutečné změny','skutečných změn'],
@@ -4524,6 +4524,12 @@ def otisk_vzhledu():
 
 # Content-Security-Policy (bez frame-ancestors – v meta nefunguje; ten je v hlavičkách nasadit.py) a bez Referer:
 # stránka smí načíst jen vlastní soubory, 3D model jako blob a obrázky data:; odesílat jen na sebe
+# formáty podle jazyka stránky (<html lang>, nastaví ho preklad.py): EVLOC = locale pro Intl, EVD = desetinný
+# oddělovač, evDat(r,m,d) = datum (cs „2. 12. 2026“, de „2.12.2026“, en „2 Dec 2026“) – jedno místo místo podmínek ve skriptech
+JS_LOKALE = ('var EVLG=document.documentElement.lang||"cs",EVLOC=EVLG==="en"?"en-GB":EVLG==="de"?"de-DE":"cs-CZ",EVD=EVLG==="en"?".":",";'
+             'function evDat(r,m,d){r=+r;m=+m;d=+d;if(EVLG==="en")return new Date(Date.UTC(r,m-1,d)).toLocaleDateString("en-GB",'
+             '{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});return EVLG==="de"?d+"."+m+"."+r:d+". "+m+". "+r}')
+
 CSP_META = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
             'style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; connect-src \'self\'; form-action \'self\'; '
             'base-uri \'none\'"><meta name="referrer" content="no-referrer">')
@@ -4546,7 +4552,7 @@ def stranka(nazev, obsah, aktivni="", podtitul="", pata=True):
     return (f'<!doctype html><html lang="cs"><head><meta charset="utf-8">{CSP_META}<!--EVJ--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f'<meta name="robots" content="noindex"><title>{e(nazev)} · Evido</title>'
             f'<link rel="icon" type="image/png" href="favicon-32.png">'
-            f'<script>{JS_ZAMEK_HLAVA}</script>'
+            f'<script>{JS_LOKALE}{JS_ZAMEK_HLAVA}</script>'
             f'<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131e1d" media="(prefers-color-scheme: dark)">'
             f'<script>function evTema(t){{document.querySelectorAll("meta[name=theme-color]").forEach(function(m){{if(!m.dataset.m)m.dataset.m=m.media;m.media=t?"all":m.dataset.m;if(t)m.content=t==="dark"?"#131e1d":"#ffffff";else m.content=/dark/.test(m.media)?"#131e1d":"#ffffff"}})}}'
             f'try{{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){{document.documentElement.dataset.theme=t;evTema(t)}}if(localStorage.getItem("pojmy")==="ne")document.documentElement.classList.add("bez-pojmu")}}catch(x){{}}</script>'
@@ -8154,7 +8160,7 @@ def build():
             r"""<script>(()=>{const f=document.getElementById("who5"),o=document.getElementById("w5out"),P=document.getElementById("w5ulozene"),L=document.getElementById("w5seznam");
 const K="who5";const nacti=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(x){return[]}};const uloz=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(x){}};
 const dnes=()=>{const t=new Date(),z=n=>String(n).padStart(2,"0");return t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate())};
-const dat=d=>{const p=d.split("-");return +p[2]+". "+(+p[1])+". "+p[0]};const txt=r=>"WHO-5 "+r.d+": "+r.v.join(", ")+" ("+r.v.reduce((a,b)=>a+b,0)+"/25)";
+const dat=d=>{const p=d.split("-");return evDat(p[0],p[1],p[2])};const txt=r=>"WHO-5 "+r.d+": "+r.v.join(", ")+" ("+r.v.reduce((a,b)=>a+b,0)+"/25)";
 const kopiruj=(t,btn)=>{const ok=()=>{btn.textContent="Zkopírováno – vložte Claudovi"};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>prompt("Zkopírujte:",t));else prompt("Zkopírujte:",t)};
 const kresli=()=>{const a=nacti();P.hidden=!a.length;L.innerHTML="";a.slice().reverse().forEach((r,i)=>{const h=r.v.reduce((x,y)=>x+y,0),li=document.createElement("li");
 li.innerHTML=`<div class="when"><b>${dat(r.d)}</b></div><div>${h} z 25 · ${h*4} %<div class="w5akce"><button type="button" class="btn ghost sm" data-k>Zkopírovat pro Claude</button><button type="button" class="btn ghost sm" data-s>Smazat</button></div></div>`;
@@ -9122,17 +9128,19 @@ def serve(port):
         pass
 
 
-JAZYKY_NAZEV = {"cs": "Čeština", "en": "English"}
+JAZYKY_NAZEV = {"cs": "Čeština", "en": "English", "de": "Deutsch"}
+DRUHY_JAZYK = {"cs": "en", "de": "en", "en": "cs"}   # druhý jazyk v Nastavení (přepínač); jen s hotovou tabulkou překladu
 
 
 def build_vse():
-    """Web v jazyce z profilu do dist/ a v druhém jazyce (cs ↔ en) do dist/<jazyk>/ – PDF zpráv jen jednou (sdílené)."""
+    """Web v jazyce z profilu do dist/ a v druhém jazyce (DRUHY_JAZYK) do dist/<jazyk>/ – PDF zpráv jen jednou (sdílené)."""
     global OUT, PRIMARNI_JAZYK, ALT_JAZYK
     _p = nacti_bezpecne("profil", {})
     PRIMARNI_JAZYK = str((_p.get("jazyk_webu") or {}).get("hodnota") or (_p.get("jazyk") or {}).get("hodnota") or "cs").lower()
-    alt = "en" if PRIMARNI_JAZYK == "cs" else "cs"
-    # druhý jazyk jen k češtině a jen s hotovou tabulkou; uživatel s jiným jazykem má web jen ve svém jazyce
-    ALT_JAZYK = alt if PRIMARNI_JAZYK == "cs" and os.path.isfile(os.path.join(ASSETS, "preklady", f"{alt}.json")) else None
+    alt = DRUHY_JAZYK.get(PRIMARNI_JAZYK)
+    # druhý jazyk jen u oficiálních jazyků (cs, de, en) a jen s hotovou tabulkou; jiný jazyk má web jen ve svém jazyce
+    ma = lambda j: j == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{j}.json"))
+    ALT_JAZYK = alt if alt and ma(alt) and ma(PRIMARNI_JAZYK) else None
     build()
     if not ALT_JAZYK:
         return

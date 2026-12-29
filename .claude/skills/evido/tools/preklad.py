@@ -10,6 +10,10 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
   preklad.py vytahni [jazyk]   sestaví web nanečisto s ANONYMIZOVANÝMI daty (do tabulky se nedostane nic osobního),
                                vytáhne texty rozhraní, které v tabulce chybí → pracovni/preklad_<jazyk>_chybi.json
   preklad.py chybi [jazyk]     sestaví web v daném jazyce nanečisto (anonymně) a vypíše, co zůstalo česky
+  preklad.py pokryti [jazyk]   pro nového uživatele a všechny testovací osoby (tests/, každá v dočasné složce) vypíše
+                               texty, které v tabulce chybí, a zastaralé klíče, které už web nepoužívá; kód 1 = něco
+  preklad.py prohlizec [jazyk] totéž v prohlížeči (Playwright): po spuštění skriptů vypíše česká slova, která zůstala
+                               na stránkách – odhalí i texty skládané ve skriptech, které „chybi“ nevidí
 Tabulka: {"texty": {"<český klíč>": "<překlad>"}, "js": {"<český řetězec ve skriptu>": "<překlad>"}}
 """
 import html as H, json, os, re, shutil, sys, tempfile
@@ -70,6 +74,33 @@ def datum_en(s):
     return (f"{den} {MES[mes - 1]}" + (f" {rok}" if rok else "")) if 1 <= mes <= 12 else s
 
 
+def datum_de(s):
+    """„2. 12. 2026“ → „2.12.2026“ (DIN 5008)."""
+    m = DATUM.fullmatch(s.strip())
+    if not m:
+        return s
+    return f"{int(m.group(1))}.{int(m.group(2))}." + (m.group(3) or "")
+
+
+# formáty jazyka rozhraní: (datum z českého „2. 12. 2026“, desetinný oddělovač); jazyk bez záznamu = české formáty
+LOKALE = {"en": (datum_en, "."), "de": (datum_de, ",")}
+JAZYK = "cs"   # nastaví preloz_html
+
+
+def fdatum(s):
+    return LOKALE.get(JAZYK, (lambda x: x, ","))[0](s)
+
+
+def fcislo(s):
+    return s.replace(",", LOKALE.get(JAZYK, (None, ","))[1])
+
+
+def fmt_text(text):
+    """Data a desetinná čísla v textu bez překladu (text z dat) do formátu jazyka."""
+    t = DATUM.sub(lambda m: fdatum(m.group(0)), text)
+    return DESET.sub(LOKALE.get(JAZYK, (None, ","))[1], t)
+
+
 _VZORY = {}
 
 
@@ -110,9 +141,9 @@ def dosad(cil, g):
         if vv is None or kk[0] == "X":
             continue
         if kk[0] == "D":
-            cil = cil.replace("{%s}" % kk, datum_en(vv))
+            cil = cil.replace("{%s}" % kk, fdatum(vv))
         else:
-            cil = cil.replace("{%s}" % kk[1:], vv.replace(",", "."))
+            cil = cil.replace("{%s}" % kk[1:], fcislo(vv))
     return cil
 
 
@@ -120,8 +151,8 @@ def preloz_text(text, T):
     jadro = text.strip()
     if not jadro:
         return text
-    if not re.search(r"[A-Za-zÀ-ž]", jadro):   # samotné datum / číslo → anglický formát
-        return DESET.sub(".", DATUM.sub(lambda m: datum_en(m.group(0)), text))
+    if not re.search(r"[A-Za-zÀ-ž]", jadro):   # samotné datum / číslo → formát jazyka
+        return fmt_text(text)
     if jadro in T:
         cil = T[jadro]
     else:
@@ -129,9 +160,9 @@ def preloz_text(text, T):
         if klic in T:
             cil = T[klic]
             for i, x in enumerate(data):
-                cil = cil.replace("{D%d}" % i, datum_en(x))
+                cil = cil.replace("{D%d}" % i, fdatum(x))
             for i, x in enumerate(cisla):
-                cil = cil.replace("{%d}" % i, x.replace(",", "."))
+                cil = cil.replace("{%d}" % i, fcislo(x))
         else:
             for rx, c in vzory(T):
                 m = rx.match(jadro)
@@ -139,16 +170,18 @@ def preloz_text(text, T):
                     cil = dosad(c, m.groupdict())
                     break
             else:
-                # bez překladu (text z dat): aspoň data a desetinná čísla po anglicku
-                return DESET.sub(".", DATUM.sub(lambda m: datum_en(m.group(0)), text))
+                # bez překladu (text z dat): aspoň data a desetinná čísla ve formátu jazyka
+                return fmt_text(text)
     zac = text[:len(text) - len(text.lstrip())]
     kon = text[len(text.rstrip()):]
     return zac + cil + kon
 
 
 def preloz_html(html, jazyk):
+    global JAZYK
     if jazyk in ("cs", "", None):
         return html
+    JAZYK = jazyk
     tab = tabulka(jazyk)
     T, J = tab["texty"], tab["js"]
     casti = SKRIPT.split(html)
@@ -247,6 +280,79 @@ def uzly_rozhrani(slozka):
     return nalez
 
 
+def prohlizec(slozka):
+    """Česká slova ve viditelném textu stránek po spuštění skriptů → {slovo: [stránky]} (data jsou zástupci Zq…)."""
+    import functools, http.server, socketserver, threading
+    from playwright.sync_api import sync_playwright
+    class Tichy(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def handle(self):   # prohlížeč při přechodu na další stránku ruší rozběhnuté požadavky – to není chyba
+            try:
+                super().handle()
+            except (ConnectionError, OSError):
+                pass
+    h = functools.partial(Tichy, directory=slozka)
+    srv = socketserver.TCPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    nalez = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page()
+            for f in sorted(os.listdir(slozka)):
+                if not f.endswith(".html"):
+                    continue
+                try:
+                    pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/{f}", wait_until="load", timeout=20000)
+                    pg.wait_for_timeout(150)
+                    txt = pg.evaluate("document.body.innerText+' '+[...document.querySelectorAll('[title],[placeholder],[aria-label]')]"
+                                      ".map(e=>(e.title||'')+' '+(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')).join(' ')")
+                except Exception as x:
+                    nalez.setdefault(f"(stránka se nenačetla: {str(x)[:60]})", []).append(f)
+                    continue
+                for slovo in set(re.findall(r"[\wÀ-ž]+", VLASTNI_NAZVY.sub("", txt))):
+                    if CESKE.search(slovo):
+                        nalez.setdefault(slovo, []).append(f)
+            b.close()
+    finally:
+        srv.shutdown()
+    return nalez
+
+
+def pokryti(jazyk):
+    """Klíče rozhraní ze všech testovacích osob (každá zvlášť v podprocesu) → (chybí v tabulce, zastaralé v tabulce)."""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    testy = os.path.join(SKILL, "tests")
+    persony = ["novy"] + sorted(d for d in os.listdir(testy) if os.path.isdir(os.path.join(testy, d)) and d != "xss")
+    nastroje = os.path.dirname(os.path.abspath(__file__))
+
+    def jedna(persona):
+        tmp = tempfile.mkdtemp(prefix=f"preklad-{persona}-")
+        try:
+            subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zalozit.py"), "--cil", tmp]
+                           + ([] if persona == "novy" else ["--persona", persona]), cwd=tmp, capture_output=True)
+            env = {**os.environ, "EVIDO_ROOT": os.path.join(tmp, "personal-data")}
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
+                               cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8")
+            if r.returncode:
+                raise RuntimeError(f"{persona}: {r.stdout[-300:]} {r.stderr[-300:]}")
+            return json.load(open(os.path.join(tmp, "personal-data", "pracovni", "preklad_klice.json"), encoding="utf-8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    with ThreadPoolExecutor(max_workers=len(persony)) as ex:
+        vse = list(ex.map(jedna, persony))
+    tab = tabulka(jazyk)
+    chybi, stare = {}, {}
+    for druh in ("texty", "js"):
+        pouzite = set().union(*[set(v[druh]) for v in vse])
+        chybi[druh] = sorted(pouzite - set(tab[druh]))
+        stare[druh] = sorted(set(tab[druh]) - pouzite)
+    return chybi, stare
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -263,6 +369,8 @@ def main(argv):
                     chybi["texty" if druh == "t" else "js"][k] = ""
             p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")
             json.dump(chybi, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            klice = {"texty": sorted({k for (d, k) in uzly_rozhrani(tmp) if d == "t"}), "js": sorted({k for (d, k) in uzly_rozhrani(tmp) if d == "js"})}
+            json.dump(klice, open(os.path.join(KOREN, "pracovni", "preklad_klice.json"), "w", encoding="utf-8"), ensure_ascii=False)
             print(f"Chybí přeložit: {len(chybi['texty'])} textů, {len(chybi['js'])} řetězců ve skriptech → {p}")
         elif argv[1] == "chybi":
             # rovná dvojitá uvozovka navíc v překladu řetězce ze skriptu by ukončila literál "…" a rozbila skript
@@ -277,6 +385,25 @@ def main(argv):
             print(f"Nepřeloženo: {len(zbyva)}")
             if rovne:
                 return 1
+        elif argv[1] == "pokryti":
+            chybi, stare = pokryti(jazyk)
+            for druh in ("texty", "js"):
+                for k in chybi[druh]:
+                    print(f"CHYBÍ ({druh}): {k[:110]}")
+                for k in stare[druh]:
+                    print(f"ZASTARALÉ ({druh}): {k[:110]}")
+            p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")   # k přeložení (jen texty rozhraní, nic z dat)
+            json.dump({d: {k: "" for k in chybi[d]} for d in chybi}, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            n_ch, n_st = sum(map(len, chybi.values())), sum(map(len, stare.values()))
+            print(f"Chybí: {n_ch}, zastaralé: {n_st}")
+            return 1 if n_ch or n_st else 0
+        elif argv[1] == "prohlizec":
+            sestav(jazyk, tmp)
+            nalez = prohlizec(tmp)
+            for slovo, st in sorted(nalez.items(), key=lambda x: (-len(x[1]), x[0])):
+                print(f"{slovo}: {', '.join(st[:6])}{' …' if len(st) > 6 else ''}")
+            print(f"Česká slova na stránkách: {len(nalez)}")
+            return 1 if nalez else 0
         else:
             print(__doc__)
             return 2
