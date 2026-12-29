@@ -5,6 +5,44 @@
       "Bash(python3 -I -X utf8 .claude/skills/evido/tools/*)",
       "PowerShell(python -I -X utf8 .claude/skills/evido/tools/*)",
       "PowerShell(python3 -I -X utf8 .claude/skills/evido/tools/*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git -C * push*)",
+      "PowerShell(git push*)",
+      "PowerShell(git -C * push*)"
+    ],
+    "deny": [
+      "Bash(git add -f*)",
+      "Bash(git add --force*)",
+      "Bash(git -C * add -f*)",
+      "Bash(git -C * add --force*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git config core.hooksPath*)",
+      "Bash(git -C * config core.hooksPath*)",
+      "Bash(git -c core.hooksPath*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "PowerShell(git add -f*)",
+      "PowerShell(git add --force*)",
+      "PowerShell(git -C * add -f*)",
+      "PowerShell(git -C * add --force*)",
+      "PowerShell(git * --no-verify*)",
+      "PowerShell(git config core.hooksPath*)",
+      "PowerShell(git -C * config core.hooksPath*)",
+      "PowerShell(git -c core.hooksPath*)",
+      "PowerShell(curl *)",
+      "PowerShell(wget *)",
+      "PowerShell(Invoke-WebRequest *)",
+      "PowerShell(Invoke-RestMethod *)",
+      "PowerShell(iwr *)",
+      "PowerShell(irm *)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Edit(.git/hooks/**)",
+      "Write(.git/hooks/**)",
+      "Edit(personal-data/.git/hooks/**)",
+      "Write(personal-data/.git/hooks/**)"
     ]
   }
 }

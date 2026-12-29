@@ -21,7 +21,20 @@
   (Bash i PowerShell), aby laik nemusel schvalovat každý zápis. Jiný tvar příkazu (jiná cesta, `.venv/bin/python`)
   se schvaluje ručně – uživatel ho může přidat do `.claude/settings.local.json`. Nikdy neraď příkaz s `!`
   (ve VS Code nefunguje).
+- **Zákazy a potvrzení (tvrdé zámky):** tentýž soubor má `ask` pro `git push` (Claude Code se vždy zeptá člověka)
+  a `deny` pro `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget`/`Invoke-WebRequest` a pro úpravy
+  `.claude/settings.json` a git hooků – model si zámky nemůže sám povolit. Zákaz (`deny`) má přednost i před
+  `settings.local.json`; kdo je chce změnit, upraví soubor sám. Pozor: režim „bypass permissions“
+  (`--dangerously-skip-permissions`) `ask` přeskočí – s osobními daty ho nepoužívejte. K tomu git hooky z `zamky.py`.
 - Specifika konkrétního počítače (cesta k Pythonu, Node, shell) patří do `CLAUDE.md` projektu, ne sem.
+
+## Sandbox (volitelné, nejsilnější ochrana)
+- Claude Code umí běžet v sandboxu (příkaz `/sandbox`): příkazy smějí zapisovat jen do složky projektu a připojit se
+  jen na povolené adresy – vynucuje to operační systém, ne model. Funguje na macOS a Linuxu (i ve WSL2); na Windows
+  bez WSL zatím ne – ověřte v `/sandbox`, co vaše verze nabízí.
+- Pro Evido povolte adresy, které skill potřebuje: PubMed (`eutils.ncbi.nlm.nih.gov`, `pubmed.ncbi.nlm.nih.gov`),
+  SÚKL, NIH ODS, EFSA, Cloudflare (jen při mobilu); ostatní nechte zavřené.
+- Číst `personal-data/` Claude musí i v sandboxu – to je jeho práce; sandbox brání tomu, aby data odešla jinam.
 
 ## Node.js (jen pro mobil)
 - Přístup z mobilu (`mobil.md`, `nasadit.py`) potřebuje Node.js (LTS z nodejs.org) a `npm i -g wrangler`.

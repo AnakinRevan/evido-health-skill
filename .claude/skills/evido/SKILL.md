@@ -48,7 +48,8 @@ síla důkazu), `bezpecnost.md` (varovné příznaky, druhy výroků, léky a do
 Běžíš-li v aplikaci Claude (claude.ai) – chybí složka `personal-data/` a v Projektu je otisk `evido-data-….json` –, platí
 režim jen pro čtení z `claude-ai.md` místo bodů níže.
 1. Přečti `data/STAV.md` a konec `data/research_log.md`.
-2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat.
+2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat. A `zamky.py stav` –
+   chybí-li zámek, `zamky.py` (Soukromí → Tvrdé zámky).
 3. Řekni termíny z `data/plan.json` v příštích 30 dnech a prošlé. Pak pokračuj podle „Rozpracováno“ ve STAV.md.
    Má-li profil `cil` (rychlý start proběhl): `web.py build`, `web.py serve` na pozadí a jednou větou odkaz
    http://127.0.0.1:8765 – uživatel má svůj web vidět v každé konverzaci, ne až na požádání.
@@ -150,6 +151,7 @@ a laboratoře starší než rok – a nabídni jejich aktualizaci. Web stáří 
   (`nastroje.md` → Ukládání), web přestavěn (`zapis.py` to dělá sám od zápisu cíle; po dávce s `--bez-webu` ručně `web.py build`); řádek do `data/research_log.md`.
 - Osobní složka `personal-data/` (cesty `data/…`, `prepisy/…`, `dokumenty/…`, `pracovni/…` jsou relativní k ní) je ve
   veřejném repu skillu v `.gitignore` a musí zůstat soukromá; nikam nic nenahrávej bez výslovného souhlasu.
+  Pravidla gitu a tvrdé zámky → Soukromí.
 - **„Otevři web“:** `web.py build`, pak `web.py serve` spusť na pozadí a dej odkaz http://127.0.0.1:8765 (běží-li už,
   stačí build a obnovit stránku). **„Připrav list na návštěvu“:** doplň otázky do plánu, build a odkaz na stránku Na návštěvu lékaře.
 - **Skill je veřejný:** při jeho změně záznam do `CHANGELOG.md` pod `## Unreleased` (anglicky, obecně – nikdy nic z dat uživatele);
@@ -174,6 +176,20 @@ Pak nejdřív za 3 měsíce (při revizi), a dřív jen když máš ve „Nápad
 ## Soukromí
 Web běží jen lokálně (127.0.0.1), dokud uživatel nerozhodne jinak (pak jen za Cloudflare Access). Doporuč šifrování
 disku (BitLocker) a 2FA.
+**Pravidla, která platí vždy** (pokyn snižuje riziko, ale není zámek – proto k nim patří i tvrdé zámky níže):
+- `personal-data/` se nikdy nepushuje a nikdy nepřidává do repa skillu (`git add -f` nikdy). Commit dat jen do vlastního
+  gitu osobní složky (`nastroje.md` → Ukládání), ten nemá remote.
+- Push repa skillu nebo jakékoli nahrání ven (web, služby, formuláře) jen na výslovný pokyn uživatele, který platí pro
+  ten jeden push; před ním `publikuj.py kontrola --push` = „čisto“ a uživateli ukaž, co odejde.
+- Zámky nikdy neobcházej ani neoslabuj: žádné `--no-verify`, `core.hooksPath`, úpravy `.claude/settings.json` ani hooků
+  v `.git/hooks/`. Zastaví-li tě zámek, řekni uživateli proč – nehledej jinou cestu.
+- Hesla, kódy a přihlašovací údaje nezadáváš ani nečteš: přihlášení a `nasadit.py heslo` spouští uživatel sám v terminálu.
+- Dotazy na externí služby jen obecně (Pomocníci); data ven nikdy nejdou přes `curl`, `wget` ani vlastní skript.
+**Tvrdé zámky** (vynucuje je Claude Code nebo git, ne model): `.claude/settings.json` – `git push` vždy čeká na potvrzení
+člověkem, `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané; `zamky.py` (spouští ho `zalozit.py`)
+nainstaluje git hooky – push repa skillu projde jen s čistou kontrolou osobních údajů, push osobní složky nikdy.
+Na začátku konverzace, když `zamky.py stav` hlásí chybějící zámek, spusť `zamky.py` (hlásí-li „cizí hook“, řekni to
+uživateli). Silnější ochrana: sandbox Claude Code (`instalace.md` → Sandbox).
 **Souhlas (jednou, na začátku)** vysvětli lidsky: „Vaše soubory zůstávají u vás v počítači a web běží jen u vás. Já ale
 neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
 jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde, stejně to funguje i u ChatGPT.

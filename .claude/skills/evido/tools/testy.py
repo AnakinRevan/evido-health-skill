@@ -446,6 +446,37 @@ def over_bezpecnost():
     return chyby
 
 
+def over_zamky():
+    """Tvrdé zámky: settings.json žádá potvrzení pushe a zakazuje obcházení; hook osobní složky push vždy zastaví."""
+    import json, zamky
+    chyby = []
+    nast = os.path.join(SKILL, "..", "..", "settings.json")
+    if os.path.isfile(nast):   # skill zkopírovaný bez repa nastavení nemá
+        p = json.load(open(nast, encoding="utf-8")).get("permissions", {})
+        if "Bash(git push*)" not in p.get("ask", []):
+            chyby.append("settings.json: git push nečeká na potvrzení člověkem")
+        for d in ("Bash(git add -f*)", "Bash(git * --no-verify*)", "Bash(curl *)", "Edit(.claude/settings.json)"):
+            if d not in p.get("deny", []):
+                chyby.append(f"settings.json: chybí zákaz {d}")
+    sh = shutil.which("sh")
+    if sh:
+        tmp = tempfile.mkdtemp(prefix="evido-test-zamky-")
+        try:
+            hook = os.path.join(tmp, "pre-push")
+            with open(hook, "w", encoding="utf-8", newline="\n") as f:
+                f.write(zamky.HOOK_DATA)
+            if subprocess.run([sh, hook], capture_output=True).returncode == 0:
+                chyby.append("hook osobní složky push nezastavil")
+            if zamky.stav_hooku(hook, zamky.HOOK_DATA) != "platí" or zamky.stav_hooku(hook, zamky.HOOK_SKILL) != "zastaralý":
+                chyby.append("zamky.stav_hooku špatně pozná vlastní hook")
+            open(hook, "w").write("#!/bin/sh\nexit 0\n")
+            if zamky.stav_hooku(hook, zamky.HOOK_DATA) != "cizí":
+                chyby.append("zamky.stav_hooku by přepsal cizí hook")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return chyby
+
+
 def over_licence():
     """Licence skillu (.claude/skills/evido/LICENSE) má stejné znění jako licence v kořeni repa (je-li skill v repu)."""
     koren = os.path.join(SKILL, "..", "..", "..", "LICENSE")
@@ -493,7 +524,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

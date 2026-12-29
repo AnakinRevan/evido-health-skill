@@ -9,6 +9,12 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Hard privacy locks, enforced by Claude Code and git rather than by instructions:** `.claude/settings.json` now
+  always asks a human before `git push` and denies `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` and
+  edits to the settings file or git hooks. New `zamky.py` (run on first setup and checked at the start of each
+  conversation) installs git pre-push hooks: the skill repository can only be pushed when the personal-data check
+  reports clean, and the personal folder's own repository can never be pushed. The skill's rules for git, uploads and
+  passwords are now written in SKILL.md itself, and the install guide explains the optional Claude Code sandbox.
 - **Phone copy encrypted with your own password (optional, recommended):** `nasadit.py heslo` (the user types the
   password in a terminal; only a key derived from it is kept on the computer) makes every upload encrypt the copy
   first – pages, search index, original reports and calendar files (AES-256-GCM, key via PBKDF2-SHA256 with 600,000
