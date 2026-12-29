@@ -11,7 +11,7 @@ Použití (z kořene repozitáře, na Windows `python -I -X utf8 …`):
 `personal-data/` je ve veřejném repozitáři skillu v .gitignore: data uživatele zůstávají jen u něj (zálohu řeší synchronizace
 složky – viz reference/rozhovor.md → „Kde budou data“).
 """
-import os, shutil, sys
+import os, shutil, subprocess, sys
 
 SKILL = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 KOREN_REPA = os.path.abspath(os.path.join(SKILL, "..", "..", ".."))
@@ -41,6 +41,8 @@ def main(argv):
     shutil.copytree(SABLONA, cil, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".gitkeep"))
     if persona:
         shutil.copytree(os.path.join(TESTY, persona), cil, dirs_exist_ok=True)
+    if not koren:   # tvrdé zámky soukromí (git hooky) – jen pro skutečnou osobní složku, ne pro testovací
+        subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(SKILL, "tools", "zamky.py")])
     print(f"Založeno: {cil}\nDalší krok: vstupní rozhovor (SKILL.md → „Na začátku každé konverzace“).")
     return 0
 
