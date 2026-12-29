@@ -210,7 +210,10 @@ Befehl?“, bevor Sie ihn erlauben.**
   Quiz und „Wahr oder falsch?“), Aus der Forschung (neue Studien und anhand von Studien geprüfte
   Gesundheitsbehauptungen).
 
-## Ihre Daten bleiben bei Ihnen
+## Wo Ihre Daten liegen und wer sie liest
+- **Ehrlich vorweg:** Die Dateien bleiben bei Ihnen, aber alles, was Claude liest (Berichte, Werte, Ihr Gespräch),
+  wird zur Verarbeitung an die Server von Anthropic in den USA geschickt. Vollständige Privatsphäre ist das also nicht –
+  entscheiden Sie mit diesem Wissen (Details unten).
 - Alles Persönliche liegt im Ordner `personal-data/` auf Ihrem Computer. Es wird **nie** an das Projekt auf GitHub
   **gesendet**. Evido hat **keinen Server und keine Benutzerdatenbank** – der Autor sieht Ihre Daten nie, es gibt also
   nichts, was zentral abfließen könnte. Geschützt werden sie durch Ihren Computer: Verwenden Sie ein Anmeldepasswort und

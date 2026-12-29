@@ -162,7 +162,9 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Hledání** ve všech vašich záznamech, nalezená slova jsou zvýrazněná.
 - **Bonus:** zásady stravy a kolik jíst, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
 
-## Vaše data zůstávají u vás
+## Kde jsou vaše data a kdo je čte
+- **Upřímně hned na začátku:** soubory jsou u vás, ale co Claude čte (zprávy, výsledky, váš rozhovor), odchází ke
+  zpracování na servery firmy Anthropic v USA. Úplné soukromí to tedy není – rozhodněte se podle toho (podrobnosti níže).
 - Všechno osobní je ve složce `personal-data/` ve vašem počítači. Do projektu na GitHubu se **nikdy neodešle**.
   Evido nemá **žádný server ani databázi uživatelů** – autor vaše data nikdy nevidí, takže není co uniknout centrálně.
   Chrání je váš počítač: heslo k přihlášení a zapnuté šifrování disku (BitLocker ve Windows, FileVault na Macu);

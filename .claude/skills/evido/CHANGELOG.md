@@ -9,6 +9,11 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **More honest about privacy and AI transcription:** the READMEs' privacy section now says up front that whatever
+  Claude reads is processed on Anthropic's servers in the USA (the heading no longer says the data "stays with you").
+  Numbers Claude reads from a scan or photo must be shown to the user and checked against the original before they are
+  saved (unverified ones are marked), because charts, warnings and simulations are built on them. Family history keeps
+  only the relationship, disease and age – never a relative's name or documents.
 - **German and English interface, Germany as a second country (beta):** the app can now be built in German as well
   as Czech and English (UI language and country are separate settings). Both translations were made with AI help and
   are labelled beta until native speakers, a physician in Germany and a regulatory review have checked them. New

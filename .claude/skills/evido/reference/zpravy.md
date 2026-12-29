@@ -23,6 +23,11 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
 - `zpravy.json`: metadata (formát v `data.md`), `shrnuti` lidsky (2–4 věty), `doporuceni_lekare[]`, diagnózy (MKN-10). Nové diagnóze doplň `laicky` – lidský název bez zkratek a latiny (formát v `data.md`).
 - `laborator.json`: každá hodnota zvlášť – parametr, hodnota, jednotka, meze laboratoře, příznak H/L, datum odběru,
   nalačno, `zprava` = id zprávy.
+- **Ověření přepisu ze skenu nebo fotky (povinné):** čísla přečtená z obrázku (ne z textu PDF) před zápisem ukaž
+  uživateli v krátké tabulce (parametr · hodnota · jednotka · meze · datum) a požádej, ať je porovná s originálem –
+  AI se u čísel plete (desetinná čárka, 1/7, µ/m, posunutý řádek). Zapiš až po potvrzení; při „nevím“ zapiš
+  s poznámkou `poznamka: "přepis z fotky, neověřeno"`. Sám zkontroluj, že příznak H/L sedí s mezemi, a hodnotu mimo
+  běžný rozsah (řádově jinou než minule) ověř zvlášť – na takových číslech stojí grafy, upozornění i simulace.
 - `diagnozy.json`: nové nebo změněné (stav `aktivni` / `prodelana` / `podezreni`, `stanovil`).
 - `leky.json`: nové/změněné/vysazené léky (`predepsal`).
 - `plan.json`: kontroly a vyšetření, která lékař doporučil (`od: "lekar"`, `zprava` = id).

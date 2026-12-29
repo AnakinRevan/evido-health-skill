@@ -191,8 +191,8 @@ disku (BitLocker) a 2FA.
 nainstaluje git hooky – push repa skillu projde jen s čistou kontrolou osobních údajů, push osobní složky nikdy.
 Na začátku konverzace, když `zamky.py stav` hlásí chybějící zámek, spusť `zamky.py` (hlásí-li „cizí hook“, řekni to
 uživateli). Silnější ochrana: sandbox Claude Code (`instalace.md` → Sandbox).
-**Souhlas (jednou, na začátku)** vysvětli lidsky: „Vaše soubory zůstávají u vás v počítači a web běží jen u vás. Já ale
-neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
+**Souhlas (jednou, na začátku)** vysvětli lidsky a neslibuj soukromí, které není: „Vaše soubory zůstávají u vás
+v počítači a web běží jen u vás. Já ale neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
 jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde, stejně to funguje i u ChatGPT.
 Jak dlouho se text uchovává a k čemu se smí použít, určují podmínky vašeho účtu – zkontrolujte nastavení soukromí.“
 Řekni i, že zpracování probíhá mimo EU (převážně v USA), a že si v nastavení soukromí účtu Claude může vypnout, aby se

@@ -167,7 +167,10 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Extras:** diet principles and how much to eat, "what if" simulations, health games, From research (new studies and health claims checked
   against studies).
 
-## Your data stays with you
+## Where your data is and who reads it
+- **To be clear up front:** the files stay with you, but whatever Claude reads (reports, results, your conversation)
+  is sent to Anthropic's servers in the USA to be processed. So this is not full privacy – decide with that in mind
+  (details below).
 - Everything personal lives in the `personal-data/` folder on your computer. It is **never sent** to the project on
   GitHub. Evido has **no server and no user database** – the author never sees your data, so there is nothing to leak
   centrally. Your computer is what protects it: use a login password and turn on disk encryption (BitLocker on
