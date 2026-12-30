@@ -687,7 +687,18 @@
       }
       d.querySelector(".ch-otL").onclick = function () { otocit(-1); };
       d.querySelector(".ch-otP").onclick = function () { otocit(1); };
-      zoom.onclick = function () { dv.classList.toggle("plna"); zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna; };
+      // „Přizpůsobit“ = celá strana vidět i na výšku (fotky z mobilu): výška obrázku podle volného místa v okně
+      function prizpusob() {
+        if (!d.isConnected) return window.removeEventListener("resize", prizpusob);
+        var img = dv.querySelector(".ch-wrap img");
+        if (!img) return;
+        if (dv.classList.contains("plna")) { img.style.maxHeight = ""; return; }
+        var zbyva = dv.clientHeight - 32;
+        [].forEach.call(dv.children, function (c) { if (!c.classList.contains("ch-wrap")) zbyva -= c.offsetHeight + 8; });
+        img.style.maxHeight = Math.max(240, zbyva) + "px";
+      }
+      window.addEventListener("resize", prizpusob);
+      zoom.onclick = function () { dv.classList.toggle("plna"); zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna; prizpusob(); };
       function url(r, s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
       function jit(o) { if (k + o >= 0 && k + o < kroky.length) { k += o; rezim = ""; ukaz(); dv.focus(); } }
       // potřebné kroky = strany zpráv, které se zpracují
@@ -704,10 +715,11 @@
         if (s.typ === "obraz" && s.navrhy && !rezim) {
           if (!vynech[a.zi]) dv.appendChild(el("p", "ch-dinfo", s.navrhy.length || s.vlastni.length ? T.vyberInfo : T.vyberRucne));
           var w2 = el("div", "ch-wrap"), img2 = el("img"); img2.alt = T.strana + (a.si + 1); img2.draggable = false;
+          img2.onload = prizpusob;
           img2.src = "/api/zaklad/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); w2.appendChild(img2); dv.appendChild(w2);
           vyberStrany(w2, r.id, s);
         } else if (s.typ === "obraz") {
-          var w = el("div", "ch-wrap"), img = el("img"); img.alt = T.strana + (a.si + 1); img.src = url(r, s); w.appendChild(img); dv.appendChild(w);
+          var w = el("div", "ch-wrap"), img = el("img"); img.alt = T.strana + (a.si + 1); img.addEventListener("load", prizpusob); img.src = url(r, s); w.appendChild(img); dv.appendChild(w);
           if (rezim) kresleni(w, img);
         } else {
           fetch(url(r, s), { cache: "no-store" }).then(function (x) { return x.text(); }).then(function (t) {
