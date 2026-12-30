@@ -95,10 +95,13 @@ def _uvnitr(spany, a, b):
     return any(x <= a and b <= y for x, y in spany)
 
 
-def _zakryj_slova(text, hashe, pocty):
-    """Slova, jejichž hash (celé slovo nebo bez 1–3 koncových písmen – skloňování) je v hashích → [jméno]/[adresa]."""
+VYPLN = "\ue000"   # zakrytý úsek v pracovní kopii textu (stejná délka → polohy sedí s originálem; není písmeno ani číslice)
+
+
+def _slova_useky(text, pohled, hashe):
+    """Úseky slov, jejichž hash (celé slovo nebo bez 1–3 koncových písmen – skloňování) je v hashích."""
     if not hashe:
-        return text
+        return []
     sul = hashe["sul"]
     sady = {"jméno": set(hashe.get("jmeno", [])), "adresa": set(hashe.get("adresa", []))}
     znacky = [m.span() for m in ZNACKA.finditer(text)]
@@ -121,21 +124,23 @@ def _zakryj_slova(text, hashe, pocty):
                 break
         cache[n] = vysledek
         return vysledek
-    vystup, posl = [], 0
-    for m in SLOVO.finditer(text):
+    useky = []
+    for m in SLOVO.finditer(pohled):
         if len(m.group()) < MIN_DELKA or _uvnitr(znacky, *m.span()):
             continue
         d = druh(m.group())
         if d:
-            vystup.append(text[posl:m.start()] + f"[{d}]")
-            posl = m.end()
-            pocty[d] += 1
-    vystup.append(text[posl:])
-    text = "".join(vystup)
+            useky.append([m.start(), m.end(), d])
     # číslo domu za ulicí a PSČ před obcí patří k adrese
-    text = re.sub(r"\[adresa\](\s+\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)?)\b", "[adresa]", text)
-    text = re.sub(r"(?<!\d)\d{3}\s?\d{2}\s+\[adresa\]", "[adresa]", text)
-    return text
+    for u in useky:
+        if u[2] == "adresa":
+            m = re.match(r"\s+\d+[a-zA-Z]?(?:/\d+[a-zA-Z]?)?\b", text[u[1]:])
+            if m:
+                u[1] += m.end()
+            m = re.search(r"(?<!\d)\d{3}\s?\d{2}\s+$", text[:u[0]])
+            if m:
+                u[0] = m.start()
+    return [tuple(u) for u in useky]
 
 
 def _platne_rc(m):
@@ -156,31 +161,60 @@ def _platne_rc(m):
     return int(cislo) % 11 == 0 or (zbytek == 10 and cislo[-1] == "0")
 
 
-def zacernit(text, hashe=None):
+# OCR čte „0“ jako „O“, „1“ jako „l“ nebo „I“: dlouhé číslo s takovou záměnou by vzory minulo – ze skenu se zakryje
+# preventivně (nejvýš tím zmizí číslo vzorku nebo žádanky, zdravotní hodnoty takhle dlouhé nebývají)
+DLOUHE_CISLO = re.compile(r"(?<![\w.,])(?=(?:[\dOoIl|/ -]*\d){6})[\dOoIl|](?:[\dOoIl|/ -]{4,18})[\dOoIl|](?![\w.,]\d|\w)")
+
+
+def _datum_nebo_hodnota(t):
+    return bool(re.fullmatch(r"\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4}|\d{4}-\d{2}-\d{2}|[\d\s]*[.,]\d+", t.strip()))
+
+
+def zacernit_useky(text, hashe=None, sken=False):
+    """Úseky k zakrytí: [(začátek, konec, druh)] v souřadnicích původního textu, seřazené. sken=True přidá
+    preventivní zakrytí dlouhých čísel (text z OCR)."""
+    useky = []
+    pohled = text
+
+    def pridej(vzor, znacka, skupina=None, podminka=None):
+        nonlocal pohled
+        for m in list(vzor.finditer(pohled)):
+            if podminka and not podminka(m):
+                continue
+            a, b = m.span(skupina if skupina is not None else 0)
+            if VYPLN in pohled[a:b] or a == b:
+                continue
+            useky.append((a, b, znacka))
+            pohled = pohled[:a] + VYPLN * (b - a) + pohled[b:]
+
+    pridej(EMAIL, "e-mail")
+    pridej(IBAN, "IBAN")
+    pridej(POJ_POPIS, "číslo pojištěnce", skupina=3)
+    pridej(RC, "rodné číslo", podminka=_platne_rc)
+    pridej(KVNR, "číslo pojištěnce")
+    pridej(NAROZENI, "datum narození", skupina=3)
+    pridej(TELEFON, "telefon")
+    pridej(ADRESA_RADEK, "adresa", skupina=3)
+    if sken:
+        pridej(DLOUHE_CISLO, "dlouhé číslo", podminka=lambda m: not _datum_nebo_hodnota(m.group()))
+    useky += _slova_useky(text, pohled, hashe)
+    return sorted(useky)
+
+
+def zacernit(text, hashe=None, sken=False):
     """Vrátí (začerněný text, Counter počtů podle druhu). hashe = výsledek nacti_hashe() (None = jméno a adresu
     uživatele nezakrývat, jen vzory)."""
-    pocty = Counter()
-
-    def nahrad(vzor, znacka, txt, skupina=None, podminka=None):
-        def f(m):
-            if podminka and not podminka(m):
-                return m.group()
-            pocty[znacka] += 1
-            if skupina is None:
-                return f"[{znacka}]"
-            return m.group()[:m.start(skupina) - m.start()] + f"[{znacka}]" + m.group()[m.end(skupina) - m.start():]
-        return vzor.sub(f, txt)
-
-    text = nahrad(EMAIL, "e-mail", text)
-    text = nahrad(IBAN, "IBAN", text)
-    text = nahrad(POJ_POPIS, "číslo pojištěnce", text, skupina=3)
-    text = nahrad(RC, "rodné číslo", text, podminka=_platne_rc)
-    text = nahrad(KVNR, "číslo pojištěnce", text)
-    text = nahrad(NAROZENI, "datum narození", text, skupina=3)
-    text = nahrad(TELEFON, "telefon", text)
-    text = nahrad(ADRESA_RADEK, "adresa", text, skupina=3)
-    text = _zakryj_slova(text, hashe, pocty)
-    return text, pocty
+    pocty, vystup, posl = Counter(), [], 0
+    for a, b, d in zacernit_useky(text, hashe, sken):
+        if a < posl:   # překryv (adresa rozšířená o PSČ přes jiný úsek) – spojit
+            if vystup and b > posl:
+                posl = b
+            continue
+        vystup.append(text[posl:a] + f"[{d}]")
+        pocty[d] += 1
+        posl = b
+    vystup.append(text[posl:])
+    return "".join(vystup), pocty
 
 
 def souhrn(pocty):

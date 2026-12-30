@@ -183,8 +183,10 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   diagnóz, léků a dat vyšetření může člověka prozradit i bez jména. Začernění jen ubere údaje navíc.
   **PDF s textem se začerní samo:** než ho Claude přečte, `pdf_text.py` ve vašem počítači zakryje rodné číslo, číslo
   pojištěnce, telefon, e-mail, číslo účtu (IBAN) a adresu – a po jednorázovém nastavení, které spustíte sami
-  v terminálu (`zacernit.py nastavit`, ukládají se jen solené otisky), i vaše jméno a bydliště. Skeny a fotky je dál
-  potřeba začernit ručně.
+  v terminálu (`zacernit.py nastavit`, ukládají se jen solené otisky), i vaše jméno a bydliště. **Fotky a skeny**
+  se dají začernit taky, když si nainstalujete bezplatný lokální program na čtení textu Tesseract: uložte je do
+  složky `dokumenty/` místo vložení do chatu a Claude z nich udělá kopii s černými obdélníky. Tu si před tím, než ji
+  Claude přečte, sami zkontrolujte – čtení textu může přehlédnout razítko, ručně psaný nebo špatně čitelný řádek.
 - Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše). Přihlášení a zámek
   otiskem prstu řídí, **kdo se dovnitř dostane**. **Zapněte šifrování vlastním heslem** (Claude ho nabídne, heslo
   zadáváte sami v terminálu) a kopie se před nahráním zašifruje – Cloudflare pak uchovává jen nečitelná data a telefon

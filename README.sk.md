@@ -203,8 +203,10 @@ nič nehovorí, niečo maže alebo posiela dáta na internet, odpovedzte „Nie�
   kombinácia diagnóz, liekov a dátumov vyšetrení môže človeka prezradiť aj bez mena. Začiernenie len uberie údaje navyše.
   **PDF s textom sa začierni samo:** skôr než ho Claude prečíta, `pdf_text.py` vo vašom počítači zakryje rodné číslo,
   číslo poistenca, telefón, e-mail, číslo účtu (IBAN) a adresu – a po jednorazovom nastavení, ktoré spustíte sami
-  v termináli (`zacernit.py nastavit`, ukladajú sa len solené odtlačky), aj vaše meno a bydlisko. Skeny a fotky treba
-  naďalej začierniť ručne.
+  v termináli (`zacernit.py nastavit`, ukladajú sa len solené odtlačky), aj vaše meno a bydlisko. **Fotky a skeny**
+  sa dajú začierniť tiež, keď si nainštalujete bezplatný lokálny program na čítanie textu Tesseract: uložte ich do
+  priečinka `dokumenty/` namiesto vloženia do chatu a Claude z nich urobí kópiu s čiernymi obdĺžnikmi. Tú si skôr, než
+  ju Claude prečíta, sami skontrolujte – čítanie textu môže prehliadnuť pečiatku, rukou písaný alebo zle čitateľný riadok.
 - Keď zapnete mobil, kópia aplikácie s vašimi dátami je vo vašom účte Cloudflare (pozri vyššie). Prihlásenie a zámok
   odtlačkom prsta riadia, **kto sa dovnútra dostane**. **Zapnite šifrovanie vlastným heslom** (Claude ho ponúkne,
   heslo zadávate sami v termináli) a kópia sa pred nahraním zašifruje – Cloudflare potom uchováva len nečitateľné dáta

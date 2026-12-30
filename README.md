@@ -192,7 +192,10 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   **PDFs with text are blacked out automatically:** before Claude reads such a PDF, `pdf_text.py` hides national ID
   and insurance numbers, phone numbers, e-mails, bank accounts (IBAN) and addresses on your computer – and, after a
   one-time setup you run yourself in a terminal (`zacernit.py nastavit`, only salted hashes are stored), also your name
-  and home address. Scans and photos still have to be blacked out by hand.
+  and home address. **Photos and scans** can be blacked out too, if you install the free local OCR program
+  Tesseract: save them into the `dokumenty/` folder instead of pasting them into the chat, and Claude makes a copy
+  with black boxes. Check that copy yourself before Claude reads it – OCR can miss a stamp, handwriting or a badly
+  readable line.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
   The login and the fingerprint lock control **who gets in**. **Turn on encryption with your own password** (Claude
   offers it; you type the password yourself in a terminal) and the copy is encrypted before upload – Cloudflare then

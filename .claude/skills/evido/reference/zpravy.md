@@ -19,7 +19,13 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
   uživateli spustit v terminálu `python -I -X utf8 .claude/skills/evido/tools/zacernit.py nastavit` (příkaz mu dej
   k ručnímu spuštění – sám ho nespouštěj a jméno ani adresu po něm nechtěj). Vložený text nebo přepis začerní
   `zacernit.py text <soubor>`.
-- Stránky, které nástroj označí „SKEN“, a fotky zatím přečti jako obrázek (Read) – začernění obrázků přijde později.
+- **Fotky a skeny** (i stránky, které `pdf_text.py` označí „SKEN“): ať je uživatel jen uloží do `dokumenty/` – do chatu
+  je nevkládat, tam bys je viděl celé. Spusť `zacernit.py obrazek <soubor|složka> --ukazat` (lokální OCR Tesseract →
+  kopie s černými obdélníky v `pracovni/zacernene/`, bez EXIF/GPS) a **originál neotevírej**. Pak ať si uživatel
+  kopii **prohlédne sám** (OCR přehlédne razítko, ručně psané a špatně čitelné; dočerní v editoru) – výsledek mu
+  nepopisuj, sám ho zatím nečti. Teprve po jeho „ok“ čti začerněnou kopii (Read). Hlásí-li nástroj chybějící
+  Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho
+  výslovným souhlasem, že ji uvidíš celou (nebo ať ji začerní ručně).
 - Fotky z mobilu → postup níže „Hromadně: fotky papírových zpráv“.
 - Přepis do `prepisy/<id>.md`: hlavička (datum, pracoviště, lékař, oddělení), pak text **věrně** (zkratky ponech,
   vysvětlivky až ve shrnutí). **Vynech rodné číslo, číslo pojištěnce, adresu a telefon pacienta.** Nečitelné „[?]“.
@@ -69,6 +75,8 @@ Odlišuj, co napsal lékař, a co je tvoje úvaha (druhy výroků v `bezpecnost.
 ## Hromadně: fotky papírových zpráv (desítky listů najednou)
 Ověřeno na 64 fotkách → 51 zpráv. Doporuč uživateli příště skenovací aplikaci (`instalace.md`) – ušetří kroky 1–3.
 1. **Převod:** `foto.py prevod <slozka> pracovni/foto` (HEIC → JPG, otočení podle EXIF). Originály nech.
+   Se začerněním místo toho `zacernit.py obrazek <slozka> --ukazat` (převede, otočí do čtecí polohy a začerní) –
+   dál pracuj jen s `pracovni/zacernene/` a až po kontrole uživatelem (oddíl 2).
 2. **Přehled miniatur** (`foto.py nahled`) ukáže rozložení, ale text na něm **nepřečteš** – fotky bývají na šířku
    a list otočený o ±90° (směr se liší i v rámci jedné dávky). Číst se musí každá fotka zvlášť, otočená.
 3. **Přepis pomocníky** (nad ~15 fotek): po ~16 fotkách na pomocníka, paralelně.

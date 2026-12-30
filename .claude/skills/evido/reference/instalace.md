@@ -28,6 +28,17 @@
   (`--dangerously-skip-permissions`) `ask` přeskočí – s osobními daty ho nepoužívejte. K tomu git hooky z `zamky.py`.
 - Specifika konkrétního počítače (cesta k Pythonu, Node, shell) patří do `CLAUDE.md` projektu, ne sem.
 
+## Začernění fotek a skenů (volitelné, Tesseract)
+`zacernit.py obrazek` potřebuje lokální OCR **Tesseract** (samostatný program, běží jen v počítači) s češtinou,
+slovenštinou a němčinou. Instaluje uživatel sám:
+- **Windows:** `winget install --id tesseract-ocr.tesseract`; v instalátoru u „Additional language data“ zaškrtnout
+  Czech, Slovak, German. Chybí-li jazyky, stáhnout `ces.traineddata`, `slk.traineddata`, `deu.traineddata`
+  z github.com/tesseract-ocr/tessdata_fast do `C:\Program Files\Tesseract-OCR\tessdata` (správce).
+- **macOS:** `brew install tesseract tesseract-lang` · **Linux:** `sudo apt install tesseract-ocr tesseract-ocr-ces tesseract-ocr-slk tesseract-ocr-deu`
+Ověření: `tesseract --list-langs` vypíše `ces`, `slk`, `deu`. Nástroj Tesseract najde v PATH i v obvyklé složce
+instalace. OCR je spolehlivé u rovných skenů, horší u fotek pořízených šikmo nebo ve stínu – proto vždy kontrola
+výsledku uživatelem.
+
 ## Sandbox (volitelné, nejsilnější ochrana)
 - Claude Code umí běžet v sandboxu (příkaz `/sandbox`): příkazy smějí zapisovat jen do složky projektu a připojit se
   jen na povolené adresy – vynucuje to operační systém, ne model. Funguje na macOS a Linuxu (i ve WSL2); na Windows

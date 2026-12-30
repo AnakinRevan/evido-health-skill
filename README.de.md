@@ -238,7 +238,10 @@ Befehl?“, bevor Sie ihn erlauben.**
   **PDFs mit Text werden automatisch geschwärzt:** Bevor Claude ein solches PDF liest, verdeckt `pdf_text.py` auf
   Ihrem Computer Versichertennummer, Telefonnummern, E-Mail-Adressen, Kontonummern (IBAN) und Adressen – nach einer
   einmaligen Einrichtung, die Sie selbst im Terminal starten (`zacernit.py nastavit`, gespeichert werden nur gesalzene
-  Hashes), auch Ihren Namen und Ihre Wohnadresse. Scans und Fotos müssen Sie weiterhin von Hand schwärzen.
+  Hashes), auch Ihren Namen und Ihre Wohnadresse. **Fotos und Scans** lassen sich ebenfalls schwärzen, wenn Sie das kostenlose
+  lokale Texterkennungsprogramm Tesseract installieren: Speichern Sie sie im Ordner `dokumenty/`, statt sie in den Chat
+  einzufügen, und Claude erstellt eine Kopie mit schwarzen Balken. Prüfen Sie diese Kopie selbst, bevor Claude sie
+  liest – die Texterkennung kann einen Stempel, Handschrift oder eine schlecht lesbare Zeile übersehen.
 - Wenn Sie den Zugriff vom Handy einschalten, liegt eine Kopie der App mit Ihren Daten in Ihrem eigenen
   Cloudflare-Konto (siehe oben). Anmeldung und Fingerabdruck-Sperre bestimmen, **wer hineinkommt**. **Schalten Sie die
   Verschlüsselung mit einem eigenen Passwort ein** (Claude bietet sie an; Sie geben das Passwort selbst in einem

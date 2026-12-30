@@ -13,7 +13,12 @@ under "Unreleased" and become the next version at the next release.
   Claude reads the text – national ID numbers (CZ/SK, checked for validity), insurance numbers, IBANs, phone numbers,
   e-mails, address lines and birth dates. New tool `zacernit.py`: after a one-time `nastavit` that the user runs in a
   terminal, the user's own name and address are hidden too (including inflected forms); only salted hashes are stored
-  in the personal folder. Only counts are printed, never the hidden values. Scans and photos are not covered yet.
+  in the personal folder. Only counts are printed, never the hidden values.
+- **Blacking out photos and scans:** `zacernit.py obrazek <file|folder>` reads a photo, phone HEIC or scanned PDF page
+  with local OCR (Tesseract, installed by the user; it never leaves the computer), turns it upright if needed, applies
+  the same rules and draws black boxes into a copy in `pracovni/zacernene/` (saved without EXIF/GPS metadata). Long
+  numbers and poorly read numbers are hidden as a precaution, because OCR misreads would slip past the rules. The user
+  checks the copy themselves before Claude reads it; Claude never opens the original.
 - **Fixed checks for lab numbers:** a shared table of physiologically possible ranges per parameter and unit
   (`spolecne.py`, e.g. total cholesterol 56 mmol/l or potassium 45 mmol/l are impossible – usually a shifted decimal
   point or a mixed-up unit). `kontrola.py` warns about such values and about numbers missing from the report's

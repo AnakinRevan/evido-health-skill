@@ -6,6 +6,11 @@ Použití:
                                do osobní složky uloží zacerneni.json jen se solenými hashi slov, nikdy čitelné hodnoty
   zacernit.py stav             je nastaveno? kolik hashů (bez hodnot)
   zacernit.py text <soubor>    začerní existující textový soubor na místě (přepis, vložený text) a vypíše počty
+  zacernit.py obrazek <soubor|složka> [--ukazat]
+                               fotka / sken (JPG, PNG, HEIC, naskenované PDF): lokální OCR (Tesseract) najde osobní
+                               údaje a do KOPIE v pracovni/zacernene/ nakreslí černé obdélníky (bez EXIF/GPS);
+                               originál nečti. Vypíše jen počty. --ukazat = otevře složku s výsledkem uživateli.
+                               Výsledek si uživatel prohlédne SÁM – Claude ho čte až po jeho „ok“.
 
 Zakrývá: rodné číslo, číslo pojištěnce, IBAN, telefon, e-mail, adresu, datum narození a (po `nastavit`) jméno a adresu
 uživatele i ve skloňovaných tvarech. Značky: [jméno], [adresa], [rodné číslo] … pdf_text.py začerňuje sám.
@@ -83,6 +88,44 @@ def text(soubor):
     return 0
 
 
+def obrazek(cesta, ukazat=False):
+    import zacerneni_obraz as zo
+    from spolecne import ROOT
+    tess = zo.tesseract()
+    if not tess:
+        print(zo.NAVOD.format(co=""))
+        return 1
+    jaz = [j for j in zo.JAZYKY if j in zo.dostupne_jazyky(tess)]
+    chybi = [j for j in ("ces", "slk", "deu") if j not in jaz]
+    if not jaz:
+        print(zo.NAVOD.format(co=" s jazyky"))
+        return 1
+    data = zacerneni.nacti_hashe()
+    cil = os.path.join(ROOT, "pracovni", "zacernene")
+    hotovo = 0
+    for soubor in zo.soubory(cesta):
+        stranky = zo.obrazky(soubor)
+        if not stranky:
+            print(f"{os.path.basename(soubor)}: žádná naskenovaná stránka (PDF s textem → pdf_text.py)")
+            continue
+        for nazev, im in stranky:
+            im, sl = zo.ocr_otocene(im, tess, jaz)   # kopie vyjde ve čtecí poloze (otočená, jak ji OCR přečetlo)
+            vysledek, pocty = zo.zacernit_obrazek(im, sl, data)
+            ven = zo.uloz(vysledek, os.path.join(cil, nazev + ".jpg"))
+            print(f"{ven}: {zacerneni.souhrn(pocty)}" + (" – OCR tu skoro nic nepřečetlo, zkontrolujte celé ručně" if len(sl) < 15 else ""))
+            hotovo += 1
+    if chybi:
+        print(f"Pozor: Tesseract nemá jazyky {', '.join(chybi)} – čte hůř a víc údajů může projít (návod: reference/instalace.md → Začernění fotek a skenů).")
+    if not data:
+        print("Jméno a adresa uživatele se nezačerňují – není nastaveno (zacernit.py nastavit, spouští uživatel).")
+    if hotovo:
+        print("DALŠÍ KROK: ať si uživatel výsledek prohlédne sám (OCR může něco přehlédnout – razítko, ručně psané,\n"
+              "špatně čitelné) a případně dočerní. Claude kopii přečte až po jeho „ok“; originál nečte.")
+        if ukazat and hasattr(os, "startfile"):
+            os.startfile(cil)
+    return 0 if hotovo else 1
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -93,6 +136,8 @@ def main(argv):
         return stav()
     if argv[1] == "text" and len(argv) > 2:
         return text(argv[2])
+    if argv[1] == "obrazek" and len(argv) > 2:
+        return obrazek(argv[2], "--ukazat" in argv)
     print(__doc__)
     return 2
 

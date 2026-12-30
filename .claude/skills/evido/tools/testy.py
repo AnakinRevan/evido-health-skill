@@ -492,6 +492,50 @@ def over_bezpecnost():
     return chyby
 
 
+def over_zacerneni_obraz():
+    """Začernění fotky/skenu (zacerneni_obraz) na připraveném výstupu OCR – bez Tesseractu → seznam chyb."""
+    import zacerneni, zacerneni_obraz as zo
+    from PIL import Image
+    radky = [["Pacient:", "Jan", "Vzorový,", "RČ", "850101/1234"], ["Tel.:", "+420", "601", "234", "567"],
+             ["Hemoglobin", "135", "g/l", "LDL", "3,4", "mmol/l"], ["Vzorek", "85O1O11233"], ["Kód", "A12B34567"],
+             ["Bytem:", "Nová", "12,", "Testov"]]
+    tsv, boxy = ["level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"], {}
+    for r, slova in enumerate(radky, 1):
+        x = 20
+        for w, t in enumerate(slova, 1):
+            sirka = 14 * len(t)
+            conf = 20 if t == "A12B34567" else 90
+            tsv.append(f"5\t1\t1\t1\t{r}\t{w}\t{x}\t{r * 60}\t{sirka}\t30\t{conf}\t{t}")
+            boxy[(r, t)] = (x + sirka // 2, r * 60 + 15)   # střed slova
+            x += sirka + 20
+    im = Image.new("RGB", (1200, 450), (200, 200, 200))
+    tmp = tempfile.mkdtemp(prefix="evido-test-obraz-")
+    chyby = []
+    try:
+        zacerneni.uloz_hashe(zacerneni.vytvor_hashe(["Jan", "Vzorový"], ["Nová", "Testov"]), tmp)
+        vysledek, pocty = zo.zacernit_obrazek(im, zo.slova("\n".join(tsv)), zacerneni.nacti_hashe(tmp))
+        cerne = lambda k: vysledek.getpixel(boxy[k]) == (0, 0, 0)
+        for k in [(1, "Jan"), (1, "Vzorový,"), (1, "850101/1234"), (2, "601"), (2, "567"), (4, "85O1O11233"),
+                  (5, "A12B34567"), (6, "Nová"), (6, "Testov")]:
+            if not cerne(k):
+                chyby.append(f"nezakryto: {k[1]}")
+        for k in [(1, "Pacient:"), (3, "Hemoglobin"), (3, "135"), (3, "3,4"), (3, "mmol/l"), (4, "Vzorek")]:
+            if cerne(k):
+                chyby.append(f"zakryt zdravotní údaj nebo popisek: {k[1]}")
+        if vysledek.getpixel((boxy[(2, "601")][0] + 30, boxy[(2, "601")][1])) != (0, 0, 0):
+            chyby.append("telefon: mezera mezi skupinami číslic zůstala vidět (má být jeden obdélník)")
+        if im.getpixel(boxy[(1, "Jan")]) != (200, 200, 200):
+            chyby.append("změnil se originál (má se kreslit do kopie)")
+        ven = zo.uloz(vysledek, os.path.join(tmp, "z", "a.jpg"))
+        if Image.open(ven).getexif():
+            chyby.append("uložená kopie má EXIF (poloha GPS z mobilu by odešla s ní)")
+        if "nejisté číslo" not in pocty or "dlouhé číslo" not in pocty:
+            chyby.append(f"chybí preventivní zakrytí nejistého / dlouhého čísla: {dict(pocty)}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return chyby
+
+
 def over_zacerneni():
     """Začernění textu zprávy (zacerneni.py): vymyšlené osobní údaje zmizí, zdravotní obsah zůstane → seznam chyb."""
     import re, zacerneni
@@ -642,7 +686,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)
