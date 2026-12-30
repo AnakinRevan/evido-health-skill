@@ -14,6 +14,7 @@ from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna
 import adresy   # české názvy stránek v kódu → anglické adresy na webu (hry.html → /games)
 
 OUT = os.environ.get("EVIDO_WEB_VEN") or os.path.join(ROOT, "web", "dist")   # EVIDO_WEB_VEN: kopie pro mobil (nasadit.py)
+# EVIDO_SOUBORY=zacernene: kopie pro mobil – místo originálů zpráv jen začerněné kopie (profil ulozeni.pdf_online)
 # EVIDO_BEZ_CITLIVYCH=1: kopie pro mobil bez záznamů „citlive: true“ (data.md) – nasadit.py ji staví do dočasné složky
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web_assets")
 DNES = dnes()   # EVIDO_DNES pevné datum pro testy
@@ -6217,10 +6218,16 @@ def build():
         ids = [z for z in ids or [] if z]
         return (f'<div class="zdroje-s"><span>{nadpis}</span><ul>{"".join("<li>" + zdroj_odkaz(z) + "</li>" for z in ids)}</ul></div>') if ids else ""
 
-    soubor_url = {}
+    soubor_url, soubor_zac = {}, set()
     for z in D["zpravy"]:
         src = os.path.join(ROOT, z.get("soubor") or "")
-        if z.get("soubor") and os.path.isfile(src) and not uvnitr(src, ROOT):   # „../“ nebo absolutní cesta mimo osobní složku
+        if z.get("soubor") and os.environ.get("EVIDO_SOUBORY") == "zacernene":   # kopie pro mobil: jen začerněné kopie
+            import chat_akce
+            jm = chat_akce.zacernena_kopie(z["soubor"], os.path.join(OUT, "soubory"))
+            if jm:
+                soubor_url[z["id"]] = "soubory/" + jm
+                soubor_zac.add(z["id"])
+        elif z.get("soubor") and os.path.isfile(src) and not uvnitr(src, ROOT):   # „../“ nebo absolutní cesta mimo osobní složku
             print(f'Originál zprávy {z.get("id")} leží mimo osobní složku – do webu ho nekopíruji.', file=sys.stderr)
         elif z.get("soubor") and os.path.isfile(src):
             shutil.copy2(src, os.path.join(OUT, "soubory", os.path.basename(src)))
@@ -6283,7 +6290,8 @@ def build():
         lek = lekari.get(z.get("lekar")) or {}
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
-        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}{"Otevřít originál (PDF) ↗" if soubor_url[z["id"]].lower().endswith(".pdf") else "Otevřít originál ↗"}</a>' if z["id"] in soubor_url
+        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}{"Otevřít začerněnou kopii ↗" if z["id"] in soubor_zac else "Otevřít originál (PDF) ↗" if soubor_url[z["id"]].lower().endswith(".pdf") else "Otevřít originál ↗"}</a>' if z["id"] in soubor_url
+               else '<span class="muted small">Originál zůstal v počítači.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
         obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}', "",
                        ("Zprávy", "zpravy.html"))
@@ -9216,7 +9224,7 @@ def serve(port):
                 except ValueError:
                     return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
                 return self._json(200, chat_akce.prouzek_nahrat(bajty))
-            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/znovu", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/znovu", "/api/otocit", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
             if self.path not in akce | {"/api/chat"}:
                 return self._json(404, {"chyba": "neznámá adresa"})
             if not self._post_ok():
@@ -9235,6 +9243,9 @@ def serve(port):
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/schvalit":
                 m, chyba = chat_akce.schvalit(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/otocit":   # otočení strany fotky v okně kontroly
+                chyba = chat_akce.otocit(zid, int(data.get("strana") or 0), int(data.get("smer") or 0))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/znovu":   # znovuověření schválené kopie
                 okno, chyba = chat_akce.znovu(zid)

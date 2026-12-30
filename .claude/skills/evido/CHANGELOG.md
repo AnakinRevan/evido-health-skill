@@ -20,6 +20,9 @@ under "Unreleased" and become the next version at the next release.
   skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
   (`zacernit.py znovu <id>`, "Check again" in the window or on the report's detail page) with the earlier choice kept;
   Claude doesn't see it until it is approved again, and "Skip" keeps the earlier copy.
+  A page can be rotated in the dialog (left / right) when the photo was not turned upright; the boxes rotate with it.
+- **Mobile copy: originals, blacked-out copies or transcript only** – profile `ulozeni.pdf_online` can now be
+  `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies of reports from photos instead of originals.
 - **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the

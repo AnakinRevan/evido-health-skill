@@ -66,7 +66,7 @@
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
-    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", otocitL: "Otočit doleva", otocitP: "Otočit doprava", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
     znovuPozdeji: "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.",
     ccHotovoVic: "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
     ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
@@ -212,6 +212,8 @@
   var IK = {
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    otL: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg>',
+    otP: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg>',
     help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     poslat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12L3.6 4.6a.7.7 0 0 1 1-.8l15.8 7.6a.7.7 0 0 1 0 1.2L4.6 20.2a.7.7 0 0 1-1-.8zm0 0h6.5"/></svg>',
     spona: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>'
@@ -662,13 +664,29 @@
         + '<button type="button" class="ch-ib ch-dzav" aria-label="' + esc(T.pozdeji) + '" title="' + esc(T.pozdeji) + '">' + IK.x + '</button></div>'
         + '<div class="ch-db"><div class="ch-dl"><h3>' + esc(T.naCo) + '</h3><p>' + esc(T.naCoSeznam) + '</p><p class="muted">' + esc(T.mohl) + '</p>'
         + '<p class="muted ch-sr">' + esc(T.mys) + '</p></div><div class="ch-dv" tabindex="0"></div></div>'
-        + '<div class="ch-dnav"><span class="sp"></span><button type="button" class="ch-btn ch-zoom"></button></div>'
+        + '<div class="ch-dnav"><button type="button" class="ch-ib ch-otL" aria-label="' + esc(T.otocitL) + '" title="' + esc(T.otocitL) + '">' + IK.otL + '</button>'
+        + '<button type="button" class="ch-ib ch-otP" aria-label="' + esc(T.otocitP) + '" title="' + esc(T.otocitP) + '">' + IK.otP + '</button>'
+        + '<span class="sp"></span><button type="button" class="ch-btn ch-zoom"></button></div>'
         + '<div class="ch-df"></div>';
       document.body.appendChild(d);
       var dv = d.querySelector(".ch-dv"), df = d.querySelector(".ch-df"), pos = d.querySelector(".ch-dpos"), zoom = d.querySelector(".ch-zoom");
       function zavri(vysl) { hotovoUkladani().then(function () { d.close(); d.remove(); hotovo(vysl); }); }
       d.querySelector(".ch-dzav").onclick = function () { zavri({}); };
       d.addEventListener("cancel", function (e) { e.preventDefault(); if (rezim) { rezim = ""; ukaz(); } else zavri({}); });
+      // otočení strany o 90° (OCR fotku občas postaví špatně); zakrytí se otočí s ní – jen u fotek s výběrem
+      function otocit(smer) {
+        var a = akt();
+        if (a.s.typ !== "obraz" || !a.s.navrhy) return;
+        hotovoUkladani().then(function () { return post("/api/otocit", { id: a.r.id, strana: a.s.n, smer: smer }); }).then(function (x) {
+          if (x.chyba) return alertMsg(x.chyba);
+          var ot = smer === 1 ? function (b) { return [1 - b[1] - b[3], b[0], b[3], b[2]]; } : function (b) { return [b[1], 1 - b[0] - b[2], b[3], b[2]]; };
+          a.s.navrhy.forEach(function (n) { n.box = ot(n.box); });
+          a.s.vlastni = a.s.vlastni.map(ot);
+          ukaz();
+        }).catch(function () { alertMsg(T.spojeni); });
+      }
+      d.querySelector(".ch-otL").onclick = function () { otocit(-1); };
+      d.querySelector(".ch-otP").onclick = function () { otocit(1); };
       zoom.onclick = function () { dv.classList.toggle("plna"); zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna; };
       function url(r, s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
       function jit(o) { if (k + o >= 0 && k + o < kroky.length) { k += o; rezim = ""; ukaz(); dv.focus(); } }
@@ -678,6 +696,7 @@
         var a = akt(), r = a.r, s = a.s; videno[k] = true; obdelniky = [];
         pos.textContent = (vice ? T.zpravaN + (a.zi + 1) + T.ze + zpravy.length + " · " : "") + T.strana + (a.si + 1) + T.ze + r.strany.length;
         d.querySelector(".ch-dnav").style.display = s.typ === "obraz" ? "" : "none";
+        d.querySelector(".ch-otL").hidden = d.querySelector(".ch-otP").hidden = !(s.navrhy && !rezim);
         zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna;
         dv.innerHTML = "";
         if (vynech[a.zi]) dv.appendChild(el("p", "ch-varov", r.znovu ? T.vynechanaZnovu : T.vynechana));

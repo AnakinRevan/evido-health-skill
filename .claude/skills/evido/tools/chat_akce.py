@@ -229,6 +229,29 @@ def vyber(zid, n, zap, vlastni):
     return None
 
 
+def otocit(zid, n, smer):
+    """Otočení strany fotky o 90° (smer = 1 doprava, -1 doleva), když ji OCR nepostavilo správně: podklad, návrhy
+    i vlastní obdélníky se otočí spolu, kopie se překreslí."""
+    from PIL import Image
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola":
+        return "Kopie už není ke kontrole."
+    s = next((x for x in m.get("strany", []) if x["n"] == n and "navrhy" in x), None)
+    if not s or smer not in (1, -1):
+        return "Stranu otočit nejde."
+    p = _cesta("pracovni", "kontrola", zid, f"z{n}.jpg")
+    im = Image.open(p).convert("RGB")
+    im.transpose(Image.Transpose.ROTATE_270 if smer == 1 else Image.Transpose.ROTATE_90).save(p, "JPEG", quality=92)
+    # [x, y, w, h] v poměru 0–1: doprava (x, y) → (1 − y − h, x), doleva (x, y) → (y, 1 − x − w); šířka ↔ výška
+    ot = (lambda b: [round(1 - b[1] - b[3], 5), b[0], b[3], b[2]]) if smer == 1 else (lambda b: [b[1], round(1 - b[0] - b[2], 5), b[3], b[2]])
+    for x in s["navrhy"]:
+        x["box"] = ot(x["box"])
+    s["vlastni"] = [ot(o) for o in s.get("vlastni", [])]
+    _vykresli(zid, s)
+    _uloz_meta(zid, m)
+    return None
+
+
 def zaklad(zid, n):
     """Nezačerněný podklad strany – jen pro výběr v okně uživatele, jen dokud je kopie ke kontrole."""
     m = meta(zid)
@@ -429,6 +452,36 @@ def bez_navrhu(zid):
     m["bez_navrhu"] = True
     _uloz_meta(zid, m)
     return None
+
+
+def zacernena_kopie(soubor, cil):
+    """Do mobilu místo originálu: schválená začerněná kopie zprávy s originálem `soubor` (stránky z fotek; jedna strana
+    → JPG, víc → PDF) do složky `cil`. → název souboru, nebo None (zpráva nemá začerněné fotky)."""
+    nalez = []
+    try:
+        ids = os.listdir(_cesta("pracovni", "zacernene"))
+    except OSError:
+        return None
+    for zid in ids:
+        m = meta(zid)
+        if m and m.get("stav") == "schvaleno" and m.get("original") == soubor:
+            nalez.append(m)
+    if not nalez:
+        return None
+    m = max(nalez, key=lambda x: x["id"])
+    stranky = [_cesta("pracovni", "zacernene", m["id"], f"s{s['n']}.jpg") for s in m.get("strany", []) if s["typ"] == "obraz"]
+    stranky = [p for p in stranky if os.path.isfile(p)]
+    if not stranky:
+        return None
+    os.makedirs(cil, exist_ok=True)
+    zaklad = os.path.splitext(os.path.basename(soubor))[0] + "_zacernene"
+    if len(stranky) == 1:
+        shutil.copyfile(stranky[0], os.path.join(cil, zaklad + ".jpg"))   # kopie je už bez EXIF
+        return zaklad + ".jpg"
+    from PIL import Image
+    obr = [Image.open(p).convert("RGB") for p in stranky]
+    obr[0].save(os.path.join(cil, zaklad + ".pdf"), "PDF", save_all=True, append_images=obr[1:], resolution=150)
+    return zaklad + ".pdf"
 
 
 def zacerneni_zpravy(zprava_id):

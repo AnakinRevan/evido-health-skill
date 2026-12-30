@@ -3355,6 +3355,8 @@
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Verschoben. Bis Sie die Prüfung abschließen, sieht Claude die Kopie nicht – abschließen mit „Erneut prüfen“.",
   "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.": "Fertig. Die geschwärzten Kopien sind bereit – kehren Sie zu Claude Code zurück und schreiben Sie dort „fertig“.",
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Verschoben. Sie schließen die Prüfung ab, wenn Claude das Fenster erneut öffnet.",
-  "Tuto zprávu ke kontrole jsem nenašel.": "Diesen Befund zur Prüfung habe ich nicht gefunden."
+  "Tuto zprávu ke kontrole jsem nenašel.": "Diesen Befund zur Prüfung habe ich nicht gefunden.",
+  "Otočit doleva": "Nach links drehen",
+  "Otočit doprava": "Nach rechts drehen"
  }
 }

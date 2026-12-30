@@ -613,6 +613,15 @@ def over_vyber_zakryti():
             chyby.append("vadný obdélník prošel")
         if chat_akce.zaklad(zid, 1) is None:
             chyby.append("podklad pro okno není k dispozici")
+        # otočení doprava: obrázek na výšku, zapnutý návrh (rodné číslo) se otočí s ním; doleva zpět
+        if chat_akce.otocit(zid, 1, 1):
+            chyby.append("otočení neprošlo")
+        im = Image.open(os.path.join(slozka, "s1.jpg")).convert("L")
+        if im.size != (200, 400) or im.getpixel((160, 280)) > 50 or im.getpixel((40, 280)) < 200:
+            chyby.append("po otočení zakrytí nesedí")
+        chat_akce.otocit(zid, 1, -1)
+        if Image.open(os.path.join(slozka, "s1.jpg")).size != (400, 200) or chat_akce.meta(zid)["strany"][0]["navrhy"][1]["box"] != [0.6, 0.1, 0.2, 0.2]:
+            chyby.append("otočení tam a zpět nevrátilo původní stav")
         m, chyba = chat_akce.schvalit(zid)
         hotovo = os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "zacernene", zid)
         if chyba or any(f.startswith("z") for f in os.listdir(hotovo)):

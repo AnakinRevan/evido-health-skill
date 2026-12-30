@@ -3355,6 +3355,8 @@
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Odložené. Kým kontrolu nedokončíte, Claude kópiu nevidí – dokončíte ju tlačidlom „Skontrolovať znova“.",
   "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.": "Hotovo. Začiernené kópie sú pripravené – vráťte sa do Claude Code a napíšte tam „hotovo“.",
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Odložené. Kontrolu dokončíte, keď Claude okno otvorí znova.",
-  "Tuto zprávu ke kontrole jsem nenašel.": "Túto správu na kontrolu som nenašiel."
+  "Tuto zprávu ke kontrole jsem nenašel.": "Túto správu na kontrolu som nenašiel.",
+  "Otočit doleva": "Otočiť doľava",
+  "Otočit doprava": "Otočiť doprava"
  }
 }

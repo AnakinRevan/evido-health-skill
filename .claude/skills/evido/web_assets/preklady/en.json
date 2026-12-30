@@ -3355,6 +3355,8 @@
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Postponed. Until you finish the check, Claude can't see the copy – finish it with “Check again”.",
   "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.": "Done. The blacked-out copies are ready – go back to Claude Code and type “done” there.",
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Postponed. You'll finish the check when Claude opens the window again.",
-  "Tuto zprávu ke kontrole jsem nenašel.": "I couldn't find this report to check."
+  "Tuto zprávu ke kontrole jsem nenašel.": "I couldn't find this report to check.",
+  "Otočit doleva": "Rotate left",
+  "Otočit doprava": "Rotate right"
  }
 }

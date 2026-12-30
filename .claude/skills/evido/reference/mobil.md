@@ -32,7 +32,8 @@ s místní složkou (https://code.claude.com/docs/en/desktop.md). Postup: zálo�
 stejné věty („začneme“, „otevři web“). Skill ze složky `.claude/skills/` se načte stejně jako ve VS Code.
 
 ## Než začneš
-- Rozhodnutí z „Kde budou data“ (`rozhovor.md`): mobil ano/ne, **i s PDF zpráv?** (profil `ulozeni`). Bez výslovného
+- Rozhodnutí z „Kde budou data“ (`rozhovor.md`): mobil ano/ne a **co ze zpráv: originály, jen začerněné
+  kopie (u zpráv z fotek), nebo jen přepis?** (profil `ulozeni.pdf_online`: `true` / `"zacernene"` / `false`). Bez výslovného
   souhlasu nic nenahrávej. Řekni férově: kopie webu bude uložená u Cloudflare a chrání ji přihlášení; **doporuč
   šifrování vlastním heslem** (krok 7a) – pak Cloudflare vidí jen nečitelná data. **Záloha to není** (tabulka v `rozhovor.md`).
 - Proč Cloudflare: ochrana přihlášením (Access) je zdarma do 50 uživatelů. Netlify ji má jen placenou → nepoužívat.

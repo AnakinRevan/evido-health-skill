@@ -125,12 +125,15 @@ def chraneno(url):
 
 
 def pdf_online():
-    """Volba z profilu `ulozeni.hodnota.pdf_online`: True / False, None = uživatel se ještě nerozhodl."""
+    """Volba z profilu `ulozeni.hodnota.pdf_online`: True (originály) / "zacernene" (jen začerněné kopie) / False,
+    None = uživatel se ještě nerozhodl."""
     try:
         u = (nacti("profil").get("ulozeni") or {}).get("hodnota")
     except (OSError, ValueError, AttributeError):
         return None
     v = u.get("pdf_online") if isinstance(u, dict) else None
+    if isinstance(v, str) and v.strip().lower() in ("zacernene", "začerněné", "anonymizovane"):
+        return "zacernene"
     if isinstance(v, str):
         v = {"true": True, "ano": True, "yes": True, "false": False, "ne": False, "no": False}.get(v.strip().lower())
     return v if isinstance(v, bool) else None
@@ -138,10 +141,10 @@ def pdf_online():
 
 def k_nahrani(dist, pdf, cil):
     """Složka, která se nahraje: vždy kopie `dist` v `cil` (lokální web se nemění) – bez originálů zpráv (soubory/),
-    když chybí výslovný souhlas (pdf není True); se šifrováním (web/sifra.json) zašifrovaná."""
+    když chybí výslovný souhlas (pdf není True; u "zacernene" je v soubory/ jen začerněná kopie z vlastního sestavení); se šifrováním (web/sifra.json) zašifrovaná."""
     shutil.rmtree(cil, ignore_errors=True)
     koren = os.path.normcase(os.path.abspath(dist))
-    shutil.copytree(dist, cil, ignore=lambda d, jm: ["soubory"] if pdf is not True and os.path.normcase(os.path.abspath(d)) == koren else [])
+    shutil.copytree(dist, cil, ignore=lambda d, jm: ["soubory"] if pdf not in (True, "zacernene") and os.path.normcase(os.path.abspath(d)) == koren else [])
     if os.path.isfile(SIFRA):
         zasifruj(cil)
     return cil
@@ -260,22 +263,26 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
         tmp = tempfile.mkdtemp(prefix="evido-nasazeni-")
         zdroj = DIST
         citl = pocet_citlivych()
-        if citl:   # citlivé záznamy zůstávají jen v počítači: kopie pro mobil se sestaví zvlášť, bez nich
+        pdf = pdf_online()
+        if citl or pdf == "zacernene":   # kopie pro mobil se sestaví zvlášť: bez citlivých záznamů / jen se začerněnými kopiemi
             zdroj = os.path.join(tmp, "mobil")
             r = subprocess.run([sys.executable, "-I", "-X", "utf8", web_py, "build"], cwd=KOREN,
-                               env={**os.environ, "EVIDO_WEB_VEN": zdroj, "EVIDO_BEZ_CITLIVYCH": "1"})
+                               env={**os.environ, "EVIDO_WEB_VEN": zdroj, **({"EVIDO_BEZ_CITLIVYCH": "1"} if citl else {}),
+                                    **({"EVIDO_SOUBORY": "zacernene"} if pdf == "zacernene" else {})})
             if r.returncode != 0:
                 shutil.rmtree(tmp, ignore_errors=True)
                 print("NIC NENAHRÁNO: kopii bez citlivých záznamů se nepodařilo sestavit.")
                 return 1
-            print(f"Citlivé záznamy ({citl}) zůstávají jen v tomto počítači – do mobilu se nenahrají.")
+            if citl:
+                print(f"Citlivé záznamy ({citl}) zůstávají jen v tomto počítači – do mobilu se nenahrají.")
         open(os.path.join(zdroj, "_headers"), "w", encoding="utf-8").write(hlavicky(zdroj))
         open(os.path.join(zdroj, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
         open(os.path.join(zdroj, "_redirects"), "w", encoding="utf-8").write(adresy.presmerovani())   # staré české adresy → anglické
-        pdf = pdf_online()
         if pdf is None:
-            print("Pozn.: v profilu chybí souhlas s nahráním originálů zpráv do mobilu (ulozeni.pdf_online) – nenahrávám je, "
-                  "v mobilu bude jen přepis. Chcete-li je tam mít, řekněte to Claudovi.")
+            print("Pozn.: v profilu chybí volba, co ze zpráv nahrát do mobilu (ulozeni.pdf_online) – originály nenahrávám, "
+                  "v mobilu bude jen přepis. Chcete-li tam originály, nebo jen začerněné kopie, řekněte to Claudovi.")
+        elif pdf == "zacernene":
+            print("Do mobilu jdou místo originálů jen začerněné kopie zpráv z fotek (ostatní zprávy jen jako přepis).")
         elif not pdf:
             print("Originály zpráv (PDF, fotky) se podle vaší volby nenahrávají – v mobilu bude jen přepis.")
         try:

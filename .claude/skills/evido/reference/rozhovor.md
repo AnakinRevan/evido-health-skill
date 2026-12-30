@@ -111,9 +111,10 @@ Dvě cesty zálohy – nabídni obě:
 | Kdo může číst | uživatel + technicky poskytovatel (nutné 2FA) | jen uživatel (heslo ve správci hesel) |
 Doporučení: synchronizace (na zálohu se nezapomene); 7z pro toho, kdo chce šifrování. Účet soukromý, ne firemní.
 Otázky: 1) Kam a jak zálohovat (výše) – u 7z i kde držet heslo.
-2) Chce web i v mobilu? (ne / jen kalendář .ics a karta PDF / Cloudflare Pages za Access – i s PDF zpráv?; doporuč šifrování vlastním heslem – `mobil.md` krok 7a)
-Ulož do profilu `ulozeni` `{hodnota: {"zaloha": "...", "heslo": "...", "mobil": "...", "pdf_online": true/false}, puvod: "pamet"}`
-(nikdy heslo samotné). `pdf_online: false` = `nasadit.py` originály zpráv (PDF, fotky) do mobilu nenahraje; chybí-li, také je nenahraje (jen `true` = výslovný souhlas). Zálohu i mobil nastav, až budou první doklady – připomeň po kole 0.
+2) Chce web i v mobilu? (ne / jen kalendář .ics a karta PDF / Cloudflare Pages za Access – a zprávy: originály, jen začerněné kopie, nebo jen přepis?; doporuč šifrování vlastním heslem – `mobil.md` krok 7a)
+Ulož do profilu `ulozeni` `{hodnota: {"zaloha": "...", "heslo": "...", "mobil": "...", "pdf_online": true/"zacernene"/false}, puvod: "pamet"}`
+(nikdy heslo samotné). `pdf_online: false` = `nasadit.py` originály zpráv (PDF, fotky) do mobilu nenahraje; chybí-li, také je nenahraje (jen `true` = výslovný souhlas);
+`"zacernene"` = místo originálů jen schválené začerněné kopie zpráv z fotek (`pracovni/zacernene/`), ostatní jen přepis. Zálohu i mobil nastav, až budou první doklady – připomeň po kole 0.
 
 ## Kolo 0 – posbírat doklady (doporuč hned na začátku; zdroje níže jsou pro ČR)
 Ověřené údaje z dokumentace jsou cennější než paměť – a rozhovor se pak zkrátí na doplňování a upřesňování.
