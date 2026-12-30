@@ -23,8 +23,8 @@ under "Unreleased" and become the next version at the next release.
   plays only twice.
 
 - **Chat in the local app grows up (beta):** a "What can you do?" panel; three clickable hints right above the input
-  (for the page, for a card, or the answer options Claude offers as `[[volby: …]]`); "Ask Claude" buttons on lab results
-  and medications that pass the item as context; phrases like "tell Claude „let's start“" on the pages become links
+  (for the page, or the answer options Claude offers as `[[volby: …]]`); the button in the corner is simply "Chat"
+  (no "Ask Claude" links on the cards); phrases like "tell Claude „let's start“" on the pages become links
   that open the chat. Medical reports can be uploaded with the paperclip or by dragging: the server blacks out
   personal details on the computer, the user checks every page in a preview (and can black out more by hand) and only
   then does Claude get the approved copy – the original is never opened in the chat. Saving data to history and

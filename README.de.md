@@ -65,7 +65,7 @@ App gleich aus, nur mit deutschen Texten.
 **Aus der Forschung** – neue Studien zu Ihren Themen und Gesundheitsbehauptungen aus Podcasts oder Videos, geprüft anhand von Studien: was die Studien sagen, wer die Behauptung aufstellt und ob ein belegtes finanzielles Interesse besteht, mit offenen Quellen. Suche und Filter nach Art und Thema.
 
 ![Chat mit Claude in der App am Computer](docs/img/chat.png)
-**Claude direkt in der App fragen (Beta)** – wenn die App auf Ihrem Computer läuft (über Claude Code oder per Doppelklick auf `Evido.bat` / `Evido.command`), beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen, kann neue Angaben speichern und bietet anklickbare Vorschläge. „Claude fragen“ neben einem Wert oder Medikament gibt ihn als Kontext mit. Nicht in der Handy-Version.
+**Claude direkt in der App fragen (Beta)** – wenn die App auf Ihrem Computer läuft (über Claude Code oder per Doppelklick auf `Evido.bat` / `Evido.command`), beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen, kann neue Angaben speichern und bietet anklickbare Vorschläge. Nicht in der Handy-Version.
 
 ![Kontrolle der geschwärzten Kopie eines Arztbefunds, bevor Claude sie sieht](docs/img/kontrola.png)
 **Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner. (Erfundener Befund, tschechische Oberfläche.)
@@ -130,7 +130,7 @@ Terminal, starten Sie `claude` und tippen Sie dieselben Sätze.
 Kommandozeilenprogramm ([claude.com/claude-code](https://claude.com/claude-code)), melden Sie sich einmal mit dem
 Befehl `claude` im Terminal an und doppelklicken Sie dann im Evido-Ordner auf **`Evido.bat`** (Windows) oder
 **`Evido.command`** (macOS; unter Linux `./Evido.command`). Es bietet die Installation der Bibliotheken an, legt den
-Ordner `personal-data/` an, erstellt Ihre App und öffnet sie im Browser – klicken Sie dort auf „Claude fragen“, und der
+Ordner `personal-data/` an, erstellt Ihre App und öffnet sie im Browser – klicken Sie dort auf „Chat“, und der
 Chat führt durch das Erstgespräch. Lassen Sie das schwarze Fenster während der Arbeit offen. Der Chat erledigt die Grundlagen –
 Fragen, Erklärungen, Einträge in Ihre Daten, Befunde verarbeiten. Namensschwärzung, Handy-Kopie oder Backups
 richten Sie weiterhin in Claude Code ein.
@@ -173,7 +173,7 @@ Befehl?“, bevor Sie ihn erlauben.**
   Entscheidung; ein privates Konto ist besser als ein dienstliches. In claude.ai müssen Skills und Codeausführung
   aktiviert sein.
 - **Chat in der lokalen App:** Wenn die App über Claude Code auf Ihrem Computer läuft, können Sie über die Schaltfläche
-  **Claude fragen** unten rechts direkt auf der Seite mit Evido chatten (Prototyp; nicht in der Handy-Version).
+  **Chat** unten rechts direkt auf der Seite mit Evido chatten (Prototyp; nicht in der Handy-Version).
 
 ### Was Sie Claude sagen können
 

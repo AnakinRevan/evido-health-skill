@@ -47,7 +47,7 @@ ručními kroky.
 **Z výzkumu** – nové studie k vašim tématům a tvrzení z podcastů nebo videí ověřená proti studiím: co říkají studie, kdo to tvrdí a zda má na věci doložený finanční zájem, s otevřenými zdroji. Hledání a filtry podle druhu a tématu.
 
 ![Chat s Claudem v aplikaci na počítači](docs/img/chat.png)
-**Zeptejte se Clauda přímo v aplikaci (beta)** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. „Zeptat se Clauda“ u výsledku nebo léku mu ho předá jako kontext. Ve verzi v mobilu není.
+**Zeptejte se Clauda přímo v aplikaci (beta)** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. Ve verzi v mobilu není.
 
 ![Kontrola začerněné kopie lékařské zprávy, než ji Claude uvidí](docs/img/kontrola.png)
 **Nahrajte zprávu, nejdřív ji zkontrolujte** – fotku nebo PDF přetáhněte do chatu: osobní údaje se začerní na vašem počítači, vy projdete každou stranu (a můžete ručně dočernit) a teprve pak kopii čte Claude. Originál zůstává ve vaší složce. (Smyšlená zpráva.)
@@ -105,7 +105,7 @@ spusťte `claude` a pište stejné věty.
 řádce ([claude.com/claude-code](https://claude.com/claude-code)), jednou se přihlaste příkazem `claude` v terminálu
 a pak ve složce Evida dvakrát klikněte na **`Evido.bat`** (Windows) nebo **`Evido.command`** (macOS; na Linuxu
 `./Evido.command`). Nabídne instalaci knihoven, založí složku `personal-data/`, postaví vaši aplikaci a otevře ji
-v prohlížeči – tam klikněte na „Zeptat se Clauda“ a chat vás provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
+v prohlížeči – tam klikněte na „Chat“ a chat vás provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
 Chat zvládne základní věci – otázky, vysvětlení, zápis do dat, zpracování zprávy. Nastavení začerňování jména,
 kopie do mobilu nebo zálohy se dělá dál v Claude Code.
 
@@ -140,8 +140,8 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   vypnutém počítači, ale nic se neukládá: co je potřeba zapsat, Claude shrne a vy to doma vložíte do Claude Code.
   Nahráním otisku se vaše zdravotní údaje uloží do vašeho účtu Claude – je to vaše volba; lepší je soukromý účet než
   pracovní. V claude.ai musí být zapnuté skilly a spouštění kódu.
-- **Chat v aplikaci na počítači:** když web běží z Claude Code na vašem počítači, je vpravo dole tlačítko **Zeptat
-  se Clauda** a s Evidem můžete psát přímo na stránce (prototyp; ve verzi v mobilu není).
+- **Chat v aplikaci na počítači:** když web běží z Claude Code na vašem počítači, je vpravo dole tlačítko
+  **Chat** a s Evidem můžete psát přímo na stránce (prototyp; ve verzi v mobilu není).
 
 ### Co můžete Claudovi napsat
 

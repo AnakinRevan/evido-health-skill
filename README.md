@@ -48,7 +48,7 @@ Claude talks in your language and can look up the rules of another country, but 
 **From research** – new studies on your topics and health claims from podcasts or videos checked against studies: what the studies say, who makes the claim and whether they have a documented financial interest, with open sources. Search and filters by kind and topic.
 
 ![Chat with Claude in the app on a computer](docs/img/chat.png)
-**Ask Claude right in the app (beta)** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. "Ask Claude" next to a result or medicine passes it along as context. Not in the phone copy.
+**Ask Claude right in the app (beta)** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. Not in the phone copy.
 
 ![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
 **Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder. (Fictional report.)
@@ -108,7 +108,7 @@ Prefer the terminal? Claude Code also works as a command-line tool (CLI): open a
 ([claude.com/claude-code](https://claude.com/claude-code)), sign in once by typing `claude` in a terminal, then
 double-click **`Evido.bat`** (Windows) or **`Evido.command`** (macOS; on Linux run `./Evido.command`) in the Evido
 folder. It offers to install the libraries, creates your `personal-data/` folder, builds your app and opens it in the
-browser; click "Ask Claude" there and the chat runs the intake interview. Keep the black window open while you use Evido.
+browser; click "Chat" there and the chat runs the intake interview. Keep the black window open while you use Evido.
 The chat covers the basics – questions, explanations, writing to your records, processing a report. Setting up
 name blackout, the phone copy or backups still happens in Claude Code.
 
@@ -142,7 +142,7 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   check even when your computer is off, but nothing is saved: Claude sums up what should be recorded and you paste it
   into Claude Code at home. Uploading the snapshot stores your health data in your Claude account – your choice;
   a personal account is better than a work one. Needs skills and code execution enabled in claude.ai.
-- **Chat in the local app:** when the app runs from Claude Code on your computer, an **Ask Claude** button in the
+- **Chat in the local app:** when the app runs from Claude Code on your computer, a **Chat** button in the
   bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy).
 
 ### What you can tell Claude

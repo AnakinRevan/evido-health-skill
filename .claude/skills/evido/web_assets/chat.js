@@ -1,6 +1,6 @@
 /* Chat s Claudem v lokálním webu Evido. Tlačítko se ukáže jen tehdy, když web běží přes `web.py serve` na tomto
    počítači a Claude Code je k dispozici (GET /api/chat/stav). Na nasazeném webu adresa neexistuje – nic se neukáže.
-   Umí: otázky (odpověď po kouscích, POST /api/chat), kontext stránky a karty („Zeptat se Clauda“ u výsledku či léku),
+   Umí: otázky (odpověď po kouscích, POST /api/chat), kontext stránky,
    nahrání zprávy (začerní server, uživatel zkontroluje v náhledu, Claude čte až schválenou kopii) a karty návrhů
    (Claude navrhne, uživatel rozhodne, server provede). Návrh UX: Fluent 2, reference/design.md. */
 (function () {
@@ -16,9 +16,9 @@
 
   // všechny texty okna na jednom místě (překlad: web_assets/preklady/<jazyk>.json, část „js“)
   var T = {
-    fab: "Zeptat se Clauda", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít", minim: "Minimalizovat – rozhovor zůstane", fabDal: "Pokračovat v rozhovoru",
+    fab: "Chat", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít", minim: "Zavřít – rozhovor zůstane", fabDal: "Pokračovat v rozhovoru",
     panel: "Chat s Claudem", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
-    priloha: "Přidat zprávu od lékaře (fotka nebo PDF)", vidim: "Vidím, že jste na stránce: ",
+    priloha: "Přidat zprávu od lékaře (fotka nebo PDF)",
     prazdnyH: "S čím vám pomůžu", prazdnyP: "Odpovídám z vašich dat na tomto počítači. Nenahrazuji lékaře.",
     zpet: "Zpět k rozhovoru",
     umiH: "Umím", umi1: "Vysvětlit vaše výsledky, léky, diagnózy a zprávy srozumitelně.",
@@ -33,7 +33,6 @@
     umiPata: "Co mi napíšete, se zpracuje na serverech firmy Anthropic.", umiPataOdkaz: "Jak to funguje ›",
     premysli: "Claude přemýšlí…", pise: "Claude píše…", spojeni: "Spojení s Claudem selhalo.",
     zmena: "Vaše data se změnila. Obnovte stránku, ať vidíte novou verzi.", obnovit: "Obnovit",
-    odebrat: "Odebrat: ", vysledek: "výsledek", lek: "lék nebo doplněk", diagnoza: "diagnóza", zprava: "zpráva", potiz: "potíž",
     pustte: "Pusťte soubory sem", pustteP: "Fotky nebo PDF. Osobní údaje se nejdřív začerní na tomto počítači.",
     souborN: "Zpráva", fotka: "fotka", pdf: "PDF", nahravam: "Nahrávám…", zacernuji: "Začerňuji osobní údaje na tomto počítači…",
     cekaKontrola: "Zkontrolujte začerněnou kopii. Claude ji zatím nevidí.", zkontrolovat: "Zkontrolovat",
@@ -77,20 +76,13 @@
     diagnoses: ["Vysvětli mi moje diagnózy jednoduše", "Co mám hlídat?"],
     "meal-plan": ["Kolik bílkovin denně potřebuji?", "Sedí moje strava k mému cíli?"]
   };
-  var NAVRHY_POLOZKA = {
-    vysledek: ["Co to znamená pro mě?", "Jak se to vyvíjí?", "Mám to řešit s lékařem?"],
-    lek: ["K čemu to je?", "Kříží se to s něčím, co beru?", "Kdy to brát?"],
-    diagnoza: ["Vysvětli mi to jednoduše", "Co mám hlídat?", "Na co se zeptat lékaře?"],
-    zprava: ["Shrň mi tuhle zprávu", "Co je v ní nového?"]
-  };
 
   fetch("/api/chat/stav", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (s) { if (s && s.ok) { SRV = s; postav(); } }).catch(function () {});
 
   var CSS = ".ch-fab{position:fixed;right:24px;bottom:24px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--accent);color:#fff;font:inherit;font-weight:600;box-shadow:0 8px 16px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12);cursor:pointer}"
-    + ".ch-fab:hover{filter:brightness(1.08)}.ch-p :focus-visible,.ch-fab:focus-visible,.ch-dlg :focus-visible,.ev-ask:focus-visible{outline:2px solid var(--ink);outline-offset:2px}"
-    + ".ch-fab svg,.ev-ask svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}"
-    + ".ev-ask{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:4px 0 0 -8px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}.ev-ask:hover{background:var(--accent-soft)}.ev-ask[hidden]{display:none}"
+    + ".ch-fab:hover{filter:brightness(1.08)}.ch-p :focus-visible,.ch-fab:focus-visible,.ch-dlg :focus-visible{outline:2px solid var(--ink);outline-offset:2px}"
+    + ".ch-fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}"
     + ".ch-p{position:fixed;right:24px;bottom:24px;z-index:61;display:flex;flex-direction:column;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 48px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 28px rgba(0,0,0,.18),0 0 8px rgba(0,0,0,.12);overflow:hidden}"
     + ".ch-p[hidden],.ch-fab[hidden],.ch-p [hidden]{display:none!important}"
     + ".ch-h{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}.ch-h b{flex:1;font-size:1rem}"
@@ -100,7 +92,6 @@
     + ".ch-b{max-width:88%;padding:8px 12px;border-radius:4px;line-height:1.45;overflow-wrap:anywhere}.ch-b p{margin:0 0 8px}.ch-b p:last-child{margin:0}.ch-b ul{margin:4px 0;padding-left:20px}.ch-b blockquote{margin:4px 0 8px;padding:2px 0 2px 12px;border-left:3px solid var(--accent)}"
     + ".ch-b table{border-collapse:collapse;margin:4px 0;font-size:.875rem}.ch-b td,.ch-b th{border:1px solid var(--line);padding:4px 8px;text-align:left}"
     + ".ch-u{align-self:flex-end;background:var(--accent);color:#fff;white-space:pre-wrap}.ch-a{align-self:flex-start;background:var(--surface-2)}.ch-a a{color:var(--accent)}"
-    + ".ch-u .ch-tag{display:block;margin:0 0 4px;font-size:.75rem;opacity:.9}"
     + ".ch-st{min-height:0;padding:0 16px;font-size:.875rem;color:var(--ink-2)}.ch-st:not(:empty){padding:8px 16px}.ch-st:not(:empty):before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);animation:ch-pulz 1s ease-in-out infinite alternate}"
     + "@keyframes ch-pulz{from{opacity:.3}to{opacity:1}}@media (prefers-reduced-motion:reduce){.ch-st:before{animation:none!important}}"
     + ".ch-e{align-self:stretch;padding:8px 12px;border-radius:8px;background:var(--warn-soft);font-size:.875rem}"
@@ -121,15 +112,15 @@
     + ".ch-varov{padding:8px;border-radius:4px;background:var(--warn-soft)}"
     + ".ch-pr{margin:auto 0;align-items:center;text-align:center}.ch-pr h3{font-size:1.25rem}"
     + ".ch-hint button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"
-    + ".ch-chips,.ch-hint{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0}.ch-chips:empty,.ch-hint:empty{display:none}"
+    + ".ch-hint{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0}.ch-hint:empty{display:none}"
     + ".ev-rekni{display:inline;padding:0;border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.ev-rekni:hover{text-decoration-thickness:2px}.ev-rekni:focus-visible{outline:2px solid var(--ink);outline-offset:2px}"
-    + ".ch-chip{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 4px 0 12px;border-radius:12px;background:var(--accent-soft);font-size:.8125rem;font-weight:600}"
-    + ".ch-chip button{position:relative;display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}.ch-chip button:hover{background:var(--surface)}"
-    + ".ch-chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}"
-    + ".ch-ctx{padding:0 12px 8px;font-size:.75rem;color:var(--ink-2)}"
     + ".ch-f{display:flex;gap:8px;align-items:flex-end;padding:12px 12px 8px;border-top:1px solid var(--line)}"
-    + ".ch-f textarea{flex:1;min-height:40px;max-height:140px;resize:none;padding:9px 12px;border:1px solid var(--line);border-bottom-color:var(--ink-2);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;line-height:1.4}"
-    + ".ch-f .ch-send{min-height:40px;padding:0 16px;border:0;border-radius:4px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}.ch-f .ch-send:disabled{opacity:.5;cursor:default}"
+    + ".ch-f textarea{box-sizing:border-box;flex:1;height:40px;min-height:40px;max-height:140px;resize:none;padding:9px 12px;border:1px solid var(--line);border-bottom-color:var(--ink-2);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;line-height:20px}"
+    // Fluent 2 pole: při zaměření jen spodní linka v barvě značky (2px), žádný tmavý rámeček kolem
+    + ".ch-f textarea:hover{border-color:var(--ink-2)}.ch-p .ch-f textarea:focus,.ch-p .ch-f textarea:focus-visible{outline:none;border-bottom:2px solid var(--accent);padding-bottom:8px}"
+    + ".ch-f .ch-ib{width:40px;height:40px;flex:none}"
+    + "@media (pointer:coarse){.ch-f textarea{height:44px;min-height:44px;padding-top:11px;padding-bottom:11px}.ch-p .ch-f textarea:focus,.ch-p .ch-f textarea:focus-visible{padding-bottom:10px}}"
+    + ".ch-f .ch-send{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}.ch-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}@media (pointer:coarse){.ch-f .ch-send{width:44px;height:44px}}.ch-f .ch-send:disabled{opacity:.5;cursor:default}"
     + ".ch-f .ch-ib{width:40px;height:40px}"
     + ".ch-drop{position:absolute;inset:8px;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;border:2px dashed var(--accent);border-radius:12px;background:var(--accent-soft);text-align:center}.ch-drop b{font-size:1rem}.ch-drop span{font-size:.875rem;color:var(--ink-2)}.ch-p.tah .ch-drop{display:flex}"
     + ".ch-dlg{width:min(1200px,90vw);height:90vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 28px 56px rgba(0,0,0,.28)}.ch-dlg::backdrop{background:rgba(0,0,0,.4)}"
@@ -142,9 +133,9 @@
     + ".ch-df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}.ch-df .sp{flex:1}.ch-df .muted{color:var(--ink-2);font-size:.875rem}"
     + ".ch-dinfo{margin:0 0 8px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);font-size:.875rem}"
     + ".ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
-    + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button,.ev-ask{min-height:44px}.ch-chip button:after{content:'';position:absolute;inset:-12px}}"
+    + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button{min-height:44px}}"
     + "@media (max-width:900px){.ch-fab{bottom:88px;right:16px}.ch-p{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px)}.ch-dlg{width:100vw;height:100dvh;border-radius:0}.ch-db{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.ch-dl{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}}"
-    + "@media print{.ch-fab,.ch-p,.ev-ask{display:none!important}}";
+    + "@media print{.ch-fab,.ch-p{display:none!important}}";
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function inline(t) {   // t už je escapovaný
@@ -176,9 +167,9 @@
   }
   var IK = {
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
-    min: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
+    poslat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12L3.6 4.6a.7.7 0 0 1 1-.8l15.8 7.6a.7.7 0 0 1 0 1.2L4.6 20.2a.7.7 0 0 1-1-.8zm0 0h6.5"/></svg>',
     spona: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>'
   };
   function strankaKlic() { var p = location.pathname.split("/").pop().replace(/\.html$/, ""); return p === "index" ? "" : p; }
@@ -192,28 +183,27 @@
     p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "complementary"); p.setAttribute("aria-label", T.panel);
     p.innerHTML = '<div class="ch-h"><b>' + esc(T.hlava) + '</b>'
       + '<button type="button" class="ch-ib ch-umi" title="' + esc(T.umi) + '" aria-label="' + esc(T.umi) + '">' + IK.help + '</button>'
-      + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.minim) + '" aria-label="' + esc(T.minim) + '">' + IK.min + '</button></div>'
+      + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.minim) + '" aria-label="' + esc(T.minim) + '">' + IK.x + '</button></div>'
       + '<div class="ch-m" role="log" aria-live="polite" aria-relevant="additions"></div>'
       + '<div class="ch-m ch-help" hidden></div>'
       + '<div class="ch-st" role="status"></div><div class="ch-sr" aria-live="assertive"></div>'
-      + '<div class="ch-chips"></div><div class="ch-hint ch-sug" aria-label="' + esc(T.hinty) + '" role="group"></div>'
+      + '<div class="ch-hint ch-sug" aria-label="' + esc(T.hinty) + '" role="group"></div>'
       + '<form class="ch-f"><button type="button" class="ch-ib ch-spona" title="' + esc(T.priloha) + '" aria-label="' + esc(T.priloha) + '">' + IK.spona + '</button>'
       + '<input type="file" multiple accept="image/jpeg,image/png,image/heic,.heic,.heif,application/pdf" hidden>'
-      + '<textarea rows="1" placeholder="' + esc(T.pole) + '" aria-label="' + esc(T.poleLbl) + '" enterkeyhint="send"></textarea><button type="submit" class="ch-send">' + esc(T.poslat) + '</button></form>'
-      + '<div class="ch-ctx"></div>'
+      + '<textarea rows="1" placeholder="' + esc(T.pole) + '" aria-label="' + esc(T.poleLbl) + '" enterkeyhint="send"></textarea><button type="submit" class="ch-send" title="' + esc(T.poslat) + '" aria-label="' + esc(T.poslat) + '">' + IK.poslat + '</button></form>'
       + '<div class="ch-drop" aria-hidden="true"><b>' + esc(T.pustte) + '</b><span>' + esc(T.pustteP) + '</span></div>';
     document.body.appendChild(fab); document.body.appendChild(p);
     var m = p.querySelector(".ch-m"), help = p.querySelector(".ch-help"), f = p.querySelector("form"), ta = f.querySelector("textarea"),
-      btn = f.querySelector(".ch-send"), stav = p.querySelector(".ch-st"), hlas = p.querySelector(".ch-sr"), chips = p.querySelector(".ch-chips"), hint = p.querySelector(".ch-hint"),
-      ctx = p.querySelector(".ch-ctx"), vstup = f.querySelector("input[type=file]");
-    var bezi = false, polozka = null, fronta = [];
+      btn = f.querySelector(".ch-send"), stav = p.querySelector(".ch-st"), hlas = p.querySelector(".ch-sr"), hint = p.querySelector(".ch-hint"),
+      vstup = f.querySelector("input[type=file]");
+    var bezi = false, fronta = [];
 
     function rolovat() { m.scrollTop = m.scrollHeight; }
     function ohlas(t) { hlas.textContent = ""; setTimeout(function () { hlas.textContent = t; }, 50); }
-    function bublina(kdo, text, stitek) {
+    function bublina(kdo, text) {
       var d = document.createElement("div");
       d.className = "ch-b " + (kdo === "u" ? "ch-u" : "ch-a");
-      if (kdo === "u") { d.textContent = text; if (stitek) { var t = document.createElement("span"); t.className = "ch-tag"; t.textContent = stitek; d.prepend(t); } }
+      if (kdo === "u") { d.textContent = text; }
       else d.innerHTML = md(rozdel(text).t);
       m.appendChild(d); rolovat(); return d;
     }
@@ -231,7 +221,6 @@
       });
     }
     function vychoziHinty() {
-      if (polozka) return hinty(NAVRHY_POLOZKA[polozka.druh]);
       if (st.zpravy.length) { var posl = st.zpravy[st.zpravy.length - 1]; return hinty(posl.k === "a" ? rozdel(posl.t).v : []); }
       if (SRV.novy) return hinty([T.uvodStart, T.uvodData, { t: T.coUmis, fn: function () { ukazHelp("umi"); } }]);
       hinty((NAVRHY[strankaKlic()] || NAVRHY[""]).concat([{ t: T.coUmis, fn: function () { ukazHelp("umi"); } }]));
@@ -266,47 +255,23 @@
     function vykresli() {
       m.innerHTML = "";
       if (!st.zpravy.length) prazdny();
-      st.zpravy.forEach(function (z) { bublina(z.k, z.t, z.s); });
+      st.zpravy.forEach(function (z) { bublina(z.k, z.t); });
       vychoziHinty();
     }
-    function kontextRadek() { var n = strankaNazev(); ctx.textContent = n ? T.vidim + n : ""; }
     function otevri(ano) {
       st.otevreno = ano; uloz(); p.hidden = !ano; fab.hidden = ano;
       // minimalizované okno s rozběhnutým rozhovorem: tlačítko říká, že jde navázat
       fab.querySelector("span").textContent = !ano && st.zpravy.length ? T.fabDal : T.fab;
-      if (ano) { vykresli(); kontextRadek(); ta.focus(); } else fab.focus();
+      if (ano) { vykresli(); ta.focus(); } else fab.focus();
     }
     fab.onclick = function () { otevri(true); };
     p.querySelector(".ch-zav").onclick = function () { otevri(false); };
     p.querySelector(".ch-umi").onclick = function () { ukazHelp("umi"); };
     p.addEventListener("keydown", function (e) { if (e.key === "Escape") otevri(false); });
-    ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; });
+    ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + ta.offsetHeight - ta.clientHeight, 140) + "px"; });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
     f.onsubmit = function (e) { e.preventDefault(); var t = ta.value.trim(); if (t) odeslat(t); };
 
-    // --- kontext položky („Zeptat se Clauda“ u karty) ---
-    function nastavPolozku(x) {
-      polozka = x; chips.innerHTML = "";
-      vychoziHinty();
-      if (!x) return;
-      var c = el("span", "ch-chip"); c.appendChild(el("span", "", x.nazev + " · " + (T[x.druh] || "")));
-      var b = el("button"); b.type = "button"; b.innerHTML = IK.x; b.setAttribute("aria-label", T.odebrat + x.nazev);
-      b.onclick = function () { nastavPolozku(null); ta.focus(); };
-      c.appendChild(b); chips.appendChild(c);
-    }
-    function pripojAsk() {
-      document.querySelectorAll("[data-ev-ask]").forEach(function (b) {
-        if (b.dataset.evOk) return;
-        b.dataset.evOk = "1"; b.hidden = false;
-        var x; try { x = JSON.parse(b.getAttribute("data-ev-ask")); } catch (e) { return; }
-        b.setAttribute("aria-label", T.fab + ": " + x.nazev); b.title = T.fab;
-        b.onclick = function () {
-          var d = b.closest("dialog"); if (d && d.open) d.close();
-          if (p.hidden) otevri(true);
-          help.hidden = true; m.hidden = false; nastavPolozku(x); ta.focus();
-        };
-      });
-    }
     // „Napište Claudovi „začneme““ apod. na stránce → odkaz, který otevře chat a větu pošle (jen tady, s běžícím chatem;
     // v překladech funguje taky – hledá jméno Claude a za ním větu v uvozovkách)
     var VETA = /(Claud\w*[^„“"”\n]{0,40}?)([„“"])([^„“”"\n]{2,60})([“”"])/;
@@ -324,20 +289,19 @@
         n.parentNode.insertBefore(b, zbytek);
       });
     }
-    pripojAsk(); pripojVety();
-    document.addEventListener("evido-nova", function () { pripojAsk(); pripojVety(); kontextRadek(); });
+    pripojVety();
+    document.addEventListener("evido-nova", function () { pripojVety(); });
 
     // --- odeslání zprávy ---
     function odeslat(text, soubor, karta) {
       if (bezi) { fronta.push([text, soubor, karta]); return; }
       if (!st.zpravy.length) m.innerHTML = "";
       help.hidden = true; m.hidden = false;
-      var stitek = polozka ? polozka.nazev + " · " + (T[polozka.druh] || "") : "";
-      var kontext = { titulek: strankaNazev(), polozka: polozka, jazyk: JAZYK };
-      nastavPolozku(null); hinty([]);
+      var kontext = { titulek: strankaNazev(), jazyk: JAZYK };
+      hinty([]);
       bezi = true; btn.disabled = true; ta.value = ""; ta.style.height = "";
       m.querySelectorAll(".ch-card.navrh .ch-akce").forEach(function (a) { var k = a.closest(".ch-card"); a.replaceWith(el("p", "muted", T.neprov)); k.classList.add("hotova"); });
-      st.zpravy.push({ k: "u", t: text, s: stitek }); uloz(); bublina("u", text, stitek);
+      st.zpravy.push({ k: "u", t: text }); uloz(); bublina("u", text);
       stav.textContent = T.premysli;
       var odp = "", bubl = null, zmena = false, karty = [];
       function hotovo() {

@@ -687,15 +687,6 @@ DLG_X = ('<button type="button" class="dlg-x" aria-label="Zavřít" onclick="thi
          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')
 
 
-def chat_tlacitko(druh, zid, nazev):
-    """„Zeptat se Clauda“ u karty (výsledek, lék…): vyrenderované skryté – chat.js ho odkryje jen při `web.py serve`
-    s Claude Code; na nasazeném webu ani v tisku vidět není. Nese jen druh, id a název (žádné hodnoty)."""
-    d = json.dumps({"druh": druh, "id": str(zid or "")[:120], "nazev": str(nazev or "").split("(")[0].strip()[:80]}, ensure_ascii=False)
-    return (f'<button type="button" class="ev-ask" data-ev-ask="{e(d)}" hidden><svg viewBox="0 0 24 24" aria-hidden="true">'
-            '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>'
-            '<span>Zeptat se Clauda</span></button>')
-
-
 def chip(text, cls="neutral", tecka=False):
     return f'<span class="chip {cls}">{"<i></i>" if tecka else ""}{e(text)}</span>'
 
@@ -6453,7 +6444,7 @@ def build():
                          '<span>Proberte to s lékařem brzy, ne až při příští kontrole – lék sami nevysazujte.</span> '
                          '<span class="muted">Podle</span> <a href="https://pubmed.ncbi.nlm.nih.gov/34497146/" target="_blank" rel="noopener noreferrer">'
                          'doporučení British Society of Gastroenterology (2021)</a></p></div>')
-        return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div>{chat_tlacitko("vysledek", k, k)}</div>{stav}</div>'
+        return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div></div>{stav}</div>'
                 f'<div class="lab-v">{cislo_lab(posl["hodnota"], k)}<small>{e(jedn)}</small></div>{svg_graf(body, jedn, ref, obdobi=True)}{zmena_html}{red_pozor}'
                 + ('<p class="small muted" style="margin:4px 0 0">Laboratoř u této hodnoty normu neuvedla – výklad proberte s lékařem.</p>' if ref == (None, None) and len(v) > 1 else '')
                 + ('<p class="small" style="margin:4px 0 0"><b>Poslední číslo je potřeba ověřit podle originálu zprávy.</b> '
@@ -6669,7 +6660,7 @@ def build():
                  if vys and x.get("duvod_vysazeni") else "")
         return (f'<dialog class="dlg dlg-w" id="{did}" aria-labelledby="{did}-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
                 f'<div class="dlg-hl"><div><h2 id="{did}-h">{e(nazev.strip())}</h2><p class="small">{meta}</p>'
-                + (f'<p class="small muted">{"Důvod: " if vys else ""}{e(x["duvod"])}</p>' if x.get("duvod") else "") + chat_tlacitko("lek", x.get("id"), nazev) + '</div>'
+                + (f'<p class="small muted">{"Důvod: " if vys else ""}{e(x["duvod"])}</p>' if x.get("duvod") else "") + '</div>'
                 f'' + DLG_X + f'</div>'
                 + '<div class="lek-dlg">' + konec + co + hod
                 + (f'<div><div class="eyebrow">Složení denní dávky</div>{slozeni}</div>' if slozeni else "")
@@ -8327,7 +8318,7 @@ kresli()})()</script>""")
            '<li><b>Otisk prstu / Face ID:</b> v aplikaci Více → Nastavení → Zámek aplikace → Zapnout. Pak se po otevření a po minutě mimo aplikaci zeptá na otisk.</li>'
            '<li><b>Odhlásit</b> najdete v menu Více. Verze v telefonu se aktualizuje, když Claude uloží změny.</li></ul></div>' if ONLINE else '')
         + '<div class="panel"><h2>Ptát se Clauda odjinud</h2><ul class="small" style="margin:0;padding-left:20px">'
-          '<li><b>Tady na počítači:</b> když web běží z Claude Code, je vpravo dole tlačítko <b>Zeptat se Clauda</b>.</li>'
+          '<li><b>Tady na počítači:</b> když web běží z Claude Code, je vpravo dole tlačítko <b>Chat</b>.</li>'
           '<li><b>Z mobilu, počítač zapnutý:</b> napište Claudovi „chci psát z mobilu“ – nastaví Remote Control a v aplikaci Claude v telefonu pak funguje všechno jako tady, včetně zápisu.</li>'
           '<li><b>Bez zapnutého počítače:</b> napište „chci Evido v aplikaci Claude“. Claude připraví soubory pro Projekt v aplikaci Claude (skill a otisk vašich dat), které si tam sami nahrajete. Tam se můžete ptát a posílat videa k ověření, ale nic se nezapisuje – co je potřeba zapsat, vám Claude shrne a vy to vložíte sem. Otisk vašich dat se tím uloží do vašeho účtu Claude.</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
@@ -9105,11 +9096,10 @@ inp.addEventListener('input',run);run();</script>"""
     print(f"web/dist: zpráv {len(D['zpravy'])}, sledovaných lab. parametrů {len(sledovane)}, písma {'ano' if os.path.isdir(ASSETS) else 'NE (web_assets chybí)'}")
 
 
-CHAT_DRUHY = {"vysledek": "výsledek", "lek": "lék nebo doplněk", "diagnoza": "diagnóza", "zprava": "zpráva", "potiz": "potíž"}
 
 
 def chat_kontext(k):
-    """Kontext z okna chatu (stránka, položka) → úvodní řádek pro Clauda. Jen názvy a id, žádné hodnoty; tvar se ověří."""
+    """Kontext z okna chatu (stránka, jazyk) → úvodní řádek pro Clauda. Jen názvy a id, žádné hodnoty; tvar se ověří."""
     if not isinstance(k, dict):
         return []
     stranka = re.sub(r"[^\w ,.()–-]", "", str(k.get("titulek") or ""))[:80].strip()
@@ -9117,11 +9107,6 @@ def chat_kontext(k):
     # jazyk sestaveného webu = jazyk uživatele (nový uživatel si ho nevybírá – web je postavený v jazyce systému)
     zac = [f"[Web je v jazyce: {jazyk} – odpovídej v něm; nemá-li profil `jazyk`, zapiš ho bez ptaní]"] \
         if re.fullmatch(r"[a-z]{2}", jazyk) else []
-    p = k.get("polozka") if isinstance(k.get("polozka"), dict) else None
-    if p and p.get("druh") in CHAT_DRUHY and re.fullmatch(r"[\w .:()/–-]{1,80}", str(p.get("nazev") or "")) \
-            and re.fullmatch(r"[\w.:-]{0,120}", str(p.get("id") or "")):
-        return zac + [f"[Uživatel je na stránce {stranka or 'webu'} a ptá se na: {CHAT_DRUHY[p['druh']]} „{p['nazev']}“"
-                      + (f" (id {p['id']})" if p.get("id") else "") + "]"]
     return zac + ([f"[Uživatel je na stránce {stranka}]"] if stranka else [])
 
 
