@@ -99,6 +99,7 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False, rucne=False):
     """Fotky / skeny → položky ke kontrole (stejné jako v okně chatu): OCR navrhne, co zakrýt, uživatel v prohlížeči
     vypne návrhy, které mají zůstat vidět, přidá vlastní obdélníky a schválí. Kopie pak leží v pracovni/zacernene/<id>/."""
     import chat_akce, zacerneni_obraz as zo
+    from spolecne import ROOT
     tess = zo.tesseract()
     if not tess:
         print(zo.NAVOD.format(co=""))
@@ -110,6 +111,8 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False, rucne=False):
     chybi = [j for j in ("ces", "slk", "deu") if j not in jaz]
     data = zacerneni.nacti_hashe()
     ids = []
+    if not os.path.isabs(cesta) and not os.path.exists(cesta) and os.path.exists(os.path.join(ROOT, cesta)):
+        cesta = os.path.join(ROOT, cesta)   # relativně k osobní složce (dokumenty/…)
     for soubor in zo.soubory(cesta):
         zid, chyba = chat_akce.pridat_existujici(soubor)
         if chyba:
@@ -141,7 +144,7 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False, rucne=False):
         print("AUTOMATICKY: kopie jsou v pracovni/zacernene/<id>/ (id výše). OCR mohlo přehlédnout razítko, ručně psané\n"
               "nebo špatně čitelné údaje – uživatel o tom ví (zvolil automaticky). Originál ani pracovni/kontrola/ nečti.")
         return 0
-    return _okno(ids, otevrit, port)
+    return _okno(ids, otevrit, port, rucne)
 
 
 def znovu(ids, otevrit=True, port=8765):
@@ -156,7 +159,7 @@ def znovu(ids, otevrit=True, port=8765):
     return _okno(hotove, otevrit, port) if hotove else 1
 
 
-def _okno(ids, otevrit, port):
+def _okno(ids, otevrit, port, rucne=False):
     import socket
     url = f"http://127.0.0.1:{port}/?kontrola=" + ",".join(ids)
     with socket.socket() as so:
@@ -168,8 +171,9 @@ def _okno(ids, otevrit, port):
     elif otevrit:
         import webbrowser
         webbrowser.open(url)
-    print("DALŠÍ KROK: uživatel v prohlížeči zkontroluje každou stranu (vypne návrhy, které mají zůstat vidět, přidá\n"
-          "vlastní zakrytí) a klikne „Schválit“. Pak čti jen pracovni/zacernene/<id>/s*.jpg; podklady a originál ne.")
+    print("DALŠÍ KROK: uživatel v prohlížeči " + ("zakryje tažením všechno, co má být skryté (úplně ručně, bez návrhů)"
+          if rucne else "zkontroluje každou stranu (vypne návrhy, které mají zůstat vidět, přidá\nvlastní zakrytí)")
+          + " a klikne „Schválit“. Pak čti jen pracovni/zacernene/<id>/s*.jpg; podklady a originál ne.")
     return 0
 
 

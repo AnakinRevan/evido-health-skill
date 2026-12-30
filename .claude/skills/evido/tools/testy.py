@@ -619,27 +619,56 @@ def over_vyber_zakryti():
             chyby.append("po schválení zůstal nezačerněný podklad u kopie pro Clauda")
         if chat_akce.zaklad(zid, 1) is not None:
             chyby.append("podklad jde stáhnout i po schválení")
-        # znovuověření (bez OCR): zpět ke kontrole s dřívějším výběrem, změna, „Přeskočit“ → dřívější kopie zůstane
+        # znovuověření (OCR nahrazené stubem): dřívější výběr zůstane, ruční začernění textu taky, „Přeskočit“ vrátí
+        # přesně dřívější kopii, dvojí volání nic nerozbije
         m = chat_akce.meta(zid)
-        shutil.move(hotovo, slozka)
-        Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
-        m.update(stav="kontrola", predchozi=json.loads(json.dumps(m["strany"])))
-        chat_akce._uloz_meta(zid, m)
+        orig = os.path.join(os.environ["EVIDO_ROOT"], "dokumenty", zid + ".png")
+        os.makedirs(os.path.dirname(orig), exist_ok=True)
+        Image.new("RGB", (400, 200), (255, 255, 255)).save(orig)
+        m["original"] = "dokumenty/" + zid + ".png"
+        m["strany"].append({"n": 2, "typ": "text", "pocty": {}})
+        open(os.path.join(hotovo, "s2.txt"), "w", encoding="utf-8").write("Pacient [začerněno], nález v normě.")
+        chat_akce._uloz_meta(zid, m, "zacernene")
+        puvodni_s1 = open(os.path.join(hotovo, "s1.jpg"), "rb").read()
+        def stub(z):
+            mm = chat_akce.meta(z)
+            sl = os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "kontrola", z)
+            Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(sl, "z1.jpg"))
+            open(os.path.join(sl, "s2.txt"), "w", encoding="utf-8").write("Pacient Jan Vzorovy, nález v normě.")
+            st = [{"n": 1, "typ": "obraz", "vlastni": [], "navrhy": [{"id": 0, "druh": "telefon", "zap": True, "box": [0.1, 0.1, 0.2, 0.2]},
+                                                                      {"id": 1, "druh": "rodné číslo", "zap": True, "box": [0.6, 0.1, 0.2, 0.2]}]},
+                  {"n": 2, "typ": "text", "pocty": {}}]
+            chat_akce._vykresli(z, st[0])
+            mm.update(stav="kontrola", strany=st, pocty={})
+            chat_akce._uloz_meta(z, mm)
+            return chat_akce._pro_okno(mm)
+        puv, chat_akce.zpracuj = chat_akce.zpracuj, stub
+        try:
+            okno, chyba = chat_akce.znovu(zid)
+        finally:
+            chat_akce.zpracuj = puv
+        m = chat_akce.meta(zid)
+        if chyba or not okno.get("znovu") or [x["zap"] for x in m["strany"][0]["navrhy"]] != [False, True] or not m["strany"][0]["vlastni"]:
+            chyby.append("znovuověření nevrátilo dřívější výběr: " + str(chyba))
+        if "Jan Vzorovy" in open(os.path.join(slozka, "s2.txt"), encoding="utf-8").read():
+            chyby.append("znovuověření zahodilo ruční začernění textu")
+        if m.get("pocty", {}).get("telefon"):
+            chyby.append("souhrn počítá vypnutý návrh jako zakrytý")
         chat_akce.vyber(zid, 1, {"0": True, "1": False}, [])
         chat_akce.nezpracovat(zid)
+        if (chat_akce.meta(zid) or {}).get("stav") != "schvaleno" or open(os.path.join(hotovo, "s1.jpg"), "rb").read() != puvodni_s1 \
+                or os.path.isdir(slozka):
+            chyby.append("přeskočené znovuověření nevrátilo přesně dřívější kopii")
+        # jednou schválenou zprávu „Přeskočit“ nesmaže ani bez zálohy
+        shutil.move(hotovo, slozka)
         m = chat_akce.meta(zid)
-        if not m or m.get("stav") != "schvaleno" or [x["zap"] for x in m["strany"][0]["navrhy"]] != [False, True] or not m["strany"][0]["vlastni"]:
-            chyby.append("přeskočené znovuověření nevrátilo dřívější kopii")
-        # jednou schválenou zprávu „Přeskočit“ nesmaže ani bez uloženého dřívějšího výběru
-        if m:
-            shutil.move(hotovo, slozka)
-            Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
-            m["stav"] = "kontrola"
-            m.pop("predchozi", None)
-            chat_akce._uloz_meta(zid, m)
-            chat_akce.nezpracovat(zid)
-            if (chat_akce.meta(zid) or {}).get("stav") != "schvaleno":
-                chyby.append("přeskočení smazalo dřív schválenou kopii")
+        m["stav"] = "kontrola"
+        Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
+        chat_akce._uloz_meta(zid, m)
+        chat_akce.nezpracovat(zid)
+        if (chat_akce.meta(zid) or {}).get("stav") != "schvaleno":
+            chyby.append("přeskočení smazalo dřív schválenou kopii")
+        os.remove(orig)
     finally:
         shutil.rmtree(slozka, ignore_errors=True)
         shutil.rmtree(os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "zacernene", zid), ignore_errors=True)

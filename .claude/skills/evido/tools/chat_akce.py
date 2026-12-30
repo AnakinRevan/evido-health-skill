@@ -29,6 +29,7 @@ STITKY = {"leky": "léky a doplňky", "diagnozy": "diagnózy", "laborator": "lab
           "jidelnicek": "strava", "rizika": "rizika", "hodnoceni": "hodnocení", "prepisy": "přepisy zpráv", "cile": "cíle", "STAV": "poznámky"}
 POZNAMKY = []        # rozhodnutí uživatele, která Claude dostane na začátku příští zprávy
 _zamek = threading.Lock()
+_zamek_znovu = threading.Lock()   # znovuověření: dva souběžné požadavky (dvojklik) nesmí pracovat nad stejnou složkou
 
 
 def _cesta(*c):
@@ -143,6 +144,9 @@ def zpracuj(zid):
         if druh == "text":
             text, p = zacerneni.zacernit(obsah, hashe)
             open(os.path.join(slozka, f"s{n}.txt"), "w", encoding="utf-8").write(text)
+            pocty += p
+            strany.append({"n": n, "typ": druh, "pocty": dict(p)})
+            continue
         elif druh == "obraz":
             # podklad (nezačerněný, ve čtecí poloze) + návrhy zakrytí; kopii s{n}.jpg kreslí _vykresli podle výběru
             # uživatele. Podklad leží jen v pracovni/kontrola/ (Claude ho číst nesmí) a schvalit() ho smaže.
@@ -162,12 +166,25 @@ def zpracuj(zid):
             continue
         pocty += p
         strany.append({"n": n, "typ": druh})
-    m.update(stav="kontrola", strany=strany, pocty=dict(pocty),
+    m.update(stav="kontrola", strany=strany, pocty=_spocti(strany),
              varovani=(["jazyky:" + ",".join(j for j in ("ces", "slk", "deu") if j not in jazyky)]
                        if any(s["typ"] == "obraz" for s in strany) and {"ces", "slk", "deu"} - set(jazyky) else [])
              + ([] if hashe else ["jmeno"]))
     _uloz_meta(zid, m)
     return _pro_okno(m)
+
+
+def _spocti(strany):
+    """Počty pro souhrn podle toho, co je opravdu zakryté: zapnuté návrhy, vlastní obdélníky, začernění v textu."""
+    c = Counter()
+    for s in strany:
+        if "navrhy" in s:
+            c.update(n["druh"] for n in s["navrhy"] if n.get("zap"))
+            if s.get("vlastni"):
+                c["ručně"] += len(s["vlastni"])
+        else:
+            c.update(s.get("pocty") or {})
+    return dict(c)
 
 
 def _vykresli(zid, s):
@@ -207,6 +224,7 @@ def vyber(zid, n, zap, vlastni):
     except (TypeError, ValueError):
         return "Špatný obdélník."
     _vykresli(zid, s)
+    m["pocty"] = _spocti(m["strany"])
     _uloz_meta(zid, m)
     return None
 
@@ -222,7 +240,11 @@ def zaklad(zid, n):
 
 def pridat_existujici(cesta):
     """Zpráva, která už je v osobní složce (Claude Code: zacernit.py obrazek) → položka ke kontrole. → (id, chyba)"""
+    if not os.path.isabs(cesta) and not os.path.exists(cesta) and os.path.exists(os.path.join(ROOT, cesta)):
+        cesta = os.path.join(ROOT, cesta)   # relativně k osobní složce (dokumenty/…)
     cesta = os.path.abspath(cesta)
+    if not os.path.isfile(cesta):
+        return None, "Soubor neexistuje."
     if os.path.commonpath([cesta, os.path.abspath(ROOT)]) != os.path.abspath(ROOT) or not os.path.isfile(cesta):
         return None, "Soubor musí být v osobní složce."
     with open(cesta, "rb") as f:
@@ -238,7 +260,7 @@ def pridat_existujici(cesta):
 
 def _pro_okno(m):
     return {"id": m["id"], "stav": m["stav"], "strany": m.get("strany", []), "souhrn": zacerneni.souhrn(Counter(m.get("pocty") or {})),
-            "varovani": m.get("varovani", []), "druh": m.get("druh")}
+            "varovani": m.get("varovani", []), "druh": m.get("druh"), "znovu": bool(m.get("znovu"))}
 
 
 def nahled(zid, n):
@@ -295,7 +317,10 @@ def docernit(zid, n, obdelniky=None, text=None):
         if t not in obsah:
             return "Označený text jsem v kopii nenašel."
         open(p, "w", encoding="utf-8").write(obsah.replace(t, "[začerněno]"))
-    m["rucne"] = m.get("rucne", 0) + 1
+        s.setdefault("pocty", {})
+        s["pocty"]["ručně"] = s["pocty"].get("ručně", 0) + obsah.count(t)
+    m["rucne"] = m.get("rucne", 0) + 1   # počet ručních dočernění (ne režim „úplně ručně“ – to je bez_navrhu)
+    m["pocty"] = _spocti(m.get("strany", []))
     _uloz_meta(zid, m)
     return None
 
@@ -308,21 +333,22 @@ def schvalit(zid):
     for f in os.listdir(_cesta("pracovni", "kontrola", zid)):   # nezačerněné podklady nesmí ke Claudovi
         if re.fullmatch(r"z\d+\.jpg", f):
             os.remove(_cesta("pracovni", "kontrola", zid, f))
+    shutil.rmtree(_cesta("pracovni", "kontrola", zid, "_puvodni"), ignore_errors=True)   # záloha při znovuověření
     cil = _cesta("pracovni", "zacernene", zid)
     shutil.rmtree(cil, ignore_errors=True)
     os.makedirs(os.path.dirname(cil), exist_ok=True)
     shutil.move(_cesta("pracovni", "kontrola", zid), cil)
     m["stav"] = "schvaleno"
     m["schvaleno_kdy"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    m.pop("predchozi", None)
+    m.pop("znovu", None)
     _uloz_meta(zid, m, "zacernene")
     return m, None
 
 
 def znovu(zid):
     """Znovuověření: schválenou kopii vrátí ke kontrole – z originálu znovu podklady a návrhy, dřívější výběr uživatele
-    (vypnuté návrhy, vlastní obdélníky) zůstane. Kopie v pracovni/zacernene/ zmizí, dokud uživatel znovu neschválí.
-    → (meta pro okno, chyba)"""
+    (vypnuté návrhy, vlastní obdélníky, ručně začerněný text) zůstane. Dřívější kopie se přesně zazálohuje
+    (kontrola/<id>/_puvodni/) – „Přeskočit“ ji vrátí beze změny. → (meta pro okno, chyba)"""
     m = meta(zid)
     if not m or not ID.match(zid or ""):
         return None, "Zpráva neexistuje."
@@ -330,31 +356,51 @@ def znovu(zid):
         return _pro_okno(m), None
     if m.get("stav") != "schvaleno":
         return None, "Tuto zprávu znovu zkontrolovat nejde."
+    if any(x["typ"] == "obraz" and "navrhy" not in x for x in m.get("strany", [])):
+        return None, "Tuto zprávu začernila starší verze Evida – znovu zkontrolovat nejde. Nahrajte ji prosím znovu."
     if not os.path.isfile(_cesta(*m["original"].split("/"))):
         return None, "Originál už v osobní složce není – znovu zkontrolovat nejde."
-    stare = {s["n"]: s for s in m.get("strany", [])}
-    m["predchozi"] = m.get("strany", [])   # „Přeskočit“ při znovuověření = nechat dřívější schválenou kopii
-    slozka = _cesta("pracovni", "kontrola", zid)
-    shutil.rmtree(slozka, ignore_errors=True)
-    os.makedirs(os.path.dirname(slozka), exist_ok=True)
-    shutil.move(_cesta("pracovni", "zacernene", zid), slozka)
-    for f in os.listdir(slozka):   # stará kopie pryč – nová se kreslí z podkladu
-        if re.fullmatch(r"s\d+\.(jpg|txt)", f):
-            os.remove(os.path.join(slozka, f))
-    m["stav"] = "nahrano"
-    _uloz_meta(zid, m)
-    r = zpracuj(zid)
-    if r.get("chyba"):
-        return None, r["chyba"]
-    m = meta(zid)
-    if m.get("rucne"):   # úplně ručně i při znovuověření – bez návrhů programu
-        for s in m.get("strany", []):
-            if "navrhy" in s:
-                s["navrhy"] = []
-        m["pocty"] = {}
-    _obnov_vyber(zid, m, stare)
-    _uloz_meta(zid, m)
-    return _pro_okno(m), None
+    if not _zamek_znovu.acquire(blocking=False):
+        return None, "Zpráva se právě připravuje, chvilku strpení."
+    try:
+        stare = {x["n"]: x for x in m.get("strany", [])}
+        slozka = _cesta("pracovni", "kontrola", zid)
+        shutil.rmtree(slozka, ignore_errors=True)
+        os.makedirs(os.path.dirname(slozka), exist_ok=True)
+        shutil.move(_cesta("pracovni", "zacernene", zid), slozka)
+        zaloha = os.path.join(slozka, "_puvodni")
+        os.makedirs(zaloha)
+        texty = {}
+        for f in os.listdir(slozka):
+            if f == "meta.json" or re.fullmatch(r"s\d+\.(jpg|txt)", f):
+                shutil.copy2(os.path.join(slozka, f), os.path.join(zaloha, f))
+            mt = re.fullmatch(r"s(\d+)\.txt", f)
+            if mt:
+                texty[int(mt.group(1))] = open(os.path.join(slozka, f), encoding="utf-8").read()
+            if re.fullmatch(r"s\d+\.(jpg|txt)", f):
+                os.remove(os.path.join(slozka, f))
+        m["stav"] = "nahrano"
+        m["znovu"] = True
+        _uloz_meta(zid, m)
+        r = zpracuj(zid)
+        if r.get("chyba") or r.get("stav") != "kontrola":
+            nezpracovat(zid)   # vrátit dřívější kopii
+            return None, r.get("chyba") or "Zprávu se nepodařilo znovu připravit – dřívější kopie zůstala."
+        m = meta(zid)
+        hashe = zacerneni.nacti_hashe()
+        for x in m.get("strany", []):
+            if x["typ"] == "text" and x["n"] in texty:   # dřívější začerněný text (i ruční „[začerněno]“) + nová pravidla
+                t, _ = zacerneni.zacernit(texty[x["n"]], hashe)
+                open(os.path.join(slozka, f"s{x['n']}.txt"), "w", encoding="utf-8").write(t)
+                x["pocty"] = (stare.get(x["n"]) or {}).get("pocty") or x.get("pocty") or {}
+            if m.get("bez_navrhu") and "navrhy" in x:   # úplně ručně i při znovuověření – bez návrhů programu
+                x["navrhy"] = []
+        _obnov_vyber(zid, m, stare)
+        m["pocty"] = _spocti(m["strany"])
+        _uloz_meta(zid, m)
+        return _pro_okno(m), None
+    finally:
+        _zamek_znovu.release()
 
 
 def _obnov_vyber(zid, m, stare):
@@ -379,8 +425,8 @@ def bez_navrhu(zid):
         if "navrhy" in s:
             s["navrhy"] = []
             _vykresli(zid, s)
-    m["pocty"] = {}
-    m["rucne"] = True
+    m["pocty"] = _spocti(m["strany"])
+    m["bez_navrhu"] = True
     _uloz_meta(zid, m)
     return None
 
@@ -409,11 +455,15 @@ def zacerneni_zpravy(zprava_id):
 
 def nezpracovat(zid):
     m = meta(zid)
-    if m and m.get("stav") == "kontrola" and (m.get("predchozi") is not None or m.get("schvaleno_kdy")):
-        # znovuověření přeskočeno → dřívější kopie; jednou schválenou zprávu nikdy nemazat
-        if m.get("predchozi") is not None:
-            _obnov_vyber(zid, m, {s["n"]: s for s in m["predchozi"]})
-            _uloz_meta(zid, m)
+    zaloha = _cesta("pracovni", "kontrola", zid, "_puvodni")
+    if m and m.get("stav") != "schvaleno" and os.path.isdir(zaloha):
+        # znovuověření přeskočeno → přesně dřívější schválená kopie (záloha), nic z nového výběru
+        cil = _cesta("pracovni", "zacernene", zid)
+        shutil.rmtree(cil, ignore_errors=True)
+        shutil.move(zaloha, cil)
+        shutil.rmtree(_cesta("pracovni", "kontrola", zid), ignore_errors=True)
+        return None
+    if m and m.get("stav") == "kontrola" and m.get("schvaleno_kdy"):   # jednou schválenou zprávu nikdy nemazat
         schvalit(zid)
         return None
     if m and m.get("stav") != "schvaleno":

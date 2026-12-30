@@ -6283,7 +6283,7 @@ def build():
         lek = lekari.get(z.get("lekar")) or {}
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
-        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}Otevřít originál (PDF) ↗</a>' if z["id"] in soubor_url
+        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}{"Otevřít originál (PDF) ↗" if soubor_url[z["id"]].lower().endswith(".pdf") else "Otevřít originál ↗"}</a>' if z["id"] in soubor_url
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
         obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}', "",
                        ("Zprávy", "zpravy.html"))

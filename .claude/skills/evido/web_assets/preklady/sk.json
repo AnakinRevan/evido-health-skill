@@ -3349,6 +3349,12 @@
   "Změnit, co je na kopii pro Clauda začerněné": "Zmeniť, čo je na kópii pre Clauda začiernené",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – napíšte Claudovi, nech správu podľa nej prečíta znova.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nič sa nezmenilo – Claude ďalej vidí predchádzajúcu kópiu.",
-  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte."
+  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte.",
+  "Připravuji…": "Pripravujem…",
+  "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nič sa nezmení – Claude ďalej vidí predchádzajúcu kópiu.",
+  "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Odložené. Kým kontrolu nedokončíte, Claude kópiu nevidí – dokončíte ju tlačidlom „Skontrolovať znova“.",
+  "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.": "Hotovo. Začiernené kópie sú pripravené – vráťte sa do Claude Code a napíšte tam „hotovo“.",
+  "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Odložené. Kontrolu dokončíte, keď Claude okno otvorí znova.",
+  "Tuto zprávu ke kontrole jsem nenašel.": "Túto správu na kontrolu som nenašiel."
  }
 }
