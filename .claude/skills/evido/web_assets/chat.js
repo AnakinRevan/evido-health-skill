@@ -8,12 +8,15 @@
   var KLIC = "evido-chat";
   var st = { relace: "", zpravy: [], otevreno: false };
   try { Object.assign(st, JSON.parse(sessionStorage.getItem(KLIC) || "{}")); } catch (e) {}
-  function uloz() { try { sessionStorage.setItem(KLIC, JSON.stringify(st)); } catch (e) {} }
+  // bez tlačítka „nový rozhovor“: nový začne sám se zavřením záložky (sessionStorage) nebo po 30 min nečinnosti –
+  // dlouhý rozhovor by každou další zprávu prodražoval a Claude by tahal starý kontext
+  if (st.cas && Date.now() - st.cas > 30 * 60 * 1000) { st.relace = ""; st.zpravy = []; }
+  function uloz() { st.cas = Date.now(); try { sessionStorage.setItem(KLIC, JSON.stringify(st)); } catch (e) {} }
   var SRV = {};
 
   // všechny texty okna na jednom místě (překlad: web_assets/preklady/<jazyk>.json, část „js“)
   var T = {
-    fab: "Zeptat se Clauda", hlava: "Claude · Evido", novy: "Nový rozhovor", umi: "Co chat umí", zavrit: "Zavřít",
+    fab: "Zeptat se Clauda", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít",
     panel: "Chat s Claudem", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
     priloha: "Přidat zprávu od lékaře (fotka nebo PDF)", vidim: "Vidím, že jste na stránce: ",
     prazdnyH: "S čím vám pomůžu", prazdnyP: "Odpovídám z vašich dat na tomto počítači. Nenahrazuji lékaře.",
@@ -183,7 +186,6 @@
   var IK = {
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    novy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     spona: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>'
   };
@@ -198,7 +200,6 @@
     p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "complementary"); p.setAttribute("aria-label", T.panel);
     p.innerHTML = '<div class="ch-h"><b>' + esc(T.hlava) + '</b>'
       + '<button type="button" class="ch-ib ch-umi" title="' + esc(T.umi) + '" aria-label="' + esc(T.umi) + '">' + IK.help + '</button>'
-      + '<button type="button" class="ch-ib ch-novy" title="' + esc(T.novy) + '" aria-label="' + esc(T.novy) + '">' + IK.novy + '</button>'
       + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.zavrit) + '" aria-label="' + esc(T.zavrit) + '">' + IK.x + '</button></div>'
       + '<div class="ch-m" role="log" aria-live="polite" aria-relevant="additions"></div>'
       + '<div class="ch-m ch-help" hidden></div>'
@@ -284,7 +285,6 @@
     fab.onclick = function () { otevri(true); };
     p.querySelector(".ch-zav").onclick = function () { otevri(false); };
     p.querySelector(".ch-umi").onclick = function () { ukazHelp("umi"); };
-    p.querySelector(".ch-novy").onclick = function () { if (bezi) return; st.relace = ""; st.zpravy = []; uloz(); nastavPolozku(null); help.hidden = true; m.hidden = false; vykresli(); ta.focus(); };
     p.addEventListener("keydown", function (e) { if (e.key === "Escape") otevri(false); });
     ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
