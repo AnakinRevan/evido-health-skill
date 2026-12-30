@@ -180,6 +180,8 @@ nič nehovorí, niečo maže alebo posiela dáta na internet, odpovedzte „Nie�
   Z výskumu (nové štúdie a tvrdenia overené proti štúdiám).
 
 ## Kde sú vaše dáta a kto ich číta
+- **Zdravotné údaje sú veľmi osobná vec.** Patria k tomu najcitlivejšiemu, čo o sebe máte – čo z nich Claudovi
+  zveríte, je vaše rozhodnutie a vaše riziko. Skôr než začnete, prečítajte si celý tento oddiel.
 - **Úprimne hneď na začiatku:** súbory sú u vás, ale čo Claude číta (správy, výsledky, váš rozhovor), odchádza na
   spracovanie na servery firmy Anthropic v USA. Úplné súkromie to teda nie je – rozhodnite sa podľa toho (podrobnosti
   nižšie).
@@ -281,7 +283,8 @@ Evido sa poskytuje „tak, ako je“, bez akejkoľvek záruky (pozri licenciu MI
 umelej inteligencie (Claude), ktorého výstupy môžu byť chybné alebo neúplné. Autor neručí za to, čo umelá inteligencia
 navrhne, za rozhodnutia urobené na tomto základe ani za to, ako ostatní tento softvér používajú, upravujú alebo šíria.
 Evido používate na vlastnú zodpovednosť; čokoľvek dôležité pre zdravie si overte u lekára, lekárnika alebo iného
-zdravotníka.
+zdravotníka. Na vlastné riziko tiež rozhodujete, aké zdravotné údaje zveríte Claudovi (Anthropic) a prípadne
+Cloudflare – autor k vašim dátam nemá prístup, a nemôže ich preto ani chrániť, ani zmazať.
 
 Záväzné je anglické znenie tohto README ([README.md](README.md)).
 

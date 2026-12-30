@@ -163,6 +163,8 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Bonus:** zásady stravy a kolik jíst, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
 
 ## Kde jsou vaše data a kdo je čte
+- **Zdravotní údaje jsou velmi osobní věc.** Patří k tomu nejcitlivějšímu, co o sobě máte – co z nich Claudovi
+  svěříte, je vaše rozhodnutí a vaše riziko. Než začnete, přečtěte si tento oddíl celý.
 - **Upřímně hned na začátku:** soubory jsou u vás, ale co Claude čte (zprávy, výsledky, váš rozhovor), odchází ke
   zpracování na servery firmy Anthropic v USA. Úplné soukromí to tedy není – rozhodněte se podle toho (podrobnosti níže).
 - Všechno osobní je ve složce `personal-data/` ve vašem počítači. Do projektu na GitHubu se **nikdy neodešle**.
@@ -260,6 +262,8 @@ Evido se poskytuje „tak, jak je“, bez jakékoli záruky (viz licence MIT v [
 umělé inteligence (Claude), jehož výstupy mohou být chybné nebo neúplné. Autor neručí za to, co umělá inteligence
 navrhne, za rozhodnutí podle toho učiněná ani za to, jak ostatní tento software používají, upravují nebo šíří. Evido
 používáte na vlastní odpovědnost; cokoli důležitého pro zdraví si ověřte u lékaře, lékárníka nebo jiného zdravotníka.
+Na vlastní riziko také rozhodujete, jaké zdravotní údaje svěříte Claudovi (Anthropic) a případně Cloudflare – autor
+k vašim datům nemá přístup, a nemůže je proto ani chránit, ani smazat.
 
 ## Licence
 MIT – viz [LICENSE](LICENSE). Písma, ikony, 3D model těla, three.js a údaje o potravinách mají vlastní licence – viz

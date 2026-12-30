@@ -28,6 +28,8 @@ under "Unreleased" and become the next version at the next release.
   Numbers Claude reads from a scan or photo must be shown to the user and checked against the original before they are
   saved (unverified ones are marked), because charts, warnings and simulations are built on them. Family history keeps
   only the relationship, disease and age – never a relative's name or documents.
+  The READMEs and the consent at the start now also say plainly that health records are deeply personal and that
+  what the user shares with Claude (and Cloudflare) is their own decision and risk.
 - **Slovak interface and Slovakia as a country (beta):** the app can be built in Slovak; new country package `zeme/SK`
   (`zeme.py SK`) with 12 preventive-care rules from Act 577/2004 Coll. (Annex 2), the national screening programmes
   (NOI) and the vaccination decree 585/2008 Coll., with 5 national sources; Slovak glossary and `README.sk.md`. Safety

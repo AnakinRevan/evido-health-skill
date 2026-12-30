@@ -168,6 +168,8 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   against studies).
 
 ## Where your data is and who reads it
+- **Health records are deeply personal.** They are among the most sensitive things about you – what you share with
+  Claude is your decision and your risk. Read this whole section before you start.
 - **To be clear up front:** the files stay with you, but whatever Claude reads (reports, results, your conversation)
   is sent to Anthropic's servers in the USA to be processed. So this is not full privacy – decide with that in mind
   (details below).
@@ -269,6 +271,8 @@ Evido is provided "as is", without warranty of any kind (see the MIT [LICENSE](L
 (Claude), whose output can be wrong or incomplete. The author is not responsible for what the AI suggests, for
 decisions made on the basis of it, or for how others use, change or redistribute this software. You use Evido at your
 own responsibility; check anything important for your health with your doctor, pharmacist or another health professional.
+Which health data you share with Claude (Anthropic) and, if you choose, Cloudflare is also your decision and your risk –
+the author has no access to your data and so can neither protect nor delete it.
 
 ## License
 MIT – see [LICENSE](LICENSE). Fonts, icons, the 3D body model, three.js and food data keep their own licences – see

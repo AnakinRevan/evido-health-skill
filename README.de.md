@@ -211,6 +211,8 @@ Befehl?“, bevor Sie ihn erlauben.**
   Gesundheitsbehauptungen).
 
 ## Wo Ihre Daten liegen und wer sie liest
+- **Gesundheitsdaten sind etwas sehr Persönliches.** Sie gehören zum Sensibelsten, was es über Sie gibt – was Sie
+  davon Claude anvertrauen, ist Ihre Entscheidung und Ihr Risiko. Lesen Sie diesen Abschnitt ganz, bevor Sie beginnen.
 - **Ehrlich vorweg:** Die Dateien bleiben bei Ihnen, aber alles, was Claude liest (Berichte, Werte, Ihr Gespräch),
   wird zur Verarbeitung an die Server von Anthropic in den USA geschickt. Vollständige Privatsphäre ist das also nicht –
   entscheiden Sie mit diesem Wissen (Details unten).
@@ -325,7 +327,9 @@ arbeitet mit einem KI-Modell (Claude), dessen Ausgaben falsch oder unvollständi
 verantwortlich für das, was die KI vorschlägt, für Entscheidungen, die auf dieser Grundlage getroffen werden, oder dafür,
 wie andere diese Software nutzen, verändern oder weitergeben. Sie nutzen Evido auf eigene Verantwortung; prüfen Sie
 alles, was für Ihre Gesundheit wichtig ist, mit Ihrer Ärztin, Ihrem Arzt, Ihrer Apotheke oder anderen
-Gesundheitsfachleuten.
+Gesundheitsfachleuten. Welche Gesundheitsdaten Sie Claude (Anthropic) und gegebenenfalls Cloudflare anvertrauen,
+entscheiden Sie ebenfalls auf eigenes Risiko – der Autor hat keinen Zugriff auf Ihre Daten und kann sie daher weder
+schützen noch löschen.
 
 Maßgeblich ist die englische Fassung dieses README ([README.md](README.md)).
 
