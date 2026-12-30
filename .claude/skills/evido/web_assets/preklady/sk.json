@@ -3362,6 +3362,12 @@
   "Skrýt zakrytí (jen pro prohlížení)": "Skryť zakrytie (len na prezeranie)",
   "Zobrazit zakrytí": "Zobraziť zakrytie",
   "Nic ke kontrole": "Nič na kontrolu",
-  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – v Claude Code napíšte „hotovo“ a Claude správu prečíta znova."
- }
+  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – v Claude Code napíšte „hotovo“ a Claude správu prečíta znova.",
+  "Zmenšit": "Zmenšiť",
+  "Zvětšit": "Zväčšiť",
+  "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %"
+ },
+ "Zmenšit": "Zmenšiť",
+ "Zvětšit": "Zväčšiť",
+ "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %"
 }

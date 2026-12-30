@@ -3362,6 +3362,12 @@
   "Skrýt zakrytí (jen pro prohlížení)": "Hide covering (view only)",
   "Zobrazit zakrytí": "Show covering",
   "Nic ke kontrole": "Nothing to check",
-  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Done. The new blacked-out copy is ready – type “done” in Claude Code and Claude will read the report again."
- }
+  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Done. The new blacked-out copy is ready – type “done” in Claude Code and Claude will read the report again.",
+  "Zmenšit": "Zoom out",
+  "Zvětšit": "Zoom in",
+  "Přizpůsobit oknu / 100 %": "Fit to window / 100%"
+ },
+ "Zmenšit": "Zoom out",
+ "Zvětšit": "Zoom in",
+ "Přizpůsobit oknu / 100 %": "Fit to window / 100%"
 }

@@ -3362,6 +3362,12 @@
   "Skrýt zakrytí (jen pro prohlížení)": "Abdeckung ausblenden (nur zur Ansicht)",
   "Zobrazit zakrytí": "Abdeckung einblenden",
   "Nic ke kontrole": "Nichts zu prüfen",
-  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – schreiben Sie in Claude Code „fertig“, dann liest Claude den Befund erneut."
- }
+  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – schreiben Sie in Claude Code „fertig“, dann liest Claude den Befund erneut.",
+  "Zmenšit": "Verkleinern",
+  "Zvětšit": "Vergrößern",
+  "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %"
+ },
+ "Zmenšit": "Verkleinern",
+ "Zvětšit": "Vergrößern",
+ "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %"
 }
