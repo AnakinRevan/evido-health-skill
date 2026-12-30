@@ -115,7 +115,8 @@ def obrazek(cesta, ukazat=False):
             print(f"{ven}: {zacerneni.souhrn(pocty)}" + (" – OCR tu skoro nic nepřečetlo, zkontrolujte celé ručně" if len(sl) < 15 else ""))
             hotovo += 1
     if chybi:
-        print(f"Pozor: Tesseract nemá jazyky {', '.join(chybi)} – čte hůř a víc údajů může projít (návod: reference/instalace.md → Začernění fotek a skenů).")
+        print(f"Pozor: Tesseract nemá jazyky {', '.join(chybi)} – u zpráv v tomto jazyce čte špatně písmena jako ü, ß, ľ, ô"
+              " a jméno s nimi pak projde nezakryté. Doinstalujte je (reference/instalace.md → Začernění fotek a skenů).")
     if not data:
         print("Jméno a adresa uživatele se nezačerňují – není nastaveno (zacernit.py nastavit, spouští uživatel).")
     if hotovo:

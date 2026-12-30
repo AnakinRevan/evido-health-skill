@@ -35,7 +35,7 @@ SLOVO = re.compile(r"[^\W\d_]+")
 
 def normalizuj(slovo):
     """Malá písmena bez diakritiky („Vzorový“ → „vzorovy“)."""
-    s = unicodedata.normalize("NFKD", slovo.lower())
+    s = unicodedata.normalize("NFKD", slovo.lower().replace("ß", "ss"))   # Müßig = Müssig
     return "".join(c for c in s if not unicodedata.combining(c))
 
 
