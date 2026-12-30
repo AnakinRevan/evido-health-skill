@@ -564,9 +564,9 @@ def originaly_tlacitka(url, nahled=None, zacernena=False):
     prohlížeč umí ukázat, jinak tlačítko zmizí) a tiché „Stáhnout“. Okno je jedno na stránce (prohlizec_originalu)."""
     zobraz = nahled or url
     typ = "obraz" if zobraz.lower().endswith(OBRAZKY_PRIPONY) else "pdf" if zobraz.lower().endswith(".pdf") else ""
-    nazev = "Začerněná kopie" if zacernena else "Originál zprávy"
+    nazev = "Originál zprávy (začerněný)" if zacernena else "Originál zprávy"   # začerněná kopie = náš originál
     tl = (f'<button type="button" class="btn ov-otevrit" data-src="{e(zobraz)}" data-typ="{typ}" data-nazev="{e(nazev)}"'
-          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}{"Zobrazit" if zacernena else "Zobrazit originál"}</button>' if typ else "")
+          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}Zobrazit originál</button>' if typ else "")
     return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout</a>' + (prohlizec_originalu() if typ else ""))
 
 
@@ -6362,7 +6362,7 @@ def build():
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
         pdf = (originaly_tlacitka(soubor_url[z["id"]], soubor_nahled.get(z["id"]), z["id"] in soubor_zac) if z["id"] in soubor_url
-               else '<span class="muted small">Originál zůstal v počítači.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
+               else '<span class="muted small">Originál se na web nahraje až po začernění.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
         # akce zprávy v hlavičce u titulku (Fluent 2 Page header): na počítači vpravo, v mobilu hned pod titulkem
         obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}',
