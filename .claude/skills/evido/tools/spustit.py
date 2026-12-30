@@ -23,7 +23,7 @@ TEXTY = {
            "lib_q": "Nainstalovat je teď? (a = ano, n = ne) ", "lib_ok": "Knihovny jsou nainstalované.",
            "lib_chyba": "Instalace se nepovedla. Postup: .claude/skills/evido/reference/instalace.md",
            "nova": "Zakládám vaši osobní složku personal-data/ (zůstane jen v tomto počítači)…",
-           "web": "Připravuji web…", "web_chyba": "Web se nepodařilo postavit – spouštím poslední hotovou verzi.",
+           "web": "Připravuji web…", 
            "claude": "Nenašel jsem Claude Code. Web poběží, ale chat ne. Instalace: https://claude.com/claude-code – pak se jednou přihlaste příkazem „claude“ v terminálu.",
            "bezi": "Evido už běží – otevírám prohlížeč.", "hotovo": "Evido běží na {}",
            "okno": "Toto okno nechte otevřené. Zavřením Evido vypnete.", "konec": "Stiskněte Enter pro zavření."},
@@ -31,7 +31,7 @@ TEXTY = {
            "lib_q": "Nainštalovať ich teraz? (a = áno, n = nie) ", "lib_ok": "Knižnice sú nainštalované.",
            "lib_chyba": "Inštalácia sa nepodarila. Postup: .claude/skills/evido/reference/instalace.md",
            "nova": "Zakladám vašu osobnú zložku personal-data/ (zostane len v tomto počítači)…",
-           "web": "Pripravujem web…", "web_chyba": "Web sa nepodarilo postaviť – spúšťam poslednú hotovú verziu.",
+           "web": "Pripravujem web…",
            "claude": "Nenašiel som Claude Code. Web pobeží, ale chat nie. Inštalácia: https://claude.com/claude-code – potom sa raz prihláste príkazom „claude“ v termináli.",
            "bezi": "Evido už beží – otváram prehliadač.", "hotovo": "Evido beží na {}",
            "okno": "Toto okno nechajte otvorené. Zatvorením Evido vypnete.", "konec": "Stlačte Enter na zatvorenie."},
@@ -39,7 +39,7 @@ TEXTY = {
            "lib_q": "Jetzt installieren? (j = ja, n = nein) ", "lib_ok": "Bibliotheken sind installiert.",
            "lib_chyba": "Installation fehlgeschlagen. Anleitung: .claude/skills/evido/reference/instalace.md",
            "nova": "Ihr persönlicher Ordner personal-data/ wird angelegt (bleibt nur auf diesem Computer)…",
-           "web": "Web wird vorbereitet…", "web_chyba": "Web konnte nicht erstellt werden – die letzte fertige Version wird gestartet.",
+           "web": "Web wird vorbereitet…",
            "claude": "Claude Code nicht gefunden. Das Web läuft, der Chat nicht. Installation: https://claude.com/claude-code – danach einmal mit dem Befehl „claude“ im Terminal anmelden.",
            "bezi": "Evido läuft bereits – Browser wird geöffnet.", "hotovo": "Evido läuft auf {}",
            "okno": "Lassen Sie dieses Fenster offen. Wenn Sie es schließen, wird Evido beendet.", "konec": "Enter drücken zum Schließen."},
@@ -47,7 +47,7 @@ TEXTY = {
            "lib_q": "Install them now? (y = yes, n = no) ", "lib_ok": "Libraries installed.",
            "lib_chyba": "Installation failed. Steps: .claude/skills/evido/reference/instalace.md",
            "nova": "Creating your personal folder personal-data/ (it stays on this computer only)…",
-           "web": "Preparing the web app…", "web_chyba": "Could not build the web app – starting the last finished version.",
+           "web": "Preparing the web app…",
            "claude": "Claude Code not found. The web app will run, the chat will not. Install: https://claude.com/claude-code – then sign in once by typing „claude“ in a terminal.",
            "bezi": "Evido is already running – opening the browser.", "hotovo": "Evido is running at {}",
            "okno": "Keep this window open. Closing it stops Evido.", "konec": "Press Enter to close."},
@@ -70,6 +70,19 @@ def jazyk():
         if loc.startswith(vzory):
             return k
     return "en"
+
+
+def nastav_jazyk_webu():
+    """Nový uživatel si jazyk nevybírá: web se postaví v jazyce systému (profil `jazyk_webu`, původ odhad) a chat
+    ho převezme ze stránky. Uživatel ho může kdykoli změnit – stačí to napsat Claudovi."""
+    try:
+        p = json.load(open(os.path.join(DATA, "data", "profil.json"), encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return
+    if (p.get("jazyk") or {}).get("hodnota") or (p.get("jazyk_webu") or {}).get("hodnota"):
+        return
+    vstup = json.dumps({"jazyk_webu": {"hodnota": jazyk(), "puvod": "odhad", "zjisteno": time.strftime("%Y-%m-%d")}})
+    nastroj("zapis.py", "profil", "-", input=vstup, text=True, encoding="utf-8", capture_output=True)
 
 
 def nastroj(jmeno, *args, **kw):
@@ -136,9 +149,8 @@ def main(argv):
         cil = [] if not os.environ.get("EVIDO_ROOT") else ["--cil", os.path.dirname(DATA)]
         if nastroj("zalozit.py", *cil, capture_output=True).returncode != 0:
             return 1
-    print(t["web"])
-    if nastroj("web.py", "build", capture_output=True).returncode != 0:
-        print(t["web_chyba"])
+    nastav_jazyk_webu()
+    print(t["web"])   # web staví `web.py serve` sám
     sys.path.insert(0, TOOLS)
     import chat
     if not chat.najdi_claude():

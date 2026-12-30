@@ -19,8 +19,9 @@ under "Unreleased" and become the next version at the next release.
   Claude Code's deny rules keep originals and unchecked copies unreadable, and the tools refuse them when run from the
   chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing).
 - **Start without VS Code (beta):** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
-  install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. A new
-  user is greeted in the chat in four languages and the intake interview runs there. The chat is meant for everyday
+  install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. The app is
+  built in the system's language and a new user is greeted in the chat in that language – no language picker; the
+  intake interview runs there. The chat is meant for everyday
   basics; setup steps that need a terminal stay in Claude Code.
 
 - **Automatic blacking out of text PDFs:** `pdf_text.py` now hides personal details on the user's computer before

@@ -9097,12 +9097,16 @@ def chat_kontext(k):
     if not isinstance(k, dict):
         return []
     stranka = re.sub(r"[^\w ,.()–-]", "", str(k.get("titulek") or ""))[:80].strip()
+    jazyk = str(k.get("jazyk") or "")
+    # jazyk sestaveného webu = jazyk uživatele (nový uživatel si ho nevybírá – web je postavený v jazyce systému)
+    zac = [f"[Web je v jazyce: {jazyk} – odpovídej v něm; nemá-li profil `jazyk`, zapiš ho bez ptaní]"] \
+        if re.fullmatch(r"[a-z]{2}", jazyk) else []
     p = k.get("polozka") if isinstance(k.get("polozka"), dict) else None
     if p and p.get("druh") in CHAT_DRUHY and re.fullmatch(r"[\w .:()/–-]{1,80}", str(p.get("nazev") or "")) \
             and re.fullmatch(r"[\w.:-]{0,120}", str(p.get("id") or "")):
-        return [f"[Uživatel je na stránce {stranka or 'webu'} a ptá se na: {CHAT_DRUHY[p['druh']]} „{p['nazev']}“"
-                + (f" (id {p['id']})" if p.get("id") else "") + "]"]
-    return [f"[Uživatel je na stránce {stranka}]"] if stranka else []
+        return zac + [f"[Uživatel je na stránce {stranka or 'webu'} a ptá se na: {CHAT_DRUHY[p['druh']]} „{p['nazev']}“"
+                      + (f" (id {p['id']})" if p.get("id") else "") + "]"]
+    return zac + ([f"[Uživatel je na stránce {stranka}]"] if stranka else [])
 
 
 def serve(port):

@@ -55,10 +55,20 @@
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
     hinty: "Návrhy, co napsat", coUmis: "Co umíš?", napsat: "Napsat Claudovi", nepovedlo: "Nepovedlo se: ", vratit: "Vrátit zpět", neprov: "Neprovedeno – rozhodli jste se nechat."
   };
-  // uvítání nového uživatele (prázdný profil) – ve všech jazycích naráz, jazyk teprve vybírá; tlačítko pošle startovní větu
-  var UVOD = { h: "Vítejte · Vitajte · Willkommen · Welcome",
-    p: "Vyberte jazyk · Vyberte si jazyk · Sprache wählen · Choose your language",
-    j: [["cs", "Čeština", "Začneme – česky"], ["sk", "Slovenčina", "Začnime – po slovensky"], ["de", "Deutsch", "Lass uns anfangen – auf Deutsch"], ["en", "English", "Let's start – in English"]] };
+  // uvítání nového uživatele (prázdný profil) v jazyce sestaveného webu – jazyk si nevybírá (spouštěč postaví web
+  // v jazyce systému); okno je zatím česky, proto tyhle první věty zvlášť pro každý jazyk
+  var JAZYK = (document.documentElement.lang || "cs").slice(0, 2).toLowerCase();
+  var UVODY = {
+    cs: { h: "Vítejte v Evidu", p: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
+      start: "Začneme", data: "Kam jdou moje data?", umi: "Co umíš?" },
+    sk: { h: "Vitajte v Evide", p: "Pomôžem vám dať dokopy vaše zdravotné údaje a porozumieť im. Začneme krátkym rozhovorom.",
+      start: "Začnime", data: "Kam idú moje dáta?", umi: "Čo vieš?" },
+    de: { h: "Willkommen bei Evido", p: "Ich helfe Ihnen, Ihre Gesundheitsdaten zu ordnen und zu verstehen. Wir beginnen mit einem kurzen Gespräch.",
+      start: "Fangen wir an", data: "Wohin gehen meine Daten?", umi: "Was kannst du?" },
+    en: { h: "Welcome to Evido", p: "I will help you gather and understand your health records. We start with a short conversation.",
+      start: "Let's start", data: "Where does my data go?", umi: "What can you do?" }
+  };
+  var UVOD = UVODY[JAZYK] || UVODY.en;
   // volby na výběr: Claude je dá jako poslední řádek „[[volby: A | B]]“ (pokyn v chat.py) → tlačítka pod odpovědí
   var VOLBY = /\n?[ \t]*\[\[\s*volby\s*:([^\]\n]*)\]\][ \t]*\n*$/i;
   function rozdel(t) {
@@ -219,19 +229,18 @@
 
     // --- prázdný stav a nápověda ---
     // nápovědy: jeden řádek klikacích vět přímo nad polem (návrhy ke stránce, k položce, volby od Clauda, jazyk)
-    function hinty(seznam, jazyky) {
+    function hinty(seznam) {
       hint.innerHTML = "";
       (seznam || []).forEach(function (x) {
-        var t = jazyky ? x[1] : (x.t || x), b = el("button", "", t); b.type = "button"; b.title = t;
-        if (jazyky) b.lang = x[0];
-        b.onclick = x.fn || function () { odeslat(jazyky ? x[2] : t); };
+        var t = x.t || x, b = el("button", "", t); b.type = "button"; b.title = t;
+        b.onclick = x.fn || function () { odeslat(t); };
         hint.appendChild(b);
       });
     }
     function vychoziHinty() {
       if (polozka) return hinty(NAVRHY_POLOZKA[polozka.druh]);
       if (st.zpravy.length) { var posl = st.zpravy[st.zpravy.length - 1]; return hinty(posl.k === "a" ? rozdel(posl.t).v : []); }
-      if (SRV.novy) return hinty(UVOD.j, true);
+      if (SRV.novy) return hinty([UVOD.start, UVOD.data, { t: UVOD.umi, fn: function () { ukazHelp("umi"); } }]);
       hinty((NAVRHY[strankaKlic()] || NAVRHY[""]).concat([{ t: T.coUmis, fn: function () { ukazHelp("umi"); } }]));
     }
     function prazdny() {
@@ -330,7 +339,7 @@
       if (!st.zpravy.length) m.innerHTML = "";
       help.hidden = true; m.hidden = false;
       var stitek = polozka ? polozka.nazev + " · " + (T[polozka.druh] || "") : "";
-      var kontext = { titulek: strankaNazev(), polozka: polozka };
+      var kontext = { titulek: strankaNazev(), polozka: polozka, jazyk: JAZYK };
       nastavPolozku(null); hinty([]);
       bezi = true; btn.disabled = true; ta.value = ""; ta.style.height = "";
       m.querySelectorAll(".ch-card.navrh .ch-akce").forEach(function (a) { var k = a.closest(".ch-card"); a.replaceWith(el("p", "muted", T.neprov)); k.classList.add("hotova"); });
