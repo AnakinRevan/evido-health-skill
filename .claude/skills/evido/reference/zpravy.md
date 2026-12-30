@@ -31,7 +31,7 @@ v Claude Code. Dál postupuj od bodu 2.
   uvidíš – řekni to u volby jednou větou. Ručně: běží-li web (`web.py serve`, jinak ho spusť na pozadí), spusť
   `zacernit.py obrazek <soubor|složka>` (lokální OCR Tesseract navrhne, co zakrýt) a **originál neotevírej**. Nástroj
   otevře v prohlížeči výběr: uživatel u každé strany vypne návrhy, které mají zůstat vidět (telefon oddělení, číslo
-  ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Vypadá to dobře“ – výsledek mu
+  ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Schválit“ – výsledek mu
   nepopisuj a nic z `pracovni/kontrola/` nečti (jsou tam nezačerněné podklady). Až napíše „hotovo“, čti jen
   `pracovni/zacernene/<id>/s*.jpg` (id vypsal nástroj). Hlásí-li nástroj chybějící
   Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho

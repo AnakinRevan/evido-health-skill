@@ -65,15 +65,18 @@
     dlgH: "Zkontrolujte začernění", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
-    dobre: "Vypadá to dobře, zpracuj", prohlednete: "Prohlédněte všechny strany ", neco: "Něco je vidět", nezpracovavat: "Nezpracovávat",
+    dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", plna: "100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
     oznacte: "Označte myší text, který chcete zakrýt.", zacernitText: "Začernit označený text",
     mys: "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.",
     vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.",
     zakrytoBox: "Zakryto – kliknutím nechat vidět", odkrytoBox: "Zůstane vidět – kliknutím zakrýt", vlastniBox: "Vaše zakrytí – kliknutím odebrat",
-    ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", dobreDalsi: "Vypadá to dobře – další zpráva", ccHotovo: "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
-    ccNe: "Nezpracováno. Originál zůstal ve vašich dokumentech.",
+    ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", ccHotovo: "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
+    ccH: "Kontrola dokončena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ",
+    ccNic: "Nic nebylo schváleno. Originály zůstaly ve vašich dokumentech.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
     uvodH: "Vítejte v Evidu", uvodP: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
     uvodStart: "Začneme", uvodData: "Kam jdou moje data?",
@@ -164,9 +167,11 @@
     + ".ch-df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}.ch-df .sp{flex:1}.ch-df .muted{color:var(--ink-2);font-size:.875rem}"
     + ".ch-vrstva{position:absolute;inset:0;cursor:crosshair;touch-action:none}"
     + ".ch-box{position:absolute;box-sizing:border-box;padding:0;border:2px dashed var(--warn);border-radius:2px;background:rgba(255,255,255,.08);cursor:pointer}"
-    + ".ch-box.zap{border:1px solid #000;background:rgba(0,0,0,.9)}.ch-box.zap:hover{background:rgba(0,0,0,.45)}"
+    + ".ch-box.zap{border:1px solid #000;background:#000}.ch-box.zap:hover,.ch-box.zap:focus-visible{background:rgba(0,0,0,.45)}"
     + ".ch-box:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.ch-box.vl{border-color:var(--accent)}"
     + ".ch-tah{position:absolute;box-sizing:border-box;border:2px dashed #000;background:rgba(0,0,0,.35);pointer-events:none}"
+    + ".ch-dlg.ch-mini{width:min(440px,calc(100vw - 32px));height:fit-content;max-height:90vh}.ch-mini .ch-mb{padding:16px 24px;font-size:.875rem;line-height:1.45}.ch-mini .ch-mb p{margin:0 0 8px}"
+    + ".ch-vyn{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:.875rem;cursor:pointer}.ch-vyn input{width:18px;height:18px;margin:0;accent-color:var(--accent)}"
     + ".ch-dinfo{margin:0 0 8px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);font-size:.875rem}"
     + ".ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
     + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button{min-height:44px}}"
@@ -506,7 +511,7 @@
         });
         c.classList.add("ceka");
         var souhrn = el("p", "muted", T.zakryto + r.souhrn.replace(/^zakryto:\s*/, ""));
-        stavKarty(T.cekaKontrola, null, [tlacitko(T.zkontrolovat, "pri", function () { kontrola(r, hotovaKontrola); })], var_.concat([souhrn]));
+        stavKarty(T.cekaKontrola, null, [tlacitko(T.zkontrolovat, "pri", function () { kontrola([r], function (v) { hotovaKontrola(v[r.id] || ""); }); })], var_.concat([souhrn]));
         ohlas(T.cekaKontrola);
       }
       function hotovaKontrola(vysl) {
@@ -589,19 +594,36 @@
     }
 
     // --- dialog kontroly začernění (+ ruční dočernění) ---
-    function kontrola(r, hotovo, fronta) {   // fronta = {i, n}: pořadí zprávy, když jich čeká víc (Claude Code)
-      var strany = r.strany, i = 0, videno = {}, rezim = "", obdelniky = [], ukladani = Promise.resolve(), casovac = null;
+    // Průvodce kontrolou: všechny čekající zprávy v jednom okně (Fluent 2: Předchozí / Další, na konci jedno
+    // potvrzení). Krok = strana zprávy. U víc zpráv jde každou vynechat zaškrtnutím; „Schválit vše“ až po prohlédnutí
+    // všech stran zpráv, které se zpracují. hotovo({id: "ok"|"ne"}) – nebo {} po zavření křížkem (rozhodne se později).
+    function kontrola(zpravy, hotovo) {
+      var kroky = [], k = 0, videno = {}, vynech = {}, rezim = "", obdelniky = [], ukladani = Promise.resolve(), casovace = {};
+      zpravy.forEach(function (r, zi) { r.strany.forEach(function (_, si) { kroky.push({ z: zi, s: si }); }); });
+      var vice = zpravy.length > 1;
+      function akt() { var x = kroky[k]; return { r: zpravy[x.z], s: zpravy[x.z].strany[x.s], zi: x.z, si: x.s }; }
       // výběr zakrytí na fotkách: návrhy programu (zapnuté) jde vypnout, vlastní obdélníky přidat; kopii kreslí server
-      function ulozVyber(s) {
-        clearTimeout(casovac);
-        casovac = setTimeout(function () {
+      function ulozVyber(rid, s) {
+        var klic = rid + "/" + s.n;
+        clearTimeout(casovace[klic]);
+        casovace[klic] = setTimeout(function () {
+          delete casovace[klic];
           var zap = {}; s.navrhy.forEach(function (x) { zap[x.id] = !!x.zap; });
-          ukladani = ukladani.then(function () { return post("/api/vyber", { id: r.id, strana: s.n, zap: zap, vlastni: s.vlastni }); })
+          ukladani = ukladani.then(function () { return post("/api/vyber", { id: rid, strana: s.n, zap: zap, vlastni: s.vlastni }); })
             .then(function (x) { if (x && x.chyba) alertMsg(x.chyba); }).catch(function () { alertMsg(T.spojeni); });
         }, 250);
       }
-      function hotovoUkladani() { clearTimeout(casovac); return ukladani; }
-      function vyberStrany(w, img, s) {
+      function hotovoUkladani() {   // odložená uložení poslat hned a počkat na všechna
+        Object.keys(casovace).forEach(function (klic) {
+          clearTimeout(casovace[klic]); delete casovace[klic];
+          var id = klic.split("/")[0], n = +klic.split("/")[1], r = zpravy.filter(function (z) { return z.id === id; })[0];
+          var s = r && r.strany.filter(function (x) { return x.n === n; })[0]; if (!s) return;
+          var zap = {}; s.navrhy.forEach(function (x) { zap[x.id] = !!x.zap; });
+          ukladani = ukladani.then(function () { return post("/api/vyber", { id: id, strana: n, zap: zap, vlastni: s.vlastni }); });
+        });
+        return ukladani;
+      }
+      function vyberStrany(w, rid, s) {
         var vr = el("div", "ch-vrstva"); w.appendChild(vr);
         function pct(b) { return "left:" + b[0] * 100 + "%;top:" + b[1] * 100 + "%;width:" + b[2] * 100 + "%;height:" + b[3] * 100 + "%"; }
         function krabice() {
@@ -609,12 +631,12 @@
           s.navrhy.forEach(function (x) {
             var b = el("button", "ch-box" + (x.zap ? " zap" : "")); b.type = "button"; b.style.cssText = pct(x.box);
             b.setAttribute("aria-pressed", x.zap ? "true" : "false"); b.title = x.zap ? T.zakrytoBox : T.odkrytoBox; b.setAttribute("aria-label", b.title);
-            b.onclick = function (e) { e.stopPropagation(); x.zap = !x.zap; krabice(); ulozVyber(s); vr.querySelectorAll(".ch-box")[s.navrhy.indexOf(x)].focus(); };
+            b.onclick = function (e) { e.stopPropagation(); x.zap = !x.zap; krabice(); ulozVyber(rid, s); vr.querySelectorAll(".ch-box")[s.navrhy.indexOf(x)].focus(); };
             vr.appendChild(b);
           });
-          s.vlastni.forEach(function (o, k) {
+          s.vlastni.forEach(function (o, j) {
             var b = el("button", "ch-box zap vl"); b.type = "button"; b.style.cssText = pct(o); b.title = T.vlastniBox; b.setAttribute("aria-label", T.vlastniBox);
-            b.onclick = function (e) { e.stopPropagation(); s.vlastni.splice(k, 1); krabice(); ulozVyber(s); };
+            b.onclick = function (e) { e.stopPropagation(); s.vlastni.splice(j, 1); krabice(); ulozVyber(rid, s); };
             vr.appendChild(b);
           });
         }
@@ -629,54 +651,71 @@
         });
         vr.addEventListener("pointerup", function () {
           if (!zac) return; var o = tah.dataset.o ? JSON.parse(tah.dataset.o) : null; zac = null; tah.remove();
-          if (o && o[2] > 0.004 && o[3] > 0.004) { s.vlastni.push(o); krabice(); ulozVyber(s); }
+          if (o && o[2] > 0.004 && o[3] > 0.004) { s.vlastni.push(o); krabice(); ulozVyber(rid, s); }
         });
       }
       var d = document.createElement("dialog"); d.className = "ch-dlg"; d.setAttribute("aria-labelledby", "ch-dlg-h");
       d.innerHTML = '<div class="ch-dh"><h2 id="ch-dlg-h">' + esc(T.dlgH) + '</h2><span class="ch-dpos"></span>'
-        + '<button type="button" class="ch-ib ch-dzav" aria-label="' + esc(T.zavrit) + '" title="' + esc(T.zavrit) + '">' + IK.x + '</button></div>'
+        + '<button type="button" class="ch-ib ch-dzav" aria-label="' + esc(T.pozdeji) + '" title="' + esc(T.pozdeji) + '">' + IK.x + '</button></div>'
         + '<div class="ch-db"><div class="ch-dl"><h3>' + esc(T.naCo) + '</h3><p>' + esc(T.naCoSeznam) + '</p><p class="muted">' + esc(T.mohl) + '</p>'
         + '<p class="muted ch-sr">' + esc(T.mys) + '</p></div><div class="ch-dv" tabindex="0"></div></div>'
-        + '<div class="ch-dnav"><button type="button" class="ch-btn ch-pred">' + esc(T.predchozi) + '</button><button type="button" class="ch-btn ch-dal">' + esc(T.dalsi) + '</button>'
-        + '<span class="sp"></span><button type="button" class="ch-btn ch-zoom"></button></div>'
+        + '<div class="ch-dnav"><span class="sp"></span><button type="button" class="ch-btn ch-zoom"></button></div>'
         + '<div class="ch-df"></div>';
       document.body.appendChild(d);
       var dv = d.querySelector(".ch-dv"), df = d.querySelector(".ch-df"), pos = d.querySelector(".ch-dpos"), zoom = d.querySelector(".ch-zoom");
-      function zavri(vysl) { d.close(); d.remove(); hotovo(vysl); }
-      d.querySelector(".ch-dzav").onclick = function () { zavri(""); };
-      d.addEventListener("cancel", function (e) { e.preventDefault(); if (rezim) { rezim = ""; ukaz(); } else zavri(""); });
-      d.querySelector(".ch-pred").onclick = function () { if (i > 0) { i--; rezim = ""; ukaz(); } };
-      d.querySelector(".ch-dal").onclick = function () { if (i < strany.length - 1) { i++; rezim = ""; ukaz(); } };
+      function zavri(vysl) { hotovoUkladani().then(function () { d.close(); d.remove(); hotovo(vysl); }); }
+      d.querySelector(".ch-dzav").onclick = function () { zavri({}); };
+      d.addEventListener("cancel", function (e) { e.preventDefault(); if (rezim) { rezim = ""; ukaz(); } else zavri({}); });
       zoom.onclick = function () { dv.classList.toggle("plna"); zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna; };
-      function url(s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
+      function url(r, s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
+      function jit(o) { if (k + o >= 0 && k + o < kroky.length) { k += o; rezim = ""; ukaz(); dv.focus(); } }
+      // potřebné kroky = strany zpráv, které se zpracují
+      function potreba() { return kroky.filter(function (x) { return !vynech[x.z]; }); }
       function ukaz() {
-        var s = strany[i]; videno[i] = true; obdelniky = [];
-        pos.textContent = (fronta && fronta.n > 1 ? T.zpravaN + fronta.i + T.ze + fronta.n + " · " : "") + T.strana + (i + 1) + T.ze + strany.length;
-        d.querySelector(".ch-pred").disabled = i === 0; d.querySelector(".ch-dal").disabled = i === strany.length - 1;
-        d.querySelector(".ch-dnav").style.display = strany.length > 1 || s.typ === "obraz" ? "" : "none";
-        d.querySelector(".ch-pred").hidden = d.querySelector(".ch-dal").hidden = strany.length < 2;   // jen mezi stranami jedné zprávy
-        zoom.hidden = s.typ !== "obraz"; zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna;
+        var a = akt(), r = a.r, s = a.s; videno[k] = true; obdelniky = [];
+        pos.textContent = (vice ? T.zpravaN + (a.zi + 1) + T.ze + zpravy.length + " · " : "") + T.strana + (a.si + 1) + T.ze + r.strany.length;
+        d.querySelector(".ch-dnav").style.display = s.typ === "obraz" ? "" : "none";
+        zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna;
         dv.innerHTML = "";
+        if (vynech[a.zi]) dv.appendChild(el("p", "ch-varov", T.vynechana));
         if (rezim) dv.appendChild(el("p", "ch-dinfo", s.typ === "obraz" ? T.tahnete : T.oznacte));
         if (s.typ === "obraz" && s.navrhy && !rezim) {
-          dv.appendChild(el("p", "ch-dinfo", T.vyberInfo));
-          var w2 = el("div", "ch-wrap"), img2 = el("img"); img2.alt = T.strana + (i + 1); img2.draggable = false;
+          if (!vynech[a.zi]) dv.appendChild(el("p", "ch-dinfo", T.vyberInfo));
+          var w2 = el("div", "ch-wrap"), img2 = el("img"); img2.alt = T.strana + (a.si + 1); img2.draggable = false;
           img2.src = "/api/zaklad/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); w2.appendChild(img2); dv.appendChild(w2);
-          vyberStrany(w2, img2, s);
+          vyberStrany(w2, r.id, s);
         } else if (s.typ === "obraz") {
-          var w = el("div", "ch-wrap"), img = el("img"); img.alt = T.strana + (i + 1); img.src = url(s); w.appendChild(img); dv.appendChild(w);
+          var w = el("div", "ch-wrap"), img = el("img"); img.alt = T.strana + (a.si + 1); img.src = url(r, s); w.appendChild(img); dv.appendChild(w);
           if (rezim) kresleni(w, img);
         } else {
-          fetch(url(s), { cache: "no-store" }).then(function (x) { return x.text(); }).then(function (t) {
+          fetch(url(r, s), { cache: "no-store" }).then(function (x) { return x.text(); }).then(function (t) {
             var pre = el("pre"); pre.innerHTML = esc(t).replace(/\[[^\[\]\n]{1,30}\]/g, function (z) { return "<mark>" + z + "</mark>"; }); dv.appendChild(pre);
           });
         }
         paticka();
       }
+      function dokoncit(btn) {
+        btn.setAttribute("aria-disabled", "true"); btn.textContent = T.ukladam;
+        var vysl = {}, chyba = "";
+        hotovoUkladani().then(function () {
+          return zpravy.reduce(function (pr, r, zi) {
+            return pr.then(function () {
+              if (chyba) return;
+              if (vynech[zi]) { vysl[r.id] = "ne"; return post("/api/nezpracovat", { id: r.id }); }
+              return post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) chyba = x.chyba; else vysl[r.id] = "ok"; });
+            });
+          }, Promise.resolve());
+        }).then(function () {
+          if (chyba) { alertMsg(chyba); paticka(); return; }
+          d.close(); d.remove(); hotovo(vysl);
+        }).catch(function () { alertMsg(T.spojeni); paticka(); });
+      }
       function paticka() {
         df.innerHTML = "";
-        var s = strany[i];
-        if (rezim) {
+        var a = akt(), r = a.r, s = a.s;
+        if (rezim) {   // ruční dočernění textu (a starších stran bez výběru)
+          var jinde = tlacitko(T.jinde, "tichy", function () { post("/api/otevrit", { id: r.id }); });
+          df.appendChild(jinde); df.appendChild(el("span", "sp"));
           if (s.typ === "obraz") {
             df.appendChild(tlacitko(T.ulozitZ, "pri", function () {
               if (!obdelniky.length) { rezim = ""; ukaz(); return; }
@@ -690,40 +729,48 @@
             }));
           }
           df.appendChild(tlacitko(T.zrusit, "", function () { rezim = ""; ukaz(); }));
-          df.appendChild(el("span", "sp"));
-          df.appendChild(tlacitko(T.jinde, "tichy", function () { post("/api/otevrit", { id: r.id }); }));
           return;
         }
-        var vse = strany.every(function (_, k) { return videno[k]; });
-        var ok = tlacitko(fronta && fronta.i < fronta.n ? T.dobreDalsi : T.dobre, "pri", function () {
-          if (!vse) return;
-          ok.setAttribute("aria-disabled", "true"); ok.textContent = T.ukladam;
-          hotovoUkladani().then(function () { return post("/api/schvalit", { id: r.id }); })
-            .then(function (x) { if (x.chyba) { alertMsg(x.chyba); paticka(); } else zavri("ok"); });
-        });
-        if (!vse) ok.setAttribute("aria-disabled", "true");
-        df.appendChild(ok);
-        if (!vse) df.appendChild(el("span", "muted", T.prohlednete + "(" + Object.keys(videno).length + T.ze + strany.length + ")"));
-        if (!(s.typ === "obraz" && s.navrhy)) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
+        // vlevo: vynechání zprávy (u víc zpráv) a stav; vpravo: Předchozí | Další / Schválit (vše), Dočernit, Přeskočit
+        if (vice) {
+          var lb = el("label", "ch-vyn"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!vynech[a.zi];
+          cb.onchange = function () { vynech[a.zi] = cb.checked; ukaz(); };
+          lb.appendChild(cb); lb.appendChild(document.createTextNode(" " + T.nezpracovatTuto)); df.appendChild(lb);
+        }
+        var posledni = k === kroky.length - 1, pot = potreba(), zbyva = pot.filter(function (x) { return !videno[kroky.indexOf(x)]; }).length;
+        if (posledni && zbyva) df.appendChild(el("span", "muted", T.prohlednete + "(" + (pot.length - zbyva) + T.ze + pot.length + ")"));
         df.appendChild(el("span", "sp"));
-        df.appendChild(tlacitko(T.nezpracovavat, "tichy", function () { zavri("ne"); }));
+        if (kroky.length > 1) {   // Předchozí drží směr vlevo od Další (výjimka z „hlavní první“, design.md)
+          var pred = tlacitko(T.predchozi, "", function () { jit(-1); });
+          if (k === 0) { pred.disabled = true; pred.title = T.predchoziNe; }
+          df.appendChild(pred);
+        }
+        if (!posledni) df.appendChild(tlacitko(T.dalsi, "pri", function () { jit(1); }));
+        else {
+          var nic = !pot.length;
+          var ok = tlacitko(nic ? T.dokoncit : vice ? T.schvalitVse : T.dobre, "pri", function () { if (ok.getAttribute("aria-disabled") !== "true") dokoncit(ok); });
+          if (zbyva) { ok.setAttribute("aria-disabled", "true"); ok.title = T.proc; }
+          df.appendChild(ok);
+        }
+        if (!(s.typ === "obraz" && s.navrhy) && !vynech[a.zi]) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
+        if (!vice) df.appendChild(tlacitko(T.nezpracovavat, "", function () { var v = {}; v[r.id] = "ne"; zavri(v); }));
       }
       function alertMsg(t) { var x = el("p", "ch-varov", t); df.prepend(x); setTimeout(function () { x.remove(); }, 6000); }
       var prekresli = null;
       function kresleni(w, img) {
-        var cv = el("canvas"), g = cv.getContext("2d"), zac = null, akt = null;
+        var cv = el("canvas"), g = cv.getContext("2d"), zac = null, ak = null;
         w.appendChild(cv);
         function velikost() { cv.width = img.clientWidth; cv.height = img.clientHeight; prekresli(); }
         prekresli = function () {
           g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = "#000";
           obdelniky.forEach(function (o) { g.fillRect(o[0] * cv.width, o[1] * cv.height, o[2] * cv.width, o[3] * cv.height); });
-          if (akt) { g.setLineDash([6, 4]); g.strokeStyle = "#000"; g.lineWidth = 2; g.strokeRect(akt[0] * cv.width, akt[1] * cv.height, akt[2] * cv.width, akt[3] * cv.height); g.setLineDash([]); }
+          if (ak) { g.setLineDash([6, 4]); g.strokeStyle = "#000"; g.lineWidth = 2; g.strokeRect(ak[0] * cv.width, ak[1] * cv.height, ak[2] * cv.width, ak[3] * cv.height); g.setLineDash([]); }
         };
         if (img.complete) velikost(); else img.onload = velikost;
         function bod(e) { var b = cv.getBoundingClientRect(); return [Math.min(Math.max((e.clientX - b.left) / b.width, 0), 1), Math.min(Math.max((e.clientY - b.top) / b.height, 0), 1)]; }
         cv.addEventListener("pointerdown", function (e) { zac = bod(e); cv.setPointerCapture(e.pointerId); });
-        cv.addEventListener("pointermove", function (e) { if (!zac) return; var b = bod(e); akt = [Math.min(zac[0], b[0]), Math.min(zac[1], b[1]), Math.abs(b[0] - zac[0]), Math.abs(b[1] - zac[1])]; prekresli(); });
-        cv.addEventListener("pointerup", function () { if (akt && akt[2] > 0.003 && akt[3] > 0.003) obdelniky.push(akt); zac = null; akt = null; prekresli(); });
+        cv.addEventListener("pointermove", function (e) { if (!zac) return; var b = bod(e); ak = [Math.min(zac[0], b[0]), Math.min(zac[1], b[1]), Math.abs(b[0] - zac[0]), Math.abs(b[1] - zac[1])]; prekresli(); });
+        cv.addEventListener("pointerup", function () { if (ak && ak[2] > 0.003 && ak[3] > 0.003) obdelniky.push(ak); zac = null; ak = null; prekresli(); });
       }
       d.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && rezim && prekresli) { e.preventDefault(); obdelniky.pop(); prekresli(); } });
       d.showModal(); ukaz(); dv.focus();
@@ -733,22 +780,30 @@
     var ccId = (new URLSearchParams(location.search).get("kontrola") || "").split(",").filter(function (x) { return /^[0-9A-Za-z_-]{6,40}$/.test(x); });
     if (ccId.length) {
       history.replaceState(null, "", location.pathname);
-      var ccN = ccId.length, ccI = 0;
-      (function dalsi() {
-        var id = ccId.shift(); if (!id) return; ccI++;
-        fetch("/api/kontrola/" + encodeURIComponent(id), { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : null; }).then(function (r) {
-          if (!r) return dalsi();
-          kontrola(r, function (vysl) {
-            if (vysl === "ne") post("/api/nezpracovat", { id: id });
-            if (vysl === "ok" || vysl === "ne") {
-              if (p.hidden) otevri(true);
-              if (!st.zpravy.length) m.innerHTML = "";
-              var c = el("div", "ch-card"); c.appendChild(el("p", "", vysl === "ok" ? T.ccHotovo : T.ccNe)); m.appendChild(c); rolovat();
-            }
-            dalsi();
-          }, { i: ccI, n: ccN });
+      var ccN = ccId.length, ccPocet = { ok: 0, ne: 0, pozdeji: 0 };
+      // po poslední zprávě souhrn v malém dialogu (Fluent 2: titulek, text, „Zavřít“) – chat se neotevírá
+      function souhrnCC() {
+        var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-cc-h");
+        d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(T.ccH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
+        var b = d.querySelector(".ch-mb");
+        b.appendChild(el("p", "", ccPocet.ok ? T.ccHotovo : T.ccNic));
+        var radky = [[T.ccSchv, ccPocet.ok], [T.ccPresk, ccPocet.ne], [T.ccPozdeji, ccPocet.pozdeji]].filter(function (x) { return x[1]; });
+        if (ccN > 1 || ccPocet.pozdeji) b.appendChild(el("p", "muted", radky.map(function (x) { return x[0] + x[1]; }).join(" · ")));
+        var z = tlacitko(T.zavrit, "pri", function () { d.close(); d.remove(); });
+        d.querySelector(".ch-df").appendChild(z);
+        d.addEventListener("cancel", function () { d.remove(); });
+        document.body.appendChild(d); d.showModal(); z.focus();
+      }
+      Promise.all(ccId.map(function (id) {
+        return fetch("/api/kontrola/" + encodeURIComponent(id), { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
+      })).then(function (seznam) {
+        seznam = seznam.filter(Boolean); ccN = seznam.length;
+        if (!ccN) return;
+        kontrola(seznam, function (v) {
+          seznam.forEach(function (r) { ccPocet[v[r.id] || "pozdeji"]++; });
+          souhrnCC();
         });
-      })();
+      });
     }
     if (st.otevreno) otevri(true);   // otevře se jen kliknutím (po načtení stránky zůstane otevřený, byl-li)
   }

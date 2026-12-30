@@ -24,6 +24,17 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
 - **Barvy stavu** (zelená / oranžová / červená) jen pro význam, nikdy jako ozdoba; vždy spolu s textem.
 - **Tlačítka:** jedno hlavní (plné) na stránku; text = sloveso, bez tečky; „Zavřít“, ne „OK“. Akce, která se opakuje
   u každé položky seznamu (např. „Přidat do kalendáře“), je tichá (Fluent subtle: bez rámečku a pozadí, barva odkazu).
+- **Tlačítka v dialogu** (Fluent 2 Dialog/Button): akce dole **vpravo vedle sebe, hlavní první** (vlevo ze skupiny),
+  nejvýš 3; stavový text („Prohlédněte všechny strany (1 ze 2)“) a tichá akce („Upravit v jiném programu“) vlevo.
+  Název odpovídá titulku dialogu, 1–2 slova, nejlépe jedno sloveso („Schválit“, „Přeskočit“, „Dočernit“), ne věta
+  („Vypadá to dobře, zpracuj“). V krocích „Další“ / „Předchozí“ (ne Pokračovat / Zpět); výjimka z „hlavní první“: „Předchozí“ stojí vlevo od
+  „Další“ (směr). Průvodce přes víc položek (víc zpráv ke kontrole) končí jedním potvrzením („Schválit vše“, když jsou
+  všechny vynechané „Dokončit“); vynechání položky = zaškrtávátko vlevo dole, ne další tlačítko. Křížek vpravo nahoře jen
+  tehdy, když dialog nemá „Zrušit“ – nebo dělá něco jiného (u kontroly začernění: zavřít a rozhodnout později).
+- **Zašednout, nebo skrýt:** zašedlé tlačítko = akce v tomhle dialogu dává smysl, jen teď nejde (Schválit před
+  prohlédnutím všech stran, Předchozí na první straně) – **vždy s popiskem proč** (`title`, u hlavní akce i text
+  vedle). Skrýt = akce tu nedává smysl vůbec (Předchozí / Další u jednostránkové zprávy, Dočernit textem u fotky
+  s výběrem zakrytí). Zašedlé tlačítko vypadá zašedle (`:disabled` i `aria-disabled` → průhlednost 50 %, bez hoveru).
 - **Data v seznamech** běžným písmem, polotučně, se stejně širokými číslicemi (`tabular-nums`); k datu patří i štítek
   („za 4 dny“) a druh položky. Stejné datum u všech položek napsat jednou nad seznam, ne u každé.
 - **Vedle sebe jen rovnocenné bloky podobné délky**; jinak pod sebe. Stránka je vždy proměnlivě široká a text v seznamech se roztahuje do celé šířky panelu (autor nechce uměle zúžené řádky).

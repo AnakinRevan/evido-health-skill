@@ -9,8 +9,8 @@ Použití:
   zacernit.py obrazek <soubor|složka> [--neotvirat]
                                fotka / sken (JPG, PNG, HEIC, PDF) z osobní složky: lokální OCR (Tesseract) NAVRHNE, co
                                zakrýt, a otevře v prohlížeči (běžící `web.py serve`) výběr: černé návrhy jde kliknutím
-                               nechat vidět (třeba telefon oddělení), tažením přidat vlastní zakrytí. Po „Vypadá to
-                               dobře“ je kopie (bez EXIF/GPS) v pracovni/zacernene/<id>/ – jen tu čti. Originál ani
+                               nechat vidět (třeba telefon oddělení), tažením přidat vlastní zakrytí. Po „Schválit“
+                               je kopie (bez EXIF/GPS) v pracovni/zacernene/<id>/ – jen tu čti. Originál ani
                                podklady v pracovni/kontrola/ nečti. Vypíše jen počty a adresu výběru.
                                --auto = bez okna: zakryje vše, co OCR najde, a kopii rovnou schválí (jen když to
                                uživatel zvolil – víc nezakrytého riziko: razítko, ručně psané, špatně čitelné).
@@ -145,7 +145,7 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False):
         import webbrowser
         webbrowser.open(url)
     print("DALŠÍ KROK: uživatel v prohlížeči zkontroluje každou stranu (vypne návrhy, které mají zůstat vidět, přidá\n"
-          "vlastní zakrytí) a klikne „Vypadá to dobře“. Pak čti jen pracovni/zacernene/<id>/s*.jpg; podklady a originál ne.")
+          "vlastní zakrytí) a klikne „Schválit“. Pak čti jen pracovni/zacernene/<id>/s*.jpg; podklady a originál ne.")
     return 0
 
 

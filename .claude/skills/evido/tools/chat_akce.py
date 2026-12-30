@@ -2,7 +2,7 @@
 
 Zásada: Claude navrhuje, uživatel rozhoduje, server provádí – z pevného seznamu. Claude v chatu nesmí číst originály
 (`dokumenty/`) ani nezkontrolované kopie (`pracovni/kontrola/`) – zákaz je v chat.py. Kopie se do
-`pracovni/zacernene/`, odkud ji Claude smí číst, dostane jen po kliknutí uživatele „Vypadá to dobře“.
+`pracovni/zacernene/`, odkud ji Claude smí číst, dostane jen po kliknutí uživatele „Schválit“.
 
 Toky:
   nahrát → uloz_nahrany() (originál pod neutrálním názvem do dokumenty/prijato/) → zpracuj() (začernění bez Clauda:
