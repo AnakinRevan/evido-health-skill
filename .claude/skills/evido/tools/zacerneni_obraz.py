@@ -99,12 +99,17 @@ def ocr_otocene(im, tess, jazyky):
     nej = (im, slova(tsv, m))
     if skore(nej[1]) >= 40:
         return nej
+    orig, puvodni = nej, skore(nej[1])
     for uhel in (90, 270, 180):
         ot = im.rotate(uhel, expand=True)
         tsv, m = ocr(ot, tess, jazyky)
         sl = slova(tsv, m)
         if skore(sl) > skore(nej[1]):
             nej = (ot, sl)
+    # otočit jen s jasnou převahou (Tesseract přečte kus textu i bokem): o čtvrtinu a aspoň o 3 slova víc;
+    # jinak původní poloha – špatné otočení se v okně opraví tlačítkem
+    if nej[0] is not im and skore(nej[1]) < max(puvodni * 1.25, puvodni + 3):
+        return orig
     return nej
 
 

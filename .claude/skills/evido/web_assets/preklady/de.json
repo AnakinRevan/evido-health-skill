@@ -3357,6 +3357,11 @@
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Verschoben. Sie schließen die Prüfung ab, wenn Claude das Fenster erneut öffnet.",
   "Tuto zprávu ke kontrole jsem nenašel.": "Diesen Befund zur Prüfung habe ich nicht gefunden.",
   "Otočit doleva": "Nach links drehen",
-  "Otočit doprava": "Nach rechts drehen"
+  "Otočit doprava": "Nach rechts drehen",
+  "Nástroje obrázku": "Bildwerkzeuge",
+  "Skrýt zakrytí (jen pro prohlížení)": "Abdeckung ausblenden (nur zur Ansicht)",
+  "Zobrazit zakrytí": "Abdeckung einblenden",
+  "Nic ke kontrole": "Nichts zu prüfen",
+  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – schreiben Sie in Claude Code „fertig“, dann liest Claude den Befund erneut."
  }
 }

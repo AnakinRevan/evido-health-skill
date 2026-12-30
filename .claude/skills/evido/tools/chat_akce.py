@@ -29,7 +29,6 @@ STITKY = {"leky": "léky a doplňky", "diagnozy": "diagnózy", "laborator": "lab
           "jidelnicek": "strava", "rizika": "rizika", "hodnoceni": "hodnocení", "prepisy": "přepisy zpráv", "cile": "cíle", "STAV": "poznámky"}
 POZNAMKY = []        # rozhodnutí uživatele, která Claude dostane na začátku příští zprávy
 _zamek = threading.Lock()
-_zamek_znovu = threading.Lock()   # znovuověření: dva souběžné požadavky (dvojklik) nesmí pracovat nad stejnou složkou
 
 
 def _cesta(*c):
@@ -377,15 +376,26 @@ def znovu(zid):
         return None, "Zpráva neexistuje."
     if m.get("stav") == "kontrola":
         return _pro_okno(m), None
+    if m.get("stav") == "nahrano":
+        return None, "Zpráva se právě připravuje, chvilku strpení."
     if m.get("stav") != "schvaleno":
         return None, "Tuto zprávu znovu zkontrolovat nejde."
     if any(x["typ"] == "obraz" and "navrhy" not in x for x in m.get("strany", [])):
         return None, "Tuto zprávu začernila starší verze Evida – znovu zkontrolovat nejde. Nahrajte ji prosím znovu."
     if not os.path.isfile(_cesta(*m["original"].split("/"))):
         return None, "Originál už v osobní složce není – znovu zkontrolovat nejde."
-    if not _zamek_znovu.acquire(blocking=False):
+    # zámek souborem: platí i mezi webem a `zacernit.py znovu`; zapomenutý (pád) po 10 minutách propadne
+    zamek = _cesta("pracovni", f".znovu-{zid}.zamek")
+    try:
+        if os.path.isfile(zamek) and time.time() - os.path.getmtime(zamek) > 600:
+            os.remove(zamek)
+        os.close(os.open(zamek, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
         return None, "Zpráva se právě připravuje, chvilku strpení."
     try:
+        m = meta(zid)   # stav znovu až pod zámkem – mezitím mohlo doběhnout jiné znovuověření
+        if not m or m.get("stav") != "schvaleno":
+            return (_pro_okno(m), None) if m and m.get("stav") == "kontrola" else (None, "Zpráva se právě připravuje, chvilku strpení.")
         stare = {x["n"]: x for x in m.get("strany", [])}
         slozka = _cesta("pracovni", "kontrola", zid)
         shutil.rmtree(slozka, ignore_errors=True)
@@ -423,7 +433,10 @@ def znovu(zid):
         _uloz_meta(zid, m)
         return _pro_okno(m), None
     finally:
-        _zamek_znovu.release()
+        try:
+            os.remove(zamek)
+        except OSError:
+            pass
 
 
 def _obnov_vyber(zid, m, stare):

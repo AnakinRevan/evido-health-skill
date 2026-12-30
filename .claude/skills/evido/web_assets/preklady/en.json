@@ -3357,6 +3357,11 @@
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Postponed. You'll finish the check when Claude opens the window again.",
   "Tuto zprávu ke kontrole jsem nenašel.": "I couldn't find this report to check.",
   "Otočit doleva": "Rotate left",
-  "Otočit doprava": "Rotate right"
+  "Otočit doprava": "Rotate right",
+  "Nástroje obrázku": "Image tools",
+  "Skrýt zakrytí (jen pro prohlížení)": "Hide covering (view only)",
+  "Zobrazit zakrytí": "Show covering",
+  "Nic ke kontrole": "Nothing to check",
+  "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Done. The new blacked-out copy is ready – type “done” in Claude Code and Claude will read the report again."
  }
 }

@@ -156,7 +156,8 @@ def znovu(ids, otevrit=True, port=8765):
         print(f"{zid}: {chyba}" if chyba else f"{zid}: zpět ke kontrole ({r['souhrn']})")
         if not chyba:
             hotove.append(zid)
-    return _okno(hotove, otevrit, port) if hotove else 1
+    rucne = bool(hotove) and all((chat_akce.meta(z) or {}).get("bez_navrhu") for z in hotove)
+    return _okno(hotove, otevrit, port, rucne) if hotove else 1
 
 
 def _okno(ids, otevrit, port, rucne=False):
@@ -188,6 +189,9 @@ def main(argv):
     if argv[1] == "text" and len(argv) > 2:
         return text(argv[2])
     if argv[1] == "obrazek" and len(argv) > 2:
+        if "--auto" in argv and "--rucne" in argv:
+            print("--auto a --rucne nejdou spolu: automaticky = zakryje vše nalezené bez okna, ručně = okno bez návrhů.")
+            return 2
         port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
         return obrazek(argv[2], "--neotvirat" not in argv, port, "--auto" in argv, "--rucne" in argv)
     if argv[1] == "znovu" and len(argv) > 2:
