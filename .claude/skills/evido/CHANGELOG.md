@@ -9,6 +9,14 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
+  chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
+  with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the
+  result (vitamin C hides glucose, blood and leukocytes) and when to see a doctor – the result is a screening, not a
+  diagnosis. Sources: EFLM European Urinalysis Guideline 2023, KDIGO 2024. Reading from a photo is planned.
+- **Lab page:** the summary also counts word results ("positive", "2+"), the normal value can be words
+  (`ref_text`), and lab group names and the "out of range" summary are translated into Slovak, German and English.
+
 - **Fixes in the app:** the "Discover" cards on the Overview no longer leave an empty first slot on desktop (the scroll
   fade of the phone layout took a grid cell); in German and English, citations say "et al." instead of the Czech
   "a kol." and the simulation card title is translated. The game's first-card hint moves more slowly, pauses 5 s and

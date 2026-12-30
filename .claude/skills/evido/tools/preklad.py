@@ -338,6 +338,13 @@ JEN_S_DATY = {
     "Poslední číslo je potřeba ověřit podle originálu zprávy.",
     "Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu. Do simulací a výpočtů rizika se nepočítá.",
     "Bylo přepsané z fotky a zatím ho nikdo nezkontroloval. Do simulací a výpočtů rizika se nepočítá.",
+    # Laboratoř: skupiny podle názvu parametru a souhrn „mimo normu“ – anonymní stavba názvy parametrů nemá
+    "Tuky v krvi (cholesterol)", "Cukr", "Játra", "Ledviny a minerály", "Železo", "Štítná žláza", "Zánět", "Vitaminy",
+    "Srážení krve", "Moč", "Infekce", "Autoprotilátky", "Hormony a nádorové markery", "Likvor (mozkomíšní mok)", "Spermiogram",
+    "Z {0} vyšetřených hodnot je při posledním měření mimo normu {1}:",
+    "Z {0} vyšetřených hodnot jsou při posledním měření mimo normu {1}:",
+    "Neznamená to hned nemoc – proberte je s lékařem.", "Neznamená to hned nemoc – proberte je s lékařem; ostatní jsou v normě.",
+    "{0} mimo normu", "norma neuvedena", "neuvedeny",
 }
 
 

@@ -32,7 +32,7 @@ Zápis jen přes `tools/zapis.py`, kontrola `tools/kontrola.py` (schéma je v n�
 | `ockovani.json` | očkování | vakcina, proti[], datum, davka, sarze, kde, dalsi_davka |
 | `lekari.json` | lékaři | jmeno, obor (oddělení), pracoviste, kontakt, naposledy |
 | `zpravy.json` | metadata zpráv | datum, oddeleni, typ, lekar, soubor, prepis, diagnozy[], shrnuti, doporuceni_lekare[], laborator[], stav (`nova`/`zpracovano`) |
-| `laborator.json` | jednotlivé laboratorní hodnoty | datum, parametr, hodnota, jednotka, ref_od, ref_do, priznak (`H`/`L`/`""` – **povinný, když hodnota leží mimo meze**; web ho jinak doplní sám a kontrola upozorní), nalacno, laborator, zprava |
+| `laborator.json` | jednotlivé laboratorní hodnoty | datum, parametr, hodnota, jednotka, ref_od, ref_do, ref_text (norma slovy u kvalitativních výsledků, např. „negativní“ – domácí proužek zapisuje `prouzek.py`), priznak (`H`/`L`/`""` – **povinný, když hodnota leží mimo meze**; web ho jinak doplní sám a kontrola upozorní), nalacno, laborator, zprava |
 | `mereni.json` | domácí/ambulantní měření | datum, typ (`vaha`/`tlak`/`tep`/`pas`/`glykemie`/`spanek_hodin`/`vstavani_zidle` / `stoj_jedna_noha` (s) / `stisk` (kg) – testy kondice v `kosti.md` …), hodnota, jednotka; u `pas` z paměti se počítá jako odhad, pokud `poznamka` nezačíná „změřeno“ (doma páskou) |
 | `plan.json` | termíny, úkoly, otázky pro lékaře | typ (`prevence`/`kontrola`/`ockovani`/`vysetreni`/`otazka`/`revize`/`ukol`), nazev, termin, oddeleni, od (`lekar`/`skill`/`pravidlo`/`uzivatel`), zprava, pravidlo, pripad, stav (`planovano`/`hotovo`/`zruseno`) |
 | `doporuceni.json` | doporučení a úvahy skillu | datum, tema, text, druh (`postup`/`lekar`/`uvaha`), zdroje[] (id ze zdroje.json), otazky[], stav (`aktivni`/`splneno`/`neplati`) |

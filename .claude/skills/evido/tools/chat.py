@@ -23,7 +23,7 @@ NASTROJE = ",".join([*SHELLY, "Read", "Write", "Edit", "Glob", "Grep", "Skill", 
 # jen vyjmenované nástroje skillu (ne „tools/*“ – to by pustilo i nasazení, zálohu, publikování nebo cestu přes „..“);
 # web.py jen „build“ (druhý server by blokoval port)
 NASTROJE_CHATU = ["zapis.py", "navrh.py", "kontrola.py", "pdf_text.py", "foto.py", "zacernit.py", "pubmed.py",
-                  "sukl.py", "davky.py", "zeme.py"]
+                  "sukl.py", "davky.py", "zeme.py", "prouzek.py"]
 _PRIKAZ = ".claude/skills/evido/tools/"
 POVOLENO = [
     *[f"{sh}({py} -I -X utf8 {_PRIKAZ}{n}{x})" for sh in SHELLY for py in ("python", "python3")

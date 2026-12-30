@@ -95,6 +95,10 @@ Postup v `zpravy.md`. Doporučení lékaře (`od: lekar`) nikdy nesměšuj s tv�
 hodnoty a nové diagnózy / léky / termíny zapsané, kontrola má 0 chyb – a uživatel dostal: **co zpráva říká lidsky ·
 co je nového proti minule · co to znamená pro jeho léky, doplňky a plán · 3–5 otázek na příště** (do `plan.json`, typ `otazka`).
 
+## Močový proužek doma
+„Mám výsledek z proužku“ (URS-14 apod.): odečet zapiš nástrojem `prouzek.py` a vysvětli podle `prouzky.md`.
+Výsledek je orientační, pozitivní nález patří k ověření v laboratoři. Hodnoty z fotky proužku zatím nevyvozuj.
+
 ## „Něco mě trápí“ (případ)
 Nová potíž = případ podle `pripady.md`: varovné příznaky nejdřív, krátký rozhovor, souvislost s léky a doplňky, co zkusit
 (jen se zdrojem), kdy k lékaři, otázky pro lékaře → `data/pripady.json`, další zmínky do `denik[]`. Nikdy diagnóza.

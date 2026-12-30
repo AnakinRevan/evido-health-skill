@@ -4704,7 +4704,7 @@ MISTO_OBLAST = {"mocove": "panev", "srdce": "hrudnik", "plice": "hrudnik", "trav
 # Laboratorní parametr → místo (orgán, ke kterému hodnota patří). Nenajde-li se, je to „Celé tělo“ (krev, záněty, protilátky).
 # skupiny vyšetření pro tabulku „Všechny výsledky podle data“: (regex na název parametru, název skupiny) – první shoda platí,
 # proto moč a likvor dřív než játra a ledviny (moč chemicky – bilirubin patří k moči); pořadí zobrazení = LAB_SKUP_PORADI
-LAB_SKUP = [(r"^moč", "Moč"), (r"likvor|oligoklon", "Likvor (mozkomíšní mok)"), (r"spermiogram|ejakulát", "Spermiogram"),
+LAB_SKUP = [(r"^moč|^urin", "Moč"), (r"likvor|oligoklon", "Likvor (mozkomíšní mok)"), (r"spermiogram|ejakulát", "Spermiogram"),
             (r"erytrocyt|hemoglobin|hematokrit|\bmcv\b|\bmch\b|\bmchc\b|leukocyt|trombocyt|\brdw|neutrofil|lymfocyt|monocyt|eozinofil|bazofil", "Krevní obraz"),
             (r"cholesterol|triacylglycerol|triglycerid|aterogen|lipoprotein|\bapo", "Tuky v krvi (cholesterol)"),
             (r"glukóz|hba1c|glykovan", "Cukr"), (r"\balt\b|\bast\b|\bggt\b|\balp\b|bilirubin|fib-4|jatern|albumin", "Játra"),
@@ -4734,7 +4734,7 @@ def lab_skupina(parametr):
     return next((n for vz, n in LAB_SKUP if re.search(vz, t)), "Ostatní")
 
 
-LAB_MISTO = [(r"^moč|močovin|kreatinin|kyselina močová|egfr|sodík|draslík|chlorid", "ledviny"), (r"tsh|ft4|ft3|tyrox|thyre", "krk"),
+LAB_MISTO = [(r"^moč|^urin|močovin|kreatinin|kyselina močová|egfr|sodík|draslík|chlorid", "ledviny"), (r"tsh|ft4|ft3|tyrox|thyre", "krk"),
              (r"\balt\b|\bast\b|ggt|\balp\b|bilirubin|albumin", "bricho"), (r"glukóz|hba1c|glyk", "bricho"),
              (r"cholesterol|\bhdl|\bldl|triacyl|lipid", "hrudnik"), (r"\bpsa\b|spermiogram|ejakulát|\bhcg\b|\bafp\b|testosteron", "panev"),
              (r"likvor", "hlava")]
@@ -6270,8 +6270,10 @@ def build():
                 mez = f'{cislo(x.get("ref_od"))}–{cislo(x.get("ref_do"))}'
             elif x.get("ref_od") is not None or x.get("ref_do") is not None:   # jednostranná mez: „do 5,0“ / „od 1,0“, ne „– 5,0“
                 mez = f'do {cislo(x.get("ref_do"))}' if x.get("ref_do") is not None else f'od {cislo(x.get("ref_od"))}'
+            elif x.get("ref_text"):   # norma slovy u kvalitativních výsledků („negativní“ – močový proužek); text z dat
+                mez = f'<span>{e(str(x["ref_text"]))}</span>'
             elif p in ("H", "L"):   # doklad jen označil mimo normu (např. portál), čísla mezí neuvedl – nic nedomýšlet
-                mez = "neuvedeny"
+                mez = "neuvedena" if skupiny else "neuvedeny"
             jedn = jednotka_hezky(x.get("jednotka")) if x.get("jednotka") not in (None, "neuvedeno", "bez jednotky") else ""
             dn = f' data-n=" {e(slova_hledani(str(x.get("parametr") or "") + " " + lab_skupina(x.get("parametr"))))}"' if skupiny else ""
             b.append(f'<tr class="{"mimo" if p in ("H", "L") else ""}"{dn}>{"<td class=num>" + datum(x.get("datum")) + "</td>" if s_datem else ""}<td>{e(re.sub(r"^[a-zěščřžýáíéúů](?=[a-zěščřžýáíéúů])", lambda m: m.group(0).upper(), str(x.get("parametr") or "")))}</td>'
@@ -6522,6 +6524,11 @@ def build():
     # jedna věta shrnutí lidskou řečí (testy s uživateli: „chybí mi, jestli je to celkově dobré“) – z posledního výsledku
     # každého parametru; u ředění krve navíc poslední INR nahoře
     _posl = [max(v, key=lambda r: r.get("datum") or "") for v in skupiny.values() if v]
+    _slovni = {}   # kvalitativní výsledky („pozitivní“, „2+“ z proužku) – do souhrnu také, i když graf nemají
+    for x in D["laborator"]:
+        if isinstance(x.get("hodnota"), str) and x.get("datum"):
+            _slovni.setdefault(lab_klic(x["parametr"]), []).append(x)
+    _posl += [max(v, key=lambda r: r.get("datum") or "") for v in _slovni.values()]
     _mimo = sorted({r["parametr"] for r in _posl if (r.get("priznak") or "") in ("H", "L")})
     _inr = max((r for r in D["laborator"] if (r.get("parametr") or "").strip().upper() == "INR"), key=lambda r: r.get("datum") or "", default=None)
     # hodnoty s upozorněním „proberte s lékařem brzy“ (i v normě) – Přehled (panel Pozor) a list Na návštěvu lékaře
