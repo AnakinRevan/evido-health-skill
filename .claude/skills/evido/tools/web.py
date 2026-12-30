@@ -7763,6 +7763,9 @@ def build():
                     cislo_z((P.get("alkohol_davek_tydne") or {}).get("hodnota")), cislo_z((P.get("sezeni_hodin_denne") or {}).get("hodnota")),
                     {"koureni": bool(_vek), "tlak": SIM_OK["tlak"], "srdce": SIM_OK["srdce"], "cukrovka": SIM_OK["cukrovka"], "kroky": SIM_OK["kroky"]})
     sim_hacek = None if tlak_akut else ("simulace.html#" + _z[0], _z[2])
+    # nadpis karty = téma simulace (stejné názvy jako nadpisy na stránce Simulace – mají překlad), ne obecné „Simulace“
+    sim_nazev = {"koureni": "Kouření", "srdce": "Srdce a cévy" if SIM_OK["srdce"] else "Krevní tlak", "cukrovka": "Cukrovka 2. typu",
+                 "kroky": "Kroky", "sezeni": "Sezení a obrazovka", "alkohol": "Alkohol"}.get(_z[0], "Simulace")
     # simulace „z vašich dat“ jen když nějaká data jsou (měření, laboratoř, dotazníky, životní styl z profilu) – nový uživatel jinak
     sim_z_dat = bool(D["mereni"] or D["laborator"] or D["hodnoceni"] or any((P.get(k) or {}).get("hodnota") not in (None, "")
                      for k in ("koureni", "alkohol_davek_tydne", "sezeni_hodin_denne", "pohyb", "kroky_denne")))
@@ -7781,7 +7784,7 @@ def build():
             return t
         c = max(t.rfind(", ", 0, n), t.rfind(" – ", 0, n))
         return (t[:c] if c > n * 0.5 else t[:n].rsplit(" ", 1)[0]).rstrip(" ,–") + "…"
-    pro_vas = {"s": [{"k": "Simulace z vašich dat" if sim_z_dat else "Simulace", "i": ikona("spark"), "t": "Simulace", "x": sim_hacek[1], "u": sim_hacek[0], "a": "Vyzkoušet"}] if sim_hacek else [],
+    pro_vas = {"s": [{"k": "Simulace z vašich dat" if sim_z_dat else "Simulace", "i": ikona("spark"), "t": sim_nazev, "x": sim_hacek[1], "u": sim_hacek[0], "a": "Vyzkoušet"}] if sim_hacek else [],
                "j": [{"k": "Z vašich zásad stravy", "i": ikona("food"), "t": x.get("nazev") or "", "x": prvni_veta(x.get("proc") or x.get("text")),
                       "u": f'jidelnicek.html#{x["id"]}', "a": "Zobrazit zásadu"} for x in D["jidelnicek"] if x.get("druh") == "zasada" and x.get("nazev")],
                "n": [{"k": "Z výzkumu pro vás", "i": ikona("news"), "t": n.get("nazev") or "", "x": prvni_veta(n.get("dopad") or n.get("shrnuti")),

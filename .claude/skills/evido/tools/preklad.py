@@ -54,7 +54,7 @@ JS_RETEZEC = re.compile(r'"([^"\\\n{}<>]*[áčďéěíňóřšťúůýžÁČĎÉ
 # druh výsledku hledání: „"k": "…"“ v indexu (hledat.js) a klíče mapy priorit „'…':číslo“ (evRad) – i bez diakritiky
 # („Prevence“, „Rodina“, „Strava“), které JS_RETEZEC nevidí; obojí se musí přeložit stejně
 DRUH_HLEDANI = re.compile(r'(?<="k": ")([^"\\\n]+)(?=")|(?<=[{,\s]\')([^\'\\\n]+)(?=\':\d)')
-# nadpis karty v datech JSON („"t": "Simulace"“) bez diakritiky – JS_RETEZEC ho nevidí; jen přesná shoda s tabulkou
+# nadpis karty v datech JSON („"t": "Kroky"“) bez diakritiky – JS_RETEZEC ho nevidí; přes tabulku textů (i s čísly)
 NADPIS_BEZ_DIAKR = re.compile(r'(?<="t": ")([^"\\\náčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]+)(?=")')
 JSON_USEK = re.compile(r'"\s*[,:]\s*"')   # „…", "…“ / „…": "…“ uvnitř '…' = úsek dat JSON, ne řetězec
 DESET = re.compile(r"(?<=\d),(?=\d)")
@@ -218,7 +218,7 @@ def preloz_html(html, jazyk):
                     if JSON_USEK.search(v):
                         return m.group(0)
                     return "'" + (J[v] if v in J else preloz_text(v, T)).replace("'", "’") + "'"
-                c = NADPIS_BEZ_DIAKR.sub(lambda m: J.get(m.group(1)) or T.get(m.group(1)) or m.group(1), c)
+                c = NADPIS_BEZ_DIAKR.sub(lambda m: (J.get(m.group(1)) or preloz_text(m.group(1), T)).replace('"', "'"), c)
                 c = DRUH_HLEDANI.sub(lambda m: (lambda v: J.get(v) or T.get(v) or v)(m.group(1) or m.group(2)), c)
                 c = JS_RETEZEC.sub(lit, c)
                 for k in sorted(J, key=len, reverse=True):
