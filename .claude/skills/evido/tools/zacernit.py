@@ -6,11 +6,14 @@ Použití:
                                do osobní složky uloží zacerneni.json jen se solenými hashi slov, nikdy čitelné hodnoty
   zacernit.py stav             je nastaveno? kolik hashů (bez hodnot)
   zacernit.py text <soubor>    začerní existující textový soubor na místě (přepis, vložený text) a vypíše počty
-  zacernit.py obrazek <soubor|složka> [--ukazat]
-                               fotka / sken (JPG, PNG, HEIC, naskenované PDF): lokální OCR (Tesseract) najde osobní
-                               údaje a do KOPIE v pracovni/kontrola/ nakreslí černé obdélníky (bez EXIF/GPS);
-                               originál nečti. Vypíše jen počty. --ukazat = otevře složku s výsledkem uživateli.
-                               Výsledek si uživatel prohlédne SÁM – Claude ho čte až po jeho „ok“.
+  zacernit.py obrazek <soubor|složka> [--neotvirat]
+                               fotka / sken (JPG, PNG, HEIC, PDF) z osobní složky: lokální OCR (Tesseract) NAVRHNE, co
+                               zakrýt, a otevře v prohlížeči (běžící `web.py serve`) výběr: černé návrhy jde kliknutím
+                               nechat vidět (třeba telefon oddělení), tažením přidat vlastní zakrytí. Po „Vypadá to
+                               dobře“ je kopie (bez EXIF/GPS) v pracovni/zacernene/<id>/ – jen tu čti. Originál ani
+                               podklady v pracovni/kontrola/ nečti. Vypíše jen počty a adresu výběru.
+                               --auto = bez okna: zakryje vše, co OCR najde, a kopii rovnou schválí (jen když to
+                               uživatel zvolil – víc nezakrytého riziko: razítko, ručně psané, špatně čitelné).
 
 Zakrývá: rodné číslo, číslo pojištěnce, IBAN, telefon, e-mail, adresu, datum narození a (po `nastavit`) jméno a adresu
 uživatele i ve skloňovaných tvarech. Značky: [jméno], [adresa], [rodné číslo] … pdf_text.py začerňuje sám.
@@ -88,43 +91,62 @@ def text(soubor):
     return 0
 
 
-def obrazek(cesta, ukazat=False):
-    import zacerneni_obraz as zo
-    from spolecne import ROOT
+def obrazek(cesta, otevrit=True, port=8765, auto=False):
+    """Fotky / skeny → položky ke kontrole (stejné jako v okně chatu): OCR navrhne, co zakrýt, uživatel v prohlížeči
+    vypne návrhy, které mají zůstat vidět, přidá vlastní obdélníky a schválí. Kopie pak leží v pracovni/zacernene/<id>/."""
+    import socket, chat_akce, zacerneni_obraz as zo
     tess = zo.tesseract()
     if not tess:
         print(zo.NAVOD.format(co=""))
         return 1
     jaz = [j for j in zo.JAZYKY if j in zo.dostupne_jazyky(tess)]
-    chybi = [j for j in ("ces", "slk", "deu") if j not in jaz]
     if not jaz:
         print(zo.NAVOD.format(co=" s jazyky"))
         return 1
+    chybi = [j for j in ("ces", "slk", "deu") if j not in jaz]
     data = zacerneni.nacti_hashe()
-    cil = os.path.join(ROOT, "pracovni", "kontrola")
-    hotovo = 0
+    ids = []
     for soubor in zo.soubory(cesta):
-        stranky = zo.obrazky(soubor)
-        if not stranky:
-            print(f"{os.path.basename(soubor)}: žádná naskenovaná stránka (PDF s textem → pdf_text.py)")
+        zid, chyba = chat_akce.pridat_existujici(soubor)
+        if chyba:
+            print(f"{os.path.basename(soubor)}: {chyba}")
             continue
-        for nazev, im in stranky:
-            im, sl = zo.ocr_otocene(im, tess, jaz)   # kopie vyjde ve čtecí poloze (otočená, jak ji OCR přečetlo)
-            vysledek, pocty = zo.zacernit_obrazek(im, sl, data)
-            ven = zo.uloz(vysledek, os.path.join(cil, nazev + ".jpg"))
-            print(f"{ven}: {zacerneni.souhrn(pocty)}" + (" – OCR tu skoro nic nepřečetlo, zkontrolujte celé ručně" if len(sl) < 15 else ""))
-            hotovo += 1
+        r = chat_akce.zpracuj(zid)
+        if r.get("chyba") or r.get("stav") != "kontrola":
+            print(f"{os.path.basename(soubor)}: {r.get('chyba') or 'nezpracováno (' + str(r.get('stav')) + ')'}")
+            chat_akce.nezpracovat(zid)
+            continue
+        if auto:   # uživatel zvolil automaticky: všechny návrhy zůstanou, kopie rovnou ke čtení (bez okna)
+            _, chyba = chat_akce.schvalit(zid)
+            if chyba:
+                print(f"{os.path.basename(soubor)}: {chyba}")
+                continue
+        print(f"{os.path.basename(soubor)} → {zid}: {r['souhrn']}")
+        ids.append(zid)
     if chybi:
         print(f"Pozor: Tesseract nemá jazyky {', '.join(chybi)} – u zpráv v tomto jazyce čte špatně písmena jako ü, ß, ľ, ô"
               " a jméno s nimi pak projde nezakryté. Doinstalujte je (reference/instalace.md → Začernění fotek a skenů).")
     if not data:
         print("Jméno a adresa uživatele se nezačerňují – není nastaveno (zacernit.py nastavit, spouští uživatel).")
-    if hotovo:
-        print("DALŠÍ KROK: ať si uživatel výsledek prohlédne sám (OCR může něco přehlédnout – razítko, ručně psané,\n"
-              "špatně čitelné) a případně dočerní. Claude kopii přečte až po jeho „ok“; originál nečte.")
-        if ukazat and hasattr(os, "startfile"):
-            os.startfile(cil)
-    return 0 if hotovo else 1
+    if not ids:
+        return 1
+    if auto:
+        print("AUTOMATICKY: kopie jsou v pracovni/zacernene/<id>/ (id výše). OCR mohlo přehlédnout razítko, ručně psané\n"
+              "nebo špatně čitelné údaje – uživatel o tom ví (zvolil automaticky). Originál ani pracovni/kontrola/ nečti.")
+        return 0
+    url = f"http://127.0.0.1:{port}/?kontrola=" + ",".join(ids)
+    with socket.socket() as so:
+        so.settimeout(0.5)
+        bezi = so.connect_ex(("127.0.0.1", port)) == 0
+    print(f"VÝBĚR: {url}")
+    if not bezi:
+        print(f"Web Evido neběží – spusť `python -I -X utf8 .claude/skills/evido/tools/web.py serve` (na pozadí) a adresu otevři.")
+    elif otevrit:
+        import webbrowser
+        webbrowser.open(url)
+    print("DALŠÍ KROK: uživatel v prohlížeči zkontroluje každou stranu (vypne návrhy, které mají zůstat vidět, přidá\n"
+          "vlastní zakrytí) a klikne „Vypadá to dobře“. Pak čti jen pracovni/zacernene/<id>/s*.jpg; podklady a originál ne.")
+    return 0
 
 
 def main(argv):
@@ -138,7 +160,8 @@ def main(argv):
     if argv[1] == "text" and len(argv) > 2:
         return text(argv[2])
     if argv[1] == "obrazek" and len(argv) > 2:
-        return obrazek(argv[2], "--ukazat" in argv)
+        port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
+        return obrazek(argv[2], "--neotvirat" not in argv, port, "--auto" in argv)
     print(__doc__)
     return 2
 

@@ -134,10 +134,9 @@ def text_slov(sl):
     return "".join(casti), polohy
 
 
-def zacernit_obrazek(im, sl, hashe=None):
-    """Vrátí (kopie se zakrytím, Counter). Zakryje slova v úsecích ze zacerneni.zacernit_useky(sken=True) a navíc
-    nejistě přečtená čísla; souvislý úsek na jednom řádku jedním obdélníkem."""
-    from PIL import ImageDraw
+def navrhy(sl, hashe=None):
+    """Návrhy zakrytí: [(x0, y0, x1, y1, druh)] v pixelech obrázku (s přesahem) a Counter. Slova v úsecích ze
+    zacerneni.zacernit_useky(sken=True) a navíc nejistě přečtená čísla; souvislý úsek na jednom řádku jedním obdélníkem."""
     text, polohy = text_slov(sl)
     useky = zacerneni.zacernit_useky(text, hashe, sken=True)
     pocty = Counter(d for _, _, d in useky)
@@ -151,14 +150,30 @@ def zacernit_obrazek(im, sl, hashe=None):
         if i not in zakryta and 0 <= s["conf"] < NEJISTE_CONF and len(re.findall(r"\d", s["text"])) >= 5:
             skupiny[("nejiste", i)] = [i]
             pocty["nejisté číslo"] += 1
-    vysledek = im.copy()
-    kresli = ImageDraw.Draw(vysledek)
-    for idx in skupiny.values():
+    vysledek = []
+    for klic, idx in skupiny.items():
         x0 = min(sl[i]["box"][0] for i in idx); y0 = min(sl[i]["box"][1] for i in idx)
         x1 = max(sl[i]["box"][2] for i in idx); y1 = max(sl[i]["box"][3] for i in idx)
         o = max(3, (y1 - y0) // 4)   # přesah – OCR rámeček bývá těsný, okraj písmen nesmí vykouknout
-        kresli.rectangle((x0 - o, y0 - o, x1 + o, y1 + o), fill=(0, 0, 0))
+        druh = "nejisté číslo" if klic[0] == "nejiste" else useky[klic[0]][2]
+        vysledek.append((x0 - o, y0 - o, x1 + o, y1 + o, druh))
     return vysledek, pocty
+
+
+def vykresli(im, obdelniky):
+    """Kopie obrázku s černými obdélníky [(x0, y0, x1, y1), …] v pixelech."""
+    from PIL import ImageDraw
+    vysledek = im.copy()
+    kresli = ImageDraw.Draw(vysledek)
+    for x0, y0, x1, y1 in obdelniky:
+        kresli.rectangle((x0, y0, x1, y1), fill=(0, 0, 0))
+    return vysledek
+
+
+def zacernit_obrazek(im, sl, hashe=None):
+    """Vrátí (kopie se zakrytím všech návrhů, Counter) – bez výběru uživatelem (testy, rychlé použití)."""
+    n, pocty = navrhy(sl, hashe)
+    return vykresli(im, [b[:4] for b in n]), pocty
 
 
 def uloz(im, cesta):

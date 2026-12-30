@@ -3323,6 +3323,13 @@
   "Zobrazit větší": "Show larger",
   "Zpráva od lékaře": "Doctor's report",
   "nejisté": "uncertain",
-  "nečitelné – nezapisovat": "unreadable – don't save"
+  "nečitelné – nezapisovat": "unreadable – don't save",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Black will be covered. Click a box that should stay visible (for example the ward's phone number). Drag over any place you want to cover as well.",
+  "Zakryto – kliknutím nechat vidět": "Covered – click to keep visible",
+  "Zůstane vidět – kliknutím zakrýt": "Stays visible – click to cover",
+  "Vaše zakrytí – kliknutím odebrat": "Your cover – click to remove",
+  "Ukládám výběr…": "Saving your choice…",
+  "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Done. The blacked-out copy is ready – go back to Claude Code and type “done” there.",
+  "Vypadá to dobře – další zpráva": "Looks good – next report"
  }
 }

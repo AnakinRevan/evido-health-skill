@@ -3323,6 +3323,13 @@
   "Zobrazit větší": "Größer anzeigen",
   "Zpráva od lékaře": "Arztbericht",
   "nejisté": "unsicher",
-  "nečitelné – nezapisovat": "unleserlich – nicht eintragen"
+  "nečitelné – nezapisovat": "unleserlich – nicht eintragen",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Schwarz wird abgedeckt. Klicken Sie auf ein Rechteck, das sichtbar bleiben soll (z. B. die Telefonnummer der Station). Ziehen Sie mit der Maus über eine Stelle, die zusätzlich abgedeckt werden soll.",
+  "Zakryto – kliknutím nechat vidět": "Abgedeckt – klicken, um es sichtbar zu lassen",
+  "Zůstane vidět – kliknutím zakrýt": "Bleibt sichtbar – klicken, um abzudecken",
+  "Vaše zakrytí – kliknutím odebrat": "Ihre Abdeckung – klicken, um sie zu entfernen",
+  "Ukládám výběr…": "Auswahl wird gespeichert…",
+  "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Fertig. Die geschwärzte Kopie ist bereit – gehen Sie zurück zu Claude Code und schreiben Sie dort „fertig“.",
+  "Vypadá to dobře – další zpráva": "Sieht gut aus – nächster Bericht"
  }
 }

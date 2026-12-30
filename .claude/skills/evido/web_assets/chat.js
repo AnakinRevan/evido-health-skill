@@ -70,6 +70,10 @@
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
     oznacte: "Označte myší text, který chcete zakrýt.", zacernitText: "Začernit označený text",
     mys: "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.",
+    vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.",
+    zakrytoBox: "Zakryto – kliknutím nechat vidět", odkrytoBox: "Zůstane vidět – kliknutím zakrýt", vlastniBox: "Vaše zakrytí – kliknutím odebrat",
+    ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", dobreDalsi: "Vypadá to dobře – další zpráva", ccHotovo: "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
+    ccNe: "Nezpracováno. Originál zůstal ve vašich dokumentech.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
     uvodH: "Vítejte v Evidu", uvodP: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
     uvodStart: "Začneme", uvodData: "Kam jdou moje data?",
@@ -113,7 +117,7 @@
     + ".ch-e{align-self:stretch;padding:8px 12px;border-radius:8px;background:var(--warn-soft);font-size:.875rem}"
     + ".ch-r{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:var(--accent-soft);font-size:.875rem}.ch-r span{flex:1 1 180px}"
     + ".ch-btn{min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}.ch-btn:hover{background:var(--surface-2)}"
-    + ".ch-btn.pri{border-color:var(--accent);background:var(--accent);color:#fff}.ch-btn.pri:hover{filter:brightness(1.08)}.ch-btn[aria-disabled=true]{opacity:.5;cursor:default}"
+    + ".ch-btn.pri{border-color:var(--accent);background:var(--accent);color:#fff}.ch-btn.pri:hover{filter:brightness(1.08)}.ch-btn[aria-disabled=true],.ch-btn:disabled{opacity:.5;cursor:default}.ch-btn:disabled:hover{background:var(--surface)}"
     + ".ch-btn.tichy{border-color:transparent;background:none;color:var(--accent)}"
     + ".ch-pr{align-self:stretch;display:flex;flex-direction:column;gap:8px}.ch-pr h3{margin:0;font-size:1rem}.ch-pr p{margin:0;color:var(--ink-2);font-size:.875rem;line-height:1.45}"
     + ".ch-sug{display:flex;flex-wrap:wrap;gap:8px}.ch-sug button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}.ch-sug button:hover{border-color:var(--accent);background:var(--accent-soft)}"
@@ -158,6 +162,11 @@
     + ".ch-wrap{position:relative;display:inline-block;max-width:100%}.ch-dv:not(.plna) .ch-wrap{display:block;width:fit-content;margin:0 auto}.ch-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}"
     + ".ch-dnav{display:flex;align-items:center;gap:8px;padding:8px 24px;border-top:1px solid var(--line);font-size:.875rem}.ch-dnav .sp{flex:1}"
     + ".ch-df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}.ch-df .sp{flex:1}.ch-df .muted{color:var(--ink-2);font-size:.875rem}"
+    + ".ch-vrstva{position:absolute;inset:0;cursor:crosshair;touch-action:none}"
+    + ".ch-box{position:absolute;box-sizing:border-box;padding:0;border:2px dashed var(--warn);border-radius:2px;background:rgba(255,255,255,.08);cursor:pointer}"
+    + ".ch-box.zap{border:1px solid #000;background:rgba(0,0,0,.9)}.ch-box.zap:hover{background:rgba(0,0,0,.45)}"
+    + ".ch-box:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.ch-box.vl{border-color:var(--accent)}"
+    + ".ch-tah{position:absolute;box-sizing:border-box;border:2px dashed #000;background:rgba(0,0,0,.35);pointer-events:none}"
     + ".ch-dinfo{margin:0 0 8px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);font-size:.875rem}"
     + ".ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
     + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button{min-height:44px}}"
@@ -580,8 +589,49 @@
     }
 
     // --- dialog kontroly začernění (+ ruční dočernění) ---
-    function kontrola(r, hotovo) {
-      var strany = r.strany, i = 0, videno = {}, rezim = "", obdelniky = [];
+    function kontrola(r, hotovo, fronta) {   // fronta = {i, n}: pořadí zprávy, když jich čeká víc (Claude Code)
+      var strany = r.strany, i = 0, videno = {}, rezim = "", obdelniky = [], ukladani = Promise.resolve(), casovac = null;
+      // výběr zakrytí na fotkách: návrhy programu (zapnuté) jde vypnout, vlastní obdélníky přidat; kopii kreslí server
+      function ulozVyber(s) {
+        clearTimeout(casovac);
+        casovac = setTimeout(function () {
+          var zap = {}; s.navrhy.forEach(function (x) { zap[x.id] = !!x.zap; });
+          ukladani = ukladani.then(function () { return post("/api/vyber", { id: r.id, strana: s.n, zap: zap, vlastni: s.vlastni }); })
+            .then(function (x) { if (x && x.chyba) alertMsg(x.chyba); }).catch(function () { alertMsg(T.spojeni); });
+        }, 250);
+      }
+      function hotovoUkladani() { clearTimeout(casovac); return ukladani; }
+      function vyberStrany(w, img, s) {
+        var vr = el("div", "ch-vrstva"); w.appendChild(vr);
+        function pct(b) { return "left:" + b[0] * 100 + "%;top:" + b[1] * 100 + "%;width:" + b[2] * 100 + "%;height:" + b[3] * 100 + "%"; }
+        function krabice() {
+          vr.innerHTML = "";
+          s.navrhy.forEach(function (x) {
+            var b = el("button", "ch-box" + (x.zap ? " zap" : "")); b.type = "button"; b.style.cssText = pct(x.box);
+            b.setAttribute("aria-pressed", x.zap ? "true" : "false"); b.title = x.zap ? T.zakrytoBox : T.odkrytoBox; b.setAttribute("aria-label", b.title);
+            b.onclick = function (e) { e.stopPropagation(); x.zap = !x.zap; krabice(); ulozVyber(s); vr.querySelectorAll(".ch-box")[s.navrhy.indexOf(x)].focus(); };
+            vr.appendChild(b);
+          });
+          s.vlastni.forEach(function (o, k) {
+            var b = el("button", "ch-box zap vl"); b.type = "button"; b.style.cssText = pct(o); b.title = T.vlastniBox; b.setAttribute("aria-label", T.vlastniBox);
+            b.onclick = function (e) { e.stopPropagation(); s.vlastni.splice(k, 1); krabice(); ulozVyber(s); };
+            vr.appendChild(b);
+          });
+        }
+        krabice();
+        var zac = null, tah = null;
+        function bod(e) { var b = vr.getBoundingClientRect(); return [Math.min(Math.max((e.clientX - b.left) / b.width, 0), 1), Math.min(Math.max((e.clientY - b.top) / b.height, 0), 1)]; }
+        vr.addEventListener("pointerdown", function (e) { if (e.target !== vr) return; zac = bod(e); vr.setPointerCapture(e.pointerId); tah = el("div", "ch-tah"); vr.appendChild(tah); });
+        vr.addEventListener("pointermove", function (e) {
+          if (!zac) return; var b = bod(e);
+          tah.dataset.o = JSON.stringify([Math.min(zac[0], b[0]), Math.min(zac[1], b[1]), Math.abs(b[0] - zac[0]), Math.abs(b[1] - zac[1])]);
+          tah.style.cssText = pct(JSON.parse(tah.dataset.o));
+        });
+        vr.addEventListener("pointerup", function () {
+          if (!zac) return; var o = tah.dataset.o ? JSON.parse(tah.dataset.o) : null; zac = null; tah.remove();
+          if (o && o[2] > 0.004 && o[3] > 0.004) { s.vlastni.push(o); krabice(); ulozVyber(s); }
+        });
+      }
       var d = document.createElement("dialog"); d.className = "ch-dlg"; d.setAttribute("aria-labelledby", "ch-dlg-h");
       d.innerHTML = '<div class="ch-dh"><h2 id="ch-dlg-h">' + esc(T.dlgH) + '</h2><span class="ch-dpos"></span>'
         + '<button type="button" class="ch-ib ch-dzav" aria-label="' + esc(T.zavrit) + '" title="' + esc(T.zavrit) + '">' + IK.x + '</button></div>'
@@ -601,13 +651,19 @@
       function url(s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
       function ukaz() {
         var s = strany[i]; videno[i] = true; obdelniky = [];
-        pos.textContent = T.strana + (i + 1) + T.ze + strany.length;
+        pos.textContent = (fronta && fronta.n > 1 ? T.zpravaN + fronta.i + T.ze + fronta.n + " · " : "") + T.strana + (i + 1) + T.ze + strany.length;
         d.querySelector(".ch-pred").disabled = i === 0; d.querySelector(".ch-dal").disabled = i === strany.length - 1;
         d.querySelector(".ch-dnav").style.display = strany.length > 1 || s.typ === "obraz" ? "" : "none";
+        d.querySelector(".ch-pred").hidden = d.querySelector(".ch-dal").hidden = strany.length < 2;   // jen mezi stranami jedné zprávy
         zoom.hidden = s.typ !== "obraz"; zoom.textContent = dv.classList.contains("plna") ? T.prizpusobit : T.plna;
         dv.innerHTML = "";
         if (rezim) dv.appendChild(el("p", "ch-dinfo", s.typ === "obraz" ? T.tahnete : T.oznacte));
-        if (s.typ === "obraz") {
+        if (s.typ === "obraz" && s.navrhy && !rezim) {
+          dv.appendChild(el("p", "ch-dinfo", T.vyberInfo));
+          var w2 = el("div", "ch-wrap"), img2 = el("img"); img2.alt = T.strana + (i + 1); img2.draggable = false;
+          img2.src = "/api/zaklad/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); w2.appendChild(img2); dv.appendChild(w2);
+          vyberStrany(w2, img2, s);
+        } else if (s.typ === "obraz") {
           var w = el("div", "ch-wrap"), img = el("img"); img.alt = T.strana + (i + 1); img.src = url(s); w.appendChild(img); dv.appendChild(w);
           if (rezim) kresleni(w, img);
         } else {
@@ -639,14 +695,16 @@
           return;
         }
         var vse = strany.every(function (_, k) { return videno[k]; });
-        var ok = tlacitko(T.dobre, "pri", function () {
+        var ok = tlacitko(fronta && fronta.i < fronta.n ? T.dobreDalsi : T.dobre, "pri", function () {
           if (!vse) return;
-          post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) alertMsg(x.chyba); else zavri("ok"); });
+          ok.setAttribute("aria-disabled", "true"); ok.textContent = T.ukladam;
+          hotovoUkladani().then(function () { return post("/api/schvalit", { id: r.id }); })
+            .then(function (x) { if (x.chyba) { alertMsg(x.chyba); paticka(); } else zavri("ok"); });
         });
         if (!vse) ok.setAttribute("aria-disabled", "true");
         df.appendChild(ok);
         if (!vse) df.appendChild(el("span", "muted", T.prohlednete + "(" + Object.keys(videno).length + T.ze + strany.length + ")"));
-        df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
+        if (!(s.typ === "obraz" && s.navrhy)) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
         df.appendChild(el("span", "sp"));
         df.appendChild(tlacitko(T.nezpracovavat, "tichy", function () { zavri("ne"); }));
       }
@@ -671,6 +729,27 @@
       d.showModal(); ukaz(); dv.focus();
     }
 
+    // zacernit.py obrazek (Claude Code) otevře web s ?kontrola=<id>,… → rovnou dialog výběru zakrytí, výsledek v okně chatu
+    var ccId = (new URLSearchParams(location.search).get("kontrola") || "").split(",").filter(function (x) { return /^[0-9A-Za-z_-]{6,40}$/.test(x); });
+    if (ccId.length) {
+      history.replaceState(null, "", location.pathname);
+      var ccN = ccId.length, ccI = 0;
+      (function dalsi() {
+        var id = ccId.shift(); if (!id) return; ccI++;
+        fetch("/api/kontrola/" + encodeURIComponent(id), { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : null; }).then(function (r) {
+          if (!r) return dalsi();
+          kontrola(r, function (vysl) {
+            if (vysl === "ne") post("/api/nezpracovat", { id: id });
+            if (vysl === "ok" || vysl === "ne") {
+              if (p.hidden) otevri(true);
+              if (!st.zpravy.length) m.innerHTML = "";
+              var c = el("div", "ch-card"); c.appendChild(el("p", "", vysl === "ok" ? T.ccHotovo : T.ccNe)); m.appendChild(c); rolovat();
+            }
+            dalsi();
+          }, { i: ccI, n: ccN });
+        });
+      })();
+    }
     if (st.otevreno) otevri(true);   // otevře se jen kliknutím (po načtení stránky zůstane otevřený, byl-li)
   }
 })();

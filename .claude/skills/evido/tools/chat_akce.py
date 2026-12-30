@@ -6,8 +6,9 @@ Zásada: Claude navrhuje, uživatel rozhoduje, server provádí – z pevného s
 
 Toky:
   nahrát → uloz_nahrany() (originál pod neutrálním názvem do dokumenty/prijato/) → zpracuj() (začernění bez Clauda:
-  PDF s textem → text, fotka/sken → OCR + černé obdélníky) → náhled jen začerněné kopie → docernit() (ruční obdélníky
-  nebo text) → schvalit() / nezpracovat()
+  PDF s textem → text, fotka/sken → OCR navrhne obdélníky) → okno: u fotky podklad + návrhy, uživatel vypne, co má
+  zůstat vidět, a přidá vlastní (vyber() → kopie se překreslí), u textu docernit() → schvalit() (podklady z*.jpg smaže)
+  / nezpracovat(). Z Claude Code totéž přes zacernit.py obrazek → pridat_existujici() → web s ?kontrola=<id>
   navrh.py (Claude) → cekajici() (popis karty z dat, ne od Clauda) → provest() / vratit()
   fotka proužku → prouzek_nahrat() (odečet prouzek_foto.py, bez Clauda) → uživatel opraví a potvrdí → prouzek_zapsat()
 """
@@ -143,9 +144,20 @@ def zpracuj(zid):
             text, p = zacerneni.zacernit(obsah, hashe)
             open(os.path.join(slozka, f"s{n}.txt"), "w", encoding="utf-8").write(text)
         elif druh == "obraz":
+            # podklad (nezačerněný, ve čtecí poloze) + návrhy zakrytí; kopii s{n}.jpg kreslí _vykresli podle výběru
+            # uživatele. Podklad leží jen v pracovni/kontrola/ (Claude ho číst nesmí) a schvalit() ho smaže.
             obsah, sl = zo.ocr_otocene(obsah, tess, jazyky)
-            obsah, p = zo.zacernit_obrazek(obsah, sl, hashe)
-            zo.uloz(obsah, os.path.join(slozka, f"s{n}.jpg"))
+            nv, p = zo.navrhy(sl, hashe)
+            W, H = obsah.size
+            zo.uloz(obsah, os.path.join(slozka, f"z{n}.jpg"))
+            s = {"n": n, "typ": druh, "vlastni": [], "navrhy": [
+                {"id": k, "druh": d, "zap": True, "box": [round(max(x0, 0) / W, 5), round(max(y0, 0) / H, 5),
+                                                          round((min(x1, W) - max(x0, 0)) / W, 5), round((min(y1, H) - max(y0, 0)) / H, 5)]}
+                for k, (x0, y0, x1, y1, d) in enumerate(nv)]}
+            _vykresli(zid, s)
+            pocty += p
+            strany.append(s)
+            continue
         else:
             continue
         pocty += p
@@ -156,6 +168,72 @@ def zpracuj(zid):
              + ([] if hashe else ["jmeno"]))
     _uloz_meta(zid, m)
     return _pro_okno(m)
+
+
+def _vykresli(zid, s):
+    """Začerněná kopie strany z podkladu: zapnuté návrhy + vlastní obdélníky uživatele (vše v poměru 0–1)."""
+    import zacerneni_obraz as zo
+    from PIL import Image
+    slozka = _cesta("pracovni", "kontrola", zid)
+    im = Image.open(os.path.join(slozka, f"z{s['n']}.jpg")).convert("RGB")
+    W, H = im.size
+    boxy = [n["box"] for n in s.get("navrhy", []) if n.get("zap")] + list(s.get("vlastni", []))
+    obd = [(x * W, y * H, (x + w) * W, (y + h) * H) for x, y, w, h in boxy]
+    zo.vykresli(im, obd).save(os.path.join(slozka, f"s{s['n']}.jpg"), "JPEG", quality=85)   # nový obrázek, bez EXIF
+
+
+def _box(o):
+    x, y, w, h = (min(max(float(v), 0.0), 1.0) for v in o)
+    if w <= 0 or h <= 0:
+        raise ValueError
+    return [round(x, 5), round(y, 5), round(min(w, 1 - x), 5), round(min(h, 1 - y), 5)]
+
+
+def vyber(zid, n, zap, vlastni):
+    """Výběr uživatele na straně fotky: zap = {id návrhu: true/false}, vlastni = [[x, y, w, h], …] → nová kopie."""
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola":
+        return "Kopie už není ke kontrole."
+    s = next((x for x in m.get("strany", []) if x["n"] == n and "navrhy" in x), None)
+    if not s:
+        return "Strana neexistuje."
+    if not isinstance(zap, dict) or not isinstance(vlastni, list) or len(vlastni) > 200:
+        return "Špatný výběr."
+    try:
+        for nv in s["navrhy"]:
+            if str(nv["id"]) in zap:
+                nv["zap"] = bool(zap[str(nv["id"])])
+        s["vlastni"] = [_box(o) for o in vlastni]
+    except (TypeError, ValueError):
+        return "Špatný obdélník."
+    _vykresli(zid, s)
+    _uloz_meta(zid, m)
+    return None
+
+
+def zaklad(zid, n):
+    """Nezačerněný podklad strany – jen pro výběr v okně uživatele, jen dokud je kopie ke kontrole."""
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola" or not str(n).isdigit():
+        return None
+    p = _cesta("pracovni", "kontrola", zid, f"z{int(n)}.jpg")
+    return open(p, "rb").read() if os.path.isfile(p) else None
+
+
+def pridat_existujici(cesta):
+    """Zpráva, která už je v osobní složce (Claude Code: zacernit.py obrazek) → položka ke kontrole. → (id, chyba)"""
+    cesta = os.path.abspath(cesta)
+    if os.path.commonpath([cesta, os.path.abspath(ROOT)]) != os.path.abspath(ROOT) or not os.path.isfile(cesta):
+        return None, "Soubor musí být v osobní složce."
+    with open(cesta, "rb") as f:
+        druh = _druh_souboru(f.read(16))
+    if not druh:
+        return None, "Nepodporovaný soubor (JPG, PNG, HEIC, PDF)."
+    zid = time.strftime("%Y-%m-%d_%H%M%S") + "_" + secrets.token_hex(2)
+    os.makedirs(_cesta("pracovni", "kontrola", zid), exist_ok=True)
+    _uloz_meta(zid, {"id": zid, "original": os.path.relpath(cesta, ROOT).replace(os.sep, "/"), "druh": druh,
+                     "stav": "nahrano", "z": "claude-code"})
+    return zid, None
 
 
 def _pro_okno(m):
@@ -188,7 +266,15 @@ def docernit(zid, n, obdelniky=None, text=None):
     if not s:
         return "Strana neexistuje."
     p = _cesta("pracovni", "kontrola", zid, f"s{n}." + ("jpg" if s["typ"] == "obraz" else "txt"))
-    if s["typ"] == "obraz":
+    if s["typ"] == "obraz" and "navrhy" in s:   # nový tvar: obdélníky se přidají k vlastním a kopie se překreslí
+        if not isinstance(obdelniky, list) or not 0 < len(obdelniky) <= 200:
+            return "Žádné obdélníky."
+        try:
+            s["vlastni"] = s.get("vlastni", []) + [_box(o) for o in obdelniky]
+        except (TypeError, ValueError):
+            return "Špatný obdélník."
+        _vykresli(zid, s)
+    elif s["typ"] == "obraz":
         from PIL import Image, ImageDraw
         if not isinstance(obdelniky, list) or not 0 < len(obdelniky) <= 200:
             return "Žádné obdélníky."
@@ -219,6 +305,9 @@ def schvalit(zid):
     m = meta(zid)
     if not m or m.get("stav") != "kontrola" or not m.get("strany"):
         return None, "Kopie už není ke kontrole."
+    for f in os.listdir(_cesta("pracovni", "kontrola", zid)):   # nezačerněné podklady nesmí ke Claudovi
+        if re.fullmatch(r"z\d+\.jpg", f):
+            os.remove(_cesta("pracovni", "kontrola", zid, f))
     cil = _cesta("pracovni", "zacernene", zid)
     shutil.rmtree(cil, ignore_errors=True)
     os.makedirs(os.path.dirname(cil), exist_ok=True)

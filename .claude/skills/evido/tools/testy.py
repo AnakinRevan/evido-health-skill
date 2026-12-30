@@ -587,6 +587,44 @@ def over_prouzek_foto():
     return chyby
 
 
+def over_vyber_zakryti():
+    """Výběr zakrytí na fotce (chat_akce.vyber): vypnutý návrh zůstane vidět, vlastní obdélník zakryje, podklad
+    se schválením smaže a cizí obdélník neprojde → seznam chyb."""
+    import chat_akce
+    from PIL import Image
+    zid = "test-vyber-" + str(os.getpid())
+    slozka = os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "kontrola", zid)
+    os.makedirs(slozka, exist_ok=True)
+    chyby = []
+    try:
+        Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
+        s = {"n": 1, "typ": "obraz", "vlastni": [], "navrhy": [{"id": 0, "druh": "telefon", "zap": True, "box": [0.1, 0.1, 0.2, 0.2]},
+                                                              {"id": 1, "druh": "rodné číslo", "zap": True, "box": [0.6, 0.1, 0.2, 0.2]}]}
+        chat_akce._uloz_meta(zid, {"id": zid, "stav": "kontrola", "strany": [s], "druh": "png"})
+        if chat_akce.vyber(zid, 1, {"0": False}, [[0.1, 0.6, 0.2, 0.2]]):
+            chyby.append("výběr neprošel")
+        im = Image.open(os.path.join(slozka, "s1.jpg")).convert("L")
+        bod = lambda x, y: im.getpixel((int(x * 400), int(y * 200)))
+        if bod(0.2, 0.2) < 200:
+            chyby.append("vypnutý návrh je v kopii pořád černý")
+        if bod(0.7, 0.2) > 50 or bod(0.2, 0.7) > 50:
+            chyby.append("zapnutý návrh nebo vlastní obdélník v kopii chybí")
+        if not chat_akce.vyber(zid, 1, {}, [["a", 0, 1, 1]]) or not chat_akce.vyber(zid, 1, {}, [[0, 0, 0, 0]]):
+            chyby.append("vadný obdélník prošel")
+        if chat_akce.zaklad(zid, 1) is None:
+            chyby.append("podklad pro okno není k dispozici")
+        m, chyba = chat_akce.schvalit(zid)
+        hotovo = os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "zacernene", zid)
+        if chyba or any(f.startswith("z") for f in os.listdir(hotovo)):
+            chyby.append("po schválení zůstal nezačerněný podklad u kopie pro Clauda")
+        if chat_akce.zaklad(zid, 1) is not None:
+            chyby.append("podklad jde stáhnout i po schválení")
+    finally:
+        shutil.rmtree(slozka, ignore_errors=True)
+        shutil.rmtree(os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "zacernene", zid), ignore_errors=True)
+    return chyby
+
+
 def over_zacerneni():
     """Začernění textu zprávy (zacerneni.py): vymyšlené osobní údaje zmizí, zdravotní obsah zůstane → seznam chyb."""
     import re, zacerneni
@@ -737,7 +775,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_vyber_zakryti, "výběr zakrytí na fotce (návrhy vypnout, vlastní přidat, podklad pryč)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

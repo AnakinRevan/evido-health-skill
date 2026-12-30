@@ -25,10 +25,15 @@ v Claude Code. Dál postupuj od bodu 2.
   k ručnímu spuštění – sám ho nespouštěj a jméno ani adresu po něm nechtěj). Vložený text nebo přepis začerní
   `zacernit.py text <soubor>`.
 - **Fotky a skeny** (i stránky, které `pdf_text.py` označí „SKEN“): ať je uživatel jen uloží do `dokumenty/` – do chatu
-  je nevkládat, tam bys je viděl celé. Spusť `zacernit.py obrazek <soubor|složka> --ukazat` (lokální OCR Tesseract →
-  kopie s černými obdélníky v `pracovni/kontrola/`, bez EXIF/GPS) a **originál neotevírej**. Pak ať si uživatel
-  kopii **prohlédne sám** (OCR přehlédne razítko, ručně psané a špatně čitelné; dočerní v editoru) – výsledek mu
-  nepopisuj, sám ho zatím nečti. Teprve po jeho „ok“ čti začerněnou kopii (Read). Hlásí-li nástroj chybějící
+  je nevkládat, tam bys je viděl celé. **Nejdřív se zeptej (AskUserQuestion): ručně, nebo automaticky?** Ručně
+  (doporučené) = okno, kde uživatel vybere, co zakrýt (níže). Automaticky = `zacernit.py obrazek <soubor|složka> --auto`,
+  bez okna: zakryje vše, co program najde (i čísla oddělení), a co přehlédne (razítko, ručně psané, špatně čitelné),
+  uvidíš – řekni to u volby jednou větou. Ručně: běží-li web (`web.py serve`, jinak ho spusť na pozadí), spusť
+  `zacernit.py obrazek <soubor|složka>` (lokální OCR Tesseract navrhne, co zakrýt) a **originál neotevírej**. Nástroj
+  otevře v prohlížeči výběr: uživatel u každé strany vypne návrhy, které mají zůstat vidět (telefon oddělení, číslo
+  ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Vypadá to dobře“ – výsledek mu
+  nepopisuj a nic z `pracovni/kontrola/` nečti (jsou tam nezačerněné podklady). Až napíše „hotovo“, čti jen
+  `pracovni/zacernene/<id>/s*.jpg` (id vypsal nástroj). Hlásí-li nástroj chybějící
   Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho
   výslovným souhlasem, že ji uvidíš celou (nebo ať ji začerní ručně).
 - Fotky z mobilu → postup níže „Hromadně: fotky papírových zpráv“.
@@ -80,8 +85,8 @@ Odlišuj, co napsal lékař, a co je tvoje úvaha (druhy výroků v `bezpecnost.
 ## Hromadně: fotky papírových zpráv (desítky listů najednou)
 Ověřeno na 64 fotkách → 51 zpráv. Doporuč uživateli příště skenovací aplikaci (`instalace.md`) – ušetří kroky 1–3.
 1. **Převod:** `foto.py prevod <slozka> pracovni/foto` (HEIC → JPG, otočení podle EXIF). Originály nech.
-   Se začerněním místo toho `zacernit.py obrazek <slozka> --ukazat` (převede, otočí do čtecí polohy a začerní) –
-   dál pracuj jen s `pracovni/kontrola/` a až po kontrole uživatelem (oddíl 2).
+   Se začerněním místo toho `zacernit.py obrazek <slozka>` (převede, otočí do čtecí polohy a navrhne zakrytí; uživatel
+   vybírá v prohlížeči) – dál pracuj jen s `pracovni/zacernene/` a až po jeho „hotovo“ (oddíl 2).
 2. **Přehled miniatur** (`foto.py nahled`) ukáže rozložení, ale text na něm **nepřečteš** – fotky bývají na šířku
    a list otočený o ±90° (směr se liší i v rámci jedné dávky). Číst se musí každá fotka zvlášť, otočená.
 3. **Přepis pomocníky** (nad ~15 fotek): po ~16 fotkách na pomocníka, paralelně.

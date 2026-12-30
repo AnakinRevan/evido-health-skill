@@ -9121,6 +9121,29 @@ def serve(port):
                     import chat, chat_akce
                     self._json(200, {**chat.stav(), **(chat_akce.stav() if chat.stav().get("ok") else {})})
                 return
+            if cesta.startswith("/api/zaklad/"):   # nezačerněný podklad k výběru zakrytí – jen tomuto oknu, jen při kontrole
+                if self._host_ok():
+                    import chat_akce
+                    casti = cesta.split("/")
+                    obsah = chat_akce.zaklad(casti[3] if len(casti) > 3 else "", casti[4] if len(casti) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+                    self.end_headers()
+                    self.wfile.write(obsah)
+                return
+            if cesta.startswith("/api/kontrola/"):   # položka ke kontrole (zacernit.py obrazek z Claude Code → okno)
+                if self._host_ok():
+                    import chat_akce
+                    m = chat_akce.meta(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
+                    if not m or m.get("stav") != "kontrola":
+                        return self._json(404, {"chyba": "není"})
+                    self._json(200, chat_akce._pro_okno(m))
+                return
             if cesta.startswith("/api/prouzek/nahled/"):   # kontrolní obrázek odečtu proužku, podle id
                 if self._host_ok():
                     import chat_akce
@@ -9183,13 +9206,13 @@ def serve(port):
                 except ValueError:
                     return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
                 return self._json(200, chat_akce.prouzek_nahrat(bajty))
-            akce = {"/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
             if self.path not in akce | {"/api/chat"}:
                 return self._json(404, {"chyba": "neznámá adresa"})
             if not self._post_ok():
                 return
             try:
-                data = json.loads(self._telo(65536 if self.path == "/api/docernit" else 16384).decode("utf-8"))
+                data = json.loads(self._telo(65536 if self.path in ("/api/docernit", "/api/vyber") else 16384).decode("utf-8"))
                 if not isinstance(data, dict):
                     raise ValueError
             except (ValueError, UnicodeDecodeError):
@@ -9208,6 +9231,9 @@ def serve(port):
                 return self._json(200, {"ok": True})
             if self.path == "/api/otevrit":
                 chyba = chat_akce.otevrit_slozku(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/vyber":
+                chyba = chat_akce.vyber(zid, int(data.get("strana") or 0), data.get("zap"), data.get("vlastni"))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/prouzek/zapsat":
                 return self._json(200, chat_akce.prouzek_zapsat(zid, data.get("datum"), data.get("hodnoty")))

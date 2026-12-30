@@ -3323,6 +3323,13 @@
   "Zobrazit větší": "Zobraziť väčšie",
   "Zpráva od lékaře": "Správa od lekára",
   "nejisté": "neisté",
-  "nečitelné – nezapisovat": "nečitateľné – nezapisovať"
+  "nečitelné – nezapisovat": "nečitateľné – nezapisovať",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Čierne bude zakryté. Kliknite na obdĺžnik, ktorý má zostať viditeľný (napríklad telefón oddelenia). Ťahajte myšou cez miesto, ktoré chcete zakryť navyše.",
+  "Zakryto – kliknutím nechat vidět": "Zakryté – kliknutím nechať viditeľné",
+  "Zůstane vidět – kliknutím zakrýt": "Zostane viditeľné – kliknutím zakryť",
+  "Vaše zakrytí – kliknutím odebrat": "Vaše zakrytie – kliknutím odobrať",
+  "Ukládám výběr…": "Ukladám výber…",
+  "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Hotovo. Začiernená kópia je pripravená – vráťte sa do Claude Code a napíšte tam „hotovo“.",
+  "Vypadá to dobře – další zpráva": "Vyzerá to dobre – ďalšia správa"
  }
 }

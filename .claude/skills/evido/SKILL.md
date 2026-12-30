@@ -210,6 +210,6 @@ jeho počítač (heslo, šifrování disku).
 Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
 rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. PDF s textem
 čti jen přes `pdf_text.py` (začerní sám; jméno a adresu po `zacernit.py nastavit`, který spouští uživatel v terminálu),
-fotky a skeny přes `zacernit.py obrazek` – kopii až po kontrole uživatelem, originál ne (`zpravy.md` → 2. Text). Neslibuj
+fotky a skeny přes `zacernit.py obrazek` – uživatel v prohlížeči vybere, co zakrýt; čti jen `pracovni/zacernene/`, originál ne (`zpravy.md` → 2. Text). Neslibuj
 anonymitu: Anthropic ví, z jakého účtu zprávy jsou, a diagnózy s daty mohou člověka prozradit i bez jména. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

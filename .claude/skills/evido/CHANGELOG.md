@@ -9,6 +9,12 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Choose what gets blacked out on photos:** the program only proposes what to cover (name, birth number, phone…);
+  in the review dialog each black box can be clicked to keep it visible (e.g. the ward's phone number) and new boxes
+  can be dragged over anything it missed. The copy is drawn from the original according to the choice; the
+  unblacked image is deleted before Claude gets the copy. Works in the chat window and from Claude Code
+  (`zacernit.py obrazek` opens the same dialog in the browser). Claude first asks: manually (the dialog) or
+  automatically (everything found is covered, no dialog – with a note that the program can miss stamps or handwriting).
 - **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the
