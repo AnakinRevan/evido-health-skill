@@ -105,7 +105,7 @@ spusťte `claude` a pište stejné věty.
 řádce ([claude.com/claude-code](https://claude.com/claude-code)), jednou se přihlaste příkazem `claude` v terminálu
 a pak ve složce Evida dvakrát klikněte na **`Evido.bat`** (Windows) nebo **`Evido.command`** (macOS; na Linuxu
 `./Evido.command`). Nabídne instalaci knihoven, založí složku `personal-data/`, postaví vaši aplikaci a otevře ji
-v prohlížeči – tam vás přivítá chat a provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
+v prohlížeči – tam klikněte na „Zeptat se Clauda“ a chat vás provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
 Chat zvládne základní věci – otázky, vysvětlení, zápis do dat, zpracování zprávy. Nastavení začerňování jména,
 kopie do mobilu nebo zálohy se dělá dál v Claude Code.
 

@@ -56,22 +56,13 @@
     oznacte: "Označte myší text, který chcete zakrýt.", zacernitText: "Začernit označený text",
     mys: "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
+    uvodH: "Vítejte v Evidu", uvodP: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
+    uvodStart: "Začneme", uvodData: "Kam jdou moje data?",
     hinty: "Návrhy, co napsat", coUmis: "Co umíš?", napsat: "Napsat Claudovi", nepovedlo: "Nepovedlo se: ", vratit: "Vrátit zpět", neprov: "Neprovedeno – rozhodli jste se nechat."
   };
-  // uvítání nového uživatele (prázdný profil) v jazyce sestaveného webu – jazyk si nevybírá (spouštěč postaví web
-  // v jazyce systému); okno je zatím česky, proto tyhle první věty zvlášť pro každý jazyk
+  // jazyk sestaveného webu (okno se překládá při stavbě webu – web.py, tabulky web_assets/preklady/, část „js“);
+  // posílá se Claudovi, ať se nový uživatel na jazyk neptá
   var JAZYK = (document.documentElement.lang || "cs").slice(0, 2).toLowerCase();
-  var UVODY = {
-    cs: { h: "Vítejte v Evidu", p: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
-      start: "Začneme", data: "Kam jdou moje data?", umi: "Co umíš?" },
-    sk: { h: "Vitajte v Evide", p: "Pomôžem vám dať dokopy vaše zdravotné údaje a porozumieť im. Začneme krátkym rozhovorom.",
-      start: "Začnime", data: "Kam idú moje dáta?", umi: "Čo vieš?" },
-    de: { h: "Willkommen bei Evido", p: "Ich helfe Ihnen, Ihre Gesundheitsdaten zu ordnen und zu verstehen. Wir beginnen mit einem kurzen Gespräch.",
-      start: "Fangen wir an", data: "Wohin gehen meine Daten?", umi: "Was kannst du?" },
-    en: { h: "Welcome to Evido", p: "I will help you gather and understand your health records. We start with a short conversation.",
-      start: "Let's start", data: "Where does my data go?", umi: "What can you do?" }
-  };
-  var UVOD = UVODY[JAZYK] || UVODY.en;
   // volby na výběr: Claude je dá jako poslední řádek „[[volby: A | B]]“ (pokyn v chat.py) → tlačítka pod odpovědí
   var VOLBY = /\n?[ \t]*\[\[\s*volby\s*:([^\]\n]*)\]\][ \t]*\n*$/i;
   function rozdel(t) {
@@ -242,12 +233,12 @@
     function vychoziHinty() {
       if (polozka) return hinty(NAVRHY_POLOZKA[polozka.druh]);
       if (st.zpravy.length) { var posl = st.zpravy[st.zpravy.length - 1]; return hinty(posl.k === "a" ? rozdel(posl.t).v : []); }
-      if (SRV.novy) return hinty([UVOD.start, UVOD.data, { t: UVOD.umi, fn: function () { ukazHelp("umi"); } }]);
+      if (SRV.novy) return hinty([T.uvodStart, T.uvodData, { t: T.coUmis, fn: function () { ukazHelp("umi"); } }]);
       hinty((NAVRHY[strankaKlic()] || NAVRHY[""]).concat([{ t: T.coUmis, fn: function () { ukazHelp("umi"); } }]));
     }
     function prazdny() {
       var w = el("div", "ch-pr");
-      if (SRV.novy) { w.appendChild(el("h3", "", UVOD.h)); w.appendChild(el("p", "", UVOD.p)); m.appendChild(w); return; }
+      if (SRV.novy) { w.appendChild(el("h3", "", T.uvodH)); w.appendChild(el("p", "", T.uvodP)); m.appendChild(w); return; }
       w.appendChild(el("h3", "", T.prazdnyH)); w.appendChild(el("p", "", T.prazdnyP));
       m.appendChild(w);
     }
@@ -600,6 +591,6 @@
       d.showModal(); ukaz(); dv.focus();
     }
 
-    if (st.otevreno || (SRV.novy && !st.uvod)) { st.uvod = true; otevri(true); }   // nového uživatele chat rovnou přivítá
+    if (st.otevreno) otevri(true);   // otevře se jen kliknutím (po načtení stránky zůstane otevřený, byl-li)
   }
 })();

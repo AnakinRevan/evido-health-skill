@@ -130,10 +130,10 @@ Terminal, starten Sie `claude` und tippen Sie dieselben Sätze.
 Kommandozeilenprogramm ([claude.com/claude-code](https://claude.com/claude-code)), melden Sie sich einmal mit dem
 Befehl `claude` im Terminal an und doppelklicken Sie dann im Evido-Ordner auf **`Evido.bat`** (Windows) oder
 **`Evido.command`** (macOS; unter Linux `./Evido.command`). Es bietet die Installation der Bibliotheken an, legt den
-Ordner `personal-data/` an, erstellt Ihre App und öffnet sie im Browser – dort begrüßt Sie der Chat und führt durch
-das Erstgespräch. Lassen Sie das schwarze Fenster während der Arbeit offen. Der Chat erledigt die Grundlagen –
+Ordner `personal-data/` an, erstellt Ihre App und öffnet sie im Browser – klicken Sie dort auf „Claude fragen“, und der
+Chat führt durch das Erstgespräch. Lassen Sie das schwarze Fenster während der Arbeit offen. Der Chat erledigt die Grundlagen –
 Fragen, Erklärungen, Einträge in Ihre Daten, Befunde verarbeiten. Namensschwärzung, Handy-Kopie oder Backups
-richten Sie weiterhin in Claude Code ein. (Die Chat-Oberfläche ist vorerst auf Tschechisch; Claude antwortet auf Deutsch.)
+richten Sie weiterhin in Claude Code ein.
 
 **Rückfragen zu Befehlen:** Die eigenen Werkzeuge von Evido (`python -I -X utf8 .claude/skills/evido/tools/…`) sind in
 der Projektdatei `.claude/settings.json` vorab erlaubt, Claude führt sie also ohne Nachfrage aus. Bei allem anderen

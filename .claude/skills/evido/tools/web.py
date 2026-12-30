@@ -6174,7 +6174,12 @@ def build():
         shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(OUT, "fonts"))
         shutil.copy2(os.path.join(ASSETS, "fonts.css"), os.path.join(OUT, "fonts.css"))
         if os.path.isfile(os.path.join(ASSETS, "chat.js")):   # chat s Claudem – ukáže se jen při `web.py serve`
-            shutil.copy2(os.path.join(ASSETS, "chat.js"), os.path.join(OUT, "chat.js"))
+            cjs = open(os.path.join(ASSETS, "chat.js"), encoding="utf-8").read()
+            if JAZYK != "cs":   # okno chatu v jazyce webu (tabulky web_assets/preklady/, část „js“)
+                from preklad import preloz_chat
+                cjs = preloz_chat(cjs, JAZYK)
+            with open(os.path.join(OUT, "chat.js"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(cjs)
         # three.js, model těla a plakáty (web_assets/telo, HuBMAP HRA CC BY 4.0) kopíruje mapa_kopiruj() – jen co Mapa těla potřebuje
         if os.path.isfile(os.path.join(ASSETS, "hra", "fakta.js")):   # Pravda, nebo lež? a Kvíz
             shutil.copy2(os.path.join(ASSETS, "hra", "fakta.js"), os.path.join(OUT, "fakta.js"))

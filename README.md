@@ -108,7 +108,7 @@ Prefer the terminal? Claude Code also works as a command-line tool (CLI): open a
 ([claude.com/claude-code](https://claude.com/claude-code)), sign in once by typing `claude` in a terminal, then
 double-click **`Evido.bat`** (Windows) or **`Evido.command`** (macOS; on Linux run `./Evido.command`) in the Evido
 folder. It offers to install the libraries, creates your `personal-data/` folder, builds your app and opens it in the
-browser, where the chat welcomes you and runs the intake interview. Keep the black window open while you use Evido.
+browser; click "Ask Claude" there and the chat runs the intake interview. Keep the black window open while you use Evido.
 The chat covers the basics – questions, explanations, writing to your records, processing a report. Setting up
 name blackout, the phone copy or backups still happens in Claude Code.
 

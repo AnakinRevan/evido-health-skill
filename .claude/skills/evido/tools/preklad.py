@@ -14,7 +14,8 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
                                texty, které v tabulce chybí, a zastaralé klíče, které už web nepoužívá; kód 1 = něco
   preklad.py prohlizec [jazyk] totéž v prohlížeči (Playwright): po spuštění skriptů vypíše česká slova, která zůstala
                                na stránkách – odhalí i texty skládané ve skriptech, které „chybi“ nevidí
-Tabulka: {"texty": {"<český klíč>": "<překlad>"}, "js": {"<český řetězec ve skriptu>": "<překlad>"}}
+Tabulka: {"texty": {"<český klíč>": "<překlad>"}, "js": {"<český řetězec ve skriptu>": "<překlad>"},
+          "chat": {"<text okna chatu (chat.js)>": "<překlad>"}}
 """
 import html as H, json, os, re, shutil, sys, tempfile
 
@@ -64,7 +65,7 @@ MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "No
 def tabulka(jazyk):
     p = os.path.join(PREKLADY, f"{jazyk}.json")
     t = json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {}
-    return {"texty": {k: v for k, v in t.get("texty", {}).items() if v}, "js": {k: v for k, v in t.get("js", {}).items() if v}}
+    return {d: {k: v for k, v in t.get(d, {}).items() if v} for d in ("texty", "js", "chat")}
 
 
 def normalizuj(text):
@@ -195,6 +196,38 @@ def preloz_text(text, T):
     return zac + cil + kon
 
 
+# okno chatu (web_assets/chat.js): překládá se jen textová část (tabulky T a NAVRHY…) – přesně podle „chat“,
+# i texty bez diakritiky („Poslat“); zbytek skriptu (CSS, kód) zůstane netknutý. Vlastní část tabulky proto, že klíče
+# z „js“ se v ostatních skriptech nahrazují i jako podřetězce (krátké „ze“ by je rozbilo).
+CHAT_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+CHAT_NEPREKLADAT = {"Claude · Evido", "PDF", "100 %", "cs"}
+
+
+def chat_texty(js):
+    a, b = js.find("var T = {"), js.find('fetch("/api/chat/stav"')
+    if a < 0 or b < a:
+        return a, b, []
+    return a, b, [t for t in CHAT_LITERAL.findall(js[a:b])
+                  if re.search(r"[A-Za-zÀ-ž]{2}", t) and not re.fullmatch(r"[a-z]+-[a-z-]+", t) and t.strip() not in CHAT_NEPREKLADAT]
+
+
+def preloz_chat(js, jazyk):
+    if jazyk in ("cs", "", None):
+        return js
+    J = tabulka(jazyk)["chat"]
+    a, b, _ = chat_texty(js)
+    if a < 0:
+        return js
+    def lit(m):   # klíč tabulky je bez okrajových mezer („Strana “ → „Strana“), mezery zůstanou
+        v = m.group(1)
+        k = v.strip()
+        if k not in J:
+            return m.group(0)
+        return '"' + v[:len(v) - len(v.lstrip())] + J[k].replace('"', "'") + v[len(v.rstrip()):] + '"'
+    usek = CHAT_LITERAL.sub(lit, js[a:b])
+    return js[:a] + usek + js[b:]
+
+
 def preloz_html(html, jazyk):
     global JAZYK
     if jazyk in ("cs", "", None):
@@ -312,13 +345,16 @@ def uzly_rozhrani(slozka):
     nalez = {}
     hesla = hesla_slovnicku()
     for f in sorted(os.listdir(slozka)):
-        if not f.endswith(".html") and f != "hledat.js":
+        if not f.endswith(".html") and f not in ("hledat.js", "chat.js"):
             continue
         t = open(os.path.join(slozka, f), encoding="utf-8").read()
-        if f == "hledat.js":   # index hledání se překládá jako skript (web.py zapis_soubor)
-            t = "<script>" + t + "</script>"
-        casti = SKRIPT.split(t)
-        texty = []
+        if f == "chat.js":   # okno chatu: jen jeho textové tabulky (preloz_chat)
+            casti, texty = [], [("c", x) for x in chat_texty(t)[2]]
+        else:
+            if f == "hledat.js":   # index hledání se překládá jako skript (web.py zapis_soubor)
+                t = "<script>" + t + "</script>"
+            casti = SKRIPT.split(t)
+            texty = []
         for i, c in enumerate(casti):
             if i % 2:
                 # řetězce s čísly jsou z dat (index hledání: počty, data odběrů) – překládají se vzory v „texty“, ne přesně
@@ -337,7 +373,7 @@ def uzly_rozhrani(slozka):
             s = s.strip()
             if not s or (f == "hledat.js" and s in hesla):
                 continue
-            klic = s if druh == "js" else normalizuj(s)[0]
+            klic = s if druh in ("js", "c") else normalizuj(s)[0]
             bez = re.sub(r"\{X\}|\{D?\d+\}", "", klic)
             if not re.search(r"[A-Za-zÀ-ž]{2}", bez):
                 continue
@@ -431,11 +467,13 @@ def pokryti(jazyk):
     tab = tabulka(jazyk)
     chybi, stare = {}, {}
     # řetězec ve skriptu se překládá přesně z „js“, jinak z „texty“ (preloz_html → lit) – stačí, je-li v jedné z nich
-    pouzite = {d: set().union(*[set(v[d]) for v in vse]) for d in ("texty", "js")}
+    pouzite = {d: set().union(*[set(v.get(d, ())) for v in vse]) for d in ("texty", "js", "chat")}
     chybi["texty"] = sorted(pouzite["texty"] - set(tab["texty"]))
     chybi["js"] = sorted(pouzite["js"] - set(tab["js"]) - set(tab["texty"]))
     stare["texty"] = sorted(set(tab["texty"]) - pouzite["texty"] - pouzite["js"] - JEN_S_DATY)
     stare["js"] = sorted(set(tab["js"]) - pouzite["js"])
+    chybi["chat"] = sorted(pouzite["chat"] - set(tab["chat"]))
+    stare["chat"] = sorted(set(tab["chat"]) - pouzite["chat"])
     return chybi, stare
 
 
@@ -449,19 +487,21 @@ def main(argv):
         if argv[1] == "vytahni":
             sestav("cs", tmp)
             tab = tabulka(jazyk)
-            chybi = {"texty": {}, "js": {}}
+            chybi = {"texty": {}, "js": {}, "chat": {}}
+            CAST = {"t": "texty", "js": "js", "c": "chat"}
             for (druh, k), stranka in sorted(uzly_rozhrani(tmp).items(), key=lambda x: (x[1], x[0][1])):
-                if k not in tab["texty" if druh == "t" else "js"] and not (druh == "js" and k in tab["texty"]):
-                    chybi["texty" if druh == "t" else "js"][k] = ""
+                if k not in tab[CAST[druh]] and not (druh == "js" and k in tab["texty"]):
+                    chybi[CAST[druh]][k] = ""
             p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")
             json.dump(chybi, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            klice = {"texty": sorted({k for (d, k) in uzly_rozhrani(tmp) if d == "t"}), "js": sorted({k for (d, k) in uzly_rozhrani(tmp) if d == "js"})}
+            uz = uzly_rozhrani(tmp)
+            klice = {c: sorted({k for (d, k) in uz if d == d0}) for d0, c in CAST.items()}
             json.dump(klice, open(os.path.join(KOREN, "pracovni", "preklad_klice.json"), "w", encoding="utf-8"), ensure_ascii=False)
-            print(f"Chybí přeložit: {len(chybi['texty'])} textů, {len(chybi['js'])} řetězců ve skriptech → {p}")
+            print(f"Chybí přeložit: {len(chybi['texty'])} textů, {len(chybi['js']) + len(chybi['chat'])} řetězců ve skriptech → {p}")
         elif argv[1] == "chybi":
             # rovná dvojitá uvozovka navíc v překladu řetězce ze skriptu by ukončila literál "…" a rozbila skript
             # (apostrof se nahrazuje sám; uvozovky, které má už český originál – HTML atributy v '…' – jsou v pořádku)
-            rovne = [k for k, v in tabulka(jazyk)["js"].items() if v.count('"') != k.count('"')]
+            rovne = [k for d in ("js", "chat") for k, v in tabulka(jazyk)[d].items() if v.count('"') != k.count('"')]
             for k in rovne:
                 print(f"Tabulka js: rovná uvozovka \" v překladu „{k[:80]}“ – použijte “…” nebo ‘…’.")
             sestav(jazyk, tmp)
@@ -473,7 +513,7 @@ def main(argv):
                 return 1
         elif argv[1] == "pokryti":
             chybi, stare = pokryti(jazyk)
-            for druh in ("texty", "js"):
+            for druh in ("texty", "js", "chat"):
                 for k in chybi[druh]:
                     print(f"CHYBÍ ({druh}): {k[:110]}")
                 for k in stare[druh]:

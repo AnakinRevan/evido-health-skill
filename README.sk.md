@@ -118,9 +118,9 @@ spustite `claude` a píšte rovnaké vety.
 v príkazovom riadku ([claude.com/claude-code](https://claude.com/claude-code)), raz sa prihláste príkazom `claude`
 v termináli a potom v priečinku Evida dvakrát kliknite na **`Evido.bat`** (Windows) alebo **`Evido.command`** (macOS;
 na Linuxe `./Evido.command`). Ponúkne inštaláciu knižníc, založí priečinok `personal-data/`, postaví vašu aplikáciu
-a otvorí ju v prehliadači – tam vás privíta chat a prevedie úvodným rozhovorom. Čierne okno nechajte počas práce
+a otvorí ju v prehliadači – tam kliknite na „Opýtať sa Clauda“ a chat vás prevedie úvodným rozhovorom. Čierne okno nechajte počas práce
 otvorené. Chat zvládne základné veci – otázky, vysvetlenia, zápis do dát, spracovanie správy. Nastavenie
-začierňovania mena, kópie do mobilu alebo zálohy sa robí ďalej v Claude Code. (Okno chatu je zatiaľ po česky; Claude odpovedá po slovensky.)
+začierňovania mena, kópie do mobilu alebo zálohy sa robí ďalej v Claude Code.
 
 **Povolenie príkazov:** nástroje Evida (`python -I -X utf8 .claude/skills/evido/tools/…`) sú povolené vopred v súbore
 projektu `.claude/settings.json`, takže ich Claude spúšťa bez pýtania. Pri ostatných príkazoch sa pýta. Keď vám príkaz
