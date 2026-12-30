@@ -14,6 +14,7 @@ Použití:
                                podklady v pracovni/kontrola/ nečti. Vypíše jen počty a adresu výběru.
                                --auto = bez okna: zakryje vše, co OCR najde, a kopii rovnou schválí (jen když to
                                uživatel zvolil – víc nezakrytého riziko: razítko, ručně psané, špatně čitelné).
+                               --rucne = okno bez návrhů programu: uživatel zakryje všechno sám tažením.
   zacernit.py znovu <id> [<id> …] [--neotvirat]
                                znovuověření schválené kopie (uživatel chce výběr změnit): vrátí ji ke kontrole se
                                starým výběrem a otevře okno; do nového „Schválit“ kopii nečti.
@@ -94,7 +95,7 @@ def text(soubor):
     return 0
 
 
-def obrazek(cesta, otevrit=True, port=8765, auto=False):
+def obrazek(cesta, otevrit=True, port=8765, auto=False, rucne=False):
     """Fotky / skeny → položky ke kontrole (stejné jako v okně chatu): OCR navrhne, co zakrýt, uživatel v prohlížeči
     vypne návrhy, které mají zůstat vidět, přidá vlastní obdélníky a schválí. Kopie pak leží v pracovni/zacernene/<id>/."""
     import chat_akce, zacerneni_obraz as zo
@@ -119,6 +120,9 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False):
             print(f"{os.path.basename(soubor)}: {r.get('chyba') or 'nezpracováno (' + str(r.get('stav')) + ')'}")
             chat_akce.nezpracovat(zid)
             continue
+        if rucne:   # uživatel zvolil úplně ručně: bez návrhů, zakryje vše sám
+            chat_akce.bez_navrhu(zid)
+            r["souhrn"] = "bez návrhů – zakryje uživatel"
         if auto:   # uživatel zvolil automaticky: všechny návrhy zůstanou, kopie rovnou ke čtení (bez okna)
             _, chyba = chat_akce.schvalit(zid)
             if chyba:
@@ -181,7 +185,7 @@ def main(argv):
         return text(argv[2])
     if argv[1] == "obrazek" and len(argv) > 2:
         port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
-        return obrazek(argv[2], "--neotvirat" not in argv, port, "--auto" in argv)
+        return obrazek(argv[2], "--neotvirat" not in argv, port, "--auto" in argv, "--rucne" in argv)
     if argv[1] == "znovu" and len(argv) > 2:
         port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
         return znovu([a for a in argv[2:] if not a.startswith("--") and not a.isdigit()], "--neotvirat" not in argv, port)

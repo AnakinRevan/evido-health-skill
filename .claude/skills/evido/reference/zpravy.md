@@ -25,10 +25,11 @@ v Claude Code. Dál postupuj od bodu 2.
   k ručnímu spuštění – sám ho nespouštěj a jméno ani adresu po něm nechtěj). Vložený text nebo přepis začerní
   `zacernit.py text <soubor>`.
 - **Fotky a skeny** (i stránky, které `pdf_text.py` označí „SKEN“): ať je uživatel jen uloží do `dokumenty/` – do chatu
-  je nevkládat, tam bys je viděl celé. **Nejdřív se zeptej (AskUserQuestion): ručně, nebo automaticky?** Ručně
-  (doporučené) = okno, kde uživatel vybere, co zakrýt (níže). Automaticky = `zacernit.py obrazek <soubor|složka> --auto`,
-  bez okna: zakryje vše, co program najde (i čísla oddělení), a co přehlédne (razítko, ručně psané, špatně čitelné),
-  uvidíš – řekni to u volby jednou větou. Ručně: běží-li web (`web.py serve`, jinak ho spusť na pozadí), spusť
+  je nevkládat, tam bys je viděl celé. **Nejdřív se zeptej (AskUserQuestion), jak začernit – tři volby:**
+  **Navrhnout a zkontrolovat** (doporučené) = program navrhne, uživatel v okně návrhy vypíná a přidává vlastní (níže).
+  **Úplně ručně** = totéž okno bez návrhů (`--rucne`), uživatel zakryje všechno sám tažením.
+  **Automaticky bez kontroly** = `zacernit.py obrazek <soubor|složka> --auto`, bez okna: zakryje vše, co program najde
+  (i čísla oddělení), a co přehlédne (razítko, ručně psané, špatně čitelné), uvidíš – řekni to u volby jednou větou. Ručně: běží-li web (`web.py serve`, jinak ho spusť na pozadí), spusť
   `zacernit.py obrazek <soubor|složka>` (lokální OCR Tesseract navrhne, co zakrýt) a **originál neotevírej**. Nástroj
   otevře v prohlížeči výběr: uživatel u každé strany vypne návrhy, které mají zůstat vidět (telefon oddělení, číslo
   ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Schválit“ – výsledek mu

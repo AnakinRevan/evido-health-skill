@@ -3348,6 +3348,7 @@
   "Zkontrolovat znovu": "Check again",
   "Změnit, co je na kopii pro Clauda začerněné": "Change what is blacked out on the copy for Claude",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Done. The new blacked-out copy is ready – ask Claude to read the report again from it.",
-  "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nothing changed – Claude still sees the earlier copy."
+  "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nothing changed – Claude still sees the earlier copy.",
+  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Drag the mouse over everything that should be covered (name, address, birth number, phone, stamp…). Click a black box to remove it again."
  }
 }

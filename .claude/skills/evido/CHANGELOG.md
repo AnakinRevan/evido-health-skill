@@ -13,8 +13,9 @@ under "Unreleased" and become the next version at the next release.
   in the review dialog each black box can be clicked to keep it visible (e.g. the ward's phone number) and new boxes
   can be dragged over anything it missed. The copy is drawn from the original according to the choice; the
   unblacked image is deleted before Claude gets the copy. Works in the chat window and from Claude Code
-  (`zacernit.py obrazek` opens the same dialog in the browser). Claude first asks: manually (the dialog) or
-  automatically (everything found is covered, no dialog – with a note that the program can miss stamps or handwriting).
+  (`zacernit.py obrazek` opens the same dialog in the browser). Claude first asks how: propose and review (the dialog),
+  fully manual (the same dialog without proposals – the user covers everything) or automatically without review
+  (everything found is covered – with a note that the program can miss stamps or handwriting).
   Several reports are reviewed in one step-by-step dialog (Previous / Next, one "Approve all" at the end, a checkbox to
   skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
   (`zacernit.py znovu <id>`, "Check again" in the window or on the report's detail page) with the earlier choice kept;

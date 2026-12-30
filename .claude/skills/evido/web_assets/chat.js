@@ -66,7 +66,7 @@
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
-    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", vyberRucne: "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", plna: "100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
@@ -680,7 +680,7 @@
         if (vynech[a.zi]) dv.appendChild(el("p", "ch-varov", T.vynechana));
         if (rezim) dv.appendChild(el("p", "ch-dinfo", s.typ === "obraz" ? T.tahnete : T.oznacte));
         if (s.typ === "obraz" && s.navrhy && !rezim) {
-          if (!vynech[a.zi]) dv.appendChild(el("p", "ch-dinfo", T.vyberInfo));
+          if (!vynech[a.zi]) dv.appendChild(el("p", "ch-dinfo", s.navrhy.length || s.vlastni.length ? T.vyberInfo : T.vyberRucne));
           var w2 = el("div", "ch-wrap"), img2 = el("img"); img2.alt = T.strana + (a.si + 1); img2.draggable = false;
           img2.src = "/api/zaklad/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); w2.appendChild(img2); dv.appendChild(w2);
           vyberStrany(w2, r.id, s);

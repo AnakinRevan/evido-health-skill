@@ -347,6 +347,11 @@ def znovu(zid):
     if r.get("chyba"):
         return None, r["chyba"]
     m = meta(zid)
+    if m.get("rucne"):   # úplně ručně i při znovuověření – bez návrhů programu
+        for s in m.get("strany", []):
+            if "navrhy" in s:
+                s["navrhy"] = []
+        m["pocty"] = {}
     _obnov_vyber(zid, m, stare)
     _uloz_meta(zid, m)
     return _pro_okno(m), None
@@ -363,6 +368,21 @@ def _obnov_vyber(zid, m, stare):
             x["zap"] = x["id"] not in vyp
         s["vlastni"] = list(st.get("vlastni", []))
         _vykresli(zid, s)
+
+
+def bez_navrhu(zid):
+    """Úplně ručně: okno bez návrhů programu – uživatel zakryje všechno sám (fotka zůstane otočená podle OCR)."""
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola":
+        return "Kopie už není ke kontrole."
+    for s in m.get("strany", []):
+        if "navrhy" in s:
+            s["navrhy"] = []
+            _vykresli(zid, s)
+    m["pocty"] = {}
+    m["rucne"] = True
+    _uloz_meta(zid, m)
+    return None
 
 
 def zacerneni_zpravy(zprava_id):
