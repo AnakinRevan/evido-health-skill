@@ -467,9 +467,71 @@ def bez_navrhu(zid):
     return None
 
 
+PISMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web_assets", "fonts", "IBMPlexSans-400-{}.woff2")
+
+
+def _rozsirena(c):
+    """Znak z rozšířené latinky (č, ř, ž, ľ, ő…) – písmo webu je rozdělené na latin a latin-ext."""
+    k = ord(c)
+    return 0x100 <= k <= 0x2AF or 0x1E00 <= k <= 0x1EFF
+
+
+def _text_na_obrazky(text):
+    """Začerněný text strany (s{n}.txt) → stránky A4 (150 dpi) jako obrázky: „[rodné číslo]“ apod. jako černý pruh se
+    štítkem, ostatní text čitelně. Pro mobil, kde se textové strany PDF jinak neukážou. → [PIL.Image]"""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H, OKRAJ, VEL, RADEK = 1240, 1754, 110, 26, 40
+    f_lat, f_ext = (ImageFont.truetype(PISMO.format(x), VEL) for x in ("latin", "latin-ext"))
+    z_lat, z_ext = (ImageFont.truetype(PISMO.format(x), 18) for x in ("latin", "latin-ext"))   # štítek v černém pruhu
+    def sirka(t, mala=False):
+        return sum(((z_ext if _rozsirena(c) else z_lat) if mala else (f_ext if _rozsirena(c) else f_lat)).getlength(c) for c in t)
+    def pis(x, y, t, mala=False, barva="black"):
+        for c in t:
+            f = (z_ext if _rozsirena(c) else z_lat) if mala else (f_ext if _rozsirena(c) else f_lat)
+            kr.text((x, y), c, font=f, fill=barva)
+            x += f.getlength(c)
+    def casti(slovo):   # „[telefon].“ → [("telefon", True), (".", False)]
+        return [(c[1:-1], True) if c.startswith("[") else (c, False) for c in re.findall(r"\[[^\[\]\n]{1,30}\]|[^\[]+|\[", slovo)]
+    stranky, im, kr, y = [], None, None, 0
+    def nova():
+        nonlocal im, kr, y
+        im = Image.new("RGB", (W, H), "white")
+        kr = ImageDraw.Draw(im)
+        y = OKRAJ
+        stranky.append(im)
+    nova()
+    mezera = sirka(" ")
+    for odstavec in text.replace("\r", "").split("\n"):
+        slova = re.findall(r"(?:\[[^\[\]\n]{1,30}\]|[^\s\[]|\[)+", odstavec)   # „[rodné číslo],“ = jedno slovo
+        if not slova:
+            y += RADEK // 2
+            continue
+        x = OKRAJ
+        for slovo in slova:
+            cs = casti(slovo)
+            w = sum(sirka(t, True) + 16 if z else sirka(t) for t, z in cs)
+            if x > OKRAJ and x + w > W - OKRAJ:
+                x, y = OKRAJ, y + RADEK
+            if y + RADEK > H - OKRAJ:
+                nova()
+                x = OKRAJ
+            for t, z in cs:
+                if z:
+                    kw = sirka(t, True) + 16
+                    kr.rectangle((x, y + 4, x + kw, y + RADEK - 6), fill="black")
+                    pis(x + 8, y + 9, t, True, "white")
+                    x += kw
+                else:
+                    pis(x, y + 4, t)
+                    x += sirka(t)
+            x += mezera
+        y += RADEK
+    return stranky
+
+
 def zacernena_kopie(soubor, cil):
-    """Do mobilu místo originálu: schválená začerněná kopie zprávy s originálem `soubor` (stránky z fotek; jedna strana
-    → JPG, víc → PDF) do složky `cil`. → název souboru, nebo None (zpráva nemá začerněné fotky)."""
+    """Do mobilu místo originálu: schválená začerněná kopie zprávy s originálem `soubor` (fotky i textové strany jako
+    obrázek se začerněným textem; jedna strana → JPG, víc → PDF) do složky `cil`. → název souboru, nebo None (zpráva nemá začerněné fotky)."""
     nalez = []
     try:
         ids = os.listdir(_cesta("pracovni", "zacernene"))
@@ -482,17 +544,27 @@ def zacernena_kopie(soubor, cil):
     if not nalez:
         return None
     m = max(nalez, key=lambda x: x["id"])
-    stranky = [_cesta("pracovni", "zacernene", m["id"], f"s{s['n']}.jpg") for s in m.get("strany", []) if s["typ"] == "obraz"]
-    stranky = [p for p in stranky if os.path.isfile(p)]
-    if not stranky:
+    from PIL import Image
+    obr, jen_fotka = [], None
+    for s in sorted(m.get("strany", []), key=lambda x: x["n"]):   # všechny strany v pořadí: fotky i začerněný text
+        p = _cesta("pracovni", "zacernene", m["id"], f"s{s['n']}." + ("jpg" if s["typ"] == "obraz" else "txt"))
+        if not os.path.isfile(p):
+            continue
+        if s["typ"] == "obraz":
+            obr.append(Image.open(p).convert("RGB"))
+            jen_fotka = p
+        else:
+            obr += _text_na_obrazky(open(p, encoding="utf-8").read())
+    if not obr:
         return None
     os.makedirs(cil, exist_ok=True)
     zaklad = os.path.splitext(os.path.basename(soubor))[0] + "_zacernene"
-    if len(stranky) == 1:
-        shutil.copyfile(stranky[0], os.path.join(cil, zaklad + ".jpg"))   # kopie je už bez EXIF
+    if len(obr) == 1 and jen_fotka:
+        shutil.copyfile(jen_fotka, os.path.join(cil, zaklad + ".jpg"))   # kopie je už bez EXIF
         return zaklad + ".jpg"
-    from PIL import Image
-    obr = [Image.open(p).convert("RGB") for p in stranky]
+    if len(obr) == 1:
+        obr[0].save(os.path.join(cil, zaklad + ".jpg"), "JPEG", quality=85)
+        return zaklad + ".jpg"
     obr[0].save(os.path.join(cil, zaklad + ".pdf"), "PDF", save_all=True, append_images=obr[1:], resolution=150)
     return zaklad + ".pdf"
 

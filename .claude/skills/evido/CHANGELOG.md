@@ -25,7 +25,8 @@ under "Unreleased" and become the next version at the next release.
   (iPhone HEIC photos are converted to JPG for viewing at build time), PDFs are embedded where the browser can show them
   (on the deployed site they open in a new tab); "Download" stays as a quiet button.
 - **Mobile copy: originals, blacked-out copies or transcript only** – profile `ulozeni.pdf_online` can now be
-  `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies of reports from photos instead of originals.
+  `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies instead of originals – photo pages as they
+  were approved and text pages of PDFs drawn as images with each hidden item shown as a black label ("birth number").
 - **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the

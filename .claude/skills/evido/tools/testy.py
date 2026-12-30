@@ -677,6 +677,17 @@ def over_vyber_zakryti():
         chat_akce.nezpracovat(zid)
         if (chat_akce.meta(zid) or {}).get("stav") != "schvaleno":
             chyby.append("přeskočení smazalo dřív schválenou kopii")
+        # kopie pro mobil: fotka i začerněný text jako stránky jednoho PDF, bez čitelného originálu
+        tmp_m = tempfile.mkdtemp(prefix="evido-test-mobil-")
+        try:
+            jm = chat_akce.zacernena_kopie("dokumenty/" + zid + ".png", tmp_m)
+            from pypdf import PdfReader
+            if not jm or not jm.endswith(".pdf") or len(PdfReader(os.path.join(tmp_m, jm)).pages) != 2:
+                chyby.append("kopie pro mobil nemá fotku i textovou stranu: " + str(jm))
+            if chat_akce._text_na_obrazky("slovo " * 3000)[1:] == []:
+                chyby.append("dlouhý text se nerozdělil na víc stránek")
+        finally:
+            shutil.rmtree(tmp_m, ignore_errors=True)
         os.remove(orig)
     finally:
         shutil.rmtree(slozka, ignore_errors=True)
