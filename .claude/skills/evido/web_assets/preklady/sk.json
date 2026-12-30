@@ -3248,7 +3248,6 @@
   "Pusťte soubory sem": "Pustite súbory sem",
   "Připravit otázky pro lékaře.": "Pripraviť otázky pre lekára.",
   "Přizpůsobit": "Prispôsobiť",
-  "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.": "Ručné začiernenie potrebuje myš alebo dotyk. Inak použite Upraviť v inom programe.",
   "S čím vám pomůžu": "S čím vám pomôžem",
   "Sedí moje strava k mému cíli?": "Sedí moja strava k môjmu cieľu?",
   "Soubor se nepodařilo načíst. Podporované jsou JPG, PNG, HEIC a PDF do 25 MB.": "Súbor sa nepodarilo načítať. Podporované sú JPG, PNG, HEIC a PDF do 25 MB.",
@@ -3321,7 +3320,6 @@
   "Zpráva od lékaře": "Správa od lekára",
   "nejisté": "neisté",
   "nečitelné – nezapisovat": "nečitateľné – nezapisovať",
-  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Čierne bude zakryté. Kliknite na obdĺžnik, ktorý má zostať viditeľný (napríklad telefón oddelenia). Ťahajte myšou cez miesto, ktoré chcete zakryť navyše.",
   "Zakryto – kliknutím nechat vidět": "Zakryté – kliknutím nechať viditeľné",
   "Zůstane vidět – kliknutím zakrýt": "Zostane viditeľné – kliknutím zakryť",
   "Vaše zakrytí – kliknutím odebrat": "Vaše zakrytie – kliknutím odobrať",
@@ -3349,7 +3347,6 @@
   "Změnit, co je na kopii pro Clauda začerněné": "Zmeniť, čo je na kópii pre Clauda začiernené",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – napíšte Claudovi, nech správu podľa nej prečíta znova.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nič sa nezmenilo – Claude ďalej vidí predchádzajúcu kópiu.",
-  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte.",
   "Připravuji…": "Pripravujem…",
   "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nič sa nezmení – Claude ďalej vidí predchádzajúcu kópiu.",
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Odložené. Kým kontrolu nedokončíte, Claude kópiu nevidí – dokončíte ju tlačidlom „Skontrolovať znova“.",
@@ -3365,9 +3362,15 @@
   "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – v Claude Code napíšte „hotovo“ a Claude správu prečíta znova.",
   "Zmenšit": "Zmenšiť",
   "Zvětšit": "Zväčšiť",
-  "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %"
+  "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %",
+  "Kontrola odložena": "Kontrola odložená",
+  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Návrhy zakrytia zapnete a vypnete aj klávesnicou (Tab a medzerník). Vlastné zakrytie sa kreslí myšou alebo prstom.",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Čierne bude zakryté. Kliknite na obdĺžnik, ktorý má zostať viditeľný (napríklad telefón oddelenia). Ťahajte myšou alebo prstom cez miesto, ktoré chcete zakryť navyše.",
+  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou alebo prstom cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte."
  },
  "Zmenšit": "Zmenšiť",
  "Zvětšit": "Zväčšiť",
- "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %"
+ "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %",
+ "Kontrola odložena": "Kontrola odložená",
+ "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Návrhy zakrytia zapnete a vypnete aj klávesnicou (Tab a medzerník). Vlastné zakrytie sa kreslí myšou alebo prstom."
 }

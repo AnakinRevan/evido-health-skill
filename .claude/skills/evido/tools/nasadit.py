@@ -282,7 +282,7 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
             print("Pozn.: v profilu chybí volba, co ze zpráv nahrát do mobilu (ulozeni.pdf_online) – originály nenahrávám, "
                   "v mobilu bude jen přepis. Chcete-li tam originály, nebo jen začerněné kopie, řekněte to Claudovi.")
         elif pdf == "zacernene":
-            print("Do mobilu jdou místo originálů jen začerněné kopie zpráv z fotek (ostatní zprávy jen jako přepis).")
+            print("Do mobilu jdou místo originálů jen začerněné kopie zpráv (zprávy bez schválené začerněné kopie jen jako přepis).")
         elif not pdf:
             print("Originály zpráv (PDF, fotky) se podle vaší volby nenahrávají – v mobilu bude jen přepis.")
         try:

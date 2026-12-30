@@ -576,20 +576,25 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     '<dialog class="dlg ov-dlg" id="ov-dlg" aria-labelledby="ov-h" onclick="if(event.target===this)this.close()">'
     '<div class="dlg-hl ov-hl"><h2 id="ov-h"></h2>' + DLG_X + '</div>'
     '<div class="ov-nav" role="toolbar" aria-label="Nástroje obrázku">'
-    '<button type="button" class="dlg-x ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
-    '<button type="button" class="dlg-x ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
+    '<button type="button" class="ov-ib ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
+    '<button type="button" class="ov-ib ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
     '<span class="ov-sep" aria-hidden="true"></span>'
-    '<button type="button" class="dlg-x ov-m" aria-label="Zmenšit" title="Zmenšit (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>'
-    '<button type="button" class="btn ghost ov-zoom" title="Přizpůsobit oknu / 100 %" aria-label="Přizpůsobit oknu / 100 %"></button>'
-    '<button type="button" class="dlg-x ov-v" aria-label="Zvětšit" title="Zvětšit (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
+    '<button type="button" class="ov-ib ov-m" aria-label="Zmenšit" title="Zmenšit (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>'
+    '<button type="button" class="ov-zoom" title="Přizpůsobit oknu / 100 %"></button><span class="ov-sr" aria-live="polite"></span>'
+    '<button type="button" class="ov-ib ov-v" aria-label="Zvětšit" title="Zvětšit (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
     '<div class="ov-b" tabindex="0"></div></dialog>'
     '<style>.ov-dlg{width:min(1200px,calc(100vw - 32px));height:min(90vh,1000px);max-height:none}.ov-dlg[open]{display:flex;flex-direction:column}'
     '.ov-hl{position:static;margin:0;padding:16px 24px 12px}.ov-hl h2{margin:0;font-size:1.25rem}'
-    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-zoom{min-width:72px;justify-content:center;font-variant-numeric:tabular-nums}'
+    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}'
+    # lišta jako v kontrole začernění (chat.js .ch-ib / .ch-btn.tichy): tlačítka 36 px (dotyk 44), mezera 4 px
+    '.ov-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}.ov-ib:hover{background:var(--surface-2)}'
+    '.ov-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}'
+    '.ov-zoom{min-width:60px;min-height:32px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}.ov-zoom:hover{background:var(--surface-2)}'
+    '.ov-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (pointer:coarse){.ov-ib{width:44px;height:44px}.ov-zoom{min-height:44px}}'
     '.ov-b{flex:1;min-height:0;overflow:auto;background:var(--surface-2);display:grid;place-items:center;padding:16px}'
-    '.ov-b.plna{place-items:start}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
+    '.ov-b.plna{place-items:start;cursor:grab}.ov-ib:disabled{opacity:.4;cursor:default;background:none}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
     '.ov-b iframe{width:100%;height:100%;border:0;background:#fff;align-self:stretch;justify-self:stretch}'
-    '@media (max-width:640px){.ov-dlg{width:100vw;height:100dvh;border-radius:0}}</style>'
+    '@media (max-width:640px){.ov-dlg{width:100vw;max-width:100%;height:100dvh;max-height:100%;border-radius:0}}</style>'
     '<script>(()=>{const D=document.getElementById("ov-dlg");if(!D||D.dataset.ok)return;D.dataset.ok=1;'
     'const B=D.querySelector(".ov-b"),N=D.querySelector(".ov-nav"),Z=D.querySelector(".ov-zoom");let img=null,uh=0,z=0,cur=1,fitS=1;'
     # PDF jen tam, kde ho prohlížeč umí ukázat (Android Chrome ne) – jinak zůstane jen Stáhnout
@@ -598,20 +603,29 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     'document.querySelectorAll(".ov-otevrit[data-typ=pdf]").forEach(b=>{if(navigator.pdfViewerEnabled)b.hidden=false;if(!LOK)b.dataset.typ="ven"});'
     'function rozmer(){if(!img||!img.naturalWidth)return;const w=img.naturalWidth,h=img.naturalHeight,bok=uh%180!==0,rw=bok?h:w,rh=bok?w:h;'
     'fitS=Math.min((B.clientWidth-32)/rw,(B.clientHeight-32)/rh,1);const s=cur=z||fitS,W=img.parentNode;'
-    'B.classList.toggle("plna",rw*s>B.clientWidth-32||rh*s>B.clientHeight-32);Z.textContent=Math.round(s*100)+" %";'
+    'B.classList.toggle("plna",rw*s>B.clientWidth-32||rh*s>B.clientHeight-32);D.querySelector(".ov-v").disabled=s>=3.99;D.querySelector(".ov-m").disabled=s<=Math.min(.1,fitS)+.001;const p=Math.round(s*100)+" %";if(Z.textContent!==p){Z.textContent=p;Z.setAttribute("aria-label",p+", "+Z.title);if(Z.dataset.ozn)D.querySelector(".ov-sr").textContent=p}Z.dataset.ozn=1;'
     'W.style.width=rw*s+"px";W.style.height=rh*s+"px";img.style.width=w*s+"px";img.style.height=h*s+"px";'
     'img.style.transform="translate(-50%,-50%) rotate("+uh+"deg)"}'
     'document.addEventListener("click",ev=>{const b=ev.target.closest(".ov-otevrit");if(!b)return;'
     'if(b.dataset.typ==="ven"){open(b.dataset.src,"_blank","noopener");return}'
-    'D.querySelector("#ov-h").textContent=b.dataset.nazev;B.innerHTML="";uh=0;z=0;B.classList.remove("plna");Z.textContent="";'
+    'D.querySelector("#ov-h").textContent=b.dataset.nazev;B.innerHTML="";uh=0;z=0;B.classList.remove("plna");Z.textContent="";delete Z.dataset.ozn;'
     'if(b.dataset.typ==="pdf"){N.hidden=true;const f=document.createElement("iframe");f.src=b.dataset.src;f.title=b.dataset.nazev;B.appendChild(f);img=null}'
-    'else{N.hidden=false;const w=document.createElement("div");w.className="ov-w";img=document.createElement("img");img.alt=b.dataset.nazev;img.onload=rozmer;img.src=b.dataset.src;w.appendChild(img);B.appendChild(w)}'
+    'else{N.hidden=false;const w=document.createElement("div");w.className="ov-w";img=document.createElement("img");img.alt=b.dataset.nazev;img.onload=rozmer;img.src=b.dataset.src;try{uh=+localStorage.getItem(UH())||0}catch(e){}w.appendChild(img);B.appendChild(w)}'
     'D.showModal()});'
-    'D.querySelector(".ov-l").onclick=()=>{uh=(uh+270)%360;rozmer()};D.querySelector(".ov-p").onclick=()=>{uh=(uh+90)%360;rozmer()};'
-    'function krok(f){if(!img)return;const n=Math.min(4,Math.max(.1,cur*f));z=(cur>fitS&&n<fitS)||(cur<fitS&&n>fitS)?0:n;rozmer()}'
+    'const UH=()=>"ov-uh:"+(img&&img.getAttribute("src"));function otoc(o){uh=(uh+o)%360;try{localStorage.setItem(UH(),uh)}catch(e){}rozmer()}'
+    'D.querySelector(".ov-l").onclick=()=>otoc(270);D.querySelector(".ov-p").onclick=()=>otoc(90);'
+    'let tah=null;B.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||!img||B.scrollWidth<=B.clientWidth&&B.scrollHeight<=B.clientHeight)return;'
+    'tah=[ev.clientX,ev.clientY,B.scrollLeft,B.scrollTop];B.setPointerCapture(ev.pointerId);B.style.cursor="grabbing";ev.preventDefault()});'
+    'B.addEventListener("pointermove",ev=>{if(tah){B.scrollLeft=tah[2]-(ev.clientX-tah[0]);B.scrollTop=tah[3]-(ev.clientY-tah[1])}});'
+    'B.addEventListener("pointerup",()=>{tah=null;B.style.cursor=""});'
+    'B.addEventListener("wheel",ev=>{if(!ev.ctrlKey||!img)return;ev.preventDefault();krok(ev.deltaY<0?1.25:.8)},{passive:false});'
+    'function krok(f){if(!img||!img.naturalWidth)return;const n=Math.min(4,Math.max(Math.min(.1,fitS),cur*f));const t=fitS*.03;z=(cur>fitS+t&&n<fitS-t)||(cur<fitS-t&&n>fitS+t)?0:(cur>1.03&&n<.97)||(cur<.97&&n>1.03)||Math.abs(n-1)<.03?1:n;'
+    # zvětšení drží střed toho, co je vidět; zastávky přizpůsobit a 100 %
+    'const cx=(B.scrollLeft+B.clientWidth/2)/Math.max(B.scrollWidth,1),cy=(B.scrollTop+B.clientHeight/2)/Math.max(B.scrollHeight,1);rozmer();'
+    'B.scrollLeft=cx*B.scrollWidth-B.clientWidth/2;B.scrollTop=cy*B.scrollHeight-B.clientHeight/2}'
     'Z.onclick=()=>{z=z?0:1;rozmer()};D.querySelector(".ov-m").onclick=()=>krok(.8);D.querySelector(".ov-v").onclick=()=>krok(1.25);'
     'D.addEventListener("keydown",ev=>{if(N.hidden||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==="+"||ev.key==="="){krok(1.25);ev.preventDefault()}else if(ev.key==="-"){krok(.8);ev.preventDefault()}});'
-    'addEventListener("resize",()=>{if(D.open)rozmer()});D.addEventListener("close",()=>{B.innerHTML="";img=null})})()</script>')
+    'addEventListener("resize",()=>{if(D.open)rozmer()});D.addEventListener("close",()=>{if(!D.open){B.innerHTML="";img=null}})})()</script>')
 
 
 def ikona(nazev, cls="ico"):
@@ -6368,6 +6382,7 @@ def build():
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
         pdf = (originaly_tlacitka(soubor_url[z["id"]], soubor_nahled.get(z["id"]), z["id"] in soubor_zac) if z["id"] in soubor_url
+               else "" if not z.get("soubor")
                else '<span class="muted small">Originál se na web nahraje až po začernění.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
         # akce zprávy v hlavičce u titulku (Fluent 2 Page header): na počítači vpravo, v mobilu hned pod titulkem
@@ -9312,16 +9327,21 @@ def serve(port):
             except (ValueError, UnicodeDecodeError):
                 return self._json(400, {"chyba": "špatná zpráva"})
             zid = str(data.get("id") or "")
+            def cele(v):   # číslo strany / směru z prohlížeče; nesmysl = 0 (funkce ho odmítnou), ne pád spojení
+                try:
+                    return int(v or 0)
+                except (TypeError, ValueError, OverflowError):
+                    return 0
             if self.path == "/api/zpracovat":
                 return self._json(200, chat_akce.zpracuj(zid))
             if self.path == "/api/docernit":
-                chyba = chat_akce.docernit(zid, int(data.get("strana") or 0), data.get("obdelniky"), data.get("text"))
+                chyba = chat_akce.docernit(zid, cele(data.get("strana")), data.get("obdelniky"), data.get("text"))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/schvalit":
                 m, chyba = chat_akce.schvalit(zid)
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/otocit":   # otočení strany fotky v okně kontroly
-                chyba = chat_akce.otocit(zid, int(data.get("strana") or 0), int(data.get("smer") or 0))
+                chyba = chat_akce.otocit(zid, cele(data.get("strana")), cele(data.get("smer")))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/znovu":   # znovuověření schválené kopie
                 okno, chyba = chat_akce.znovu(zid)
@@ -9333,7 +9353,7 @@ def serve(port):
                 chyba = chat_akce.otevrit_slozku(zid)
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/vyber":
-                chyba = chat_akce.vyber(zid, int(data.get("strana") or 0), data.get("zap"), data.get("vlastni"))
+                chyba = chat_akce.vyber(zid, cele(data.get("strana")), data.get("zap"), data.get("vlastni"))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/prouzek/zapsat":
                 return self._json(200, chat_akce.prouzek_zapsat(zid, data.get("datum"), data.get("hodnoty")))

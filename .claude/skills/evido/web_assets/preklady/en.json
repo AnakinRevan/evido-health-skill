@@ -3248,7 +3248,6 @@
   "Pusťte soubory sem": "Drop files here",
   "Připravit otázky pro lékaře.": "Prepare questions for the doctor.",
   "Přizpůsobit": "Fit",
-  "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.": "Manual blackout needs a mouse or touch. Otherwise use Edit in another program.",
   "S čím vám pomůžu": "How can I help?",
   "Sedí moje strava k mému cíli?": "Does my diet fit my goal?",
   "Soubor se nepodařilo načíst. Podporované jsou JPG, PNG, HEIC a PDF do 25 MB.": "The file couldn't be loaded. Supported are JPG, PNG, HEIC and PDF up to 25 MB.",
@@ -3321,7 +3320,6 @@
   "Zpráva od lékaře": "Doctor's report",
   "nejisté": "uncertain",
   "nečitelné – nezapisovat": "unreadable – don't save",
-  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Black will be covered. Click a box that should stay visible (for example the ward's phone number). Drag over any place you want to cover as well.",
   "Zakryto – kliknutím nechat vidět": "Covered – click to keep visible",
   "Zůstane vidět – kliknutím zakrýt": "Stays visible – click to cover",
   "Vaše zakrytí – kliknutím odebrat": "Your cover – click to remove",
@@ -3349,7 +3347,6 @@
   "Změnit, co je na kopii pro Clauda začerněné": "Change what is blacked out on the copy for Claude",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Done. The new blacked-out copy is ready – ask Claude to read the report again from it.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nothing changed – Claude still sees the earlier copy.",
-  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Drag the mouse over everything that should be covered (name, address, birth number, phone, stamp…). Click a black box to remove it again.",
   "Připravuji…": "Preparing…",
   "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nothing changes – Claude still sees the earlier copy.",
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Postponed. Until you finish the check, Claude can't see the copy – finish it with “Check again”.",
@@ -3365,9 +3362,15 @@
   "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Done. The new blacked-out copy is ready – type “done” in Claude Code and Claude will read the report again.",
   "Zmenšit": "Zoom out",
   "Zvětšit": "Zoom in",
-  "Přizpůsobit oknu / 100 %": "Fit to window / 100%"
+  "Přizpůsobit oknu / 100 %": "Fit to window / 100%",
+  "Kontrola odložena": "Review postponed",
+  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger.",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Black will be covered. Click a box that should stay visible (for example the ward's phone number). Drag over any place you want to cover as well.",
+  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Drag with the mouse or a finger over everything that should be covered (name, address, birth number, phone, stamp…). Click a black box to remove it again."
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",
- "Přizpůsobit oknu / 100 %": "Fit to window / 100%"
+ "Přizpůsobit oknu / 100 %": "Fit to window / 100%",
+ "Kontrola odložena": "Review postponed",
+ "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger."
 }

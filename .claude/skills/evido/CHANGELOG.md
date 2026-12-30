@@ -20,13 +20,19 @@ under "Unreleased" and become the next version at the next release.
   skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
   (`zacernit.py znovu <id>`, "Check again" in the window or on the report's detail page) with the earlier choice kept;
   Claude doesn't see it until it is approved again, and "Skip" keeps the earlier copy.
-  A page can be rotated in the dialog (left / right) when the photo was not turned upright; the boxes rotate with it.
-- **View the original in the app:** the report detail has "Show original" – photos open in a window with rotate and zoom
-  (iPhone HEIC photos are converted to JPG for viewing at build time), PDFs are embedded where the browser can show them
-  (on the deployed site they open in a new tab); "Download" stays as a quiet button.
+  A page can be rotated in the dialog (left / right) when the photo was not turned upright; the boxes rotate with it,
+  and the rotation is kept when the copy is checked again. Rotating, choosing and approving the same copy run one at a
+  time, so a double click can't misplace the boxes.
+- **View the original in the app:** the report detail has "Show original" next to the title – photos open in a window
+  with rotate and zoom (− / percentage / +, stops at "fit" and 100 %, keys + and −, Ctrl + wheel, drag to pan; the
+  rotation is remembered per file); the review dialog has the same zoom control. iPhone HEIC photos are converted to JPG
+  for viewing at build time, PDFs are embedded where the browser can show them (on the deployed site they open in a new
+  tab); "Download" stays as a quiet button.
 - **Mobile copy: originals, blacked-out copies or transcript only** – profile `ulozeni.pdf_online` can now be
   `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies instead of originals – photo pages as they
-  were approved and text pages of PDFs drawn as images with each hidden item shown as a black label ("birth number").
+  were approved and text pages of PDFs drawn as images with each hidden item shown as a black label ("birth number");
+  characters missing from the web font fall back to a system font, long words wrap, ordinary brackets stay text. The
+  copy gets a neutral file name (not the original's name, which often contains the patient's name).
 - **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the

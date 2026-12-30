@@ -3248,7 +3248,6 @@
   "Pusťte soubory sem": "Dateien hier ablegen",
   "Připravit otázky pro lékaře.": "Fragen für den Arzt vorbereiten.",
   "Přizpůsobit": "Einpassen",
-  "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.": "Manuelles Schwärzen braucht eine Maus oder Touch. Sonst nutzen Sie In anderem Programm bearbeiten.",
   "S čím vám pomůžu": "Wobei kann ich helfen?",
   "Sedí moje strava k mému cíli?": "Passt meine Ernährung zu meinem Ziel?",
   "Soubor se nepodařilo načíst. Podporované jsou JPG, PNG, HEIC a PDF do 25 MB.": "Die Datei ließ sich nicht laden. Unterstützt werden JPG, PNG, HEIC und PDF bis 25 MB.",
@@ -3321,7 +3320,6 @@
   "Zpráva od lékaře": "Arztbericht",
   "nejisté": "unsicher",
   "nečitelné – nezapisovat": "unleserlich – nicht eintragen",
-  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.": "Schwarz wird abgedeckt. Klicken Sie auf ein Rechteck, das sichtbar bleiben soll (z. B. die Telefonnummer der Station). Ziehen Sie mit der Maus über eine Stelle, die zusätzlich abgedeckt werden soll.",
   "Zakryto – kliknutím nechat vidět": "Abgedeckt – klicken, um es sichtbar zu lassen",
   "Zůstane vidět – kliknutím zakrýt": "Bleibt sichtbar – klicken, um abzudecken",
   "Vaše zakrytí – kliknutím odebrat": "Ihre Abdeckung – klicken, um sie zu entfernen",
@@ -3349,7 +3347,6 @@
   "Změnit, co je na kopii pro Clauda začerněné": "Ändern, was auf der Kopie für Claude geschwärzt ist",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – bitten Sie Claude, den Befund danach erneut zu lesen.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nichts geändert – Claude sieht weiterhin die frühere Kopie.",
-  "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ziehen Sie mit der Maus über alles, was verdeckt werden soll (Name, Adresse, Geburtsnummer, Telefon, Stempel…). Ein Klick auf ein schwarzes Rechteck entfernt es wieder.",
   "Připravuji…": "Wird vorbereitet…",
   "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nichts ändert sich – Claude sieht weiterhin die frühere Kopie.",
   "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Verschoben. Bis Sie die Prüfung abschließen, sieht Claude die Kopie nicht – abschließen mit „Erneut prüfen“.",
@@ -3365,9 +3362,15 @@
   "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – schreiben Sie in Claude Code „fertig“, dann liest Claude den Befund erneut.",
   "Zmenšit": "Verkleinern",
   "Zvětšit": "Vergrößern",
-  "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %"
+  "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %",
+  "Kontrola odložena": "Prüfung verschoben",
+  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
+  "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Schwarz wird abgedeckt. Klicken Sie auf ein Rechteck, das sichtbar bleiben soll (z. B. die Telefonnummer der Station). Ziehen Sie mit der Maus oder dem Finger über eine Stelle, die zusätzlich abgedeckt werden soll.",
+  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ziehen Sie mit der Maus oder dem Finger über alles, was verdeckt werden soll (Name, Adresse, Geburtsnummer, Telefon, Stempel…). Ein Klick auf ein schwarzes Rechteck entfernt es wieder."
  },
  "Zmenšit": "Verkleinern",
  "Zvětšit": "Vergrößern",
- "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %"
+ "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %",
+ "Kontrola odložena": "Prüfung verschoben",
+ "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger."
 }

@@ -29,6 +29,21 @@ STITKY = {"leky": "léky a doplňky", "diagnozy": "diagnózy", "laborator": "lab
           "jidelnicek": "strava", "rizika": "rizika", "hodnoceni": "hodnocení", "prepisy": "přepisy zpráv", "cile": "cíle", "STAV": "poznámky"}
 POZNAMKY = []        # rozhodnutí uživatele, která Claude dostane na začátku příští zprávy
 _zamek = threading.Lock()
+_zamky_id = {}
+
+
+def _pod_zamkem(f):
+    """Operace s jedním začerněním jedna po druhé (RLock: znovu() volá zpracuj() a nezpracovat())."""
+    import functools
+    @functools.wraps(f)
+    def obal(zid, *a, **k):
+        if not ID.match(str(zid or "")):   # neplatné id: funkce ho odmítne sama, zámek nezakládat
+            return f(zid, *a, **k)
+        with _zamek:
+            z = _zamky_id.setdefault(str(zid), threading.RLock())
+        with z:
+            return f(zid, *a, **k)
+    return obal
 
 
 def _cesta(*c):
@@ -88,8 +103,10 @@ def _meta_cesta(zid, slozka="kontrola"):
 
 
 def _uloz_meta(zid, meta, slozka="kontrola"):
-    with open(_meta_cesta(zid, slozka), "w", encoding="utf-8") as f:
+    p = _meta_cesta(zid, slozka)
+    with open(p + ".tmp", "w", encoding="utf-8") as f:   # celý soubor naráz – čtení nikdy nevidí půlku
         json.dump(meta, f, ensure_ascii=False)
+    os.replace(p + ".tmp", p)
 
 
 def meta(zid):
@@ -103,6 +120,7 @@ def meta(zid):
     return None
 
 
+@_pod_zamkem
 def zpracuj(zid):
     """Začerní nahraný soubor (bez Clauda). Vrátí meta pro okno: strany, počty, varování, stav."""
     import zacerneni_obraz as zo
@@ -205,6 +223,7 @@ def _box(o):
     return [round(x, 5), round(y, 5), round(min(w, 1 - x), 5), round(min(h, 1 - y), 5)]
 
 
+@_pod_zamkem
 def vyber(zid, n, zap, vlastni):
     """Výběr uživatele na straně fotky: zap = {id návrhu: true/false}, vlastni = [[x, y, w, h], …] → nová kopie."""
     m = meta(zid)
@@ -228,29 +247,37 @@ def vyber(zid, n, zap, vlastni):
     return None
 
 
+def _otoc_stranu(zid, s, smer):
+    """Podklad strany i obdélníky (návrhy, vlastní) o 90°; úhel si strana pamatuje (znovuověření ho zopakuje)."""
+    from PIL import Image
+    p = _cesta("pracovni", "kontrola", zid, f"z{s['n']}.jpg")
+    im = Image.open(p).convert("RGB")
+    im.transpose(Image.Transpose.ROTATE_270 if smer == 1 else Image.Transpose.ROTATE_90).save(p, "JPEG", quality=95)
+    # [x, y, w, h] v poměru 0–1: doprava (x, y) → (1 − y − h, x), doleva (x, y) → (y, 1 − x − w); šířka ↔ výška
+    ot = (lambda b: [round(1 - b[1] - b[3], 5), b[0], b[3], b[2]]) if smer == 1 else (lambda b: [b[1], round(1 - b[0] - b[2], 5), b[3], b[2]])
+    for x in s["navrhy"]:
+        x["box"] = ot(x["box"])
+    s["vlastni"] = [ot(o) for o in s.get("vlastni", [])]
+    s["otoceni"] = (s.get("otoceni", 0) + 90 * smer) % 360
+
+
+@_pod_zamkem
 def otocit(zid, n, smer):
     """Otočení strany fotky o 90° (smer = 1 doprava, -1 doleva), když ji OCR nepostavilo správně: podklad, návrhy
     i vlastní obdélníky se otočí spolu, kopie se překreslí."""
-    from PIL import Image
     m = meta(zid)
     if not m or m.get("stav") != "kontrola":
         return "Kopie už není ke kontrole."
     s = next((x for x in m.get("strany", []) if x["n"] == n and "navrhy" in x), None)
     if not s or smer not in (1, -1):
         return "Stranu otočit nejde."
-    p = _cesta("pracovni", "kontrola", zid, f"z{n}.jpg")
-    im = Image.open(p).convert("RGB")
-    im.transpose(Image.Transpose.ROTATE_270 if smer == 1 else Image.Transpose.ROTATE_90).save(p, "JPEG", quality=92)
-    # [x, y, w, h] v poměru 0–1: doprava (x, y) → (1 − y − h, x), doleva (x, y) → (y, 1 − x − w); šířka ↔ výška
-    ot = (lambda b: [round(1 - b[1] - b[3], 5), b[0], b[3], b[2]]) if smer == 1 else (lambda b: [b[1], round(1 - b[0] - b[2], 5), b[3], b[2]])
-    for x in s["navrhy"]:
-        x["box"] = ot(x["box"])
-    s["vlastni"] = [ot(o) for o in s.get("vlastni", [])]
+    _otoc_stranu(zid, s, smer)
     _vykresli(zid, s)
     _uloz_meta(zid, m)
     return None
 
 
+@_pod_zamkem
 def zaklad(zid, n):
     """Nezačerněný podklad strany – jen pro výběr v okně uživatele, jen dokud je kopie ke kontrole."""
     m = meta(zid)
@@ -285,6 +312,7 @@ def _pro_okno(m):
             "varovani": m.get("varovani", []), "druh": m.get("druh"), "znovu": bool(m.get("znovu"))}
 
 
+@_pod_zamkem
 def nahled(zid, n):
     """(obsah, content-type) začerněné strany – nikdy originál; jen ze složky kontrola/zacernene podle id."""
     m = meta(zid)
@@ -300,6 +328,7 @@ def nahled(zid, n):
     return open(p, "rb").read(), ("image/jpeg" if s["typ"] == "obraz" else "text/plain; charset=utf-8")
 
 
+@_pod_zamkem
 def docernit(zid, n, obdelniky=None, text=None):
     """Ruční dočernění: obdélníky [[x, y, w, h], …] v poměru 0–1 (obrázek), nebo text (všechny výskyty → [začerněno]).
     Jen přidává černou – nic nejde odkrýt."""
@@ -347,6 +376,7 @@ def docernit(zid, n, obdelniky=None, text=None):
     return None
 
 
+@_pod_zamkem
 def schvalit(zid):
     """Uživatel kopii zkontroloval → přesun do pracovni/zacernene/ (tam ji Claude smí číst). → (meta, chyba)"""
     m = meta(zid)
@@ -367,6 +397,7 @@ def schvalit(zid):
     return m, None
 
 
+@_pod_zamkem
 def znovu(zid):
     """Znovuověření: schválenou kopii vrátí ke kontrole – z originálu znovu podklady a návrhy, dřívější výběr uživatele
     (vypnuté návrhy, vlastní obdélníky, ručně začerněný text) zůstane. Dřívější kopie se přesně zazálohuje
@@ -428,6 +459,10 @@ def znovu(zid):
                 x["pocty"] = (stare.get(x["n"]) or {}).get("pocty") or x.get("pocty") or {}
             if m.get("bez_navrhu") and "navrhy" in x:   # úplně ručně i při znovuověření – bez návrhů programu
                 x["navrhy"] = []
+            uhel = (stare.get(x["n"]) or {}).get("otoceni", 0)
+            if "navrhy" in x and uhel:   # dřívější otočení uživatele – vlastní obdélníky jsou v otočené poloze
+                for _ in range(uhel // 90):
+                    _otoc_stranu(zid, x, 1)
         _obnov_vyber(zid, m, stare)
         m["pocty"] = _spocti(m["strany"])
         _uloz_meta(zid, m)
@@ -452,6 +487,7 @@ def _obnov_vyber(zid, m, stare):
         _vykresli(zid, s)
 
 
+@_pod_zamkem
 def bez_navrhu(zid):
     """Úplně ručně: okno bez návrhů programu – uživatel zakryje všechno sám (fotka zůstane otočená podle OCR)."""
     m = meta(zid)
@@ -467,6 +503,9 @@ def bez_navrhu(zid):
     return None
 
 
+NAHRADY = {"≤": "<=", "≥": ">=", "≈": "~", "≠": "!=", "→": "->", "←": "<-", "↑": "^", "↓": "v", "‰": " promile",
+           "α": "alfa", "β": "beta", "γ": "gama", "δ": "delta", "μ": "u", "Ω": "Ohm", "✓": "ano", "✗": "ne", "×": "x",
+           "−": "-", "–": "-", "—": "-", "„": '"', "“": '"', "”": '"', "‚": "'", "‘": "'", "’": "'", "…": "...", "ı": "i", "Œ": "OE", "œ": "oe"}
 PISMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web_assets", "fonts", "IBMPlexSans-400-{}.woff2")
 
 
@@ -481,17 +520,58 @@ def _text_na_obrazky(text):
     štítkem, ostatní text čitelně. Pro mobil, kde se textové strany PDF jinak neukážou. → [PIL.Image]"""
     from PIL import Image, ImageDraw, ImageFont
     W, H, OKRAJ, VEL, RADEK = 1240, 1754, 110, 26, 40
-    f_lat, f_ext = (ImageFont.truetype(PISMO.format(x), VEL) for x in ("latin", "latin-ext"))
-    z_lat, z_ext = (ImageFont.truetype(PISMO.format(x), 18) for x in ("latin", "latin-ext"))   # štítek v černém pruhu
-    def sirka(t, mala=False):
-        return sum(((z_ext if _rozsirena(c) else z_lat) if mala else (f_ext if _rozsirena(c) else f_lat)).getlength(c) for c in t)
-    def pis(x, y, t, mala=False, barva="black"):
+    pisma = {v: [ImageFont.truetype(PISMO.format(x), v) for x in ("latin", "latin-ext")] for v in (VEL, 18)}   # 18 = štítek
+    for v in pisma:   # záloha pro znaky, které písmo webu nemá (≤ ≥ → α β …): systémové písmo, když je
+        for jm in ("DejaVuSans.ttf", "arial.ttf", "Arial Unicode.ttf", "segoeui.ttf"):
+            try:
+                pisma[v].append(ImageFont.truetype(jm, v))
+                break
+            except OSError:
+                pass
+    def tvar(f, c):   # vykreslený znak jako bajty – shoda s „\ue000“ (soukromá oblast) = písmo znak nemá
+        o = Image.new("L", (2 * VEL, 2 * VEL))
+        ImageDraw.Draw(o).text((2, 2), c, font=f, fill=255)
+        return o.tobytes()
+    prazdny = {v: [tvar(f, "\ue000") for f in pisma[v]] for v in pisma}
+    volba = {}
+    def font(c, mala=False):
+        v = 18 if mala else VEL
+        if (c, v) not in volba:
+            poradi = sorted(range(len(pisma[v])), key=lambda i: (i >= 2, i != (1 if _rozsirena(c) else 0)))
+            volba[(c, v)] = next((pisma[v][i] for i in poradi if c.isspace() or tvar(pisma[v][i], c) != prazdny[v][i]), None)
+        return volba[(c, v)]
+    def znaky(t, mala=False):   # znak, který žádné písmo nemá → přepis („≤“ → „<=“), jinak „?“
         for c in t:
-            f = (z_ext if _rozsirena(c) else z_lat) if mala else (f_ext if _rozsirena(c) else f_lat)
+            if font(c, mala):
+                yield c, font(c, mala)
+            else:
+                for z in NAHRADY.get(c, "?"):
+                    yield z, font(z, mala) or pisma[18 if mala else VEL][0]
+    def sirka(t, mala=False):
+        return sum(f.getlength(c) for c, f in znaky(t, mala))
+    def pis(x, y, t, mala=False, barva="black"):
+        for c, f in znaky(t, mala):
             kr.text((x, y), c, font=f, fill=barva)
             x += f.getlength(c)
-    def casti(slovo):   # „[telefon].“ → [("telefon", True), (".", False)]
-        return [(c[1:-1], True) if c.startswith("[") else (c, False) for c in re.findall(r"\[[^\[\]\n]{1,30}\]|[^\[]+|\[", slovo)]
+    znacka = re.compile(r"\[(" + "|".join(re.escape(z) for z in sorted(zacerneni.ZNACKY, key=len, reverse=True)) + r")\]")
+    def casti(slovo):   # „[telefon].“ → [("telefon", True), (".", False)]; „[mmol/l]“ zůstane textem
+        out, posl = [], 0
+        for mt in znacka.finditer(slovo):
+            if mt.start() > posl:
+                out.append((slovo[posl:mt.start()], False))
+            out.append((mt.group(1), True))
+            posl = mt.end()
+        if posl < len(slovo):
+            out.append((slovo[posl:], False))
+        return out
+    def rozdel(t):   # slovo delší než řádek (URL…) → kusy po znacích
+        kusy, kus = [], ""
+        for c in t:
+            if kus and sirka(kus + c) > W - 2 * OKRAJ:
+                kusy.append(kus)
+                kus = ""
+            kus += c
+        return kusy + [kus]
     stranky, im, kr, y = [], None, None, 0
     def nova():
         nonlocal im, kr, y
@@ -502,7 +582,9 @@ def _text_na_obrazky(text):
     nova()
     mezera = sirka(" ")
     for odstavec in text.replace("\r", "").split("\n"):
-        slova = re.findall(r"(?:\[[^\[\]\n]{1,30}\]|[^\s\[]|\[)+", odstavec)   # „[rodné číslo],“ = jedno slovo
+        slova = []
+        for sl in re.findall(r"(?:" + znacka.pattern.replace("\\[(", "\\[(?:", 1) + r"|[^\s\[]|\[)+", odstavec):   # „[rodné číslo],“ = jedno slovo
+            slova += [sl] if znacka.search(sl) or sirka(sl) <= W - 2 * OKRAJ else rozdel(sl)
         if not slova:
             y += RADEK // 2
             continue
@@ -558,14 +640,15 @@ def zacernena_kopie(soubor, cil):
     if not obr:
         return None
     os.makedirs(cil, exist_ok=True)
-    zaklad = os.path.splitext(os.path.basename(soubor))[0] + "_zacernene"
+    zaklad = "zacernena_kopie_" + m["id"]   # ne jméno originálu – to často obsahuje jméno pacienta
     if len(obr) == 1 and jen_fotka:
         shutil.copyfile(jen_fotka, os.path.join(cil, zaklad + ".jpg"))   # kopie je už bez EXIF
         return zaklad + ".jpg"
     if len(obr) == 1:
         obr[0].save(os.path.join(cil, zaklad + ".jpg"), "JPEG", quality=85)
         return zaklad + ".jpg"
-    obr[0].save(os.path.join(cil, zaklad + ".pdf"), "PDF", save_all=True, append_images=obr[1:], resolution=150)
+    obr[0].save(os.path.join(cil, zaklad + ".pdf"), "PDF", save_all=True, append_images=obr[1:], resolution=150,
+                title="Začerněná kopie", author="", subject="", creator="Evido", producer="Evido")
     return zaklad + ".pdf"
 
 
@@ -591,6 +674,7 @@ def zacerneni_zpravy(zprava_id):
     return max(nalez, key=lambda m: m["id"]) if nalez else None
 
 
+@_pod_zamkem
 def nezpracovat(zid):
     m = meta(zid)
     zaloha = _cesta("pracovni", "kontrola", zid, "_puvodni")

@@ -69,16 +69,16 @@
     proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", ccNenalezenoH: "Nic ke kontrole", znovuHotovoCC: "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.", nastroje: "Nástroje obrázku", skrytNavrhy: "Skrýt zakrytí (jen pro prohlížení)", ukazatNavrhy: "Zobrazit zakrytí", otocitL: "Otočit doleva", otocitP: "Otočit doprava", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
     znovuPozdeji: "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.",
     ccHotovoVic: "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
-    ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", zmensit: "Zmenšit", zvetsit: "Zvětšit", prepZoom: "Přizpůsobit oknu / 100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
     oznacte: "Označte myší text, který chcete zakrýt.", zacernitText: "Začernit označený text",
-    mys: "Ruční začernění potřebuje myš nebo dotyk. Jinak použijte Upravit v jiném programu.",
-    vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší přes místo, které chcete zakrýt navíc.",
+    mys: "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.",
+    vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.",
     zakrytoBox: "Zakryto – kliknutím nechat vidět", odkrytoBox: "Zůstane vidět – kliknutím zakrýt", vlastniBox: "Vaše zakrytí – kliknutím odebrat",
     ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", ccHotovo: "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
-    ccH: "Kontrola dokončena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ",
+    ccH: "Kontrola dokončena", ccOdlozH: "Kontrola odložena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ",
     ccNic: "Nic nebylo schváleno. Originály zůstaly ve vašich dokumentech.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
     uvodH: "Vítejte v Evidu", uvodP: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
@@ -112,7 +112,7 @@
     + ".ch-p{position:fixed;right:24px;bottom:24px;z-index:61;display:flex;flex-direction:column;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 48px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 28px rgba(0,0,0,.18),0 0 8px rgba(0,0,0,.12);overflow:hidden}"
     + ".ch-p[hidden],.ch-fab[hidden],.ch-p [hidden]{display:none!important}"
     + ".ch-h{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}.ch-h b{flex:1;font-size:1rem}"
-    + ".ch-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);font:inherit;cursor:pointer}.ch-ib:hover{background:var(--surface-2)}"
+    + ".ch-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);font:inherit;cursor:pointer}.ch-ib:hover{background:var(--surface-2)}.ch-ib:disabled{opacity:.4;cursor:default;background:none}"
     + ".ch-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
     + ".ch-m{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}"
     + ".ch-b{max-width:88%;padding:8px 12px;border-radius:4px;line-height:1.45;overflow-wrap:anywhere}.ch-b p{margin:0 0 8px}.ch-b p:last-child{margin:0}.ch-b ul{margin:4px 0;padding-left:20px}.ch-b blockquote{margin:4px 0 8px;padding:2px 0 2px 12px;border-left:3px solid var(--accent)}"
@@ -163,7 +163,7 @@
     + ".ch-dlg{width:min(1200px,90vw);height:90vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 28px 56px rgba(0,0,0,.28)}.ch-dlg::backdrop{background:rgba(0,0,0,.4)}"
     + ".ch-dlg[open]{display:flex;flex-direction:column}.ch-dh{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 24px;border-bottom:1px solid var(--line)}.ch-dh h2{flex:1;margin:0;font-size:1.25rem}.ch-dh span{color:var(--ink-2);font-size:.875rem}"
     + ".ch-db{flex:1;display:grid;grid-template-columns:260px minmax(0,1fr);min-height:0}.ch-dl{padding:16px 24px;border-right:1px solid var(--line);overflow:auto;font-size:.875rem;line-height:1.45}.ch-dl h3{margin:0 0 8px;font-size:.875rem}.ch-dl p{margin:0 0 12px}.ch-dl .muted{color:var(--ink-2)}"
-    + ".ch-dv{position:relative;overflow:auto;background:var(--surface-2);padding:16px}.ch-dv img{display:block;max-width:100%;margin:0 auto;user-select:none;-webkit-user-drag:none}.ch-dv.plna img{max-width:none}.ch-dv.plna .ch-wrap{max-width:none}"
+    + ".ch-dv{position:relative;overflow:auto;background:var(--surface-2);padding:16px}.ch-dv img{display:block;max-width:100%;margin:0 auto;user-select:none;-webkit-user-drag:none}.ch-dv.plna img{max-width:none}.ch-dv.plna .ch-wrap{max-width:none;display:block;width:fit-content;margin:0 auto}"
     + ".ch-dv pre{margin:0;padding:16px;background:var(--surface);border-radius:4px;white-space:pre-wrap;font:.875rem/1.5 'IBM Plex Mono',ui-monospace,monospace}.ch-dv mark{background:var(--accent-soft);color:inherit;border-radius:2px}"
     + ".ch-wrap{position:relative;display:inline-block;max-width:100%}.ch-dv:not(.plna) .ch-wrap{display:block;width:fit-content;margin:0 auto}.ch-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}"
     + ".ch-dp{display:flex;flex-direction:column;min-width:0;min-height:0}.ch-dp .ch-dv{flex:1;min-height:0}"
@@ -171,7 +171,7 @@
     + ".ch-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ch-ib[aria-pressed=true]{background:var(--surface-2);color:var(--ink)}"
     + ".ch-dv.bez-boxu .ch-box{opacity:0;pointer-events:none}.ch-dv.bez-boxu .ch-vrstva{pointer-events:none;cursor:default}"
     + ".ch-df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}.ch-df .sp{flex:1}.ch-df .muted{color:var(--ink-2);font-size:.875rem}"
-    + ".ch-vrstva{position:absolute;inset:0;cursor:crosshair;touch-action:none}"
+    + ".ch-vrstva{position:absolute;inset:0;cursor:crosshair;touch-action:none}.ch-dv.plna .ch-vrstva,.ch-dv.plna .ch-wrap canvas{touch-action:pan-x pan-y}"
     + ".ch-box{position:absolute;box-sizing:border-box;padding:0;border:2px dashed var(--warn);border-radius:2px;background:rgba(255,255,255,.08);cursor:pointer}"
     + ".ch-box.zap{border:1px solid #000;background:#000}.ch-box.zap:hover,.ch-box.zap:focus-visible{background:rgba(0,0,0,.45)}"
     + ".ch-box:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.ch-box.vl{border-color:var(--accent)}"
@@ -212,6 +212,8 @@
     zavri();
     return out.join("");
   }
+  // štítky začernění v textu (zacerneni.py ZNACKY) – jiné hranaté závorky („[mmol/l]“) jsou běžný text
+  var ZNACKY = /\[(e-mail|IBAN|číslo pojištěnce|rodné číslo|datum narození|telefon|adresa|dlouhé číslo|jméno|začerněno)\]/g;
   var IK = {
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -677,7 +679,7 @@
         + '<button type="button" class="ch-ib ch-otP" aria-label="' + esc(T.otocitP) + '" title="' + esc(T.otocitP) + '">' + IK.otP + '</button>'
         + '<span class="ch-sep" aria-hidden="true"></span>'
         + '<button type="button" class="ch-ib ch-zm" aria-label="' + esc(T.zmensit) + '" title="' + esc(T.zmensit) + ' (−)">' + IK.minus + '</button>'
-        + '<button type="button" class="ch-btn tichy ch-zoom" title="' + esc(T.prepZoom) + '" aria-label="' + esc(T.prepZoom) + '"></button>'
+        + '<button type="button" class="ch-btn tichy ch-zoom" title="' + esc(T.prepZoom) + '"></button>'
         + '<button type="button" class="ch-ib ch-zv" aria-label="' + esc(T.zvetsit) + '" title="' + esc(T.zvetsit) + ' (+)">' + IK.plus + '</button><span class="sp"></span>'
         + '<button type="button" class="ch-ib ch-oko" aria-pressed="false"></button></div>'
         + '<div class="ch-dv" tabindex="0"></div></div></div>'
@@ -690,15 +692,19 @@
       // otočení strany o 90° (OCR fotku občas postaví špatně); zakrytí se otočí s ní – jen u fotek s výběrem
       function otocit(smer) {
         var a = akt();
-        if (a.s.typ !== "obraz" || !a.s.navrhy) return;
+        if (a.s.typ !== "obraz" || !a.s.navrhy || otaci) return;
+        otaci = true; d.querySelector(".ch-otL").disabled = d.querySelector(".ch-otP").disabled = true;
         hotovoUkladani().then(function () { return post("/api/otocit", { id: a.r.id, strana: a.s.n, smer: smer }); }).then(function (x) {
           if (x.chyba) return alertMsg(x.chyba);
           var ot = smer === 1 ? function (b) { return [1 - b[1] - b[3], b[0], b[3], b[2]]; } : function (b) { return [b[1], 1 - b[0] - b[2], b[3], b[2]]; };
           a.s.navrhy.forEach(function (n) { n.box = ot(n.box); });
           a.s.vlastni = a.s.vlastni.map(ot);
           ukaz();
-        }).catch(function () { alertMsg(T.spojeni); });
+        }).catch(function () { alertMsg(T.spojeni); }).then(function () {
+          otaci = false; d.querySelector(".ch-otL").disabled = d.querySelector(".ch-otP").disabled = false;
+        });
       }
+      var otaci = false;
       var vybranyText = "";
       function priVyberu() {
         if (!d.isConnected) return document.removeEventListener("selectionchange", priVyberu);
@@ -709,7 +715,7 @@
       var oko = d.querySelector(".ch-oko");
       function okoStav() {
         var skryto = dv.classList.contains("bez-boxu"), t = skryto ? T.ukazatNavrhy : T.skrytNavrhy;
-        oko.innerHTML = skryto ? IK.okoNe : IK.oko; oko.title = t; oko.setAttribute("aria-label", t); oko.setAttribute("aria-pressed", skryto ? "true" : "false");
+        oko.innerHTML = skryto ? IK.okoNe : IK.oko; oko.title = t; oko.setAttribute("aria-label", T.skrytNavrhy); oko.setAttribute("aria-pressed", skryto ? "true" : "false");
       }
       // jen pro prohlížení fotky bez obdélníků – co se zakryje, se nemění; mezitím nejde kreslit
       oko.onclick = function () { dv.classList.toggle("bez-boxu"); okoStav(); };
@@ -730,19 +736,26 @@
           [].forEach.call(dv.children, function (c) { if (!c.classList.contains("ch-wrap")) zbyva -= c.offsetHeight + 8; });
           img.style.maxHeight = Math.max(240, zbyva) + "px";
         }
-        if (img.naturalWidth) { zmAkt = img.getBoundingClientRect().width / img.naturalWidth; if (!zm) zmFit = zmAkt; zoom.textContent = Math.round(zmAkt * 100) + " %"; }
+        if (img.naturalWidth) { zmAkt = img.getBoundingClientRect().width / img.naturalWidth; if (!zm) zmFit = zmAkt; zoomText(Math.round(zmAkt * 100) + " %");
+          d.querySelector(".ch-zv").disabled = zmAkt >= 3.99; d.querySelector(".ch-zm").disabled = zmAkt <= Math.min(0.1, zmFit) + 0.001; }
       }
+      // čtečka: jméno tlačítka začíná tím, co je vidět (WCAG 2.5.3); změnu oznámí živá oblast
+      var zoomSr = el("span", "ch-sr"); zoomSr.setAttribute("aria-live", "polite"); zoom.after(zoomSr);
+      function zoomText(p) { if (zoom.textContent === p) return; var bylo = zoom.textContent; zoom.textContent = p; zoom.setAttribute("aria-label", p + ", " + T.prepZoom); if (bylo && /%/.test(bylo)) zoomSr.textContent = p; }
       function krok(f) {
         if (!dv.querySelector(".ch-wrap img")) return;
-        var n = Math.min(4, Math.max(0.1, zmAkt * f));
-        zm = (zmAkt > zmFit && n < zmFit) || (zmAkt < zmFit && n > zmFit) ? 0 : n; prizpusob();
+        var n = Math.min(4, Math.max(Math.min(0.1, zmFit), zmAkt * f));
+        var t = zmFit * 0.03;   // přichytit na „přizpůsobit“ jen při skutečném přechodu přes něj
+        zm = (zmAkt > zmFit + t && n < zmFit - t) || (zmAkt < zmFit - t && n > zmFit + t) ? 0
+          : (zmAkt > 1.03 && n < 0.97) || (zmAkt < 0.97 && n > 1.03) || Math.abs(n - 1) < 0.03 ? 1 : n;   // zastávky: přizpůsobit a 100 %
+        prizpusob();
       }
       window.addEventListener("resize", prizpusob);
       zoom.onclick = function () { zm = zm ? 0 : 1; prizpusob(); };
       d.querySelector(".ch-zm").onclick = function () { krok(0.8); };
       d.querySelector(".ch-zv").onclick = function () { krok(1.25); };
-      dv.addEventListener("keydown", function (e) {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
+      d.addEventListener("keydown", function (e) {   // klávesy +/− v celém okně (jako v okně originálu), ne při psaní
+        if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !dv.querySelector(".ch-wrap img")) return;
         if (e.key === "+" || e.key === "=") { krok(1.25); e.preventDefault(); } else if (e.key === "-") { krok(0.8); e.preventDefault(); }
       });
       function url(r, s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
@@ -754,7 +767,7 @@
         pos.textContent = (vice ? T.zpravaN + (a.zi + 1) + T.ze + zpravy.length + " · " : "") + T.strana + (a.si + 1) + T.ze + r.strany.length;
         d.querySelector(".ch-dnav").style.display = s.typ === "obraz" ? "" : "none";
         d.querySelector(".ch-otL").hidden = d.querySelector(".ch-otP").hidden = oko.hidden = d.querySelector(".ch-sep").hidden = !(s.navrhy && !rezim);
-        zoom.textContent = zm ? Math.round(zm * 100) + " %" : T.prizpusobit;
+        zoomText(zm ? Math.round(zm * 100) + " %" : T.prizpusobit);
         dv.innerHTML = "";
         if (vynech[a.zi]) dv.appendChild(el("p", "ch-varov", r.znovu ? T.vynechanaZnovu : T.vynechana));
         if (rezim) dv.appendChild(el("p", "ch-dinfo", s.typ === "obraz" ? T.tahnete : T.oznacte));
@@ -769,7 +782,7 @@
           if (rezim) kresleni(w, img);
         } else {
           fetch(url(r, s), { cache: "no-store" }).then(function (x) { return x.text(); }).then(function (t) {
-            var pre = el("pre"); pre.innerHTML = esc(t).replace(/\[[^\[\]\n]{1,30}\]/g, function (z) { return "<mark>" + z + "</mark>"; }); dv.appendChild(pre);
+            var pre = el("pre"); pre.innerHTML = esc(t).replace(ZNACKY, function (z) { return "<mark>" + z + "</mark>"; }); dv.appendChild(pre);
           });
         }
         paticka();
@@ -845,7 +858,8 @@
       function kresleni(w, img) {
         var cv = el("canvas"), g = cv.getContext("2d"), zac = null, ak = null;
         w.appendChild(cv);
-        function velikost() { cv.width = img.clientWidth; cv.height = img.clientHeight; prekresli(); }
+        function velikost() { if (!cv.isConnected) return; cv.width = img.clientWidth; cv.height = img.clientHeight; prekresli(); }
+        if (window.ResizeObserver) new ResizeObserver(velikost).observe(img);   // po zvětšení ostré plátno
         prekresli = function () {
           g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = "#000";
           obdelniky.forEach(function (o) { g.fillRect(o[0] * cv.width, o[1] * cv.height, o[2] * cv.width, o[3] * cv.height); });
@@ -877,7 +891,7 @@
             kontrola([r], function (v) {
               if (v[z.id] === "ok") maly(T.ccH, T.znovuHotovo);
               else if (v[z.id] === "ne") maly(T.ccH, r.znovu ? T.znovuBeze : T.ccNic);
-              else maly(T.ccH, T.znovuPozdeji);
+              else maly(T.ccOdlozH, T.znovuPozdeji);
             });
           }).catch(function () { hotovo(); maly(T.ccZnovuH, T.spojeni); });
         };
@@ -901,7 +915,7 @@
       // po poslední zprávě souhrn v malém dialogu (Fluent 2: titulek, text, „Zavřít“) – chat se neotevírá
       function souhrnCC(text, titulek, akce) {
         var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-cc-h");
-        d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(titulek || T.ccH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
+        d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(titulek || (!ccPocet.ok && !ccPocet.ne && !ccPocet.vraceno && ccPocet.pozdeji ? T.ccOdlozH : T.ccH)) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
         var b = d.querySelector(".ch-mb");
         b.appendChild(el("p", "", text || (ccPocet.ok && ccPocet.okZnovu === ccPocet.ok ? T.znovuHotovoCC : ccPocet.ok > 1 ? T.ccHotovoVic : ccPocet.ok ? T.ccHotovo : ccPocet.vraceno ? T.znovuBeze : ccPocet.pozdeji && !ccPocet.ne ? T.ccOdlozeno : T.ccNic)));
         var radky = [[T.ccSchv, ccPocet.ok], [T.ccPresk, ccPocet.ne], [T.ccPozdeji, ccPocet.pozdeji]].filter(function (x) { return x[1]; });

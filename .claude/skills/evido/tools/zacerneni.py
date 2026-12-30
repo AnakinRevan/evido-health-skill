@@ -201,6 +201,12 @@ def zacernit_useky(text, hashe=None, sken=False):
     return sorted(useky)
 
 
+# štítky, které zacernit() vkládá do textu jako „[druh]“ (+ ruční „[začerněno]“) – jen ty se v kopii kreslí jako černý
+# pruh; jiné hranaté závorky („[mmol/l]“) jsou běžný text
+ZNACKY = {"e-mail", "IBAN", "číslo pojištěnce", "rodné číslo", "datum narození", "telefon", "adresa", "dlouhé číslo",
+          "jméno", "začerněno"}
+
+
 def zacernit(text, hashe=None, sken=False):
     """Vrátí (začerněný text, Counter počtů podle druhu). hashe = výsledek nacti_hashe() (None = jméno a adresu
     uživatele nezakrývat, jen vzory)."""

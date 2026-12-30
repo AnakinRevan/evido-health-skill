@@ -333,6 +333,7 @@ def hesla_slovnicku():
 # zůstávají, i když je pokryti v žádné personě nenajde; nový takový text sem přidej a přelož ručně
 JEN_S_DATY = {
     "ověřit", "· za {0} dny", "· za {0} dní",   # značka nespolehlivé hodnoty; skloňování podle počtu dní do termínu
+    "Originál na tomto počítači chybí.",   # zpráva s „soubor“, jehož soubor na disku chybí – testovací osoby to nemají
     "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.",
     "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.",
     "Poslední číslo je potřeba ověřit podle originálu zprávy.",
