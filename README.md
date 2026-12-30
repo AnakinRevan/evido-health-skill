@@ -163,7 +163,8 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Overview:** how you are doing at a glance, a "Watch out – discuss with your doctor" box (e.g. a risky medicine
   combination, a very unusual result or a complaint lasting too long), your next tasks and a 3D map of your body.
 - **Reports and results:** transcribes and explains reports (photos too), lab results with charts for a period you
-  choose and a one-sentence summary, warnings for very unusual values.
+  choose and a one-sentence summary, warnings for very unusual values. Home urine test strips (URS-14 and similar):
+  type in the result or let it be read from a photo next to the colour chart (experimental).
 - **Medicines and supplements:** schedule, total doses vs. safe upper limits, known interactions looked up in verified
   sources when you add a medicine or ask (e.g. a blood thinner with ginkgo or ibuprofen) – not a substitute for your
   pharmacist.
