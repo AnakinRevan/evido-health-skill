@@ -566,7 +566,7 @@ def originaly_tlacitka(url, nahled=None, zacernena=False):
     typ = "obraz" if zobraz.lower().endswith(OBRAZKY_PRIPONY) else "pdf" if zobraz.lower().endswith(".pdf") else ""
     nazev = "Začerněná kopie" if zacernena else "Originál zprávy"
     tl = (f'<button type="button" class="btn ov-otevrit" data-src="{e(zobraz)}" data-typ="{typ}" data-nazev="{e(nazev)}"'
-          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}{"Zobrazit začerněnou kopii" if zacernena else "Zobrazit originál"}</button>' if typ else "")
+          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}Zobrazit</button>' if typ else "")
     return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout</a>' + (prohlizec_originalu() if typ else ""))
 
 
