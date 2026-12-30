@@ -22,7 +22,8 @@ under "Unreleased" and become the next version at the next release.
   then does Claude get the approved copy – the original is never opened in the chat. Saving data to history and
   deleting a record are only proposed by Claude (`navrh.py`); the user confirms in a card and can undo.
   Claude Code's deny rules keep originals and unchecked copies unreadable, and the tools refuse them when run from the
-  chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing). The chat window is
+  chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing). The chat may run only a named list of
+  everyday tools (no deploying, backups, publishing or paths with `..`). The chat window is
   translated into Slovak, German and English with the rest of the app (own `chat` part of the translation tables).
 - **Start without VS Code (beta):** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
   install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. The app is

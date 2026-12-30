@@ -4,7 +4,7 @@ Server webu (`web.py serve`) předá zprávu sem; tady se spustí Claude Code be
 repozitáře, takže má skill Evido i data. Odpověď se posílá zpátky po kouscích (generátor událostí).
 
 Bezpečnost:
-- jen nástroje skillu, čtení, hledání na webu a zápis do personal-data/pracovni/; vše ostatní (git, mazání,
+- jen vyjmenované nástroje skillu (NASTROJE_CHATU), čtení, hledání na webu a zápis do personal-data/pracovni/; vše ostatní (git, mazání,
   instalace) se bez dotazu zamítne – nikdo tu nemůže kliknout na „povolit“;
 - žádné MCP servery (`--strict-mcp-config`), jedna odpověď naráz (zámek).
 
@@ -20,8 +20,15 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILL)))   # …/.claude/
 # na Windows může Claude Code místo Bashe nabízet PowerShell – bez něj by chat nespustil žádný nástroj skillu
 SHELLY = ("Bash", "PowerShell") if os.name == "nt" else ("Bash",)
 NASTROJE = ",".join([*SHELLY, "Read", "Write", "Edit", "Glob", "Grep", "Skill", "WebSearch", "WebFetch"])
+# jen vyjmenované nástroje skillu (ne „tools/*“ – to by pustilo i nasazení, zálohu, publikování nebo cestu přes „..“);
+# web.py jen „build“ (druhý server by blokoval port)
+NASTROJE_CHATU = ["zapis.py", "navrh.py", "kontrola.py", "pdf_text.py", "foto.py", "zacernit.py", "pubmed.py",
+                  "sukl.py", "davky.py", "zeme.py"]
+_PRIKAZ = ".claude/skills/evido/tools/"
 POVOLENO = [
-    *[f"{sh}({py} -I -X utf8 .claude/skills/evido/tools/*)" for sh in SHELLY for py in ("python", "python3")],
+    *[f"{sh}({py} -I -X utf8 {_PRIKAZ}{n}{x})" for sh in SHELLY for py in ("python", "python3")
+      for n in NASTROJE_CHATU for x in ("", " *")],
+    *[f"{sh}({py} -I -X utf8 {_PRIKAZ}web.py build{x})" for sh in SHELLY for py in ("python", "python3") for x in ("", " *")],
     "Read", "Glob", "Grep", "Skill", "WebSearch", "WebFetch",
     "Write({data}/pracovni/**)", "Edit({data}/pracovni/**)",
     # poznámky (stav, cíle, log rešerší) – úvodní rozhovor i běžná práce je potřebují; data JSON jen přes zapis.py
@@ -31,6 +38,8 @@ POVOLENO = [
 # začerněnou kopii čte až z pracovni/zacernene/, kam ji server přesune po kontrole uživatelem
 NECIST = ["dokumenty/**", "pracovni/kontrola/**", "pracovni/foto/**"]
 ZAKAZANO = [f"{sh}({c}:*)" for sh in SHELLY for c in ("git", "rm", "pip", "curl", "wget", "Remove-Item", "Invoke-WebRequest", "Invoke-RestMethod")] + [f"{n}({{data}}/{c})" for n in ("Read", "Glob", "Grep") for c in NECIST]
+# pojistka navíc: nástroje, které posílají data ven nebo mění zabezpečení, i kdyby se povolení jednou rozšířilo
+ZAKAZANO += [f"{sh}(*{n}*)" for sh in SHELLY for n in ("nasadit.py", "publikuj.py", "zaloha.py", "zamky.py", "claude_ai.py")]
 
 
 def slozka_dat():
