@@ -4175,6 +4175,7 @@ table.lab-t td.mez{font-size:.75rem}}
 @media (max-width:639px){.mp-hero{--fw:116px}.mp-hero-fig{right:16px;bottom:12px;top:72px}}
 /* Přehled: Objevujte – 3 náhodné karty */
 .ob-karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+@media (min-width:640px){:not(.s-ob)>.ob>.ob-karty::before,:not(.s-ob)>.ob>.ob-karty::after{display:none}}   /* vyblednutí jen u posuvného pásu v mobilu – v mřížce by pseudo-prvek zabral první buňku */
 .ob-k{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;min-width:0;transition:box-shadow .2s,border-color .2s}
 a.ob-k:hover{box-shadow:var(--shadow8);border-color:var(--accent)}a.ob-k:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ob-e{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;color:var(--ink-2)}.ob-e{line-height:16px}.ob-e .ico{width:14px;height:14px;flex:none}

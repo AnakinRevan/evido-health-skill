@@ -9,6 +9,11 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Fixes in the app:** the "Discover" cards on the Overview no longer leave an empty first slot on desktop (the scroll
+  fade of the phone layout took a grid cell); in German and English, citations say "et al." instead of the Czech
+  "a kol." and the simulation card title is translated. The game's first-card hint moves more slowly, pauses 5 s and
+  plays only twice.
+
 - **Chat in the local app grows up (beta):** a "What can you do?" panel; three clickable hints right above the input
   (for the page, for a card, or the answer options Claude offers as `[[volby: …]]`); "Ask Claude" buttons on lab results
   and medications that pass the item as context; phrases like "tell Claude „let's start“" on the pages become links

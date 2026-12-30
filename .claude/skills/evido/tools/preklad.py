@@ -54,6 +54,8 @@ JS_RETEZEC = re.compile(r'"([^"\\\n{}<>]*[áčďéěíňóřšťúůýžÁČĎÉ
 # druh výsledku hledání: „"k": "…"“ v indexu (hledat.js) a klíče mapy priorit „'…':číslo“ (evRad) – i bez diakritiky
 # („Prevence“, „Rodina“, „Strava“), které JS_RETEZEC nevidí; obojí se musí přeložit stejně
 DRUH_HLEDANI = re.compile(r'(?<="k": ")([^"\\\n]+)(?=")|(?<=[{,\s]\')([^\'\\\n]+)(?=\':\d)')
+# nadpis karty v datech JSON („"t": "Simulace"“) bez diakritiky – JS_RETEZEC ho nevidí; jen přesná shoda s tabulkou
+NADPIS_BEZ_DIAKR = re.compile(r'(?<="t": ")([^"\\\náčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]+)(?=")')
 JSON_USEK = re.compile(r'"\s*[,:]\s*"')   # „…", "…“ / „…": "…“ uvnitř '…' = úsek dat JSON, ne řetězec
 DESET = re.compile(r"(?<=\d),(?=\d)")
 MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -216,6 +218,7 @@ def preloz_html(html, jazyk):
                     if JSON_USEK.search(v):
                         return m.group(0)
                     return "'" + (J[v] if v in J else preloz_text(v, T)).replace("'", "’") + "'"
+                c = NADPIS_BEZ_DIAKR.sub(lambda m: J.get(m.group(1)) or T.get(m.group(1)) or m.group(1), c)
                 c = DRUH_HLEDANI.sub(lambda m: (lambda v: J.get(v) or T.get(v) or v)(m.group(1) or m.group(2)), c)
                 c = JS_RETEZEC.sub(lit, c)
                 for k in sorted(J, key=len, reverse=True):
@@ -226,7 +229,10 @@ def preloz_html(html, jazyk):
         c = UZEL.sub(lambda m: ">" + H.escape(preloz_text(H.unescape(m.group(1)), T), quote=False) + "<", c)
         c = ATRIBUT.sub(lambda m: f'{m.group(1)}="' + H.escape(preloz_text(H.unescape(m.group(2)), T)) + '"', c)
         out.append(c)
-    return "".join(out).replace('<html lang="cs">', f'<html lang="{jazyk}">', 1)
+    vysl = "".join(out)
+    if jazyk in ("de", "en"):   # citace „Hooper L a kol.“ (i v datech her bez diakritiky) → mezinárodní „et al.“; slovenština má „a kol.“ taky
+        vysl = re.sub(r"(?<=\S) a kol\.(?=[\s<\"',)]|$)", " et al.", vysl)
+    return vysl.replace('<html lang="cs">', f'<html lang="{jazyk}">', 1)
 
 
 # ---------- vytažení textů rozhraní (nanečisto, anonymně) ----------

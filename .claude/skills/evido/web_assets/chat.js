@@ -16,7 +16,7 @@
 
   // všechny texty okna na jednom místě (překlad: web_assets/preklady/<jazyk>.json, část „js“)
   var T = {
-    fab: "Zeptat se Clauda", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít",
+    fab: "Zeptat se Clauda", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít", minim: "Minimalizovat – rozhovor zůstane", fabDal: "Pokračovat v rozhovoru",
     panel: "Chat s Claudem", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
     priloha: "Přidat zprávu od lékaře (fotka nebo PDF)", vidim: "Vidím, že jste na stránce: ",
     prazdnyH: "S čím vám pomůžu", prazdnyP: "Odpovídám z vašich dat na tomto počítači. Nenahrazuji lékaře.",
@@ -185,6 +185,7 @@
   }
   var IK = {
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
+    min: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     spona: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>'
@@ -195,12 +196,12 @@
   function postav() {
     var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
     var fab = document.createElement("button");
-    fab.type = "button"; fab.className = "ch-fab"; fab.innerHTML = IK.chat + "<span>" + esc(T.fab) + "</span>";
+    fab.type = "button"; fab.className = "ch-fab"; fab.innerHTML = IK.chat + "<span>" + esc(st.zpravy.length ? T.fabDal : T.fab) + "</span>";
     var p = document.createElement("section");
     p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "complementary"); p.setAttribute("aria-label", T.panel);
     p.innerHTML = '<div class="ch-h"><b>' + esc(T.hlava) + '</b>'
       + '<button type="button" class="ch-ib ch-umi" title="' + esc(T.umi) + '" aria-label="' + esc(T.umi) + '">' + IK.help + '</button>'
-      + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.zavrit) + '" aria-label="' + esc(T.zavrit) + '">' + IK.x + '</button></div>'
+      + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.minim) + '" aria-label="' + esc(T.minim) + '">' + IK.min + '</button></div>'
       + '<div class="ch-m" role="log" aria-live="polite" aria-relevant="additions"></div>'
       + '<div class="ch-m ch-help" hidden></div>'
       + '<div class="ch-st" role="status"></div><div class="ch-sr" aria-live="assertive"></div>'
@@ -280,6 +281,8 @@
     function kontextRadek() { var n = strankaNazev(); ctx.textContent = n ? T.vidim + n : ""; }
     function otevri(ano) {
       st.otevreno = ano; uloz(); p.hidden = !ano; fab.hidden = ano;
+      // minimalizované okno s rozběhnutým rozhovorem: tlačítko říká, že jde navázat
+      fab.querySelector("span").textContent = !ano && st.zpravy.length ? T.fabDal : T.fab;
       if (ano) { vykresli(); kontextRadek(); ta.focus(); } else fab.focus();
     }
     fab.onclick = function () { otevri(true); };
