@@ -33,7 +33,9 @@ v Claude Code. Dál postupuj od bodu 2.
   otevře v prohlížeči výběr: uživatel u každé strany vypne návrhy, které mají zůstat vidět (telefon oddělení, číslo
   ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Schválit“ – výsledek mu
   nepopisuj a nic z `pracovni/kontrola/` nečti (jsou tam nezačerněné podklady). Až napíše „hotovo“, čti jen
-  `pracovni/zacernene/<id>/s*.jpg` (id vypsal nástroj). Hlásí-li nástroj chybějící
+  `pracovni/zacernene/<id>/s*.jpg` (id vypsal nástroj). Chce-li uživatel výběr změnit (znovuověření), spusť
+  `zacernit.py znovu <id> …` – kopie se vrátí ke kontrole s jeho dřívějším výběrem; do nového „hotovo“ ji nečti a pak
+  přečti znovu (to, co jsi z ní už zapsal, uprav podle nové kopie). Hlásí-li nástroj chybějící
   Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho
   výslovným souhlasem, že ji uvidíš celou (nebo ať ji začerní ručně).
 - Fotky z mobilu → postup níže „Hromadně: fotky papírových zpráv“.

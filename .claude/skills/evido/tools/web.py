@@ -9140,8 +9140,10 @@ def serve(port):
                 if self._host_ok():
                     import chat_akce
                     m = chat_akce.meta(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
-                    if not m or m.get("stav") != "kontrola":
+                    if not m or m.get("stav") not in ("kontrola", "schvaleno"):
                         return self._json(404, {"chyba": "není"})
+                    if m["stav"] == "schvaleno":   # už zkontrolovaná – okno nabídne znovuověření
+                        return self._json(200, {"id": m["id"], "stav": "schvaleno"})
                     self._json(200, chat_akce._pro_okno(m))
                 return
             if cesta.startswith("/api/prouzek/nahled/"):   # kontrolní obrázek odečtu proužku, podle id
@@ -9206,7 +9208,7 @@ def serve(port):
                 except ValueError:
                     return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
                 return self._json(200, chat_akce.prouzek_nahrat(bajty))
-            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/znovu", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
             if self.path not in akce | {"/api/chat"}:
                 return self._json(404, {"chyba": "neznámá adresa"})
             if not self._post_ok():
@@ -9226,6 +9228,9 @@ def serve(port):
             if self.path == "/api/schvalit":
                 m, chyba = chat_akce.schvalit(zid)
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/znovu":   # znovuověření schválené kopie
+                okno, chyba = chat_akce.znovu(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else okno)
             if self.path == "/api/nezpracovat":
                 chat_akce.nezpracovat(zid)
                 return self._json(200, {"ok": True})

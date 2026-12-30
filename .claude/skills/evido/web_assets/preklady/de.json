@@ -3341,6 +3341,10 @@
   "Dokončit": "Fertig",
   "Zavřít – rozhodnu později": "Schließen – später entscheiden",
   "Tuto zprávu nezpracovávat": "Diesen Befund nicht verarbeiten",
-  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Dieser Befund wird nicht verarbeitet – Claude sieht ihn nicht."
+  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Dieser Befund wird nicht verarbeitet – Claude sieht ihn nicht.",
+  "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nichts zu prüfen – diese Befunde sind bereits geprüft.",
+  "Už zkontrolováno": "Bereits geprüft",
+  "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Erneut prüfen? Sie sehen Ihre frühere Auswahl und können sie ändern. Bis zur erneuten Freigabe sieht Claude die Kopie nicht.",
+  "Zkontrolovat znovu": "Erneut prüfen"
  }
 }

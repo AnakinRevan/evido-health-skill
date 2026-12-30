@@ -66,7 +66,7 @@
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
-    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", plna: "100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
@@ -782,27 +782,41 @@
       history.replaceState(null, "", location.pathname);
       var ccN = ccId.length, ccPocet = { ok: 0, ne: 0, pozdeji: 0 };
       // po poslední zprávě souhrn v malém dialogu (Fluent 2: titulek, text, „Zavřít“) – chat se neotevírá
-      function souhrnCC() {
+      function souhrnCC(text, titulek, akce) {
         var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-cc-h");
-        d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(T.ccH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
+        d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(titulek || T.ccH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
         var b = d.querySelector(".ch-mb");
-        b.appendChild(el("p", "", ccPocet.ok ? T.ccHotovo : T.ccNic));
+        b.appendChild(el("p", "", text || (ccPocet.ok ? T.ccHotovo : T.ccNic)));
         var radky = [[T.ccSchv, ccPocet.ok], [T.ccPresk, ccPocet.ne], [T.ccPozdeji, ccPocet.pozdeji]].filter(function (x) { return x[1]; });
-        if (ccN > 1 || ccPocet.pozdeji) b.appendChild(el("p", "muted", radky.map(function (x) { return x[0] + x[1]; }).join(" · ")));
-        var z = tlacitko(T.zavrit, "pri", function () { d.close(); d.remove(); });
+        if (!text && (ccN > 1 || ccPocet.pozdeji)) b.appendChild(el("p", "muted", radky.map(function (x) { return x[0] + x[1]; }).join(" · ")));
+        // s akcí (znovuověření): hlavní akce první, „Zavřít“ vedle (design.md → Tlačítka v dialogu)
+        if (akce) d.querySelector(".ch-df").appendChild(tlacitko(akce[0], "pri", function () { d.close(); d.remove(); akce[1](); }));
+        var z = tlacitko(T.zavrit, akce ? "" : "pri", function () { d.close(); d.remove(); });
         d.querySelector(".ch-df").appendChild(z);
         d.addEventListener("cancel", function () { d.remove(); });
         document.body.appendChild(d); d.showModal(); z.focus();
       }
-      Promise.all(ccId.map(function (id) {
-        return fetch("/api/kontrola/" + encodeURIComponent(id), { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
-      })).then(function (seznam) {
-        seznam = seznam.filter(Boolean); ccN = seznam.length;
-        if (!ccN) return;
+      function pruvodce(seznam) {
+        ccN = seznam.length;
         kontrola(seznam, function (v) {
           seznam.forEach(function (r) { ccPocet[v[r.id] || "pozdeji"]++; });
           souhrnCC();
         });
+      }
+      Promise.all(ccId.map(function (id) {
+        return fetch("/api/kontrola/" + encodeURIComponent(id), { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
+      })).then(function (vse) {
+        vse = vse.filter(Boolean);
+        var seznam = vse.filter(function (r) { return r.stav === "kontrola"; });
+        var hotove = vse.filter(function (r) { return r.stav === "schvaleno"; });
+        if (seznam.length) return pruvodce(seznam);
+        if (!hotove.length) return souhrnCC(T.ccZadna);   // neznámé id – neukázat nic by mátlo
+        // všechny už schválené → znovuověření: zpět ke kontrole se starým výběrem
+        souhrnCC(T.ccZnovuP, T.ccZnovuH, [T.znovu, function () {
+          hotove.reduce(function (pr, r) {
+            return pr.then(function (acc) { return post("/api/znovu", { id: r.id }).then(function (x) { if (!x.chyba) acc.push(x); return acc; }); });
+          }, Promise.resolve([])).then(function (zpet) { if (zpet.length) pruvodce(zpet); else souhrnCC(T.ccZadna); });
+        }]);
       });
     }
     if (st.otevreno) otevri(true);   // otevře se jen kliknutím (po načtení stránky zůstane otevřený, byl-li)

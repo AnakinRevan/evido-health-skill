@@ -3341,6 +3341,10 @@
   "Dokončit": "Finish",
   "Zavřít – rozhodnu později": "Close – decide later",
   "Tuto zprávu nezpracovávat": "Don't process this report",
-  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "This report won't be processed – Claude won't see it."
+  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "This report won't be processed – Claude won't see it.",
+  "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nothing to review – these reports have already been checked.",
+  "Už zkontrolováno": "Already checked",
+  "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Check again? You'll see your earlier selection and can change it. Claude won't see the copy until you approve it again.",
+  "Zkontrolovat znovu": "Check again"
  }
 }

@@ -3341,6 +3341,10 @@
   "Dokončit": "Dokončiť",
   "Zavřít – rozhodnu později": "Zavrieť – rozhodnem neskôr",
   "Tuto zprávu nezpracovávat": "Túto správu nespracovať",
-  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Táto správa sa nespracuje – Claude ju neuvidí."
+  "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Táto správa sa nespracuje – Claude ju neuvidí.",
+  "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nič na kontrolu – tieto správy sú už skontrolované.",
+  "Už zkontrolováno": "Už skontrolované",
+  "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Skontrolovať znova? Uvidíte svoj predchádzajúci výber a môžete ho zmeniť. Kým ho znova neschválite, Claude kópiu neuvidí.",
+  "Zkontrolovat znovu": "Skontrolovať znova"
  }
 }

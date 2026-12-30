@@ -317,6 +317,47 @@ def schvalit(zid):
     return m, None
 
 
+def znovu(zid):
+    """Znovuověření: schválenou kopii vrátí ke kontrole – z originálu znovu podklady a návrhy, dřívější výběr uživatele
+    (vypnuté návrhy, vlastní obdélníky) zůstane. Kopie v pracovni/zacernene/ zmizí, dokud uživatel znovu neschválí.
+    → (meta pro okno, chyba)"""
+    m = meta(zid)
+    if not m or not ID.match(zid or ""):
+        return None, "Zpráva neexistuje."
+    if m.get("stav") == "kontrola":
+        return _pro_okno(m), None
+    if m.get("stav") != "schvaleno":
+        return None, "Tuto zprávu znovu zkontrolovat nejde."
+    if not os.path.isfile(_cesta(*m["original"].split("/"))):
+        return None, "Originál už v osobní složce není – znovu zkontrolovat nejde."
+    stare = {s["n"]: s for s in m.get("strany", [])}
+    slozka = _cesta("pracovni", "kontrola", zid)
+    shutil.rmtree(slozka, ignore_errors=True)
+    os.makedirs(os.path.dirname(slozka), exist_ok=True)
+    shutil.move(_cesta("pracovni", "zacernene", zid), slozka)
+    for f in os.listdir(slozka):   # stará kopie pryč – nová se kreslí z podkladu
+        if re.fullmatch(r"s\d+\.(jpg|txt)", f):
+            os.remove(os.path.join(slozka, f))
+    m["stav"] = "nahrano"
+    _uloz_meta(zid, m)
+    r = zpracuj(zid)
+    if r.get("chyba"):
+        return None, r["chyba"]
+    m = meta(zid)
+    for s in m.get("strany", []):   # dřívější výběr na stejnou stranu (návrhy podle id, OCR téhož souboru je stejné)
+        st = stare.get(s["n"])
+        if not st or "navrhy" not in s:
+            continue
+        vyp = {x["id"] for x in st.get("navrhy", []) if not x.get("zap")}
+        for x in s["navrhy"]:
+            if x["id"] in vyp:
+                x["zap"] = False
+        s["vlastni"] = list(st.get("vlastni", []))
+        _vykresli(zid, s)
+    _uloz_meta(zid, m)
+    return _pro_okno(m), None
+
+
 def nezpracovat(zid):
     m = meta(zid)
     if m and m.get("stav") != "schvaleno":

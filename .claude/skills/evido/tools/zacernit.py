@@ -14,6 +14,9 @@ Použití:
                                podklady v pracovni/kontrola/ nečti. Vypíše jen počty a adresu výběru.
                                --auto = bez okna: zakryje vše, co OCR najde, a kopii rovnou schválí (jen když to
                                uživatel zvolil – víc nezakrytého riziko: razítko, ručně psané, špatně čitelné).
+  zacernit.py znovu <id> [<id> …] [--neotvirat]
+                               znovuověření schválené kopie (uživatel chce výběr změnit): vrátí ji ke kontrole se
+                               starým výběrem a otevře okno; do nového „Schválit“ kopii nečti.
 
 Zakrývá: rodné číslo, číslo pojištěnce, IBAN, telefon, e-mail, adresu, datum narození a (po `nastavit`) jméno a adresu
 uživatele i ve skloňovaných tvarech. Značky: [jméno], [adresa], [rodné číslo] … pdf_text.py začerňuje sám.
@@ -94,7 +97,7 @@ def text(soubor):
 def obrazek(cesta, otevrit=True, port=8765, auto=False):
     """Fotky / skeny → položky ke kontrole (stejné jako v okně chatu): OCR navrhne, co zakrýt, uživatel v prohlížeči
     vypne návrhy, které mají zůstat vidět, přidá vlastní obdélníky a schválí. Kopie pak leží v pracovni/zacernene/<id>/."""
-    import socket, chat_akce, zacerneni_obraz as zo
+    import chat_akce, zacerneni_obraz as zo
     tess = zo.tesseract()
     if not tess:
         print(zo.NAVOD.format(co=""))
@@ -134,6 +137,23 @@ def obrazek(cesta, otevrit=True, port=8765, auto=False):
         print("AUTOMATICKY: kopie jsou v pracovni/zacernene/<id>/ (id výše). OCR mohlo přehlédnout razítko, ručně psané\n"
               "nebo špatně čitelné údaje – uživatel o tom ví (zvolil automaticky). Originál ani pracovni/kontrola/ nečti.")
         return 0
+    return _okno(ids, otevrit, port)
+
+
+def znovu(ids, otevrit=True, port=8765):
+    """Znovuověření: schválené kopie zpět ke kontrole (se starým výběrem) a okno výběru."""
+    import chat_akce
+    hotove = []
+    for zid in ids:
+        r, chyba = chat_akce.znovu(zid)
+        print(f"{zid}: {chyba}" if chyba else f"{zid}: zpět ke kontrole ({r['souhrn']})")
+        if not chyba:
+            hotove.append(zid)
+    return _okno(hotove, otevrit, port) if hotove else 1
+
+
+def _okno(ids, otevrit, port):
+    import socket
     url = f"http://127.0.0.1:{port}/?kontrola=" + ",".join(ids)
     with socket.socket() as so:
         so.settimeout(0.5)
@@ -162,6 +182,9 @@ def main(argv):
     if argv[1] == "obrazek" and len(argv) > 2:
         port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
         return obrazek(argv[2], "--neotvirat" not in argv, port, "--auto" in argv)
+    if argv[1] == "znovu" and len(argv) > 2:
+        port = int(argv[argv.index("--port") + 1]) if "--port" in argv and argv.index("--port") + 1 < len(argv) else 8765
+        return znovu([a for a in argv[2:] if not a.startswith("--") and not a.isdigit()], "--neotvirat" not in argv, port)
     print(__doc__)
     return 2
 
