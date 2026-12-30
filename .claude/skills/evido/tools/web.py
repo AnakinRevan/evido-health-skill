@@ -566,7 +566,7 @@ def originaly_tlacitka(url, nahled=None, zacernena=False):
     typ = "obraz" if zobraz.lower().endswith(OBRAZKY_PRIPONY) else "pdf" if zobraz.lower().endswith(".pdf") else ""
     nazev = "Začerněná kopie" if zacernena else "Originál zprávy"
     tl = (f'<button type="button" class="btn ov-otevrit" data-src="{e(zobraz)}" data-typ="{typ}" data-nazev="{e(nazev)}"'
-          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}Zobrazit</button>' if typ else "")
+          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}{"Zobrazit" if zacernena else "Zobrazit originál"}</button>' if typ else "")
     return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout</a>' + (prohlizec_originalu() if typ else ""))
 
 
@@ -6364,8 +6364,9 @@ def build():
         pdf = (originaly_tlacitka(soubor_url[z["id"]], soubor_nahled.get(z["id"]), z["id"] in soubor_zac) if z["id"] in soubor_url
                else '<span class="muted small">Originál zůstal v počítači.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
-        obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}', "",
-                       ("Zprávy", "zpravy.html"))
+        # akce zprávy v hlavičce u titulku (Fluent 2 Page header): na počítači vpravo, v mobilu hned pod titulkem
+        obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}',
+                       f'<div class="btn-row zpr-akce" data-zprava="{e(z["id"])}">{pdf}</div>', ("Zprávy", "zpravy.html"))
                  + f'<div class="g-main"><div class="stack"><div class="panel"><h2>Shrnutí</h2><p style="font-size:1rem;margin:0">{ev(z.get("shrnuti"))}</p>'
                  + (f'<h2 style="margin:20px 0 8px">Doporučení lékaře</h2><ul style="margin:0">{dop}</ul>' if dop else "") + "</div>"
                  + (f'<div class="panel"><h2>Laboratorní hodnoty</h2>{lab_tabulka(labs)}</div>' if labs else "")
@@ -6374,7 +6375,7 @@ def build():
                  + f'</div><div class="stack"><div class="panel"><dl class="kv"><dt>Datum</dt><dd class="num">{datum(z.get("datum"))}</dd><dt>Oddělení</dt><dd>{e(odd)}</dd>'
                  + f'<dt>Lékař</dt><dd>{e(lek.get("jmeno", "—"))}<br><span class="muted small">{e(lek.get("pracoviste", ""))}</span></dd>'
                  + f'<dt>Typ</dt><dd>{e(TYP_ZPRAVY.get(z.get("typ"), z.get("typ")))}</dd><dt>Diagnózy</dt><dd class="num">{e(", ".join(z.get("diagnozy") or [])) or "—"}</dd></dl>'
-                 + f'<div class="btn-row zpr-akce" data-zprava="{e(z["id"])}" style="margin-top:16px">{pdf}</div></div></div></div>')
+                 + '</div></div></div>')
         zapis_soubor(f'zprava-{z["id"]}.html', stranka(f"{odd} {datum(z.get('datum'))}", obsah, "zpravy.html"))
         text = re.sub(r"[#|*`\-]+", " ", prepis_md)
         hledani.append({"t": f"{odd} · {datum(z.get('datum'))}", "k": "Zpráva", "u": f'zprava-{z["id"]}.html', "s": z.get("shrnuti") or "",
