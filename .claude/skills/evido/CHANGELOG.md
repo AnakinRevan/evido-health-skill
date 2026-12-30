@@ -13,7 +13,13 @@ under "Unreleased" and become the next version at the next release.
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the
   result (vitamin C hides glucose, blood and leukocytes) and when to see a doctor – the result is a screening, not a
-  diagnosis. Sources: EFLM European Urinalysis Guideline 2023, KDIGO 2024. Reading from a photo is planned.
+  diagnosis. Sources: EFLM European Urinalysis Guideline 2023, KDIGO 2024.
+- **Urine strip from a photo (experimental):** `prouzek.py foto` reads a photo of the strip lying on a dark surface
+  next to the manufacturer's colour chart on the bottle – programmatically, without AI and without new libraries. It
+  finds the pads and the chart squares (chart in one or two columns, photo rotated), balances colours against the
+  white strip and label around each square and picks the nearest step (CIEDE2000). Pads it is not sure about are
+  marked for the user to confirm; nothing is saved until the user agrees. A check image shows what was found.
+  Tested on generated photos so far.
 - **Lab page:** the summary also counts word results ("positive", "2+"), the normal value can be words
   (`ref_text`), and lab group names and the "out of range" summary are translated into Slovak, German and English.
 

@@ -12,6 +12,10 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
       Uvádějte jen políčka, která proužek má. Hodnoty: neg, stopy, 1+ až 4+ (i +, ++…), u nitritů poz/neg,
       u urobilinogenu norm; pH a hustota číslem; mikroalbumin v mg/l; kreatinin a vápník číslem s jednotkou ze stupnice.
       --cas odliší dva proužky z jednoho dne.
+  prouzek.py foto <fotka> [--profil urs14|urs11|urs10] [--poradi leu,nit,…] [--kontrola <obrazek.jpg>] [--json]
+      Odečet z fotky (proužek na tmavé podložce vedle stupnice na dóze, viz reference/prouzky.md): najde políčka
+      i stupnici, porovná barvy a vypíše NÁVRH příkazu `zapsat`. Nic nezapisuje. Nejistá políčka potvrdí uživatel.
+      --kontrola uloží fotku s vyznačenými políčky (dej ji do pracovni/, ukaž uživateli).
 
 Výsledek proužku je orientační: pozitivní nález patří k ověření v laboratoři, ne k diagnóze.
 """
@@ -191,6 +195,64 @@ def polozky():
         print(f"  {k:4} {nazev:14} {h}")
 
 
+def foto(args):
+    import prouzek_foto as pf
+    if not args or args[0].startswith("--"):
+        print(__doc__)
+        return 2
+    cesta, profil, poradi, kontrola, jako_json = args[0], "urs14", None, None, "--json" in args
+    for i, a in enumerate(args[1:-1], 1):
+        if a == "--profil":
+            profil = args[i + 1].lower().replace("-", "")
+        elif a == "--poradi":
+            poradi = [ALIAS.get(k.strip().lower(), k.strip().lower()) for k in args[i + 1].split(",") if k.strip()]
+        elif a == "--kontrola":
+            kontrola = args[i + 1]
+    if profil not in pf.PROFILY:
+        sys.exit(f"Neznámý profil „{profil}“. Možnosti: {', '.join(pf.PROFILY)} (jiné pořadí: --poradi).")
+    if poradi and any(k not in pf.STUPNE for k in poradi):
+        sys.exit(f"Neznámé políčko v --poradi. Klíče: {', '.join(pf.STUPNE)}")
+    if not os.path.isfile(cesta):
+        sys.exit(f"Fotka „{cesta}“ neexistuje.")
+    v = pf.odecti(cesta, profil, poradi)
+    if kontrola and v.get("obraz") is not None:
+        pf.kontrolni_obrazek(v, kontrola)
+    if "chyba" in v:
+        if jako_json:
+            print(json.dumps({"chyba": v["chyba"]}, ensure_ascii=False))
+        else:
+            print("Nepřečteno: " + v["chyba"] + (f"\nKontrolní obrázek: {kontrola}" if kontrola else ""))
+        return 1
+    vysl = v["vysledky"]
+    if jako_json:
+        print(json.dumps({"datum": v["datum"], "profil": profil, "varovani": v["varovani"],
+                          "vysledky": [{k: x.get(k) for k in ("klic", "hodnota", "jiste", "druha", "de", "de2")} for x in vysl]},
+                         ensure_ascii=False, indent=1))
+        return 0
+    print(f"Odečet z fotky (profil {v['profil']}, {len(vysl)} políček; ΔE = barevná vzdálenost od stupně, do 10 je blízko):")
+    for x in vysl:
+        h = x["hodnota"] or "?"
+        if x["jiste"]:
+            stav = "jisté"
+        elif x.get("druha"):
+            stav = f"NEJISTÉ – nebo {x['druha']}?"
+        else:
+            stav = "NEJISTÉ" + (f" ({x['duvod']})" if x.get("duvod") else "")
+        de = f"ΔE {x['de']:4.1f}" if x.get("de") is not None else "      "
+        print(f"  {x['klic']:4} {POLOZKY[x['klic']][0]:13} {h:12} {de}  {stav}")
+    for t in v["varovani"]:
+        print("Pozor: " + t)
+    nejiste = [x for x in vysl if not x["jiste"]]
+    hodn = " ".join(f'{x["klic"]}=' + (f'"{x["hodnota"]}"' if " " in (x["hodnota"] or "") else (x["hodnota"] or "?")) for x in vysl)
+    print(f"\nNávrh zápisu (až po potvrzení uživatelem{', nejdřív doplnit nejistá políčka' if nejiste else ''}):")
+    print(f"  prouzek.py zapsat {v['datum'] or '<RRRR-MM-DD>'} {hodn} --poznamka \"odečteno z fotky\"")
+    if v["datum"]:
+        print("  (datum je z fotky – ověřte, že je to den odběru)")
+    if kontrola:
+        print(f"Kontrolní obrázek: {kontrola} (zelená = jisté, oranžová = nejisté nebo dopočítané)")
+    return 0
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -198,6 +260,8 @@ def main(argv):
     if argv[1] == "polozky":
         polozky()
         return 0
+    if argv[1] == "foto":
+        return foto(argv[2:])
     if argv[1] != "zapsat" or len(argv) < 4:
         print(__doc__)
         return 2

@@ -536,6 +536,35 @@ def over_zacerneni_obraz():
     return chyby
 
 
+def over_prouzek_foto():
+    """Odečet močového proužku z fotky na umělých fotkách (otočená stupnice, dva sloupce, bledá políčka) → seznam chyb."""
+    import prouzek_foto as pf
+    tmp = tempfile.mkdtemp(prefix="evido-test-prouzek-")
+    chyby = []
+    try:
+        for kw in [dict(seed=1), dict(seed=2, dva_sloupce=True, uhel=-9), dict(seed=3, otoceni_stupnice=90),
+                   dict(seed=4, otoceni_stupnice=180, stupne={"nit": 0, "mal": 0, "bil": 0}), dict(seed=6, profil="urs10")]:
+            cesta = os.path.join(tmp, "p.jpg")
+            pravda = pf.vyrob_ukazku(cesta, **kw)
+            v = pf.odecti(cesta, kw.get("profil", "urs14"))
+            if "chyba" in v:
+                chyby.append(f"{kw}: {v['chyba']}")
+                continue
+            for x in v["vysledky"]:
+                ocek = pf.STUPNE[x["klic"]][0][pravda[x["klic"]]]
+                if x["hodnota"] != ocek and x["jiste"]:
+                    chyby.append(f"{kw}: {x['klic']} = {x['hodnota']} označeno jako jisté, správně {ocek}")
+            if sum(x["hodnota"] == pf.STUPNE[x["klic"]][0][pravda[x["klic"]]] for x in v["vysledky"]) < len(v["vysledky"]) - 1:
+                chyby.append(f"{kw}: víc než jedno políčko odečteno špatně")
+        from PIL import Image
+        Image.new("RGB", (800, 600), (235, 235, 230)).save(os.path.join(tmp, "svetly.jpg"))
+        if "chyba" not in pf.odecti(os.path.join(tmp, "svetly.jpg")):
+            chyby.append("světlá fotka bez proužku nehlásí chybu")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return chyby
+
+
 def over_zacerneni():
     """Začernění textu zprávy (zacerneni.py): vymyšlené osobní údaje zmizí, zdravotní obsah zůstane → seznam chyb."""
     import re, zacerneni
@@ -686,7 +715,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

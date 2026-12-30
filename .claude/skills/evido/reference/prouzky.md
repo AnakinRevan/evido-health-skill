@@ -42,6 +42,23 @@ Rozmezí pH a hustoty jsou orientační (`simerville_moc_2005`). Laboratorní po
   negativní glukóza, krev a leukocyty neplatí jistě. Zopakovat proužek po 24 hodinách bez vitaminu C.
 - Menstruace (krev), zakoncentrovaná ranní moč (bílkovina, hustota), dlouho stojící vzorek, pozdní odečet.
 
-## Z fotky (zatím ne)
-Odečet z fotky je v plánu (programově: proužek a stupnice na téže fotce, porovnání barev). Do té doby barvy odečítá
-uživatel sám a Claude z fotky proužku hodnoty **nevyvozuje**.
+## Z fotky (zkušební)
+`prouzek.py foto` odečte proužek z fotky **programově** (bez AI): najde políčka a stupnici výrobce na téže fotce,
+vyrovná barvy podle bílé kolem každého políčka a čtverečku a vybere nejbližší stupeň. Claude barvy z fotky sám
+**neodhaduje**, jen pouští nástroj a ukazuje výsledek.
+
+1. **Jak vyfotit** (řekni uživateli předem): proužek po namočení položit na **tmavou matnou podložku** (tmavý stůl,
+   černý papír), hned vedle **dózu se stupnicí** natočenou štítkem k foťáku. Vyfotit **v čase odečtu** z návodu,
+   při denním světle, bez blesku a přímého slunce, shora, celý proužek i celou stupnici ostře. Nic jiného světlého
+   na fotce.
+2. **Spustit:** `prouzek.py foto <fotka> --kontrola pracovni/prouzek_kontrola.jpg` (HEIC z mobilu jde přímo).
+   Jiný proužek: `--profil urs10` / `urs11`. Jiné pořadí políček než URS-14: `--poradi leu,nit,…` (shora dolů
+   podle stupnice).
+3. **Ukázat výsledek a kontrolní obrázek.** Zelená = jisté, oranžová = nejisté nebo dopočítané (velmi bledý čtvereček).
+   Nejistá políčka („nebo stopy?“) a varování (přesvětlená fotka, nejasný konec proužku) **probrat s uživatelem**:
+   ať se podívá na proužek sám. Hlásí-li nástroj „Nepřečteno“, řekni proč a jak fotit znovu, nebo zapiš ručně.
+4. **Zapsat až po potvrzení** navrženým příkazem `zapsat` (už s opravenými hodnotami), datum podle dne odběru.
+
+Omezení: barvy stupnic se mezi výrobci liší, proto se porovnává jen se stupnicí na fotce. Profily znají počty
+čtverečků v řadách běžných stupnic. Nesedí-li, nástroj to ohlásí. Odečet ověřen zatím jen na uměle vytvořených
+fotkách, výsledek je stejně orientační jako ruční odečet.

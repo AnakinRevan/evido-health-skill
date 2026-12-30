@@ -97,7 +97,8 @@ co je nového proti minule · co to znamená pro jeho léky, doplňky a plán ·
 
 ## Močový proužek doma
 „Mám výsledek z proužku“ (URS-14 apod.): odečet zapiš nástrojem `prouzek.py` a vysvětli podle `prouzky.md`.
-Výsledek je orientační, pozitivní nález patří k ověření v laboratoři. Hodnoty z fotky proužku zatím nevyvozuj.
+Výsledek je orientační, pozitivní nález patří k ověření v laboratoři. Fotka proužku: `prouzek.py foto` (postup
+v `prouzky.md`), barvy z fotky sám neodhaduj – nejistá políčka potvrdí uživatel.
 
 ## „Něco mě trápí“ (případ)
 Nová potíž = případ podle `pripady.md`: varovné příznaky nejdřív, krátký rozhovor, souvislost s léky a doplňky, co zkusit
