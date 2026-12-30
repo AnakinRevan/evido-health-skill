@@ -48,11 +48,14 @@ Claude talks in your language and can look up the rules of another country, but 
 **From research** – new studies on your topics and health claims from podcasts or videos checked against studies: what the studies say, who makes the claim and whether they have a documented financial interest, with open sources. Search and filters by kind and topic.
 
 ![Chat with Claude in the app on a computer](docs/img/chat.png)
-**Ask Claude right in the app (prototype)** – when the app runs from Claude Code on your computer, a chat window answers from your own records and can save new information. Not in the phone copy.
+**Ask Claude right in the app (beta)** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. "Ask Claude" next to a result or medicine passes it along as context. Not in the phone copy.
+
+![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
+**Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder. (Fictional report.)
 
 Screenshots show a **fictional demo person** (test data in `.claude/skills/evido/tests/ukazka/`). The only exception
 is the **Diagnoses page with the 3D body map**: it comes from the author's own records, with the author's consent
-(body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; Claude can translate it into your language.
+(body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; the app is also available in Slovak, English and German.
 
 ## What you need
 - A computer with Windows, macOS or Linux and **Python 3.10 or newer**. Tested on Windows 11; macOS and Linux should
@@ -226,12 +229,12 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 ## Languages
 - The assistant talks and writes in your language. Content it writes (recommendations, transcripts, diet principles) stays
   in that language – nothing is auto-translated.
-- The app interface is available in **Czech**, **English** and **German** (English and German are in beta – translated
+- The app interface is available in **Czech**, **Slovak**, **English** and **German** (Slovak, English and German are in beta – translated
   with AI help and not yet checked by native-speaking reviewers). The logo subtitle ("My health") follows your
   language. For another language, Claude offers to translate the interface into it (it may need topping up after
   updates of the skill).
 - **Countries:** the ready-made preventive-care rules, emergency numbers and units are for **Czechia** and, in beta,
-  **Germany** (statutory health insurance – G-BA and STIKO rules; German lab units mg/dl are understood). For other
+  **Slovakia** and **Germany** (statutory health insurance – G-BA and STIKO rules; German lab units mg/dl are understood). For other
   countries Claude looks up the local rules for you.
 - The skill's own instructions are written in Czech; Claude follows them in any language.
 

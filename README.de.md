@@ -65,7 +65,10 @@ App gleich aus, nur mit deutschen Texten.
 **Aus der Forschung** – neue Studien zu Ihren Themen und Gesundheitsbehauptungen aus Podcasts oder Videos, geprüft anhand von Studien: was die Studien sagen, wer die Behauptung aufstellt und ob ein belegtes finanzielles Interesse besteht, mit offenen Quellen. Suche und Filter nach Art und Thema.
 
 ![Chat mit Claude in der App am Computer](docs/img/chat.png)
-**Claude direkt in der App fragen (Prototyp)** – wenn die App über Claude Code auf Ihrem Computer läuft, beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen und kann neue Angaben speichern. Nicht in der Handy-Version.
+**Claude direkt in der App fragen (Beta)** – wenn die App auf Ihrem Computer läuft (über Claude Code oder per Doppelklick auf `Evido.bat` / `Evido.command`), beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen, kann neue Angaben speichern und bietet anklickbare Vorschläge. „Claude fragen“ neben einem Wert oder Medikament gibt ihn als Kontext mit. Nicht in der Handy-Version.
+
+![Kontrolle der geschwärzten Kopie eines Arztbefunds, bevor Claude sie sieht](docs/img/kontrola.png)
+**Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner. (Erfundener Befund, tschechische Oberfläche.)
 
 Die Demo-Person ist erfunden (Testdaten in `.claude/skills/evido/tests/ukazka/`). Einzige Ausnahme ist die **Seite
 Diagnosen mit der 3D-Körperkarte**: Sie stammt aus den eigenen Unterlagen des Autors, mit dessen Einverständnis (nur
@@ -277,12 +280,12 @@ Befehl?“, bevor Sie ihn erlauben.**
 ## Sprachen und Länder
 - Der Assistent spricht und schreibt in Ihrer Sprache. Inhalte, die er verfasst (Empfehlungen, Abschriften,
   Ernährungsgrundsätze), bleiben in dieser Sprache – nichts wird automatisch übersetzt.
-- Die Oberfläche der App gibt es auf **Tschechisch**, **Englisch** und **Deutsch** (Englisch und Deutsch im Beta-Test –
+- Die Oberfläche der App gibt es auf **Tschechisch**, **Slowakisch**, **Englisch** und **Deutsch** (Slowakisch, Englisch und Deutsch im Beta-Test –
   mit Hilfe von KI übersetzt und noch nicht von Muttersprachlerinnen und Muttersprachlern geprüft). Der Untertitel des
   Logos („Meine Gesundheit“) folgt Ihrer Sprache. Für eine andere Sprache bietet Claude an, die Oberfläche zu
   übersetzen (nach Aktualisierungen des Skills muss die Übersetzung eventuell ergänzt werden).
 - **Länder:** Fertige Vorsorgeregeln, Notrufnummern und Einheiten gibt es für **Tschechien** und im Beta-Test für
-  **Deutschland** (gesetzliche Krankenversicherung – Regeln von G-BA und STIKO; deutsche Laboreinheiten mg/dl werden
+  **die Slowakei** und **Deutschland** (gesetzliche Krankenversicherung – Regeln von G-BA und STIKO; deutsche Laboreinheiten mg/dl werden
   verstanden). Für andere Länder schlägt Claude die örtlichen Regeln für Sie nach.
 - Die internen Anweisungen des Skills sind auf Tschechisch geschrieben; Claude befolgt sie in jeder Sprache.
 

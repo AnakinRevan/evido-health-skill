@@ -47,7 +47,10 @@ ručními kroky.
 **Z výzkumu** – nové studie k vašim tématům a tvrzení z podcastů nebo videí ověřená proti studiím: co říkají studie, kdo to tvrdí a zda má na věci doložený finanční zájem, s otevřenými zdroji. Hledání a filtry podle druhu a tématu.
 
 ![Chat s Claudem v aplikaci na počítači](docs/img/chat.png)
-**Zeptejte se Clauda přímo v aplikaci (prototyp)** – když aplikace běží z Claude Code na vašem počítači, okno chatu odpovídá z vašich záznamů a umí zapsat nové údaje. Ve verzi v mobilu není.
+**Zeptejte se Clauda přímo v aplikaci (beta)** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. „Zeptat se Clauda“ u výsledku nebo léku mu ho předá jako kontext. Ve verzi v mobilu není.
+
+![Kontrola začerněné kopie lékařské zprávy, než ji Claude uvidí](docs/img/kontrola.png)
+**Nahrajte zprávu, nejdřív ji zkontrolujte** – fotku nebo PDF přetáhněte do chatu: osobní údaje se začerní na vašem počítači, vy projdete každou stranu (a můžete ručně dočernit) a teprve pak kopii čte Claude. Originál zůstává ve vaší složce. (Smyšlená zpráva.)
 
 Na snímcích je **vymyšlená ukázková osoba** (testovací data v `.claude/skills/evido/tests/ukazka/`). Jedinou výjimkou
 je **stránka Diagnózy s 3D mapou těla**: pochází z vlastních záznamů autora, se souhlasem autora (jen místa na těle
@@ -217,11 +220,11 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 ## Jazyky
 - Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, zásady stravy), zůstává v tomto jazyce – nic
   se automaticky nepřekládá.
-- Rozhraní aplikace je **česky**, **anglicky** a **německy** (angličtina a němčina ve zkušebním provozu – přeloženo
+- Rozhraní aplikace je **česky**, **slovensky**, **anglicky** a **německy** (slovenština, angličtina a němčina ve zkušebním provozu – přeloženo
   s pomocí AI, zatím bez kontroly rodilými mluvčími). Podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Pro jiný
   jazyk Claude nabídne přeložit rozhraní do něj (po aktualizacích skillu může být potřeba překlad doplnit).
 - **Země:** připravená pravidla prevence, tísňová čísla a jednotky jsou pro **Česko** a ve zkušebním provozu pro
-  **Německo** (zákonné pojištění – pravidla G-BA a STIKO; Evido rozumí německým jednotkám mg/dl). Pro jiné země
+  **Slovensko** a **Německo** (zákonné pojištění – pravidla G-BA a STIKO; Evido rozumí německým jednotkám mg/dl). Pro jiné země
   Claude místní pravidla dohledá.
 - Vlastní pokyny skillu jsou česky; Claude se jimi řídí v jakémkoli jazyce.
 

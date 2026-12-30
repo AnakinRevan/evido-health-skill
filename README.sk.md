@@ -59,7 +59,10 @@ slovenskými textami.
 **Z výskumu** – nové štúdie k vašim témam a tvrdenia z podcastov alebo videí overené proti štúdiám: čo hovoria štúdie, kto to tvrdí a či má na veci doložený finančný záujem, s otvorenými zdrojmi. Vyhľadávanie a filtre podľa druhu a témy.
 
 ![Chat s Claudom v aplikácii na počítači](docs/img/chat.png)
-**Opýtajte sa Clauda priamo v aplikácii (prototyp)** – keď aplikácia beží z Claude Code na vašom počítači, okno chatu odpovedá z vašich záznamov a vie zapísať nové údaje. Vo verzii v mobile nie je.
+**Opýtajte sa Clauda priamo v aplikácii (beta)** – keď aplikácia beží na vašom počítači (z Claude Code alebo dvojklikom na `Evido.bat` / `Evido.command`), okno chatu odpovedá z vašich záznamov, vie zapísať nové údaje a ponúka klikacie nápovedy. „Opýtať sa Clauda“ pri výsledku alebo lieku mu ho odovzdá ako kontext. Vo verzii v mobile nie je.
+
+![Kontrola začiernenej kópie lekárskej správy, kým ju Claude uvidí](docs/img/kontrola.png)
+**Nahrajte správu, najprv ju skontrolujte** – fotku alebo PDF pretiahnite do chatu: osobné údaje sa začiernia na vašom počítači, vy prejdete každú stranu (a môžete ručne dočierniť) a až potom kópiu číta Claude. Originál zostáva vo vašom priečinku. (Vymyslená správa, české rozhranie.)
 
 Ukážková osoba je vymyslená (testovacie dáta v `.claude/skills/evido/tests/ukazka/`). Jedinou výnimkou je **stránka
 Diagnózy s 3D mapou tela**: pochádza z vlastných záznamov autora, so súhlasom autora (len miesta na tele a počty – bez
