@@ -17,8 +17,8 @@ under "Unreleased" and become the next version at the next release.
   automatically (everything found is covered, no dialog – with a note that the program can miss stamps or handwriting).
   Several reports are reviewed in one step-by-step dialog (Previous / Next, one "Approve all" at the end, a checkbox to
   skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
-  (`zacernit.py znovu <id>` or "Check again" in the window) with the earlier choice kept; Claude doesn't see it until it
-  is approved again.
+  (`zacernit.py znovu <id>`, "Check again" in the window or on the report's detail page) with the earlier choice kept;
+  Claude doesn't see it until it is approved again, and "Skip" keeps the earlier copy.
 - **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
   chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
   with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the

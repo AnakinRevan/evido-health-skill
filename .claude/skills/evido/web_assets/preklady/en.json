@@ -3345,6 +3345,9 @@
   "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nothing to review – these reports have already been checked.",
   "Už zkontrolováno": "Already checked",
   "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Check again? You'll see your earlier selection and can change it. Claude won't see the copy until you approve it again.",
-  "Zkontrolovat znovu": "Check again"
+  "Zkontrolovat znovu": "Check again",
+  "Změnit, co je na kopii pro Clauda začerněné": "Change what is blacked out on the copy for Claude",
+  "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Done. The new blacked-out copy is ready – ask Claude to read the report again from it.",
+  "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nothing changed – Claude still sees the earlier copy."
  }
 }

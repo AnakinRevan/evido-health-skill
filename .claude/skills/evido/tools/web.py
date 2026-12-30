@@ -6295,7 +6295,7 @@ def build():
                  + f'</div><div class="stack"><div class="panel"><dl class="kv"><dt>Datum</dt><dd class="num">{datum(z.get("datum"))}</dd><dt>Oddělení</dt><dd>{e(odd)}</dd>'
                  + f'<dt>Lékař</dt><dd>{e(lek.get("jmeno", "—"))}<br><span class="muted small">{e(lek.get("pracoviste", ""))}</span></dd>'
                  + f'<dt>Typ</dt><dd>{e(TYP_ZPRAVY.get(z.get("typ"), z.get("typ")))}</dd><dt>Diagnózy</dt><dd class="num">{e(", ".join(z.get("diagnozy") or [])) or "—"}</dd></dl>'
-                 + f'<div style="margin-top:16px">{pdf}</div></div></div></div>')
+                 + f'<div class="btn-row zpr-akce" data-zprava="{e(z["id"])}" style="margin-top:16px">{pdf}</div></div></div></div>')
         zapis_soubor(f'zprava-{z["id"]}.html', stranka(f"{odd} {datum(z.get('datum'))}", obsah, "zpravy.html"))
         text = re.sub(r"[#|*`\-]+", " ", prepis_md)
         hledani.append({"t": f"{odd} · {datum(z.get('datum'))}", "k": "Zpráva", "u": f'zprava-{z["id"]}.html', "s": z.get("shrnuti") or "",
@@ -9135,6 +9135,14 @@ def serve(port):
                     self.send_header("Cross-Origin-Resource-Policy", "same-origin")
                     self.end_headers()
                     self.wfile.write(obsah)
+                return
+            if cesta.startswith("/api/zacerneni-zpravy/"):   # detail zprávy: má začernění, které jde zkontrolovat znovu?
+                if self._host_ok():
+                    import chat_akce
+                    m = chat_akce.zacerneni_zpravy(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
+                    if not m:
+                        return self._json(404, {"chyba": "není"})
+                    self._json(200, {"id": m["id"], "stav": m["stav"]})
                 return
             if cesta.startswith("/api/kontrola/"):   # položka ke kontrole (zacernit.py obrazek z Claude Code → okno)
                 if self._host_ok():

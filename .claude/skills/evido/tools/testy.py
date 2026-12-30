@@ -619,6 +619,27 @@ def over_vyber_zakryti():
             chyby.append("po schválení zůstal nezačerněný podklad u kopie pro Clauda")
         if chat_akce.zaklad(zid, 1) is not None:
             chyby.append("podklad jde stáhnout i po schválení")
+        # znovuověření (bez OCR): zpět ke kontrole s dřívějším výběrem, změna, „Přeskočit“ → dřívější kopie zůstane
+        m = chat_akce.meta(zid)
+        shutil.move(hotovo, slozka)
+        Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
+        m.update(stav="kontrola", predchozi=json.loads(json.dumps(m["strany"])))
+        chat_akce._uloz_meta(zid, m)
+        chat_akce.vyber(zid, 1, {"0": True, "1": False}, [])
+        chat_akce.nezpracovat(zid)
+        m = chat_akce.meta(zid)
+        if not m or m.get("stav") != "schvaleno" or [x["zap"] for x in m["strany"][0]["navrhy"]] != [False, True] or not m["strany"][0]["vlastni"]:
+            chyby.append("přeskočené znovuověření nevrátilo dřívější kopii")
+        # jednou schválenou zprávu „Přeskočit“ nesmaže ani bez uloženého dřívějšího výběru
+        if m:
+            shutil.move(hotovo, slozka)
+            Image.new("RGB", (400, 200), (255, 255, 255)).save(os.path.join(slozka, "z1.jpg"))
+            m["stav"] = "kontrola"
+            m.pop("predchozi", None)
+            chat_akce._uloz_meta(zid, m)
+            chat_akce.nezpracovat(zid)
+            if (chat_akce.meta(zid) or {}).get("stav") != "schvaleno":
+                chyby.append("přeskočení smazalo dřív schválenou kopii")
     finally:
         shutil.rmtree(slozka, ignore_errors=True)
         shutil.rmtree(os.path.join(os.environ["EVIDO_ROOT"], "pracovni", "zacernene", zid), ignore_errors=True)

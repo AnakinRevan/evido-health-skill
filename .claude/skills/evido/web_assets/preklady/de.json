@@ -3345,6 +3345,9 @@
   "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nichts zu prüfen – diese Befunde sind bereits geprüft.",
   "Už zkontrolováno": "Bereits geprüft",
   "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Erneut prüfen? Sie sehen Ihre frühere Auswahl und können sie ändern. Bis zur erneuten Freigabe sieht Claude die Kopie nicht.",
-  "Zkontrolovat znovu": "Erneut prüfen"
+  "Zkontrolovat znovu": "Erneut prüfen",
+  "Změnit, co je na kopii pro Clauda začerněné": "Ändern, was auf der Kopie für Claude geschwärzt ist",
+  "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – bitten Sie Claude, den Befund danach erneut zu lesen.",
+  "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nichts geändert – Claude sieht weiterhin die frühere Kopie."
  }
 }

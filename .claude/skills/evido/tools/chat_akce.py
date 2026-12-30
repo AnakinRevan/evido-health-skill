@@ -313,6 +313,8 @@ def schvalit(zid):
     os.makedirs(os.path.dirname(cil), exist_ok=True)
     shutil.move(_cesta("pracovni", "kontrola", zid), cil)
     m["stav"] = "schvaleno"
+    m["schvaleno_kdy"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    m.pop("predchozi", None)
     _uloz_meta(zid, m, "zacernene")
     return m, None
 
@@ -331,6 +333,7 @@ def znovu(zid):
     if not os.path.isfile(_cesta(*m["original"].split("/"))):
         return None, "Originál už v osobní složce není – znovu zkontrolovat nejde."
     stare = {s["n"]: s for s in m.get("strany", [])}
+    m["predchozi"] = m.get("strany", [])   # „Přeskočit“ při znovuověření = nechat dřívější schválenou kopii
     slozka = _cesta("pracovni", "kontrola", zid)
     shutil.rmtree(slozka, ignore_errors=True)
     os.makedirs(os.path.dirname(slozka), exist_ok=True)
@@ -344,22 +347,55 @@ def znovu(zid):
     if r.get("chyba"):
         return None, r["chyba"]
     m = meta(zid)
-    for s in m.get("strany", []):   # dřívější výběr na stejnou stranu (návrhy podle id, OCR téhož souboru je stejné)
+    _obnov_vyber(zid, m, stare)
+    _uloz_meta(zid, m)
+    return _pro_okno(m), None
+
+
+def _obnov_vyber(zid, m, stare):
+    """Dřívější výběr na stejné strany (návrhy podle id – OCR téhož souboru je stejné) a nové kopie."""
+    for s in m.get("strany", []):
         st = stare.get(s["n"])
         if not st or "navrhy" not in s:
             continue
         vyp = {x["id"] for x in st.get("navrhy", []) if not x.get("zap")}
         for x in s["navrhy"]:
-            if x["id"] in vyp:
-                x["zap"] = False
+            x["zap"] = x["id"] not in vyp
         s["vlastni"] = list(st.get("vlastni", []))
         _vykresli(zid, s)
-    _uloz_meta(zid, m)
-    return _pro_okno(m), None
+
+
+def zacerneni_zpravy(zprava_id):
+    """Začernění, ze kterého vznikla zpráva ze zpravy.json (podle originálu v „soubor“) → meta, nebo None."""
+    try:
+        zpr = next((z for z in json.load(open(_cesta("data", "zpravy.json"), encoding="utf-8-sig"))
+                    if isinstance(z, dict) and z.get("id") == zprava_id), None)
+    except (OSError, ValueError):
+        return None
+    if not zpr or not zpr.get("soubor"):
+        return None
+    nalez = []
+    for slozka in ("kontrola", "zacernene"):
+        try:
+            ids = os.listdir(_cesta("pracovni", slozka))
+        except OSError:
+            continue
+        for zid in ids:
+            m = meta(zid)
+            if m and m.get("original") == zpr["soubor"] and m.get("stav") in ("kontrola", "schvaleno"):
+                nalez.append(m)
+    return max(nalez, key=lambda m: m["id"]) if nalez else None
 
 
 def nezpracovat(zid):
     m = meta(zid)
+    if m and m.get("stav") == "kontrola" and (m.get("predchozi") is not None or m.get("schvaleno_kdy")):
+        # znovuověření přeskočeno → dřívější kopie; jednou schválenou zprávu nikdy nemazat
+        if m.get("predchozi") is not None:
+            _obnov_vyber(zid, m, {s["n"]: s for s in m["predchozi"]})
+            _uloz_meta(zid, m)
+        schvalit(zid)
+        return None
     if m and m.get("stav") != "schvaleno":
         shutil.rmtree(_cesta("pracovni", "kontrola", zid), ignore_errors=True)
     return None

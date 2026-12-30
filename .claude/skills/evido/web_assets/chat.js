@@ -66,7 +66,7 @@
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
-    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Zkontrolovat znovu", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", plna: "100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
@@ -516,7 +516,7 @@
       }
       function hotovaKontrola(vysl) {
         c.classList.remove("ceka");
-        if (vysl === "ne") { post("/api/nezpracovat", { id: zid }); stavKarty(T.nezprac); return; }
+        if (vysl === "ne") { stavKarty(T.nezprac); return; }   // na serveru to vyřídil průvodce
         if (vysl !== "ok") return;
         stavKarty(T.cte, "ind");
         odeslat(T.zpracuj, zid, { hotovo: function () {
@@ -753,7 +753,11 @@
           df.appendChild(ok);
         }
         if (!(s.typ === "obraz" && s.navrhy) && !vynech[a.zi]) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
-        if (!vice) df.appendChild(tlacitko(T.nezpracovavat, "", function () { var v = {}; v[r.id] = "ne"; zavri(v); }));
+        if (!vice) df.appendChild(tlacitko(T.nezpracovavat, "", function () {   // i v Claude Code a u znovuověření (vrátí dřívější kopii)
+          var v = {}; v[r.id] = "ne";
+          hotovoUkladani().then(function () { return post("/api/nezpracovat", { id: r.id }); }).then(function () { d.close(); d.remove(); hotovo(v); })
+            .catch(function () { alertMsg(T.spojeni); });
+        }));
       }
       function alertMsg(t) { var x = el("p", "ch-varov", t); df.prepend(x); setTimeout(function () { x.remove(); }, 6000); }
       var prekresli = null;
@@ -774,6 +778,33 @@
       }
       d.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && rezim && prekresli) { e.preventDefault(); obdelniky.pop(); prekresli(); } });
       d.showModal(); ukaz(); dv.focus();
+    }
+
+    // detail zprávy (web.py serve): tlačítko „Zkontrolovat znovu“, vznikla-li zpráva z fotky se začerněním
+    var zprAkce = document.querySelector(".zpr-akce[data-zprava]");
+    if (zprAkce) fetch("/api/zacerneni-zpravy/" + encodeURIComponent(zprAkce.dataset.zprava), { cache: "no-store" })
+      .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (z) {
+        if (!z) return;
+        var b = el("button", "btn ghost", T.znovu); b.type = "button"; b.title = T.znovuTip;
+        b.onclick = function () {
+          post("/api/znovu", { id: z.id }).then(function (r) {
+            if (r.chyba) return maly(T.ccZnovuH, r.chyba);
+            kontrola([r], function (v) {
+              if (v[z.id] === "ok") maly(T.ccH, T.znovuHotovo);
+              else if (v[z.id] === "ne") maly(T.ccH, T.znovuBeze);
+            });
+          }).catch(function () { maly(T.ccZnovuH, T.spojeni); });
+        };
+        zprAkce.appendChild(b);
+      });
+    function maly(titulek, text) {   // malý dialog: titulek, text, „Zavřít“ (Fluent 2)
+      var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-m-h");
+      d.innerHTML = '<div class="ch-dh"><h2 id="ch-m-h">' + esc(titulek) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
+      d.querySelector(".ch-mb").appendChild(el("p", "", text));
+      var z = tlacitko(T.zavrit, "pri", function () { d.close(); d.remove(); });
+      d.querySelector(".ch-df").appendChild(z);
+      d.addEventListener("cancel", function () { d.remove(); });
+      document.body.appendChild(d); d.showModal(); z.focus();
     }
 
     // zacernit.py obrazek (Claude Code) otevře web s ?kontrola=<id>,… → rovnou dialog výběru zakrytí, výsledek v okně chatu
