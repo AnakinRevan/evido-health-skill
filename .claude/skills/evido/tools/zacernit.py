@@ -8,7 +8,7 @@ Použití:
   zacernit.py text <soubor>    začerní existující textový soubor na místě (přepis, vložený text) a vypíše počty
   zacernit.py obrazek <soubor|složka> [--ukazat]
                                fotka / sken (JPG, PNG, HEIC, naskenované PDF): lokální OCR (Tesseract) najde osobní
-                               údaje a do KOPIE v pracovni/zacernene/ nakreslí černé obdélníky (bez EXIF/GPS);
+                               údaje a do KOPIE v pracovni/kontrola/ nakreslí černé obdélníky (bez EXIF/GPS);
                                originál nečti. Vypíše jen počty. --ukazat = otevře složku s výsledkem uživateli.
                                Výsledek si uživatel prohlédne SÁM – Claude ho čte až po jeho „ok“.
 
@@ -101,7 +101,7 @@ def obrazek(cesta, ukazat=False):
         print(zo.NAVOD.format(co=" s jazyky"))
         return 1
     data = zacerneni.nacti_hashe()
-    cil = os.path.join(ROOT, "pracovni", "zacernene")
+    cil = os.path.join(ROOT, "pracovni", "kontrola")
     hotovo = 0
     for soubor in zo.soubory(cesta):
         stranky = zo.obrazky(soubor)

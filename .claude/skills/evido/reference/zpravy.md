@@ -6,6 +6,11 @@ Uživatel řekne „byl jsem u urologa, tady je zpráva“ a přinese PDF, fotku
 diagnózy s daty, léky (i vysazené), alergie, očkování, laboratoře a seznam zpráv od specialistů – každou starší událost
 zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id výpisu. Typ zprávy `vypis`.
 
+**Z chatu ve webu:** zprávu nahrál uživatel sponkou; server ji uložil do `dokumenty/prijato/`, začernil a uživatel
+kopii zkontroloval. Dostaneš jen cesty ke schválené kopii v `pracovni/zacernene/<id>/` a název originálu – originál
+neotevírej (v chatu to ani nejde), do `zpravy.json` ho zapiš jako `soubor`; přejmenování podle bodu 1 nech na později
+v Claude Code. Dál postupuj od bodu 2.
+
 ## 1. Uložit originál
 - Do `dokumenty/RRRR/<id>.<přípona>`, kde `id` = `RRRR-MM-DD_oddeleni_typ` (např. `2026-11-03_urologie_kontrola`).
   Oddělení malými písmeny bez diakritiky (seznam v `data.md`).
@@ -21,7 +26,7 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
   `zacernit.py text <soubor>`.
 - **Fotky a skeny** (i stránky, které `pdf_text.py` označí „SKEN“): ať je uživatel jen uloží do `dokumenty/` – do chatu
   je nevkládat, tam bys je viděl celé. Spusť `zacernit.py obrazek <soubor|složka> --ukazat` (lokální OCR Tesseract →
-  kopie s černými obdélníky v `pracovni/zacernene/`, bez EXIF/GPS) a **originál neotevírej**. Pak ať si uživatel
+  kopie s černými obdélníky v `pracovni/kontrola/`, bez EXIF/GPS) a **originál neotevírej**. Pak ať si uživatel
   kopii **prohlédne sám** (OCR přehlédne razítko, ručně psané a špatně čitelné; dočerní v editoru) – výsledek mu
   nepopisuj, sám ho zatím nečti. Teprve po jeho „ok“ čti začerněnou kopii (Read). Hlásí-li nástroj chybějící
   Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho
@@ -76,7 +81,7 @@ Odlišuj, co napsal lékař, a co je tvoje úvaha (druhy výroků v `bezpecnost.
 Ověřeno na 64 fotkách → 51 zpráv. Doporuč uživateli příště skenovací aplikaci (`instalace.md`) – ušetří kroky 1–3.
 1. **Převod:** `foto.py prevod <slozka> pracovni/foto` (HEIC → JPG, otočení podle EXIF). Originály nech.
    Se začerněním místo toho `zacernit.py obrazek <slozka> --ukazat` (převede, otočí do čtecí polohy a začerní) –
-   dál pracuj jen s `pracovni/zacernene/` a až po kontrole uživatelem (oddíl 2).
+   dál pracuj jen s `pracovni/kontrola/` a až po kontrole uživatelem (oddíl 2).
 2. **Přehled miniatur** (`foto.py nahled`) ukáže rozložení, ale text na něm **nepřečteš** – fotky bývají na šířku
    a list otočený o ±90° (směr se liší i v rámci jedné dávky). Číst se musí každá fotka zvlášť, otočená.
 3. **Přepis pomocníky** (nad ~15 fotek): po ~16 fotkách na pomocníka, paralelně.

@@ -98,6 +98,14 @@ počítači. *GitHub* je web, kde je Evido zveřejněné. *ZIP* je jeden zabalen
 Raději terminál? Claude Code funguje i jako program v příkazové řádce (CLI): otevřete terminál ve složce Evida,
 spusťte `claude` a pište stejné věty.
 
+**Bez VS Code – jen aplikace s chatem (beta):** nainstalujte Python (krok 1) a Claude Code jako program v příkazové
+řádce ([claude.com/claude-code](https://claude.com/claude-code)), jednou se přihlaste příkazem `claude` v terminálu
+a pak ve složce Evida dvakrát klikněte na **`Evido.bat`** (Windows) nebo **`Evido.command`** (macOS; na Linuxu
+`./Evido.command`). Nabídne instalaci knihoven, založí složku `personal-data/`, postaví vaši aplikaci a otevře ji
+v prohlížeči – tam vás přivítá chat a provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
+Chat zvládne základní věci – otázky, vysvětlení, zápis do dat, zpracování zprávy. Nastavení začerňování jména,
+kopie do mobilu nebo zálohy se dělá dál v Claude Code.
+
 **Povolení příkazů:** nástroje Evida (`python -I -X utf8 .claude/skills/evido/tools/…`) jsou povolené předem
 v souboru projektu `.claude/settings.json`, takže je Claude spouští bez ptaní. U ostatních příkazů se ptá. Když vám příkaz nic neříká, něco maže nebo
 posílá data na internet, odpovězte „Ne“ a zeptejte se Clauda, co dělá. **Jednoduché pravidlo: nejste-li si jistí,

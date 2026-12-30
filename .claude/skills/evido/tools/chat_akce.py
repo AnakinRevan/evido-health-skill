@@ -1,0 +1,417 @@
+"""Serverová část chatu v lokálním webu Evido: nahrání zprávy, začernění, kontrola uživatelem, návrhy akcí.
+
+Zásada: Claude navrhuje, uživatel rozhoduje, server provádí – z pevného seznamu. Claude v chatu nesmí číst originály
+(`dokumenty/`) ani nezkontrolované kopie (`pracovni/kontrola/`) – zákaz je v chat.py. Kopie se do
+`pracovni/zacernene/`, odkud ji Claude smí číst, dostane jen po kliknutí uživatele „Vypadá to dobře“.
+
+Toky:
+  nahrát → uloz_nahrany() (originál pod neutrálním názvem do dokumenty/prijato/) → zpracuj() (začernění bez Clauda:
+  PDF s textem → text, fotka/sken → OCR + černé obdélníky) → náhled jen začerněné kopie → docernit() (ruční obdélníky
+  nebo text) → schvalit() / nezpracovat()
+  navrh.py (Claude) → cekajici() (popis karty z dat, ne od Clauda) → provest() / vratit()
+"""
+import io, json, os, re, secrets, shutil, subprocess, sys, threading, time
+from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spolecne import ROOT, CISLA_ZEME
+import zacerneni
+
+MAX_BAJTU = 25 * 1024 * 1024
+MAX_STRAN = 20
+PLATNOST_NAVRHU = 30 * 60   # s – starší návrh už neprovést
+ID = re.compile(r"^[0-9A-Za-z_-]{6,40}$")
+STITKY = {"leky": "léky a doplňky", "diagnozy": "diagnózy", "laborator": "laboratoř", "mereni": "měření", "plan": "plán",
+          "ockovani": "očkování", "alergie": "alergie", "rodina": "rodinná anamnéza", "zakroky": "zákroky",
+          "pripady": "potíže", "doporuceni": "doporučení", "lekari": "lékaři", "zpravy": "zprávy", "profil": "profil",
+          "jidelnicek": "strava", "rizika": "rizika", "hodnoceni": "hodnocení", "prepisy": "přepisy zpráv", "cile": "cíle", "STAV": "poznámky"}
+POZNAMKY = []        # rozhodnutí uživatele, která Claude dostane na začátku příští zprávy
+_zamek = threading.Lock()
+
+
+def _cesta(*c):
+    return os.path.join(ROOT, *c)
+
+
+def _druh_souboru(b):
+    """Typ podle prvních bajtů (ne podle přípony ani hlavičky)."""
+    if b[:5] == b"%PDF-":
+        return "pdf"
+    if b[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if b[4:8] == b"ftyp" and b[8:12] in (b"heic", b"heix", b"mif1", b"msf1", b"hevc", b"heim", b"heis"):
+        return "heic"
+    return None
+
+
+# ===== stav pro okno =====
+def stav():
+    import zacerneni_obraz as zo
+    tess = zo.tesseract()
+    jazyky = zo.dostupne_jazyky(tess) if tess else set()
+    zeme, novy = "CZ", True
+    try:
+        p = json.load(open(_cesta("data", "profil.json"), encoding="utf-8-sig"))
+        zeme = str((p.get("zeme") or {}).get("hodnota") or "CZ").upper()
+        novy = not (p.get("jazyk") or {}).get("hodnota")      # úvodní rozhovor ještě neproběhl → okno nabídne jazyk
+    except (OSError, ValueError, AttributeError):
+        pass
+    return {"ocr": bool(tess), "ocr_chybi": [j for j in ("ces", "slk", "deu") if tess and j not in jazyky],
+            "jmeno": bool(zacerneni.nacti_hashe()), "tisnove": CISLA_ZEME.get(zeme, {}).get("zachranka", "112"),
+            "git": os.path.isdir(_cesta(".git")), "novy": novy}
+
+
+# ===== nahrání a začernění =====
+def uloz_nahrany(bajty):
+    """Uloží originál pod neutrálním názvem (původní název souboru bývá jméno pacienta). → (id, None) / (None, chyba)"""
+    if not 0 < len(bajty) <= MAX_BAJTU:
+        return None, "Soubor je prázdný nebo větší než 25 MB."
+    druh = _druh_souboru(bajty)
+    if not druh:
+        return None, "Soubor se nepodařilo načíst. Podporované jsou JPG, PNG, HEIC a PDF do 25 MB."
+    zid = time.strftime("%Y-%m-%d_%H%M%S") + "_" + secrets.token_hex(2)
+    os.makedirs(_cesta("dokumenty", "prijato"), exist_ok=True)
+    nazev = f"{zid}.{druh}"
+    with open(_cesta("dokumenty", "prijato", nazev), "wb") as f:
+        f.write(bajty)
+    os.makedirs(_cesta("pracovni", "kontrola", zid), exist_ok=True)
+    _uloz_meta(zid, {"id": zid, "original": f"dokumenty/prijato/{nazev}", "druh": druh, "stav": "nahrano"})
+    return zid, None
+
+
+def _meta_cesta(zid, slozka="kontrola"):
+    return _cesta("pracovni", slozka, zid, "meta.json")
+
+
+def _uloz_meta(zid, meta, slozka="kontrola"):
+    with open(_meta_cesta(zid, slozka), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False)
+
+
+def meta(zid):
+    if not ID.match(zid or ""):
+        return None
+    for slozka in ("kontrola", "zacernene"):
+        try:
+            return json.load(open(_meta_cesta(zid, slozka), encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def zpracuj(zid):
+    """Začerní nahraný soubor (bez Clauda). Vrátí meta pro okno: strany, počty, varování, stav."""
+    import zacerneni_obraz as zo
+    m = meta(zid)
+    if not m or m.get("stav") not in ("nahrano", "chybi_ocr", "kontrola"):
+        return {"chyba": "Soubor už není k dispozici."}
+    slozka = _cesta("pracovni", "kontrola", zid)
+    hashe = zacerneni.nacti_hashe()
+    tess = zo.tesseract()
+    jazyky = [j for j in zo.JAZYKY if j in zo.dostupne_jazyky(tess)] if tess else []
+    pocty, strany = Counter(), []
+    orig = _cesta(*m["original"].split("/"))
+    try:
+        if m["druh"] == "pdf":
+            from pypdf import PdfReader
+            casti = []
+            for i, s in enumerate(PdfReader(orig).pages, 1):
+                if i > MAX_STRAN:
+                    break
+                t = (s.extract_text() or "").strip()
+                if len(t) >= 40:
+                    casti.append(("text", t))
+                else:
+                    from PIL import Image
+                    obr = sorted(s.images, key=lambda x: len(x.data), reverse=True)
+                    casti.append(("obraz", Image.open(io.BytesIO(obr[0].data)).convert("RGB")) if obr else ("prazdna", None))
+        else:
+            casti = [("obraz", zo.otevri(orig))]
+    except Exception:   # poškozený soubor – nic z něj neukazovat
+        m["stav"] = "chyba"
+        _uloz_meta(zid, m)
+        return {"chyba": "Soubor se nepodařilo načíst. Podporované jsou JPG, PNG, HEIC a PDF do 25 MB."}
+    if any(d == "obraz" for d, _ in casti) and not jazyky:
+        m["stav"] = "chybi_ocr"
+        _uloz_meta(zid, m)
+        return _pro_okno(m)
+    for n, (druh, obsah) in enumerate(casti, 1):
+        if druh == "text":
+            text, p = zacerneni.zacernit(obsah, hashe)
+            open(os.path.join(slozka, f"s{n}.txt"), "w", encoding="utf-8").write(text)
+        elif druh == "obraz":
+            obsah, sl = zo.ocr_otocene(obsah, tess, jazyky)
+            obsah, p = zo.zacernit_obrazek(obsah, sl, hashe)
+            zo.uloz(obsah, os.path.join(slozka, f"s{n}.jpg"))
+        else:
+            continue
+        pocty += p
+        strany.append({"n": n, "typ": druh})
+    m.update(stav="kontrola", strany=strany, pocty=dict(pocty),
+             varovani=(["jazyky:" + ",".join(j for j in ("ces", "slk", "deu") if j not in jazyky)]
+                       if any(s["typ"] == "obraz" for s in strany) and {"ces", "slk", "deu"} - set(jazyky) else [])
+             + ([] if hashe else ["jmeno"]))
+    _uloz_meta(zid, m)
+    return _pro_okno(m)
+
+
+def _pro_okno(m):
+    return {"id": m["id"], "stav": m["stav"], "strany": m.get("strany", []), "souhrn": zacerneni.souhrn(Counter(m.get("pocty") or {})),
+            "varovani": m.get("varovani", []), "druh": m.get("druh")}
+
+
+def nahled(zid, n):
+    """(obsah, content-type) začerněné strany – nikdy originál; jen ze složky kontrola/zacernene podle id."""
+    m = meta(zid)
+    if not m or not str(n).isdigit():
+        return None, None
+    s = next((x for x in m.get("strany", []) if x["n"] == int(n)), None)
+    if not s:
+        return None, None
+    slozka = "zacernene" if m["stav"] == "schvaleno" else "kontrola"
+    p = _cesta("pracovni", slozka, zid, f"s{n}." + ("jpg" if s["typ"] == "obraz" else "txt"))
+    if not os.path.isfile(p):
+        return None, None
+    return open(p, "rb").read(), ("image/jpeg" if s["typ"] == "obraz" else "text/plain; charset=utf-8")
+
+
+def docernit(zid, n, obdelniky=None, text=None):
+    """Ruční dočernění: obdélníky [[x, y, w, h], …] v poměru 0–1 (obrázek), nebo text (všechny výskyty → [začerněno]).
+    Jen přidává černou – nic nejde odkrýt."""
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola":
+        return "Kopie už není ke kontrole."
+    s = next((x for x in m.get("strany", []) if x["n"] == n), None)
+    if not s:
+        return "Strana neexistuje."
+    p = _cesta("pracovni", "kontrola", zid, f"s{n}." + ("jpg" if s["typ"] == "obraz" else "txt"))
+    if s["typ"] == "obraz":
+        from PIL import Image, ImageDraw
+        if not isinstance(obdelniky, list) or not 0 < len(obdelniky) <= 200:
+            return "Žádné obdélníky."
+        im = Image.open(p).convert("RGB")
+        k = ImageDraw.Draw(im)
+        for o in obdelniky:
+            try:
+                x, y, w, h = (min(max(float(v), 0.0), 1.0) for v in o)
+            except (TypeError, ValueError):
+                return "Špatný obdélník."
+            k.rectangle((x * im.width, y * im.height, (x + w) * im.width, (y + h) * im.height), fill=(0, 0, 0))
+        im.save(p, "JPEG", quality=85)
+    else:
+        t = str(text or "").strip()
+        if not 2 <= len(t) <= 500:
+            return "Označte text k začernění."
+        obsah = open(p, encoding="utf-8").read()
+        if t not in obsah:
+            return "Označený text jsem v kopii nenašel."
+        open(p, "w", encoding="utf-8").write(obsah.replace(t, "[začerněno]"))
+    m["rucne"] = m.get("rucne", 0) + 1
+    _uloz_meta(zid, m)
+    return None
+
+
+def schvalit(zid):
+    """Uživatel kopii zkontroloval → přesun do pracovni/zacernene/ (tam ji Claude smí číst). → (meta, chyba)"""
+    m = meta(zid)
+    if not m or m.get("stav") != "kontrola" or not m.get("strany"):
+        return None, "Kopie už není ke kontrole."
+    cil = _cesta("pracovni", "zacernene", zid)
+    shutil.rmtree(cil, ignore_errors=True)
+    os.makedirs(os.path.dirname(cil), exist_ok=True)
+    shutil.move(_cesta("pracovni", "kontrola", zid), cil)
+    m["stav"] = "schvaleno"
+    _uloz_meta(zid, m, "zacernene")
+    return m, None
+
+
+def nezpracovat(zid):
+    m = meta(zid)
+    if m and m.get("stav") != "schvaleno":
+        shutil.rmtree(_cesta("pracovni", "kontrola", zid), ignore_errors=True)
+    return None
+
+
+def otevrit_slozku(zid):
+    p = _cesta("pracovni", "kontrola", zid)
+    if ID.match(zid or "") and os.path.isdir(p) and hasattr(os, "startfile"):
+        os.startfile(p)
+        return None
+    return "Složku se nepodařilo otevřít."
+
+
+def zprava_pro_clauda(m):
+    """Pokyn pro Clauda ke zpracování schválené kopie (cesty od kořene repozitáře, mimo něj absolutní)."""
+    import chat
+    try:
+        data = os.path.relpath(ROOT, chat.REPO)
+    except ValueError:
+        data = ".."
+    data = (ROOT if data.startswith("..") else data).replace(os.sep, "/")
+    soubory = ", ".join(f"{data}/pracovni/zacernene/{m['id']}/s{s['n']}." + ("jpg" if s["typ"] == "obraz" else "txt")
+                        for s in m["strany"])
+    return ("Nová zpráva od lékaře ke zpracování. Uživatel zkontroloval začerněnou kopii: " + soubory + ". "
+            f"Originál je uložený jako {m['original']} – NEOTEVÍREJ ho; do zpravy.json ho zapiš jako „soubor“. "
+            "Zpracuj podle reference/zpravy.md (přepis do prepisy/, zapis.py; čísla přečtená z obrázku ukaž uživateli "
+            "v krátké tabulce k ověření). Značky [jméno], [rodné číslo] apod. nedohledávej ani nedoplňuj.")
+
+
+# ===== návrhy akcí (navrh.py) =====
+def _navrh_cesta(nid):
+    return _cesta("pracovni", "navrhy", nid + ".json")
+
+
+def _nacti_navrh(nid):
+    if not ID.match(nid or ""):
+        return None
+    try:
+        return json.load(open(_navrh_cesta(nid), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _uloz_navrh(n):
+    with open(_navrh_cesta(n["id"]), "w", encoding="utf-8") as f:
+        json.dump(n, f, ensure_ascii=False)
+
+
+def _git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def _popis_zaznamu(soubor, x):
+    nazev = next((str(x[k]) for k in ("nazev", "parametr", "latka", "co", "typ", "pribuzny") if x.get(k)), str(x.get("id")))
+    kdy = str(x.get("datum") or x.get("od") or "")[:10]
+    return nazev[:80] + (f" ({kdy})" if kdy else "")
+
+
+def _karta(n):
+    """Popis karty sestavený z dat (ne z textu Clauda)."""
+    if n["akce"] == "ulozit":
+        zmeny = [l[3:].strip().strip('"') for l in _git("status", "--porcelain").stdout.splitlines() if l.strip()]
+        stitky = sorted({STITKY.get(os.path.splitext(os.path.basename(z))[0] if z.startswith("data/") else z.split("/")[0], "ostatní")
+                         for z in zmeny})
+        if not zmeny:
+            return None
+        return {"id": n["id"], "akce": "ulozit", "nadpis": "Claude chce: Uložit změny do historie dat",
+                "radky": ["Změněno: " + ", ".join(stitky)], "dusledek": "Jde vrátit zpět.",
+                "hlavni": "Uložit", "vedlejsi": "Ne, teď ne", "pozor": False}
+    if n["akce"] == "smazat":
+        try:
+            data = json.load(open(_cesta("data", n["soubor"] + ".json"), encoding="utf-8-sig"))
+            x = next(x for x in data if isinstance(x, dict) and str(x.get("id")) == n["zaznam"])
+        except (OSError, ValueError, StopIteration):
+            return None
+        popis = _popis_zaznamu(n["soubor"], x)
+        kratce = popis.split(" (")[0][:40]
+        return {"id": n["id"], "akce": "smazat", "nadpis": "Claude chce: Smazat záznam",
+                "radky": [f"{popis} – {STITKY.get(n['soubor'], n['soubor'])}"],
+                "dusledek": "Záznam zmizí z webu. Hned potom ho jde vrátit zpět.",
+                "hlavni": f"Smazat „{kratce}“", "vedlejsi": "Nechat", "pozor": True}
+    return None
+
+
+def cekajici(od):
+    """Karty návrhů vzniklých od času `od` (jedna odpověď Clauda)."""
+    slozka = _cesta("pracovni", "navrhy")
+    karty = []
+    for f in sorted(os.listdir(slozka)) if os.path.isdir(slozka) else []:
+        n = _nacti_navrh(f[:-5]) if f.endswith(".json") else None
+        if n and n.get("stav") == "ceka" and n.get("cas", 0) >= od - 1:
+            k = _karta(n)
+            if k:
+                karty.append(k)
+            else:
+                n["stav"] = "neplatny"
+                _uloz_navrh(n)
+    return karty[-1:]   # jedna čekající karta naráz
+
+
+def zrusit_cekajici():
+    """Uživatel místo kliknutí napsal zprávu → čekající návrhy se neprovedou (Claude se to dozví)."""
+    slozka = _cesta("pracovni", "navrhy")
+    for f in os.listdir(slozka) if os.path.isdir(slozka) else []:
+        n = _nacti_navrh(f[:-5]) if f.endswith(".json") else None
+        if n and n.get("stav") == "ceka":
+            n["stav"] = "ne"
+            _uloz_navrh(n)
+            POZNAMKY.append("Uživatel tvůj návrh neschválil (napsal další zprávu) – neprovedeno.")
+
+
+def _prestav_web():
+    web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py")
+    threading.Thread(target=lambda: subprocess.run([sys.executable, "-I", "-X", "utf8", web, "build"], cwd=os.path.dirname(ROOT),
+                                                   capture_output=True), daemon=True).start()
+
+
+def provest(nid, ano):
+    """→ {"ok", "text", "zpet"} nebo {"chyba"}"""
+    with _zamek:
+        n = _nacti_navrh(nid)
+        if n and n.get("stav") not in (None, "ceka"):
+            return {"chyba": "Tohle už je vyřízené."}
+        if not n or time.time() - n.get("cas", 0) > PLATNOST_NAVRHU:
+            return {"chyba": "Vypršelo – Claude se zeptá znovu, bude-li to potřeba."}
+        if not ano:
+            n["stav"] = "ne"
+            _uloz_navrh(n)
+            POZNAMKY.append(f"Uživatel návrh ({n['akce']}) odmítl – neprovedeno.")
+            return {"ok": True, "text": "Neprovedeno – rozhodli jste se nechat."}
+        if n["akce"] == "ulozit":
+            _git("add", "-A")
+            r = _git("commit", "-q", "-m", "Chat: uložení změn dat")
+            if r.returncode and "nothing to commit" not in r.stdout + r.stderr:
+                return {"chyba": "Nepovedlo se: " + (r.stderr or r.stdout).strip()[-200:]}
+            n["stav"] = "provedeno"
+            _uloz_navrh(n)
+            POZNAMKY.append("Uživatel povolil uložení změn do historie dat – uloženo.")
+            return {"ok": True, "text": "Uloženo."}
+        if n["akce"] == "smazat":
+            p = _cesta("data", n["soubor"] + ".json")
+            try:
+                data = json.load(open(p, encoding="utf-8-sig"))
+            except (OSError, ValueError):
+                return {"chyba": "Nepovedlo se: soubor s daty nejde přečíst."}
+            zbytek = [x for x in data if not (isinstance(x, dict) and str(x.get("id")) == n["zaznam"])]
+            if len(zbytek) == len(data):
+                return {"chyba": "Nepovedlo se: záznam už neexistuje."}
+            git = os.path.isdir(_cesta(".git"))
+            if git and _git("status", "--porcelain").stdout.strip():   # dosavadní změny zvlášť – vrácení vrátí jen smazání
+                _git("add", "-A")
+                _git("commit", "-q", "-m", "Chat: stav před smazáním záznamu")
+            from spolecne import uloz
+            uloz(n["soubor"], zbytek)
+            if git:
+                _git("add", "-A")
+                _git("commit", "-q", "-m", f"Chat: smazán záznam {n['soubor']}/{n['zaznam']}")
+                n["commit"] = _git("rev-parse", "HEAD").stdout.strip()
+            n["stav"] = "provedeno"
+            _uloz_navrh(n)
+            _prestav_web()
+            POZNAMKY.append(f"Uživatel povolil smazání záznamu {n['soubor']}/{n['zaznam']} – smazáno.")
+            return {"ok": True, "text": "Smazáno. Web se přestavuje.", "zpet": bool(n.get("commit"))}
+    return {"chyba": "Neznámá akce."}
+
+
+def vratit(nid):
+    with _zamek:
+        n = _nacti_navrh(nid)
+        if not n or n.get("stav") != "provedeno" or not n.get("commit"):
+            return {"chyba": "Vrátit už nejde."}
+        r = _git("revert", "--no-edit", n["commit"])
+        if r.returncode:
+            return {"chyba": "Nepovedlo se vrátit: " + (r.stderr or r.stdout).strip()[-200:]}
+        n["stav"] = "vraceno"
+        _uloz_navrh(n)
+        _prestav_web()
+        POZNAMKY.append(f"Uživatel smazání záznamu {n['soubor']}/{n['zaznam']} vrátil zpět – záznam je znovu v datech.")
+        return {"ok": True, "text": "Vráceno zpět. Web se přestavuje."}
+
+
+def vezmi_poznamky():
+    with _zamek:
+        p = list(POZNAMKY)
+        POZNAMKY.clear()
+    return p

@@ -123,6 +123,15 @@ Ihrem Computer ausführt (die eigenen Werkzeuge von Evido sind vorab erlaubt, al
 Lieber das Terminal? Claude Code gibt es auch als Kommandozeilenprogramm (CLI): Öffnen Sie im Evido-Ordner ein
 Terminal, starten Sie `claude` und tippen Sie dieselben Sätze.
 
+**Ohne VS Code – nur die App mit Chat (Beta):** Installieren Sie Python (Schritt 1) und Claude Code als
+Kommandozeilenprogramm ([claude.com/claude-code](https://claude.com/claude-code)), melden Sie sich einmal mit dem
+Befehl `claude` im Terminal an und doppelklicken Sie dann im Evido-Ordner auf **`Evido.bat`** (Windows) oder
+**`Evido.command`** (macOS; unter Linux `./Evido.command`). Es bietet die Installation der Bibliotheken an, legt den
+Ordner `personal-data/` an, erstellt Ihre App und öffnet sie im Browser – dort begrüßt Sie der Chat und führt durch
+das Erstgespräch. Lassen Sie das schwarze Fenster während der Arbeit offen. Der Chat erledigt die Grundlagen –
+Fragen, Erklärungen, Einträge in Ihre Daten, Befunde verarbeiten. Namensschwärzung, Handy-Kopie oder Backups
+richten Sie weiterhin in Claude Code ein. (Die Chat-Oberfläche ist vorerst auf Tschechisch; Claude antwortet auf Deutsch.)
+
 **Rückfragen zu Befehlen:** Die eigenen Werkzeuge von Evido (`python -I -X utf8 .claude/skills/evido/tools/…`) sind in
 der Projektdatei `.claude/settings.json` vorab erlaubt, Claude führt sie also ohne Nachfrage aus. Bei allem anderen
 fragt Claude vorher. Wenn Ihnen ein Befehl unbekannt vorkommt, etwas löscht oder Daten ins Internet sendet, antworten

@@ -75,6 +75,24 @@ def dnes():
     return dt.date.fromisoformat(d) if d else dt.date.today()
 
 
+CHAT_NECIST = ("dokumenty", os.path.join("pracovni", "kontrola"), os.path.join("pracovni", "foto"))
+
+
+def hlidej_chat(*soubory):
+    """Z chatu ve webu (EVIDO_CHAT=1) se originály zpráv a nezkontrolované kopie neotvírají ani nástroji skillu –
+    stejně jako zákaz čtení v chat.py. Claude dostane jen kopii, kterou uživatel zkontroloval."""
+    if not os.environ.get("EVIDO_CHAT"):
+        return
+    koren_dat = os.path.realpath(__getattr__("ROOT"))
+    for f in soubory:
+        r = os.path.realpath(f)      # přípona „:90“ u foto.py pdf nevadí – rozhoduje složka
+        for c in CHAT_NECIST:
+            z = os.path.join(koren_dat, c)
+            if os.path.normcase(r) == os.path.normcase(z) or os.path.normcase(r).startswith(os.path.normcase(z) + os.sep):
+                sys.exit("V chatu originály zpráv neotvírám. Zprávu nahrajte sponkou v okně – nejdřív se začerní "
+                         "a vy ji zkontrolujete.")
+
+
 def cesta(soubor):
     return os.path.join(__getattr__("DATA"), soubor if soubor.endswith(".json") else soubor + ".json")
 

@@ -10,25 +10,82 @@ Bezpečnost:
 
 Ruční zkouška: python -I -X utf8 .claude/skills/evido/tools/chat.py "Jaké mám léky?"
 """
-import glob, json, os, shutil, subprocess, sys, threading
+import glob, json, os, shutil, subprocess, sys, threading, time
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # python -I nepřidává složku skriptu
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILL)))   # …/.claude/skills/evido → kořen repozitáře
 
-NASTROJE = "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
+# na Windows může Claude Code místo Bashe nabízet PowerShell – bez něj by chat nespustil žádný nástroj skillu
+SHELLY = ("Bash", "PowerShell") if os.name == "nt" else ("Bash",)
+NASTROJE = ",".join([*SHELLY, "Read", "Write", "Edit", "Glob", "Grep", "Skill", "WebSearch", "WebFetch"])
 POVOLENO = [
-    "Bash(python -I -X utf8 .claude/skills/evido/tools/*)",
-    "Bash(python3 -I -X utf8 .claude/skills/evido/tools/*)",
+    *[f"{sh}({py} -I -X utf8 .claude/skills/evido/tools/*)" for sh in SHELLY for py in ("python", "python3")],
     "Read", "Glob", "Grep", "Skill", "WebSearch", "WebFetch",
-    "Write(personal-data/pracovni/**)", "Edit(personal-data/pracovni/**)",
+    "Write({data}/pracovni/**)", "Edit({data}/pracovni/**)",
+    # poznámky (stav, cíle, log rešerší) – úvodní rozhovor i běžná práce je potřebují; data JSON jen přes zapis.py
+    *[f"{n}({{data}}/data/{f})" for n in ("Write", "Edit") for f in ("STAV.md", "cile.md", "research_log.md")],
 ]
-ZAKAZANO = ["Bash(git:*)", "Bash(rm:*)", "Bash(pip:*)", "Bash(curl:*)"]
+# originály zpráv a nezkontrolované kopie Claude v chatu nikdy nečte (zákaz má v Claude Code přednost před povolením);
+# začerněnou kopii čte až z pracovni/zacernene/, kam ji server přesune po kontrole uživatelem
+NECIST = ["dokumenty/**", "pracovni/kontrola/**", "pracovni/foto/**"]
+ZAKAZANO = [f"{sh}({c}:*)" for sh in SHELLY for c in ("git", "rm", "pip", "curl", "wget", "Remove-Item", "Invoke-WebRequest", "Invoke-RestMethod")] + [f"{n}({{data}}/{c})" for n in ("Read", "Glob", "Grep") for c in NECIST]
+
+
+def slozka_dat():
+    """Osobní složka ve tvaru pro pravidla Claude Code: „./personal-data“ v repozitáři, jinak absolutní „//c/…“
+    (EVIDO_ROOT u person a testů – pravidla s pevným „personal-data/“ by tam nechránila nic)."""
+    data = os.path.abspath(os.environ.get("EVIDO_ROOT") or os.path.join(REPO, "personal-data"))
+    try:
+        rel = os.path.relpath(data, REPO)
+    except ValueError:      # jiný disk
+        rel = ".."
+    if not rel.startswith(".."):
+        return "./" + rel.replace(os.sep, "/")
+    p = data.replace(os.sep, "/")
+    if len(p) > 1 and p[1] == ":":
+        p = "/" + p[0].lower() + p[2:]
+    return "/" + p
+
+
+def pokyn_slozka():
+    """U persony a testů (EVIDO_ROOT) ať Claude nečte relativní personal-data/ – tam jsou data někoho jiného."""
+    if not os.environ.get("EVIDO_ROOT"):
+        return ""
+    return (f" Osobní složka tohoto uživatele je {os.path.abspath(os.environ['EVIDO_ROOT'])} – všude, kde skill píše "
+            "personal-data/, použij tuto složku. Složku personal-data/ v repozitáři vůbec neotevírej. Proměnná "
+            "EVIDO_ROOT je už nastavená – nástroje ji vidí samy, nenastavuj ji v příkazu.")
+
+
+def cizi_data():
+    """Při EVIDO_ROOT mimo personal-data/ je skutečná osobní složka v repozitáři tabu (testy nesmí číst data autora)."""
+    if slozka_dat() == "./personal-data":
+        return []
+    return [f"{n}(./personal-data/**)" for n in ("Read", "Glob", "Grep", "Write", "Edit")]
+
+
+def pravidla(seznam):
+    return [x.replace("{data}", slozka_dat()) for x in seznam]
 POKYN = (
     "Uživatel ti píše z chatovacího okna ve svém lokálním webu Evido (ne z terminálu). Řiď se skillem evido. "
     "Odpovídej krátce a srozumitelně, v jazyce uživatele, oslovuj ho ve 2. osobě (vykej, pokud si netykáte), bez technických podrobností a bez příkazů do terminálu. "
-    "Nemůžeš se ptát na povolení: co vyžaduje povolení (git, mazání, instalace, nahrání souborů), "
-    "nedělej a řekni, ať to uživatel udělá v Claude Code. Soubory od uživatele tu nepřijímáš. "
-    "Web se po zápisu dat přestaví sám; uživateli stačí obnovit stránku."
+    "Nemůžeš se ptát na povolení. Uložit změny dat do historie (git) nebo smazat záznam smíš jen navrhnout: "
+    "spusť `python -I -X utf8 .claude/skills/evido/tools/navrh.py ulozit` nebo `… navrh.py smazat <soubor> <id>` – "
+    "uživatel uvidí tlačítko a rozhodne sám; nepiš, že je hotovo. Ostatní, co vyžaduje povolení (instalace, nahrání "
+    "ven), nedělej a řekni, ať to uživatel udělá v Claude Code. Originály zpráv (personal-data/dokumenty/) nikdy "
+    "neotevírej – zprávy dostáváš jen jako kopii, kterou uživatel zkontroloval. "
+    "Web se po zápisu dat přestaví sám; uživateli stačí obnovit stránku. "
+    "Nástroje skillu spouštěj vždy po jednom, přesně ve tvaru `python -I -X utf8 .claude/skills/evido/tools/<nástroj>.py …` "
+    "– bez předpon, nastavování proměnných a řetězení (&&, ;, |), jinak se příkaz bez dotazu zamítne. "
+    "Chat slouží jen pro základní věci: rozhovor, vysvětlení, zápis do dat, zpracování zprávy, úvodní rozhovor. "
+    "Co patří do terminálu (instalace, nastavení začerňování jména, nasazení na mobil, zálohy, sdílení), jen krátce "
+    "zmiň, že se to dělá v Claude Code nebo v terminálu, a pokračuj dál – nic z toho nevysvětluj krok za krokem. "
+    "Nástroj AskUserQuestion tu není: když nabízíš odpovědi na výběr, dej jako úplně poslední řádek zprávy "
+    "`[[volby: první | druhá | třetí]]` (2–5 krátkých voleb, bez čísel); okno z nich udělá tlačítka a kliknutá volba "
+    "ti přijde jako odpověď. Volby dávej jen tam, kde je odpověď opravdu jedna z pevných možností. "
+    "Úvodní rozhovor (prázdný profil) veď podle SKILL.md stejně jako v Claude Code, jen po menších dávkách "
+    "(nejvýš 2–3 otázky na zprávu) a s volbami tam, kde to jde."
 )
 _zamek = threading.Lock()
 
@@ -53,7 +110,7 @@ def stav():
 def _popis_nastroje(jmeno, vstup):
     """Krátký lidský popis toho, co Claude právě dělá (pro řádek stavu v okně)."""
     prikaz = str((vstup or {}).get("command") or "")
-    if jmeno == "Bash":
+    if jmeno in SHELLY:
         if "zapis.py" in prikaz:
             return "Zapisuji do vašich dat…"
         if "web.py" in prikaz:
@@ -64,6 +121,16 @@ def _popis_nastroje(jmeno, vstup):
     return {"Read": "Čtu vaše data…", "Glob": "Hledám v souborech…", "Grep": "Hledám v datech…",
             "WebSearch": "Hledám ve zdrojích…", "WebFetch": "Čtu zdroj…", "Skill": "Načítám Evido…",
             "Write": "Píšu poznámku…", "Edit": "Upravuji poznámku…"}.get(jmeno, "Pracuji…")
+
+
+def _navrhy(od):
+    """Karty návrhů z navrh.py (popis sestaví server z dat) – okno je ukáže po konci odpovědi."""
+    try:
+        import chat_akce
+        for k in chat_akce.cekajici(od):
+            yield {"typ": "navrh", "karta": k}
+    except Exception as e:   # karta je doplněk – chyba v ní nesmí shodit odpověď
+        yield {"typ": "chyba", "text": f"Návrh se nepodařilo připravit ({e.__class__.__name__})."}
 
 
 def odpovez(zprava, relace=None):
@@ -77,13 +144,14 @@ def odpovez(zprava, relace=None):
         yield {"typ": "chyba", "text": "Claude ještě odpovídá na předchozí zprávu. Chvilku počkejte."}
         return
     try:
+        zacatek = time.time()
         args = [claude, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                 "--strict-mcp-config", "--tools", NASTROJE, "--permission-prompts", "none",
-                "--allowedTools", *POVOLENO, "--disallowedTools", *ZAKAZANO,
-                "--append-system-prompt", POKYN]
+                "--allowedTools", *pravidla(POVOLENO), "--disallowedTools", *pravidla(ZAKAZANO), *cizi_data(),
+                "--append-system-prompt", POKYN + pokyn_slozka()]
         if relace:
             args += ["--resume", relace]
-        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "EVIDO_CHAT": "1"}
         p = subprocess.Popen(args, cwd=REPO, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              env=env, text=True, encoding="utf-8", errors="replace",
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -108,13 +176,17 @@ def odpovez(zprava, relace=None):
                 for c in (u.get("message") or {}).get("content") or []:
                     if c.get("type") == "tool_use":
                         prikaz = str((c.get("input") or {}).get("command") or "")
-                        if c.get("name") == "Bash" and ("zapis.py" in prikaz or "web.py build" in prikaz):
+                        if c.get("name") in SHELLY and ("zapis.py" in prikaz or "web.py build" in prikaz):
                             zmena = True
+                        if c.get("name") in SHELLY and "navrh.py" in prikaz:
+                            yield {"typ": "stav", "text": "Připravuji návrh k vašemu rozhodnutí…"}
+                            continue
                         yield {"typ": "stav", "text": _popis_nastroje(c.get("name"), c.get("input"))}
             elif t == "result":
                 konec = True
                 if u.get("is_error"):
                     yield {"typ": "chyba", "text": str(u.get("result") or "Claude odpověď nedokončil.")[:500]}
+                yield from _navrhy(zacatek)
                 yield {"typ": "konec", "relace": nova_relace, "zmena": zmena}
         p.wait()
         if not konec:

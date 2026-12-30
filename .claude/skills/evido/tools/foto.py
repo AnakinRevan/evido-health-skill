@@ -144,6 +144,7 @@ def main(argv):
         print(__doc__)
         return 2
     prikaz, args = argv[1], argv[2:]
+    spolecne.hlidej_chat(*[a for a in args if not a.startswith("--")])
     volby = {}
     for i in range(len(args) - 1, -1, -1):
         if args[i].startswith("--") and i + 1 < len(args):

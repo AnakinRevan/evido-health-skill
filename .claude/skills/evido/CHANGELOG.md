@@ -9,6 +9,20 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Chat in the local app grows up (beta):** a "What can you do?" panel; three clickable hints right above the input
+  (for the page, for a card, or the answer options Claude offers as `[[volby: …]]`); "Ask Claude" buttons on lab results
+  and medications that pass the item as context; phrases like "tell Claude „let's start“" on the pages become links
+  that open the chat. Medical reports can be uploaded with the paperclip or by dragging: the server blacks out
+  personal details on the computer, the user checks every page in a preview (and can black out more by hand) and only
+  then does Claude get the approved copy – the original is never opened in the chat. Saving data to history and
+  deleting a record are only proposed by Claude (`navrh.py`); the user confirms in a card and can undo.
+  Claude Code's deny rules keep originals and unchecked copies unreadable, and the tools refuse them when run from the
+  chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing).
+- **Start without VS Code (beta):** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
+  install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. A new
+  user is greeted in the chat in four languages and the intake interview runs there. The chat is meant for everyday
+  basics; setup steps that need a terminal stay in Claude Code.
+
 - **Automatic blacking out of text PDFs:** `pdf_text.py` now hides personal details on the user's computer before
   Claude reads the text – national ID numbers (CZ/SK, checked for validity), insurance numbers, IBANs, phone numbers,
   e-mails, address lines and birth dates. New tool `zacernit.py`: after a one-time `nastavit` that the user runs in a
@@ -16,7 +30,7 @@ under "Unreleased" and become the next version at the next release.
   in the personal folder. Only counts are printed, never the hidden values.
 - **Blacking out photos and scans:** `zacernit.py obrazek <file|folder>` reads a photo, phone HEIC or scanned PDF page
   with local OCR (Tesseract, installed by the user; it never leaves the computer), turns it upright if needed, applies
-  the same rules and draws black boxes into a copy in `pracovni/zacernene/` (saved without EXIF/GPS metadata). Long
+  the same rules and draws black boxes into a copy in `pracovni/kontrola/` (saved without EXIF/GPS metadata). Long
   numbers and poorly read numbers are hidden as a precaution, because OCR misreads would slip past the rules. The user
   checks the copy themselves before Claude reads it; Claude never opens the original.
 - **Fixed checks for lab numbers:** a shared table of physiologically possible ranges per parameter and unit

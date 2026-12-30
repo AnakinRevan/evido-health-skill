@@ -687,6 +687,15 @@ DLG_X = ('<button type="button" class="dlg-x" aria-label="Zavřít" onclick="thi
          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')
 
 
+def chat_tlacitko(druh, zid, nazev):
+    """„Zeptat se Clauda“ u karty (výsledek, lék…): vyrenderované skryté – chat.js ho odkryje jen při `web.py serve`
+    s Claude Code; na nasazeném webu ani v tisku vidět není. Nese jen druh, id a název (žádné hodnoty)."""
+    d = json.dumps({"druh": druh, "id": str(zid or "")[:120], "nazev": str(nazev or "").split("(")[0].strip()[:80]}, ensure_ascii=False)
+    return (f'<button type="button" class="ev-ask" data-ev-ask="{e(d)}" hidden><svg viewBox="0 0 24 24" aria-hidden="true">'
+            '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>'
+            '<span>Zeptat se Clauda</span></button>')
+
+
 def chip(text, cls="neutral", tecka=False):
     return f'<span class="chip {cls}">{"<i></i>" if tecka else ""}{e(text)}</span>'
 
@@ -5445,8 +5454,8 @@ CSS_FAKTA = """<style>
 .fk-odnes{text-align:left;margin:16px 0 0;max-height:45vh;overflow:auto}.fk-odnes h3{margin:0 0 8px;font-size:1rem}.fk-odnes .fk-vys{margin:0 0 12px}
 .fk-karta.fk-k-up{box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}
 /* ukázka tahu na první kartě (jako u Víc, nebo míň?): nahoru se zeleným okrajem (pravda), dolů s červeným (lež) */
-.fk-karta.kl-ukaz{animation:fkUkaz 3.4s ease-in-out .6s infinite}
-@keyframes fkUkaz{0%,8%,36%,64%,92%,100%{translate:0 0;rotate:0deg}20%{translate:0 -26px;rotate:-1.5deg;box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}78%{translate:0 26px;rotate:1.5deg;box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}}
+.fk-karta.kl-ukaz{animation:fkUkaz 9s ease-in-out .6s 2}
+@keyframes fkUkaz{0%,19%,23%,42%,100%{translate:0 0;rotate:0deg}10%{translate:0 -26px;rotate:-1.5deg;box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}32%{translate:0 26px;rotate:1.5deg;box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.fk-karta.kl-ukaz{animation:none}}.fk-karta.fk-k-dn{box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}
 .fk-vol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fk-vol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:1.25rem;line-height:1;white-space:nowrap;cursor:pointer;color:#10201a;transition:transform .12s,filter .15s,opacity .15s}
@@ -5768,10 +5777,10 @@ CSS_KAL = """<style>
 @keyframes klRuka{0%,100%{transform:translateY(0)}25%{transform:translateY(-12px)}75%{transform:translateY(12px)}}
 /* ukázka tahu na první kartě: karta sama povyjede nahoru (razítko VÍC) a dolů (MÍŇ), dokud hráč poprvé neodpoví;
    translate/rotate (ne transform) – skládá se s rozložením balíčku a tahem prstem */
-.kl-c.kl-ukaz{animation:klUkaz 3.4s ease-in-out .6s infinite}
-@keyframes klUkaz{0%,8%,36%,64%,92%,100%{translate:0 0;rotate:0deg}20%{translate:0 -26px;rotate:-1.5deg}78%{translate:0 26px;rotate:1.5deg}}
-.kl-c.kl-ukaz .kl-st-v{animation:klUkazV 3.4s ease-in-out .6s infinite}.kl-c.kl-ukaz .kl-st-m{animation:klUkazM 3.4s ease-in-out .6s infinite}
-@keyframes klUkazV{0%,8%,32%,100%{opacity:0}20%{opacity:.8}}@keyframes klUkazM{0%,66%,90%,100%{opacity:0}78%{opacity:.8}}
+.kl-c.kl-ukaz{animation:klUkaz 9s ease-in-out .6s 2}
+@keyframes klUkaz{0%,19%,23%,42%,100%{translate:0 0;rotate:0deg}10%{translate:0 -26px;rotate:-1.5deg}32%{translate:0 26px;rotate:1.5deg}}
+.kl-c.kl-ukaz .kl-st-v{animation:klUkazV 9s ease-in-out .6s 2}.kl-c.kl-ukaz .kl-st-m{animation:klUkazM 9s ease-in-out .6s 2}
+@keyframes klUkazV{0%,2%,18%,100%{opacity:0}10%{opacity:.8}}@keyframes klUkazM{0%,24%,40%,100%{opacity:0}32%{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.kl-c.kl-ukaz,.kl-c.kl-ukaz .kl-st{animation:none}}
 .kl-vol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kl-vol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:1.25rem;line-height:1;white-space:nowrap;cursor:pointer;color:#10201a;transition:transform .12s,filter .15s,opacity .15s}
@@ -6436,7 +6445,7 @@ def build():
                          '<span>Proberte to s lékařem brzy, ne až při příští kontrole – lék sami nevysazujte.</span> '
                          '<span class="muted">Podle</span> <a href="https://pubmed.ncbi.nlm.nih.gov/34497146/" target="_blank" rel="noopener noreferrer">'
                          'doporučení British Society of Gastroenterology (2021)</a></p></div>')
-        return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div></div>{stav}</div>'
+        return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div>{chat_tlacitko("vysledek", k, k)}</div>{stav}</div>'
                 f'<div class="lab-v">{cislo_lab(posl["hodnota"], k)}<small>{e(jedn)}</small></div>{svg_graf(body, jedn, ref, obdobi=True)}{zmena_html}{red_pozor}'
                 + ('<p class="small muted" style="margin:4px 0 0">Laboratoř u této hodnoty normu neuvedla – výklad proberte s lékařem.</p>' if ref == (None, None) and len(v) > 1 else '')
                 + ('<p class="small" style="margin:4px 0 0"><b>Poslední číslo je potřeba ověřit podle originálu zprávy.</b> '
@@ -6647,7 +6656,7 @@ def build():
                  if vys and x.get("duvod_vysazeni") else "")
         return (f'<dialog class="dlg dlg-w" id="{did}" aria-labelledby="{did}-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
                 f'<div class="dlg-hl"><div><h2 id="{did}-h">{e(nazev.strip())}</h2><p class="small">{meta}</p>'
-                + (f'<p class="small muted">{"Důvod: " if vys else ""}{e(x["duvod"])}</p>' if x.get("duvod") else "") + '</div>'
+                + (f'<p class="small muted">{"Důvod: " if vys else ""}{e(x["duvod"])}</p>' if x.get("duvod") else "") + chat_tlacitko("lek", x.get("id"), nazev) + '</div>'
                 f'' + DLG_X + f'</div>'
                 + '<div class="lek-dlg">' + konec + co + hod
                 + (f'<div><div class="eyebrow">Složení denní dávky</div>{slozeni}</div>' if slozeni else "")
@@ -9080,44 +9089,128 @@ inp.addEventListener('input',run);run();</script>"""
     print(f"web/dist: zpráv {len(D['zpravy'])}, sledovaných lab. parametrů {len(sledovane)}, písma {'ano' if os.path.isdir(ASSETS) else 'NE (web_assets chybí)'}")
 
 
+CHAT_DRUHY = {"vysledek": "výsledek", "lek": "lék nebo doplněk", "diagnoza": "diagnóza", "zprava": "zpráva", "potiz": "potíž"}
+
+
+def chat_kontext(k):
+    """Kontext z okna chatu (stránka, položka) → úvodní řádek pro Clauda. Jen názvy a id, žádné hodnoty; tvar se ověří."""
+    if not isinstance(k, dict):
+        return []
+    stranka = re.sub(r"[^\w ,.()–-]", "", str(k.get("titulek") or ""))[:80].strip()
+    p = k.get("polozka") if isinstance(k.get("polozka"), dict) else None
+    if p and p.get("druh") in CHAT_DRUHY and re.fullmatch(r"[\w .:()/–-]{1,80}", str(p.get("nazev") or "")) \
+            and re.fullmatch(r"[\w.:-]{0,120}", str(p.get("id") or "")):
+        return [f"[Uživatel je na stránce {stranka or 'webu'} a ptá se na: {CHAT_DRUHY[p['druh']]} „{p['nazev']}“"
+                + (f" (id {p['id']})" if p.get("id") else "") + "]"]
+    return [f"[Uživatel je na stránce {stranka}]"] if stranka else []
+
+
 def serve(port):
     build_vse()
     class Handler(http.server.SimpleHTTPRequestHandler):
         # adresy bez .html jako na Cloudflare Pages: /games → games.html, /games.html → přesměrovat na /games
         def do_GET(self):
-            if self.path.split("?")[0] == "/api/chat/stav":
+            cesta = self.path.split("?")[0]
+            if cesta == "/api/chat/stav":
                 if self._host_ok():
-                    import chat
-                    self._json(200, chat.stav())
+                    import chat, chat_akce
+                    self._json(200, {**chat.stav(), **(chat_akce.stav() if chat.stav().get("ok") else {})})
+                return
+            if cesta.startswith("/api/nahled/"):   # jen začerněná kopie (nikdy originál), podle id – žádná cesta z požadavku
+                if self._host_ok():
+                    import chat_akce
+                    casti = cesta.split("/")
+                    obsah, typ = chat_akce.nahled(casti[3] if len(casti) > 3 else "", casti[4] if len(casti) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", typ)
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(obsah)
                 return
             if self._host_ok() and not self._bez_html():
                 super().do_GET()
-        def do_POST(self):   # chat s Claudem (tools/chat.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
-            if not self._host_ok():
-                return
-            if self.path != "/api/chat":
-                return self._json(404, {"chyba": "neznámá adresa"})
+        def _post_ok(self, typ="application/json"):   # jen z webu Evido na tomto počítači: Origin + vlastní hlavička (CSRF)
             puvod = (self.headers.get("Origin") or "").lower()
             if puvod not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}") or self.headers.get("X-Evido") != "1" \
-                    or not (self.headers.get("Content-Type") or "").startswith("application/json"):
-                return self._json(403, {"chyba": "jen z webu Evido na tomto počítači"})
+                    or not (self.headers.get("Content-Type") or "").startswith(typ):
+                self._json(403, {"chyba": "jen z webu Evido na tomto počítači"})
+                return False
+            return True
+        def _telo(self, limit):
+            delka = int(self.headers.get("Content-Length") or 0)
+            if not 0 < delka <= limit:
+                raise ValueError
+            return self.rfile.read(delka)
+        def do_POST(self):   # chat s Claudem (tools/chat.py, chat_akce.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
+            if not self._host_ok():
+                return
+            import chat_akce
+            if self.path == "/api/nahrat":   # tělo = bajty souboru (ne multipart – formulář cizí stránky by ho uměl poslat)
+                if not self._post_ok("application/octet-stream"):
+                    return
+                try:
+                    bajty = self._telo(chat_akce.MAX_BAJTU)
+                except ValueError:
+                    return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
+                zid, chyba = chat_akce.uloz_nahrany(bajty)
+                return self._json(400, {"chyba": chyba}) if chyba else self._json(200, chat_akce.zpracuj(zid))
+            akce = {"/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            if self.path not in akce | {"/api/chat"}:
+                return self._json(404, {"chyba": "neznámá adresa"})
+            if not self._post_ok():
+                return
             try:
-                delka = int(self.headers.get("Content-Length") or 0)
-                if not 0 < delka <= 16384:
+                data = json.loads(self._telo(65536 if self.path == "/api/docernit" else 16384).decode("utf-8"))
+                if not isinstance(data, dict):
                     raise ValueError
-                data = json.loads(self.rfile.read(delka).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                return self._json(400, {"chyba": "špatná zpráva"})
+            zid = str(data.get("id") or "")
+            if self.path == "/api/zpracovat":
+                return self._json(200, chat_akce.zpracuj(zid))
+            if self.path == "/api/docernit":
+                chyba = chat_akce.docernit(zid, int(data.get("strana") or 0), data.get("obdelniky"), data.get("text"))
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/schvalit":
+                m, chyba = chat_akce.schvalit(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/nezpracovat":
+                chat_akce.nezpracovat(zid)
+                return self._json(200, {"ok": True})
+            if self.path == "/api/otevrit":
+                chyba = chat_akce.otevrit_slozku(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/akce":
+                return self._json(200, chat_akce.provest(zid, data.get("rozhodnuti") == "ano"))
+            if self.path == "/api/akce/zpet":
+                return self._json(200, chat_akce.vratit(zid))
+            try:   # /api/chat
                 zprava = str(data.get("zprava") or "").strip()[:4000]
                 relace = str(data.get("relace") or "")
                 if not zprava or (relace and not re.fullmatch(r"[0-9a-f-]{36}", relace)):
                     raise ValueError
-            except (ValueError, UnicodeDecodeError, AttributeError):
+                uvod = chat_kontext(data.get("kontext"))
+                soubor = str(data.get("soubor") or "")
+                if soubor:   # schválená kopie zprávy (uživatel ji zkontroloval v okně)
+                    m = chat_akce.meta(soubor)
+                    if not m or m.get("stav") != "schvaleno" or m.get("predano"):
+                        raise ValueError
+                    m["predano"] = True
+                    chat_akce._uloz_meta(soubor, m, "zacernene")
+                    uvod.append(chat_akce.zprava_pro_clauda(m))
+            except (ValueError, AttributeError, TypeError):
                 return self._json(400, {"chyba": "špatná zpráva"})
             import chat
+            chat_akce.zrusit_cekajici()
+            uvod = [f"[{p}]" for p in chat_akce.vezmi_poznamky()] + uvod
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.end_headers()
             try:
-                for u in chat.odpovez(zprava, relace or None):
+                for u in chat.odpovez("\n".join(uvod + [zprava]), relace or None):
                     self.wfile.write(("data: " + json.dumps(u, ensure_ascii=False) + "\n\n").encode("utf-8"))
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError):   # uživatel zavřel stránku

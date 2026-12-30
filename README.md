@@ -101,6 +101,14 @@ A *command* is an instruction that Claude runs on your computer (Evido's own too
 Prefer the terminal? Claude Code also works as a command-line tool (CLI): open a terminal in the Evido folder, run
 `claude` and type the same sentences.
 
+**Without VS Code – just the app with chat (beta):** install Python (step 1) and Claude Code as a command-line tool
+([claude.com/claude-code](https://claude.com/claude-code)), sign in once by typing `claude` in a terminal, then
+double-click **`Evido.bat`** (Windows) or **`Evido.command`** (macOS; on Linux run `./Evido.command`) in the Evido
+folder. It offers to install the libraries, creates your `personal-data/` folder, builds your app and opens it in the
+browser, where the chat welcomes you and runs the intake interview. Keep the black window open while you use Evido.
+The chat covers the basics – questions, explanations, writing to your records, processing a report. Setting up
+name blackout, the phone copy or backups still happens in Claude Code.
+
 **Permission prompts:** Evido's own tools (`python -I -X utf8 .claude/skills/evido/tools/…`) are allowed in advance
 in the project's `.claude/settings.json`, so Claude runs them without asking. For anything else Claude asks first. If a command looks unfamiliar, deletes
 something or sends data online, answer "No" and ask Claude what it does. **Simple rule: if you are not sure, ask

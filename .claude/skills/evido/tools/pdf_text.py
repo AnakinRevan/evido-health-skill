@@ -11,7 +11,7 @@ Potřebuje knihovnu pypdf (`python -m pip install pypdf`). Koncept zkontroluj; o
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
 from collections import Counter
-from spolecne import ROOT
+from spolecne import ROOT, hlidej_chat
 import zacerneni
 
 
@@ -20,6 +20,7 @@ def main(argv):
         print(__doc__)
         return 2
     pdf = argv[1]
+    hlidej_chat(pdf)
     try:
         from pypdf import PdfReader
     except ImportError:
