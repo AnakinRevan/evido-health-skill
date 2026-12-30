@@ -194,7 +194,8 @@ disku (BitLocker) a 2FA.
 - Dotazy na externí služby jen obecně (Pomocníci); data ven nikdy nejdou přes `curl`, `wget` ani vlastní skript.
 - Záznam označený `citlive: true` (`data.md`) do mobilu ani na kartu pacienta nejde; u citlivé zprávy se jednou zeptej.
 **Tvrdé zámky** (vynucuje je Claude Code nebo git, ne model): `.claude/settings.json` – `git push` vždy čeká na potvrzení
-člověkem, `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané; `zamky.py` (spouští ho `zalozit.py`)
+člověkem, `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané, čtení nezačerněných podkladů
+(`pracovni/kontrola/`) taky (u sebe si uživatel může zakázat i `dokumenty/` – `zamky.py`); `zamky.py` (spouští ho `zalozit.py`)
 nainstaluje git hooky – push repa skillu projde jen s čistou kontrolou osobních údajů, push osobní složky nikdy.
 Na začátku konverzace, když `zamky.py stav` hlásí chybějící zámek, spusť `zamky.py` (hlásí-li „cizí hook“, řekni to
 uživateli). Silnější ochrana: sandbox Claude Code (`instalace.md` → Sandbox).

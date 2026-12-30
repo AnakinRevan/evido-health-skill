@@ -765,7 +765,7 @@ def over_zamky():
         p = json.load(open(nast, encoding="utf-8")).get("permissions", {})
         if "Bash(git push*)" not in p.get("ask", []):
             chyby.append("settings.json: git push nečeká na potvrzení člověkem")
-        for d in ("Bash(git add -f*)", "Bash(git * --no-verify*)", "Bash(curl *)", "Edit(.claude/settings.json)"):
+        for d in ("Bash(git add -f*)", "Bash(git * --no-verify*)", "Bash(curl *)", "Edit(.claude/settings.json)", "Read(**/pracovni/kontrola/**)"):
             if d not in p.get("deny", []):
                 chyby.append(f"settings.json: chybí zákaz {d}")
     sh = shutil.which("sh")

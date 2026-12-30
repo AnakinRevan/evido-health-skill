@@ -13,6 +13,8 @@
       "PowerShell(git -C * push*)"
     ],
     "deny": [
+      "Write(personal-data/.git/hooks/**)",
+      "Read(**/pracovni/kontrola/**)",
       "Bash(git add -f*)",
       "Bash(git add --force*)",
       "Bash(git -C * add -f*)",

@@ -11,7 +11,9 @@ Zámky:
   - `personal-data/.git/hooks/pre-push` (má-li osobní složka vlastní git): zastaví každý push – osobní data se nikam
     neposílají (záloha = synchronizace složky, ne git remote).
 Druhou vrstvou jsou pravidla v `.claude/settings.json` (Claude Code je vynucuje bez ohledu na model): `git push` vždy
-čeká na potvrzení člověkem; `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané.
+čeká na potvrzení člověkem; `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` jsou zakázané a Claude nesmí
+číst nezačerněné podklady (`pracovni/kontrola/`). Kdo začerňuje vše, může si zakázat i čtení originálů:
+`.claude/settings.local.json` → `"deny": ["Read(**/personal-data/dokumenty/**)"]` (jen u sebe – bez začernění je Claude číst musí).
 """
 import os, stat, subprocess, sys
 
