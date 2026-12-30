@@ -54,7 +54,7 @@ Od té chvíle mluv a zapisuj v jazyce `jazyk` (i souhlas níže vysvětli v ně
   `zeme.py <ISO>` – česká pravidla prevence nahradí ověřenými pravidly té země i se zdroji; tísňová čísla a skupinu
   SCORE2 zná `tools/spolecne.py`. Uživateli řekni, že podpora země je ve zkušebním provozu (beta) a obsah zatím
   neprošel kontrolou lékaře z té země. Rozhraní aplikace je v jazyce uživatele, pokud pro něj existuje překlad
-  (oficiálně čeština, němčina a angličtina – `web_assets/preklady/`).
+  (oficiálně čeština, slovenština, němčina a angličtina – `web_assets/preklady/`).
 - **Jiná země bez balíčku:** co se liší podle země, dohledáš a zapíšeš do dat ty
   (web pak ukáže, co je v datech). Hned po zadání země, každé se zdrojem a `overeno_dne`:
   1. `tisnova_cisla` `{hodnota: {zachranka, krize, krize_nazev}, zdroj: URL, overeno_dne}` z oficiálního vládního
