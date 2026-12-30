@@ -556,6 +556,28 @@ def over_prouzek_foto():
                     chyby.append(f"{kw}: {x['klic']} = {x['hodnota']} označeno jako jisté, správně {ocek}")
             if sum(x["hodnota"] == pf.STUPNE[x["klic"]][0][pravda[x["klic"]]] for x in v["vysledky"]) < len(v["vysledky"]) - 1:
                 chyby.append(f"{kw}: víc než jedno políčko odečteno špatně")
+        # chat: nahrání → návrh → zápis jen z nabídnutých hodnot (chat_akce, bez Clauda a bez přestavby webu)
+        import chat_akce
+        chat_akce._prestav_web = lambda: None
+        cesta = os.path.join(tmp, "chat.jpg")
+        pf.vyrob_ukazku(cesta, seed=8)
+        r = chat_akce.prouzek_nahrat(open(cesta, "rb").read())
+        if r.get("chyba") or len(r.get("polozky", [])) != 14:
+            chyby.append(f"chat: odečet fotky selhal: {r.get('chyba')}")
+        else:
+            hodn = {x["klic"]: x["hodnota"] for x in r["polozky"]}
+            if not chat_akce.prouzek_zapsat(r["id"], "2026-12-20", {**hodn, "glu": "<script>"}).get("chyba"):
+                chyby.append("chat: zápis přijal hodnotu, kterou okno nenabídlo")
+            z = chat_akce.prouzek_zapsat(r["id"], "2026-12-20", hodn)
+            lab = json.load(open(os.path.join(os.environ["EVIDO_ROOT"], "data", "laborator.json"), encoding="utf-8"))
+            if not z.get("ok") or sum(1 for x in lab if x.get("datum") == "2026-12-20" and "_prouzek" in str(x.get("id"))) != 14:
+                chyby.append(f"chat: zápis proužku neprošel: {z}")
+            if not chat_akce.prouzek_zapsat(r["id"], "2026-12-20", hodn).get("chyba"):
+                chyby.append("chat: stejný odečet šel zapsat dvakrát")
+            if not any("proužek" in t for t in chat_akce.vezmi_poznamky()):
+                chyby.append("chat: Claude se o zapsaném proužku nedozví (poznámka chybí)")
+        if chat_akce.prouzek_nahrat(b"%PDF-1.4 x").get("chyba") is None:
+            chyby.append("chat: PDF místo fotky proužku neodmítnuto")
         from PIL import Image
         Image.new("RGB", (800, 600), (235, 235, 230)).save(os.path.join(tmp, "svetly.jpg"))
         if "chyba" not in pf.odecti(os.path.join(tmp, "svetly.jpg")):
@@ -715,7 +737,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

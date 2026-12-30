@@ -197,7 +197,7 @@ Befehl?“, bevor Sie ihn erlauben.**
   den gewählten Zeitraum und einer Zusammenfassung in einem Satz, Warnungen bei sehr ungewöhnlichen Werten. Deutsche
   Laboreinheiten wie mg/dl (Glukose, Cholesterin, Kreatinin) und g/dl (Hämoglobin) werden verstanden.
   Urin-Teststreifen für zu Hause (URS-14 u. Ä.): Ergebnis eingeben oder aus einem Foto neben der Farbskala ablesen
-  lassen (Testversion).
+  lassen, auch im Chatfenster (Testversion).
 - **Arznei & Ergänzungen** (Medikamente und Nahrungsergänzungsmittel): Einnahmeplan, Gesamtdosen im Vergleich zu sicheren Höchstmengen, bekannte
   Wechselwirkungen, die beim Hinzufügen eines Medikaments oder auf Nachfrage in geprüften Quellen gesucht werden
   (z. B. ein Blutverdünner zusammen mit Ginkgo oder Ibuprofen; der in Deutschland verbreitete Blutverdünner

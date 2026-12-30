@@ -19,7 +19,9 @@ under "Unreleased" and become the next version at the next release.
   finds the pads and the chart squares (chart in one or two columns, photo rotated), balances colours against the
   white strip and label around each square and picks the nearest step (CIEDE2000). Pads it is not sure about are
   marked for the user to confirm; nothing is saved until the user agrees. A check image shows what was found.
-  Tested on generated photos so far.
+  Tested on generated photos so far. **In the chat window:** the paperclip offers "Urine test strip"; the card shows
+  the check image, the values to confirm or correct and the sample date, then saves them to Lab results (can be
+  undone). The photo stays on the computer – Claude only gets the saved values.
 - **Lab page:** the summary also counts word results ("positive", "2+"), the normal value can be words
   (`ref_text`), and lab group names and the "out of range" summary are translated into Slovak, German and English.
 

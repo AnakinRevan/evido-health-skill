@@ -59,6 +59,11 @@ vyrovná barvy podle bílé kolem každého políčka a čtverečku a vybere nej
    ať se podívá na proužek sám. Hlásí-li nástroj „Nepřečteno“, řekni proč a jak fotit znovu, nebo zapiš ručně.
 4. **Zapsat až po potvrzení** navrženým příkazem `zapsat` (už s opravenými hodnotami), datum podle dne odběru.
 
+**V chatu (lokální web):** sponka → „Močový proužek“. Server fotku odečte stejným nástrojem, okno ukáže
+kontrolní obrázek a hodnoty k opravě (nejistá oranžově, „nečitelné“ = nezapsat) a datum. Po „Zapsat do Laboratoře“
+se záznamy zapíší (commit, jde vrátit zpět) a Claude dostane jen hodnoty jako poznámku – fotku (`pracovni/prouzky/`)
+číst nesmí. Vysvětli pak podle tabulky výše.
+
 Omezení: barvy stupnic se mezi výrobci liší, proto se porovnává jen se stupnicí na fotce. Profily znají počty
 čtverečků v řadách běžných stupnic. Nesedí-li, nástroj to ohlásí. Odečet ověřen zatím jen na uměle vytvořených
 fotkách, výsledek je stejně orientační jako ruční odečet.

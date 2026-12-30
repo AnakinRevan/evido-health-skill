@@ -9,6 +9,7 @@ Toky:
   PDF s textem → text, fotka/sken → OCR + černé obdélníky) → náhled jen začerněné kopie → docernit() (ruční obdélníky
   nebo text) → schvalit() / nezpracovat()
   navrh.py (Claude) → cekajici() (popis karty z dat, ne od Clauda) → provest() / vratit()
+  fotka proužku → prouzek_nahrat() (odečet prouzek_foto.py, bez Clauda) → uživatel opraví a potvrdí → prouzek_zapsat()
 """
 import io, json, os, re, secrets, shutil, subprocess, sys, threading, time
 from collections import Counter
@@ -415,3 +416,118 @@ def vezmi_poznamky():
         p = list(POZNAMKY)
         POZNAMKY.clear()
     return p
+
+
+# ===== močový proužek z fotky (prouzek_foto.py – bez Clauda) =====
+# Fotka proužku nemá osobní údaje, nezačerňuje se. Zůstává v pracovni/prouzky/ (Claude ji číst nesmí – chat.py);
+# odečet běží programově na tomto počítači, Claude dostane až hodnoty potvrzené uživatelem.
+def _prouzek_cesta(pid, *c):
+    return _cesta("pracovni", "prouzky", pid, *c)
+
+
+def _prouzek_meta(pid):
+    if not ID.match(pid or ""):
+        return None
+    try:
+        return json.load(open(_prouzek_cesta(pid, "meta.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def prouzek_nahrat(bajty):
+    """Uloží fotku proužku, odečte ji a vrátí návrh pro okno: {id, datum, polozky, varovani} / {chyba}."""
+    import prouzek, prouzek_foto
+    if not 0 < len(bajty) <= MAX_BAJTU:
+        return {"chyba": "Soubor je prázdný nebo větší než 25 MB."}
+    druh = _druh_souboru(bajty)
+    if druh not in ("jpg", "png", "heic"):
+        return {"chyba": "Proužek pošlete jako fotku (JPG, PNG nebo HEIC)."}
+    pid = time.strftime("%Y-%m-%d_%H%M%S") + "_" + secrets.token_hex(2)
+    os.makedirs(_prouzek_cesta(pid), exist_ok=True)
+    foto = _prouzek_cesta(pid, "foto." + druh)
+    with open(foto, "wb") as f:
+        f.write(bajty)
+    try:
+        v = prouzek_foto.odecti(foto)
+    except Exception as e:   # poškozená fotka apod. – okno dostane srozumitelnou chybu, ne pád serveru
+        return {"chyba": f"Fotku se nepodařilo přečíst ({type(e).__name__})."}
+    if v.get("obraz") is not None:
+        prouzek_foto.kontrolni_obrazek(v, _prouzek_cesta(pid, "kontrola.jpg"))   # nová kopie, bez EXIF
+    if "chyba" in v:
+        return {"chyba": v["chyba"], "id": pid, "nahled": os.path.isfile(_prouzek_cesta(pid, "kontrola.jpg"))}
+    jaz = prouzek.jazyk()
+    slovo = lambda h: prouzek.SLOVA[jaz].get(h, h) if h in ("neg", "stopy", "poz", "norm") else h
+    polozky = []
+    for x in v["vysledky"]:
+        moznosti = []
+        for var in prouzek_foto.STUPNE[x["klic"]]:
+            for h in var:
+                if h not in moznosti:
+                    moznosti.append(h)
+        polozky.append({"klic": x["klic"], "nazev": prouzek.NAZVY[jaz][x["klic"]], "hodnota": x["hodnota"],
+                        "jiste": x["jiste"], "moznosti": [[h, slovo(h)] for h in moznosti]})
+    meta = {"id": pid, "datum": v.get("datum"), "profil": v["profil"], "polozky": polozky, "stav": "odecteno"}
+    with open(_prouzek_cesta(pid, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False)
+    return {"id": pid, "datum": v.get("datum") or time.strftime("%Y-%m-%d"), "polozky": polozky,
+            "varovani": v.get("varovani", []), "nahled": True}
+
+
+def prouzek_nahled(pid):
+    if not _prouzek_meta(pid) and not (ID.match(pid or "") and os.path.isfile(_prouzek_cesta(pid, "kontrola.jpg"))):
+        return None
+    p = _prouzek_cesta(pid, "kontrola.jpg")
+    return open(p, "rb").read() if os.path.isfile(p) else None
+
+
+def prouzek_zapsat(pid, datum, hodnoty):
+    """Uživatel hodnoty potvrdil (případně opravil) → prouzek.py zapsat. Hodnoty jen z možností odečtu."""
+    import prouzek
+    with _zamek:
+        m = _prouzek_meta(pid)
+        if not m or m.get("stav") != "odecteno":
+            return {"chyba": "Tohle už je vyřízené."}
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(datum or "")):
+            return {"chyba": "Zadejte datum odběru."}
+        if not isinstance(hodnoty, dict):
+            return {"chyba": "Chybí hodnoty."}
+        args = []
+        for x in m["polozky"]:
+            h = hodnoty.get(x["klic"])
+            if h is None or h == "":
+                continue   # políčko, které uživatel vynechal (nečitelné), se nezapíše
+            if h not in [o[0] for o in x["moznosti"]]:
+                return {"chyba": "Neplatná hodnota."}
+            args.append(f"{x['klic']}={h}")
+        if not args:
+            return {"chyba": "Není co zapsat."}
+        git = os.path.isdir(_cesta(".git"))
+        if git and _git("status", "--porcelain").stdout.strip():   # dosavadní změny zvlášť – vrácení vrátí jen proužek
+            _git("add", "-A")
+            _git("commit", "-q", "-m", "Chat: stav před zápisem proužku")
+        nastroj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prouzek.py")
+        cas = time.strftime("%H:%M")
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", nastroj, "zapsat", datum, *args, "--cas", cas,
+                            "--znacka", m.get("profil", "").upper().replace("URS", "URS-"), "--poznamka",
+                            {"cs": "odečteno z fotky", "sk": "odčítané z fotky", "de": "vom Foto abgelesen"}.get(prouzek.jazyk(), "read from a photo"),
+                            "--bez-webu"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           cwd=os.path.dirname(ROOT), env={**os.environ, "EVIDO_ROOT": ROOT})
+        if r.returncode:
+            return {"chyba": "Nepovedlo se zapsat: " + (r.stdout + r.stderr).strip()[-200:]}
+        n = {"id": "prouzek_" + pid, "akce": "prouzek", "soubor": "laborator", "zaznam": f"proužek {datum}",
+             "stav": "provedeno", "cas": time.time()}
+        if git:
+            _git("add", "-A")
+            _git("commit", "-q", "-m", f"Chat: močový proužek z fotky {datum}")
+            n["commit"] = _git("rev-parse", "HEAD").stdout.strip()
+        os.makedirs(_cesta("pracovni", "navrhy"), exist_ok=True)
+        _uloz_navrh(n)
+        m["stav"] = "zapsano"
+        with open(_prouzek_cesta(pid, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(m, f, ensure_ascii=False)
+        _prestav_web()
+        souhrn = [l for l in r.stdout.splitlines() if l.strip()]
+        POZNAMKY.append(f"Uživatel zapsal domácí močový proužek z fotky ({datum}, odečet programem, hodnoty potvrdil): "
+                        + " ".join(args) + ". " + " ".join(souhrn[-3:])
+                        + " Výklad podle reference/prouzky.md (orientační, pozitivní nález ověřit v laboratoři).")
+        return {"ok": True, "text": souhrn[0] if souhrn else "Zapsáno.", "zpet": bool(n.get("commit"))}

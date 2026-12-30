@@ -36,7 +36,7 @@ POVOLENO = [
 ]
 # originály zpráv a nezkontrolované kopie Claude v chatu nikdy nečte (zákaz má v Claude Code přednost před povolením);
 # začerněnou kopii čte až z pracovni/zacernene/, kam ji server přesune po kontrole uživatelem
-NECIST = ["dokumenty/**", "pracovni/kontrola/**", "pracovni/foto/**"]
+NECIST = ["dokumenty/**", "pracovni/kontrola/**", "pracovni/foto/**", "pracovni/prouzky/**"]
 ZAKAZANO = [f"{sh}({c}:*)" for sh in SHELLY for c in ("git", "rm", "pip", "curl", "wget", "Remove-Item", "Invoke-WebRequest", "Invoke-RestMethod")] + [f"{n}({{data}}/{c})" for n in ("Read", "Glob", "Grep") for c in NECIST]
 # pojistka navíc: nástroje, které posílají data ven nebo mění zabezpečení, i kdyby se povolení jednou rozšířilo
 ZAKAZANO += [f"{sh}(*{n}*)" for sh in SHELLY for n in ("nasadit.py", "publikuj.py", "zaloha.py", "zamky.py", "claude_ai.py")]
@@ -85,6 +85,8 @@ POKYN = (
     "ven), nedělej a řekni, ať to uživatel udělá v Claude Code. Originály zpráv (personal-data/dokumenty/) nikdy "
     "neotevírej – zprávy dostáváš jen jako kopii, kterou uživatel zkontroloval. "
     "Web se po zápisu dat přestaví sám; uživateli stačí obnovit stránku. "
+    "Močový proužek z fotky: ať klikne na sponku vedle pole a zvolí „Močový proužek“ – barvy přečte program na tomto "
+    "počítači a uživatel hodnoty potvrdí; fotku nedostaneš a barvy sám neodhaduj. Zapsané hodnoty ti přijdou jako poznámka. "
     "Nástroje skillu spouštěj vždy po jednom, přesně ve tvaru `python -I -X utf8 .claude/skills/evido/tools/<nástroj>.py …` "
     "– bez předpon, nastavování proměnných a řetězení (&&, ;, |), jinak se příkaz bez dotazu zamítne. "
     "Chat slouží jen pro základní věci: rozhovor, vysvětlení, zápis do dat, zpracování zprávy, úvodní rozhovor. "

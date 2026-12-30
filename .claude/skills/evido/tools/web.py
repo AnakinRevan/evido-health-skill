@@ -9121,6 +9121,19 @@ def serve(port):
                     import chat, chat_akce
                     self._json(200, {**chat.stav(), **(chat_akce.stav() if chat.stav().get("ok") else {})})
                 return
+            if cesta.startswith("/api/prouzek/nahled/"):   # kontrolní obrázek odečtu proužku, podle id
+                if self._host_ok():
+                    import chat_akce
+                    obsah = chat_akce.prouzek_nahled(cesta.split("/")[4] if len(cesta.split("/")) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(obsah)
+                return
             if cesta.startswith("/api/nahled/"):   # jen začerněná kopie (nikdy originál), podle id – žádná cesta z požadavku
                 if self._host_ok():
                     import chat_akce
@@ -9162,7 +9175,15 @@ def serve(port):
                     return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
                 zid, chyba = chat_akce.uloz_nahrany(bajty)
                 return self._json(400, {"chyba": chyba}) if chyba else self._json(200, chat_akce.zpracuj(zid))
-            akce = {"/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            if self.path == "/api/prouzek":   # fotka močového proužku – odečet bez Clauda (chat_akce.prouzek_nahrat)
+                if not self._post_ok("application/octet-stream"):
+                    return
+                try:
+                    bajty = self._telo(chat_akce.MAX_BAJTU)
+                except ValueError:
+                    return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
+                return self._json(200, chat_akce.prouzek_nahrat(bajty))
+            akce = {"/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
             if self.path not in akce | {"/api/chat"}:
                 return self._json(404, {"chyba": "neznámá adresa"})
             if not self._post_ok():
@@ -9188,6 +9209,8 @@ def serve(port):
             if self.path == "/api/otevrit":
                 chyba = chat_akce.otevrit_slozku(zid)
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/prouzek/zapsat":
+                return self._json(200, chat_akce.prouzek_zapsat(zid, data.get("datum"), data.get("hodnoty")))
             if self.path == "/api/akce":
                 return self._json(200, chat_akce.provest(zid, data.get("rozhodnuti") == "ano"))
             if self.path == "/api/akce/zpet":

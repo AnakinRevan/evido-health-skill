@@ -554,6 +554,22 @@ def kontrolni_obrazek(v, cesta):
         dr.text((c["x"] - c["w"] * 1.4, c["y"] - 5), str(k + 1), fill=(255, 0, 255))
     for c in v.get("ctv") or []:
         dr.rectangle([c["x"] - c["w"] / 2, c["y"] - c["h"] / 2, c["x"] + c["w"] / 2, c["y"] + c["h"] / 2], outline=(0, 160, 255))
+    # oříznout na proužek a stupnici (zbytek fotky je jen podložka)
+    body_ = []
+    if P:
+        for t_ in (P["t0"], P["t1"]):
+            for sg in (-1, 1):
+                body_.append(P["c"] + P["u"] * t_ + P["v"] * sg * P["sirka"])
+    for rada in v.get("rady") or []:
+        body_ += [np.array([c["x"], c["y"]]) for c in rada["ctv"]]
+    body_ += [np.array([c["x"], c["y"]]) for c in v.get("ctv") or []]
+    if len(body_) >= 2:
+        b = np.array(body_)
+        okraj = 0.06 * max(im.size)
+        x0, y0 = np.maximum(b.min(0) - okraj, 0)
+        x1, y1 = np.minimum(b.max(0) + okraj, im.size)
+        if (x1 - x0) * (y1 - y0) < 0.9 * im.size[0] * im.size[1]:
+            im = im.crop((int(x0), int(y0), int(x1), int(y1)))
     os.makedirs(os.path.dirname(os.path.abspath(cesta)), exist_ok=True)
     im.save(cesta, "JPEG", quality=85)
     return cesta

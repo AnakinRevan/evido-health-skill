@@ -18,12 +18,28 @@
   var T = {
     fab: "Chat", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít", minim: "Zavřít – rozhovor zůstane", fabDal: "Pokračovat v rozhovoru",
     panel: "Chat s Claudem", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
-    priloha: "Přidat zprávu od lékaře (fotka nebo PDF)",
+    priloha: "Přidat zprávu od lékaře nebo močový proužek",
+    menuZprava: "Zpráva od lékaře", menuZpravaP: "Fotka nebo PDF. Osobní údaje se nejdřív začerní.",
+    menuProuzek: "Močový proužek", menuProuzekP: "Fotka proužku na tmavé podložce vedle stupnice na dóze.",
+    prouzekH: "Močový proužek (fotka)", ctuBarvy: "Porovnávám barvy se stupnicí na tomto počítači…",
+    prouzekKontrola: "Porovnejte hodnoty s proužkem. Oranžové jsem nepřečetl jistě – vyberte správnou.",
+    prouzekOk: "Porovnejte hodnoty s proužkem a případně je opravte.", nejiste: "nejisté", necitelne: "nečitelné – nezapisovat",
+    datumOdberu: "Datum odběru", zapsatLab: "Zapsat do Laboratoře", prouzekSoukromi: "Fotka zůstává na tomto počítači. Claude dostane jen zapsané hodnoty.",
+    zapsanoLab: "Zapsáno do Laboratoře. Výsledek je orientační – pozitivní nález patří k ověření v laboratoři.",
+    vysvetlit: "Vysvětlit výsledek", vysvetlitMsg: "Vysvětli mi výsledek močového proužku, který je teď zapsaný.",
+    kontrolniObr: "Co program na fotce našel (zelená = jisté, oranžová = nejisté)", vetsi: "Zobrazit větší",
+    jakFotit: "Jak fotit: proužek položte na tmavou matnou podložku a hned vedle dózu se stupnicí štítkem k foťáku. Denní světlo, bez blesku, shora, celé a ostře.",
+    chPodklad: "Podklad je světlý. Položte proužek na tmavou matnou podložku a vyfoťte znovu.",
+    chProuzek: "Proužek jsem na fotce nenašel. Má ležet celý na tmavé podložce, rovně a ostře.",
+    chStupnice: "Nenašel jsem stupnici nebo nesedí na proužek URS-14. Vyfoťte proužek vedle štítku dózy, celý štítek ostře a bez odlesku.",
+    chPresvetleno: "Fotka je přesvětlená, barvy nemusí sedět. Zkontrolujte všechny hodnoty.",
+    chKonec: "Nejde poznat, kterým koncem proužek odpovídá stupnici. Zkontrolujte hodnoty podle obrázku.",
     prazdnyH: "S čím vám pomůžu", prazdnyP: "Odpovídám z vašich dat na tomto počítači. Nenahrazuji lékaře.",
     zpet: "Zpět k rozhovoru",
     umiH: "Umím", umi1: "Vysvětlit vaše výsledky, léky, diagnózy a zprávy srozumitelně.",
     umi2: "Zapsat nový lék, doplněk, měření nebo potíž do vašich dat.",
     umi3: "Zpracovat zprávu od lékaře – fotku nebo PDF. Osobní údaje se nejdřív začerní na tomto počítači.",
+    umi6: "Přečíst domácí močový proužek z fotky – barvy porovná program na tomto počítači.",
     umi4: "Hledat ve zdrojích: doporučené postupy, studie, příbalové letáky.", umi5: "Připravit otázky pro lékaře.",
     neumiH: "Neumím (tady v okně)", neumi1: "Nefunguji v mobilu ani na zveřejněném webu – jen na tomto počítači.",
     neumi2: "Neinstaluji programy a neměním nastavení počítače.",
@@ -110,6 +126,17 @@
     + ".ch-bar{height:2px;border-radius:1px;background:var(--surface-2);overflow:hidden}.ch-bar i{display:block;height:100%;width:30%;background:var(--accent);animation:ch-bar 1.2s linear infinite}.ch-bar.det i{animation:none;transition:width .2s}"
     + "@keyframes ch-bar{from{margin-left:-30%}to{margin-left:100%}}@media (prefers-reduced-motion:reduce){.ch-bar i{animation:none;width:100%;opacity:.5}}"
     + ".ch-varov{padding:8px;border-radius:4px;background:var(--warn-soft)}"
+    // menu přílohy (Fluent 2 menu: plocha s vrženým stínem, položky 40px s popiskem)
+    + ".ch-menu{position:absolute;left:12px;bottom:68px;z-index:6;display:flex;flex-direction:column;min-width:240px;max-width:calc(100% - 24px);padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 8px 16px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12)}"
+    + ".ch-menu[hidden]{display:none}.ch-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:40px;padding:8px 12px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer}"
+    + ".ch-menu button:hover,.ch-menu button:focus-visible{background:var(--surface-2)}.ch-menu small{color:var(--ink-2);font-size:.75rem;font-weight:400}"
+    // karta proužku: kontrolní obrázek, hodnoty k opravě, datum
+    + ".ch-pr-img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:4px;background:#222}"
+    + ".ch-pr-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4px 8px;align-items:center}"
+    + ".ch-pr-t label{overflow-wrap:anywhere}.ch-pr-t select,.ch-pr-d input{box-sizing:border-box;min-height:32px;width:100%;padding:0 8px;border:1px solid var(--line);border-bottom-color:var(--ink-2);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem}"
+    + ".ch-pr-t select.nej{border-color:var(--warn);background:var(--warn-soft)}.ch-pr-t .nej-t{color:var(--warn);font-size:.75rem;font-weight:600}"
+    + ".ch-pr-d{display:flex;align-items:center;gap:8px}.ch-pr-d input{width:auto}"
+    + "@media (pointer:coarse){.ch-pr-t select,.ch-pr-d input{min-height:44px}.ch-menu button{min-height:44px}}"
     + ".ch-pr{margin:auto 0;align-items:center;text-align:center}.ch-pr h3{font-size:1.25rem}"
     + ".ch-hint button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"
     + ".ch-hint{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0}.ch-hint:empty{display:none}"
@@ -189,13 +216,16 @@
       + '<div class="ch-st" role="status"></div><div class="ch-sr" aria-live="assertive"></div>'
       + '<div class="ch-hint ch-sug" aria-label="' + esc(T.hinty) + '" role="group"></div>'
       + '<form class="ch-f"><button type="button" class="ch-ib ch-spona" title="' + esc(T.priloha) + '" aria-label="' + esc(T.priloha) + '">' + IK.spona + '</button>'
-      + '<input type="file" multiple accept="image/jpeg,image/png,image/heic,.heic,.heif,application/pdf" hidden>'
+      + '<input type="file" class="ch-in-z" multiple accept="image/jpeg,image/png,image/heic,.heic,.heif,application/pdf" hidden>'
+      + '<input type="file" class="ch-in-p" accept="image/jpeg,image/png,image/heic,.heic,.heif" hidden>'
       + '<textarea rows="1" placeholder="' + esc(T.pole) + '" aria-label="' + esc(T.poleLbl) + '" enterkeyhint="send"></textarea><button type="submit" class="ch-send" title="' + esc(T.poslat) + '" aria-label="' + esc(T.poslat) + '">' + IK.poslat + '</button></form>'
+      + '<div class="ch-menu" role="menu" hidden><button type="button" role="menuitem" data-m="z">' + esc(T.menuZprava) + '<small>' + esc(T.menuZpravaP) + '</small></button>'
+      + '<button type="button" role="menuitem" data-m="p">' + esc(T.menuProuzek) + '<small>' + esc(T.menuProuzekP) + '</small></button></div>'
       + '<div class="ch-drop" aria-hidden="true"><b>' + esc(T.pustte) + '</b><span>' + esc(T.pustteP) + '</span></div>';
     document.body.appendChild(fab); document.body.appendChild(p);
     var m = p.querySelector(".ch-m"), help = p.querySelector(".ch-help"), f = p.querySelector("form"), ta = f.querySelector("textarea"),
       btn = f.querySelector(".ch-send"), stav = p.querySelector(".ch-st"), hlas = p.querySelector(".ch-sr"), hint = p.querySelector(".ch-hint"),
-      vstup = f.querySelector("input[type=file]");
+      vstup = f.querySelector(".ch-in-z"), vstupP = f.querySelector(".ch-in-p"), menu = p.querySelector(".ch-menu");
     var bezi = false, fronta = [];
 
     function rolovat() { m.scrollTop = m.scrollHeight; }
@@ -237,7 +267,7 @@
       var z = el("button", "ch-lnk", "‹ " + T.zpet); z.type = "button"; z.onclick = function () { help.hidden = true; m.hidden = false; ta.focus(); };
       help.appendChild(z);
       if (co === "umi") {
-        var u = [T.umi1, T.umi2, T.umi3, T.umi4, T.umi5], n = [T.neumi1, T.neumi2, T.neumi3, T.neumi4, T.neumi5 + (SRV.tisnove || "112") + "."];
+        var u = [T.umi1, T.umi2, T.umi3, T.umi6, T.umi4, T.umi5], n = [T.neumi1, T.neumi2, T.neumi3, T.neumi4, T.neumi5 + (SRV.tisnove || "112") + "."];
         help.insertAdjacentHTML("beforeend", "<h3>" + esc(T.umiH) + "</h3><ul>" + u.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"
           + "<h3>" + esc(T.neumiH) + "</h3><ul>" + n.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"
           + '<p class="muted">' + esc(T.umiPata) + ' <a href="' + esc(odkaz) + '">' + esc(T.umiPataOdkaz) + "</a></p>");
@@ -391,7 +421,26 @@
     }
 
     // --- nahrání zprávy ---
-    p.querySelector(".ch-spona").onclick = function () { vstup.click(); };
+    // sponka → menu: zpráva od lékaře (začernění) nebo močový proužek (odečet barev bez Clauda)
+    var spona = p.querySelector(".ch-spona");
+    spona.setAttribute("aria-haspopup", "menu"); spona.setAttribute("aria-expanded", "false");
+    function menuZavri(fokus) { menu.hidden = true; spona.setAttribute("aria-expanded", "false"); if (fokus) spona.focus(); }
+    spona.onclick = function () {
+      if (!menu.hidden) return menuZavri();
+      menu.hidden = false; spona.setAttribute("aria-expanded", "true"); menu.querySelector("button").focus();
+    };
+    menu.addEventListener("keydown", function (e) {
+      var b = Array.prototype.slice.call(menu.querySelectorAll("button")), i = b.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); menuZavri(true); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus(); }
+      else if (e.key === "Tab") menuZavri();
+    });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target) && !spona.contains(e.target)) menuZavri(); });
+    menu.onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      menuZavri(); (b.getAttribute("data-m") === "p" ? vstupP : vstup).click();
+    };
+    vstupP.onchange = function () { if (vstupP.files[0]) prouzek(vstupP.files[0]); vstupP.value = ""; };
     vstup.onchange = function () { Array.prototype.forEach.call(vstup.files, nahraj); vstup.value = ""; };
     var hloubka = 0;
     p.addEventListener("dragenter", function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0) { e.preventDefault(); hloubka++; p.classList.add("tah"); } });
@@ -460,6 +509,73 @@
           var l = el("a", "ch-lnk", T.zobrazit); l.href = location.pathname.replace(/[^/]*$/, "") + "reports";
           stavKarty(T.hotovo, null, [l]);
         } });
+      }
+    }
+
+    // --- močový proužek z fotky: odečet na serveru bez Clauda (prouzek_foto.py), uživatel opraví a potvrdí ---
+    var CHYBY_PROUZKU = [[/^Podklad je světlý/, "chPodklad"], [/^Proužek jsem na fotce nenašel/, "chProuzek"],
+      [/^(Stupnici výrobce|Na proužku jsem nerozeznal)/, "chStupnice"], [/^Fotka je přesvětlená/, "chPresvetleno"], [/^Nejde poznat/, "chKonec"]];
+    function textServeru(t) { for (var i = 0; i < CHYBY_PROUZKU.length; i++) if (CHYBY_PROUZKU[i][0].test(t)) return T[CHYBY_PROUZKU[i][1]]; return t; }
+    function prouzek(soubor) {
+      if (!st.zpravy.length && m.querySelector(".ch-pr")) m.innerHTML = "";
+      help.hidden = true; m.hidden = false;
+      var c = el("div", "ch-card soubor"), telo = el("div");
+      telo.style.display = "flex"; telo.style.flexDirection = "column"; telo.style.gap = "8px";
+      c.appendChild(el("h4", "", T.prouzekH)); c.appendChild(telo); m.appendChild(c);
+      function obsah(uzly) { telo.innerHTML = ""; uzly.forEach(function (u) { if (u) telo.appendChild(u); }); rolovat(); }
+      function bar() { var b = el("div", "ch-bar"); b.appendChild(el("i")); return b; }
+      function obrazek(id) {
+        var a = el("a"); a.href = "/api/prouzek/nahled/" + encodeURIComponent(id) + "?t=" + Date.now(); a.target = "_blank"; a.rel = "noopener"; a.title = T.vetsi;
+        var i = el("img", "ch-pr-img"); i.src = a.href; i.alt = T.kontrolniObr; a.appendChild(i); return a;
+      }
+      function chybaKarty(t) { var x = telo.querySelector(".ch-pr-ch") || el("p", "ch-varov ch-pr-ch"); x.textContent = t; telo.insertBefore(x, telo.lastChild); ohlas(t); }
+      function akce(seznam) { var a = el("div", "ch-akce"); seznam.forEach(function (x) { a.appendChild(x); }); return a; }
+      obsah([el("p", "", T.ctuBarvy), bar()]);
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/prouzek");
+      xhr.setRequestHeader("Content-Type", "application/octet-stream"); xhr.setRequestHeader("X-Evido", "1");
+      xhr.onload = function () { var r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) {} hotovo(r); };
+      xhr.onerror = function () { hotovo({ chyba: T.chybaSoubor }); };
+      xhr.send(soubor);
+      function hotovo(r) {
+        if (r.chyba || !r.polozky) {
+          obsah([el("p", "ch-varov", textServeru(r.chyba || T.chybaSoubor)), r.nahled && r.id ? obrazek(r.id) : null,
+            el("p", "muted", T.jakFotit), akce([tlacitko(T.zavrit, "", function () { c.remove(); })])]);
+          ohlas(textServeru(r.chyba || T.chybaSoubor));
+          return;
+        }
+        c.classList.add("ceka");
+        var nejiste = r.polozky.some(function (x) { return !x.jiste; });
+        var tab = el("div", "ch-pr-t"), vyber = {};
+        r.polozky.forEach(function (x, i) {
+          var idp = "ch-pr-" + r.id + "-" + i, l = el("label", "", x.nazev); l.htmlFor = idp;
+          if (!x.jiste) { l.appendChild(document.createTextNode(" ")); l.appendChild(el("span", "nej-t", T.nejiste)); }
+          var s = el("select", x.jiste ? "" : "nej"); s.id = idp;
+          x.moznosti.forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (o[0] === x.hodnota) op.selected = true; s.appendChild(op); });
+          var nic = el("option", "", T.necitelne); nic.value = ""; s.appendChild(nic);
+          if (!x.hodnota) s.value = "";
+          vyber[x.klic] = s; tab.appendChild(l); tab.appendChild(s);
+        });
+        var d = el("div", "ch-pr-d"), dl = el("label", "", T.datumOdberu), di = el("input"); di.type = "date"; di.value = r.datum || ""; di.id = "ch-pr-d-" + r.id; dl.htmlFor = di.id;
+        d.appendChild(dl); d.appendChild(di);
+        var varov = (r.varovani || []).map(function (v) { return el("p", "ch-varov", textServeru(v)); });
+        var zapsat = tlacitko(T.zapsatLab, "pri", function () {
+          if (zapsat.getAttribute("aria-disabled") === "true") return;
+          var h = {}; Object.keys(vyber).forEach(function (k) { h[k] = vyber[k].value; });
+          zapsat.setAttribute("aria-disabled", "true");
+          post("/api/prouzek/zapsat", { id: r.id, datum: di.value, hodnoty: h }).then(function (x) {
+            if (x.chyba) { zapsat.removeAttribute("aria-disabled"); chybaKarty(x.chyba); return; }
+            c.classList.remove("ceka");
+            var a = [tlacitko(T.vysvetlit, "pri", function () { odeslat(T.vysvetlitMsg); })];
+            if (x.zpet) a.push(tlacitko(T.vratit, "", function () {
+              post("/api/akce/zpet", { id: "prouzek_" + r.id }).then(function (y) { obsah([el("p", "muted", y.chyba || y.text)]); ohlas(y.chyba || y.text); });
+            }));
+            obsah([el("p", "", T.zapsanoLab), akce(a)]); ohlas(T.zapsanoLab);
+          }).catch(function () { zapsat.removeAttribute("aria-disabled"); chybaKarty(T.spojeni); });
+        });
+        obsah([obrazek(r.id), el("p", "", nejiste ? T.prouzekKontrola : T.prouzekOk)].concat(varov,
+          [tab, d, el("p", "muted", T.prouzekSoukromi), akce([zapsat, tlacitko(T.zrusit, "", function () { c.remove(); })])]));
+        ohlas(nejiste ? T.prouzekKontrola : T.prouzekOk);
       }
     }
 

@@ -175,7 +175,7 @@ nič nehovorí, niečo maže alebo posiela dáta na internet, odpovedzte „Nie�
   veľmi neobvyklý výsledok alebo ťažkosť, ktorá trvá príliš dlho), najbližšie úlohy a 3D mapa vášho tela.
 - **Správy a výsledky:** prepis a vysvetlenie správ (aj z fotiek), laboratórne výsledky s grafmi za zvolené obdobie
   a zhrnutím jednou vetou, upozornenie na veľmi neobvyklé hodnoty. Domáce močové prúžky (URS-14 a pod.): výsledok
-  zadáte, alebo ho nechajte prečítať z fotky vedľa farebnej stupnice (skúšobne).
+  zadáte, alebo ho nechajte prečítať z fotky vedľa farebnej stupnice, aj v okne chatu (skúšobne).
 - **Lieky a doplnky:** rozvrh užívania, súčet dávok voči bezpečným hraniciam, známe interakcie dohľadané v overených
   zdrojoch pri pridaní lieku alebo na požiadanie (napr. liek na riedenie krvi s ginkgom alebo ibuprofénom) – lekárnika
   to nenahrádza.

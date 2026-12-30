@@ -162,7 +162,7 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   velmi neobvyklý výsledek nebo potíž, která trvá příliš dlouho), nejbližší úkoly a 3D mapa vašeho těla.
 - **Zprávy a výsledky:** přepis a vysvětlení zpráv (i z fotek), laboratoře s grafy za zvolené období a shrnutím
   jednou větou, upozornění na velmi neobvyklé hodnoty. Domácí močové proužky (URS-14 apod.): výsledek zadáte, nebo
-  ho nechte přečíst z fotky vedle barevné stupnice (zkušebně).
+  ho nechte přečíst z fotky vedle barevné stupnice, i v okně chatu (zkušebně).
 - **Léky a doplňky:** rozvrh užívání, součet dávek proti bezpečným hranicím, známé interakce dohledané v ověřených
   zdrojích při přidání léku nebo na požádání (např. lék na ředění krve s ginkgem nebo ibuprofenem) – lékárníka to
   nenahrazuje.
