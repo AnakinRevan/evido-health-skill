@@ -843,7 +843,7 @@
     var zprAkce = document.querySelector(".zpr-akce[data-zprava]");
     if (zprAkce) fetch("/api/zacerneni-zpravy/" + encodeURIComponent(zprAkce.dataset.zprava), { cache: "no-store" })
       .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (z) {
-        if (!z) return;
+        if (!z || !z.id) return;
         var b = el("button", "btn ghost", T.znovu); b.type = "button"; b.title = T.znovuTip;
         function hotovo() { b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = T.znovu; }
         b.onclick = function () {

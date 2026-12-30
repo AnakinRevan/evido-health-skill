@@ -541,6 +541,73 @@ def e(s):
     return html.escape("" if s is None else str(s))
 
 
+def nahled_heic(src, cil):
+    """Fotka z iPhonu (HEIC) → JPG pro zobrazení v okně (otočený podle EXIF, bez metadat). → název, nebo None."""
+    try:
+        import pillow_heif
+        from PIL import Image, ImageOps
+        pillow_heif.register_heif_opener()
+        jm = os.path.splitext(os.path.basename(src))[0] + ".nahled.jpg"
+        im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        im.thumbnail((2400, 2400))
+        im.save(os.path.join(cil, jm), "JPEG", quality=85)
+        return jm
+    except Exception:   # knihovna chybí nebo vadný soubor – zůstane jen Stáhnout
+        return None
+
+
+OBRAZKY_PRIPONY = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+
+def originaly_tlacitka(url, nahled=None, zacernena=False):
+    """Detail zprávy: „Zobrazit originál“ v okně aplikace (fotky s otočením a zvětšením, PDF vložené – jen kde ho
+    prohlížeč umí ukázat, jinak tlačítko zmizí) a tiché „Stáhnout“. Okno je jedno na stránce (prohlizec_originalu)."""
+    zobraz = nahled or url
+    typ = "obraz" if zobraz.lower().endswith(OBRAZKY_PRIPONY) else "pdf" if zobraz.lower().endswith(".pdf") else ""
+    nazev = "Začerněná kopie" if zacernena else "Originál zprávy"
+    tl = (f'<button type="button" class="btn ov-otevrit" data-src="{e(zobraz)}" data-typ="{typ}" data-nazev="{e(nazev)}"'
+          f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}{"Zobrazit začerněnou kopii" if zacernena else "Zobrazit originál"}</button>' if typ else "")
+    return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout</a>' + (prohlizec_originalu() if typ else ""))
+
+
+# okno s originálem: Fluent 2 Dialog – titulek + Zavřít, nad obsahem panel nástrojů (otočit, zvětšení); PDF v iframe
+def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
+    return (
+    '<dialog class="dlg ov-dlg" id="ov-dlg" aria-labelledby="ov-h" onclick="if(event.target===this)this.close()">'
+    '<div class="dlg-hl ov-hl"><h2 id="ov-h"></h2>' + DLG_X + '</div>'
+    '<div class="ov-nav" role="toolbar" aria-label="Nástroje obrázku">'
+    '<button type="button" class="dlg-x ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
+    '<button type="button" class="dlg-x ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
+    '<span class="ov-sep" aria-hidden="true"></span><button type="button" class="btn ghost ov-zoom"><span class="ov-100">100 %</span><span class="ov-fit" hidden>Přizpůsobit</span></button></div>'
+    '<div class="ov-b" tabindex="0"></div></dialog>'
+    '<style>.ov-dlg{width:min(1200px,calc(100vw - 32px));height:min(90vh,1000px);max-height:none}.ov-dlg[open]{display:flex;flex-direction:column}'
+    '.ov-hl{position:static;margin:0;padding:16px 24px 12px}.ov-hl h2{margin:0;font-size:1.25rem}'
+    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}'
+    '.ov-b{flex:1;min-height:0;overflow:auto;background:var(--surface-2);display:grid;place-items:center;padding:16px}'
+    '.ov-b.plna{place-items:start}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
+    '.ov-b iframe{width:100%;height:100%;border:0;background:#fff;align-self:stretch;justify-self:stretch}'
+    '@media (max-width:640px){.ov-dlg{width:100vw;height:100dvh;border-radius:0}}</style>'
+    '<script>(()=>{const D=document.getElementById("ov-dlg");if(!D||D.dataset.ok)return;D.dataset.ok=1;'
+    'const B=D.querySelector(".ov-b"),N=D.querySelector(".ov-nav"),Z=D.querySelector(".ov-zoom");let img=null,uh=0,plna=false;'
+    # PDF jen tam, kde ho prohlížeč umí ukázat (Android Chrome ne) – jinak zůstane jen Stáhnout
+    # nasazený web posílá X-Frame-Options: DENY (nasadit.py) → PDF tam v okně nejde, otevře se v nové záložce
+    'const LOK=/^(127\\.0\\.0\\.1|localhost)$/.test(location.hostname);'
+    'document.querySelectorAll(".ov-otevrit[data-typ=pdf]").forEach(b=>{if(navigator.pdfViewerEnabled)b.hidden=false;if(!LOK)b.dataset.typ="ven"});'
+    'function rozmer(){if(!img||!img.naturalWidth)return;const w=img.naturalWidth,h=img.naturalHeight,bok=uh%180!==0,rw=bok?h:w,rh=bok?w:h;'
+    'const s=plna?1:Math.min((B.clientWidth-32)/rw,(B.clientHeight-32)/rh,1),W=img.parentNode;'
+    'W.style.width=rw*s+"px";W.style.height=rh*s+"px";img.style.width=w*s+"px";img.style.height=h*s+"px";'
+    'img.style.transform="translate(-50%,-50%) rotate("+uh+"deg)"}'
+    'document.addEventListener("click",ev=>{const b=ev.target.closest(".ov-otevrit");if(!b)return;'
+    'if(b.dataset.typ==="ven"){open(b.dataset.src,"_blank","noopener");return}'
+    'D.querySelector("#ov-h").textContent=b.dataset.nazev;B.innerHTML="";uh=0;plna=false;B.classList.remove("plna");Z.children[0].hidden=false;Z.children[1].hidden=true;'
+    'if(b.dataset.typ==="pdf"){N.hidden=true;const f=document.createElement("iframe");f.src=b.dataset.src;f.title=b.dataset.nazev;B.appendChild(f);img=null}'
+    'else{N.hidden=false;const w=document.createElement("div");w.className="ov-w";img=document.createElement("img");img.alt=b.dataset.nazev;img.onload=rozmer;img.src=b.dataset.src;w.appendChild(img);B.appendChild(w)}'
+    'D.showModal()});'
+    'D.querySelector(".ov-l").onclick=()=>{uh=(uh+270)%360;rozmer()};D.querySelector(".ov-p").onclick=()=>{uh=(uh+90)%360;rozmer()};'
+    'Z.onclick=()=>{plna=!plna;B.classList.toggle("plna",plna);Z.children[0].hidden=plna;Z.children[1].hidden=!plna;rozmer()};'
+    'addEventListener("resize",()=>{if(D.open)rozmer()});D.addEventListener("close",()=>{B.innerHTML="";img=null})})()</script>')
+
+
 def ikona(nazev, cls="ico"):
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="{IKONY[nazev]}"/></svg>'
 
@@ -6218,7 +6285,7 @@ def build():
         ids = [z for z in ids or [] if z]
         return (f'<div class="zdroje-s"><span>{nadpis}</span><ul>{"".join("<li>" + zdroj_odkaz(z) + "</li>" for z in ids)}</ul></div>') if ids else ""
 
-    soubor_url, soubor_zac = {}, set()
+    soubor_url, soubor_zac, soubor_nahled = {}, set(), {}
     for z in D["zpravy"]:
         src = os.path.join(ROOT, z.get("soubor") or "")
         if z.get("soubor") and os.environ.get("EVIDO_SOUBORY") == "zacernene":   # kopie pro mobil: jen začerněné kopie
@@ -6232,6 +6299,10 @@ def build():
         elif z.get("soubor") and os.path.isfile(src):
             shutil.copy2(src, os.path.join(OUT, "soubory", os.path.basename(src)))
             soubor_url[z["id"]] = "soubory/" + os.path.basename(src)
+            if src.lower().endswith((".heic", ".heif")):   # prohlížeče HEIC neukážou → JPG jen pro okno (bez EXIF/GPS)
+                jm = nahled_heic(src, os.path.join(OUT, "soubory"))
+                if jm:
+                    soubor_nahled[z["id"]] = "soubory/" + jm
     lab_podle_zpravy = {}
     for x in D["laborator"]:
         lab_podle_zpravy.setdefault(x.get("zprava"), []).append(x)
@@ -6290,7 +6361,7 @@ def build():
         lek = lekari.get(z.get("lekar")) or {}
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
-        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}{"Otevřít začerněnou kopii ↗" if z["id"] in soubor_zac else "Otevřít originál (PDF) ↗" if soubor_url[z["id"]].lower().endswith(".pdf") else "Otevřít originál ↗"}</a>' if z["id"] in soubor_url
+        pdf = (originaly_tlacitka(soubor_url[z["id"]], soubor_nahled.get(z["id"]), z["id"] in soubor_zac) if z["id"] in soubor_url
                else '<span class="muted small">Originál zůstal v počítači.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
         obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}', "",
@@ -9148,9 +9219,7 @@ def serve(port):
                 if self._host_ok():
                     import chat_akce
                     m = chat_akce.zacerneni_zpravy(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
-                    if not m:
-                        return self._json(404, {"chyba": "není"})
-                    self._json(200, {"id": m["id"], "stav": m["stav"]})
+                    self._json(200, {"id": m["id"], "stav": m["stav"]} if m else {})   # bez začernění: prázdné, ne chyba
                 return
             if cesta.startswith("/api/kontrola/"):   # položka ke kontrole (zacernit.py obrazek z Claude Code → okno)
                 if self._host_ok():
