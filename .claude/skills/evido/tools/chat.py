@@ -196,7 +196,7 @@ def odpovez(zprava, relace=None):
         yield {"typ": "chyba", "text": stav()["duvod"]}
         return
     if not _zamek.acquire(blocking=False):
-        yield {"typ": "chyba", "text": "Claude ještě odpovídá na předchozí zprávu. Chvilku počkejte."}
+        yield {"typ": "chyba", "text": ("Claude" if agent == "claude" else AGENTI[agent][0]) + " ještě odpovídá na předchozí zprávu. Chvilku počkejte."}
         return
     try:
         # relace jiného nástroje („codex:…“) se nedá navázat – začne nová

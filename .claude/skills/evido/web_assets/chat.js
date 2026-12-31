@@ -17,7 +17,7 @@
   // všechny texty okna na jednom místě (překlad: web_assets/preklady/<jazyk>.json, část „js“)
   var T = {
     fab: "Chat", hlava: "Claude · Evido", umi: "Co chat umí", zavrit: "Zavřít", minim: "Zavřít – rozhovor zůstane", fabDal: "Pokračovat v rozhovoru",
-    panel: "Chat s Claudem", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
+    panel: "Chat s Claudem", odpovida: "Odpovídá: ", pole: "Napište zprávu…", poleLbl: "Zpráva pro Clauda", poslat: "Poslat",
     priloha: "Přidat zprávu od lékaře nebo močový proužek",
     menuZprava: "Zpráva od lékaře", menuZpravaP: "Fotka nebo PDF. Osobní údaje se nejdřív začerní.",
     menuProuzek: "Močový proužek", menuProuzekP: "Fotka proužku na tmavé podložce vedle stupnice na dóze.",
@@ -104,7 +104,16 @@
   };
 
   fetch("/api/chat/stav", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (s) { if (s && s.ok) { SRV = s; postav(); } }).catch(function () {});
+    .then(function (s) { if (s && s.ok) { SRV = s; jinyNastroj(s.agent); postav(); } }).catch(function () {});
+  // chat může běžet přes Codex nebo Antigravity (chat.py) – texty okna pak jmenují ten nástroj, ne Clauda
+  function jinyNastroj(jm) {
+    if (!jm || /^Claude/.test(jm)) return;
+    ["hlava", "panel", "poleLbl", "pise", "premysli", "cte", "spojeni", "ceka", "vypr", "prouzekSoukromi", "cekaKontrola", "mohl"].forEach(function (k) {
+      if (typeof T[k] !== "string") return;
+      T[k] = T[k].replace(/\bClaude(?! Code)\b/g, jm)   // 1. pád ve všech jazycích; čeština a slovenština skloňují
+        .replace(/\bClaud(em|om|ovi)\b/g, jm === "Codex" ? "Codex$1" : jm).replace(/\bClauda\b/g, jm);
+    });
+  }
 
   var CSS = ".ch-fab{position:fixed;right:24px;bottom:24px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--accent);color:#fff;font:inherit;font-weight:600;box-shadow:0 8px 16px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12);cursor:pointer}"
     + ".ch-fab:hover{filter:brightness(1.08)}.ch-p :focus-visible,.ch-fab:focus-visible,.ch-dlg :focus-visible{outline:2px solid var(--ink);outline-offset:2px}"
@@ -236,7 +245,7 @@
     fab.type = "button"; fab.className = "ch-fab"; fab.innerHTML = IK.chat + "<span>" + esc(st.zpravy.length ? T.fabDal : T.fab) + "</span>";
     var p = document.createElement("section");
     p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "complementary"); p.setAttribute("aria-label", T.panel);
-    p.innerHTML = '<div class="ch-h"><b>' + esc(T.hlava) + '</b>'
+    p.innerHTML = '<div class="ch-h"><b title="' + esc(T.odpovida + (SRV.agent || "Claude Code")) + '">' + esc(T.hlava) + '</b>'
       + '<button type="button" class="ch-ib ch-umi" title="' + esc(T.umi) + '" aria-label="' + esc(T.umi) + '">' + IK.help + '</button>'
       + '<button type="button" class="ch-ib ch-zav" title="' + esc(T.minim) + '" aria-label="' + esc(T.minim) + '">' + IK.x + '</button></div>'
       + '<div class="ch-m" role="log" aria-live="polite" aria-relevant="additions"></div>'

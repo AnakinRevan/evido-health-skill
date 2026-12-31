@@ -3366,12 +3366,14 @@
   "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Black will be covered. Click a box that should stay visible (for example the ward's phone number). Drag over any place you want to cover as well.",
   "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Drag with the mouse or a finger over everything that should be covered (name, address, birth number, phone, stamp…). Click a black box to remove it again.",
   "Upravit začernění": "Edit blackout",
-  "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Do you want to edit the blackout? You'll see your earlier selection and can change it. Claude won't see the copy until you approve it again."
+  "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Do you want to edit the blackout? You'll see your earlier selection and can change it. Claude won't see the copy until you approve it again.",
+  "Odpovídá: ": "Answering: "
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",
  "Přizpůsobit oknu / 100 %": "Fit to window / 100%",
  "Kontrola odložena": "Review postponed",
  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger.",
- "Stáhnout originál": "Download original"
+ "Stáhnout originál": "Download original",
+ "Odpovídá: ": "Answering: "
 }
