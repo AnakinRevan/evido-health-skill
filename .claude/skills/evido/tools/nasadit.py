@@ -63,7 +63,7 @@ def hlavicky(dist):
         rel = os.path.relpath(koren, dist).replace(os.sep, "/")
         sl = "/" if rel == "." else f"/{rel}/"
         for f in soubory:
-            if f == "hledat.js":
+            if f in ("hledat.js", "sifra.js"):   # sifra.js: oprava (např. odhlášení) musí do telefonu hned
                 cesty.add(sl + f)
             elif f.endswith(".html"):
                 jm = f[:-5]

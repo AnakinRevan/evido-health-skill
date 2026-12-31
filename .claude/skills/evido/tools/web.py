@@ -4401,7 +4401,7 @@ details.panel:not(.pripad):not(.lab-den)>summary:not(.btn){margin:-4px -8px;padd
 @media (pointer:coarse){details>summary,details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn),.uk-hot,.uk-akce .kalmenu.tiche>summary{min-height:44px}details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn){display:flex;align-items:center;flex-wrap:wrap;column-gap:0;padding-block:0}}
 /* dotykové cíle: drobky v titulku 44 px na dotyku, drobné odkazy a rozbalovače aspoň 24 px (WCAG 2.2) */
 @media not (pointer:coarse){.maplink,a.small{display:inline-block;min-height:24px}}@media (pointer:coarse){h1.bc .bc-r{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}h1.bc .bc-r::after{content:none}}
-.pr-jak{position:relative;flex:none;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}@media (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
+.pr-jak{white-space:nowrap}.pr-hero>.ph{flex-wrap:nowrap}.pr-hero>.ph>div{flex:1 1 auto;min-width:0}@media (max-width:639px){.pr-jak{position:relative;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}.pr-jak span{display:none}}@media (max-width:639px) and (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
 /* patička: dotyková plocha odkazů přes ::after (min-height by roztáhl řádkování textu) */
 @media (pointer:coarse){.pata a{position:relative;display:inline-block}.pata a::after{content:"";position:absolute;inset:-12px -4px}}
 .uvod-l{margin:0;padding-left:20px}.uvod-l li{margin:2px 0}
@@ -7813,7 +7813,7 @@ def build():
     # cíl uživatele (profil cil) se na Přehledu nevypisuje – jen opakoval jeho větu; dál řídí výběr témat Objevujte
     # „Jak hodnotíme“: vysvětlení dlaždic v dialogu místo poznámky pod nimi (vzor dialogů simulací, Fluent Dialog)
     PR_JAK = (f'<button type="button" class="btn ghost sm pr-jak" aria-haspopup="dialog" aria-label="Jak hodnotíme" title="Jak hodnotíme" '
-              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}</button>')   # jen ikona (Fluent subtle icon button)
+              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}<span>Jak hodnotíme</span></button>')   # na mobilu jen ikona
     PR_DLG = ('<dialog class="dlg" id="pr-dlg" aria-labelledby="pr-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
               '<div class="dlg-hl"><div><h2 id="pr-dlg-h">Jak hodnotíme oblasti</h2><p class="small muted">Jak na tom jste – co znamenají dlaždice</p></div>' + DLG_X + '</div>'
               '<h3>Kontrolní seznam, ne známka</h3><p>Každá dlaždice porovná váš poslední údaj s cílem z doporučeného postupu '
