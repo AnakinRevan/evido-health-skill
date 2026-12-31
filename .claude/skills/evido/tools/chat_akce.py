@@ -938,7 +938,17 @@ def prouzek_nahrat(bajty):
     if "chyba" in v:
         return {"chyba": v["chyba"], "id": pid, "nahled": os.path.isfile(_prouzek_cesta(pid, "kontrola.jpg"))}
     jaz = prouzek.jazyk()
-    slovo = lambda h: prouzek.SLOVA[jaz].get(h, h) if h in ("neg", "stopy", "poz", "norm") else h
+    def slovo(h):   # popisek volby: slovo v jazyce uživatele, čísla s desetinnou čárkou (kromě angličtiny)
+        if h in ("neg", "stopy", "poz", "norm"):
+            return prouzek.SLOVA[jaz].get(h, h)
+        return h if jaz == "en" else re.sub(r"(\d)\.(\d)", r"\1,\2", h)
+
+    def poradi(h):   # spojené varianty stupnice seřadit: neg/norm → stopy → 1+ … 4+ / čísla vzestupně → poz
+        pevne = {"neg": -2, "norm": -2, "stopy": -1, "poz": 1e9}
+        if h in pevne:
+            return pevne[h]
+        m = re.match(r"\d+(?:[.,]\d+)?", h)
+        return float(m.group(0).replace(",", ".")) if m else 1e8
     polozky = []
     for x in v["vysledky"]:
         moznosti = []
@@ -946,6 +956,7 @@ def prouzek_nahrat(bajty):
             for h in var:
                 if h not in moznosti:
                     moznosti.append(h)
+        moznosti.sort(key=poradi)
         polozky.append({"klic": x["klic"], "nazev": prouzek.NAZVY[jaz][x["klic"]], "hodnota": x["hodnota"],
                         "jiste": x["jiste"], "moznosti": [[h, slovo(h)] for h in moznosti]})
     meta = {"id": pid, "datum": v.get("datum"), "profil": v["profil"], "polozky": polozky, "stav": "odecteno"}

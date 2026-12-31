@@ -636,7 +636,7 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     '<div class="ov-b" tabindex="0"></div></dialog>'
     '<style>.ov-dlg{width:min(1200px,calc(100vw - 32px));height:min(90vh,1000px);max-height:none}.ov-dlg[open]{display:flex;flex-direction:column}'
     '.ov-hl{position:static;margin:0;padding:16px 24px 12px}.ov-hl h2{margin:0;font-size:1.25rem}'
-    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-dl,.ov-ib{flex:none}@media (max-width:640px){.ov-nav{padding:4px 8px;gap:0}.ov-zoom{min-width:0;padding:0 4px}}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-obr{display:flex;align-items:center;gap:4px}.ov-obr[hidden]{display:none}.ov-msp{flex:1}'
+    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-dl,.ov-ib{flex:none}@media (max-width:640px){.ov-nav{padding:4px 8px;gap:0}.ov-nav .ov-zoom{min-width:0;padding:0 4px}}@media (max-width:400px){.ov-nav .ov-m,.ov-nav .ov-v{display:none}}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-obr{display:flex;align-items:center;gap:4px}.ov-obr[hidden]{display:none}.ov-msp{flex:1}'
     '.ov-ver{margin:0 24px 12px;align-self:flex-start}.ov-ver[hidden]{display:none}.ov-nav{min-height:44px}'
     # lišta jako v kontrole začernění (chat.js .ch-ib / .ch-btn.tichy): tlačítka 36 px (dotyk 44), mezera 4 px
     '.ov-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}.ov-ib:hover{background:var(--surface-2)}'

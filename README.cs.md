@@ -52,6 +52,9 @@ ručními kroky.
 ![Kontrola začerněné kopie lékařské zprávy, než ji Claude uvidí](docs/img/kontrola.png)
 **Nahrajte zprávu, nejdřív ji zkontrolujte** – fotku nebo PDF přetáhněte do chatu: osobní údaje se začerní na vašem počítači, vy projdete každou stranu (a můžete ručně dočernit) a teprve pak kopii čte Claude. Originál zůstává ve vaší složce. (Smyšlená zpráva.)
 
+![Stránka zprávy: kopie bez osobních údajů vedle originálu](docs/img/zprava.png)
+**Originál i kopie vedle sebe** – stránka zprávy ukazuje nejdřív kopii bez osobních údajů, jedním kliknutím přepnete na originál a „Stáhnout“ nabídne obojí. (Smyšlená zpráva.)
+
 Na snímcích je **vymyšlená ukázková osoba** (testovací data v `.claude/skills/evido/tests/ukazka/`). Jedinou výjimkou
 je **stránka Diagnózy s 3D mapou těla**: pochází z vlastních záznamů autora, se souhlasem autora (jen místa na těle
 a počty – bez názvů diagnóz a dat).

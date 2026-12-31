@@ -863,11 +863,11 @@
         if (i < 0) return dal();
         var m = document.createElement("dialog"); m.className = "ch-dlg ch-mini"; m.setAttribute("aria-labelledby", "ch-nic-h"); m.setAttribute("role", "alertdialog");
         m.innerHTML = '<div class="ch-dh"><h2 id="ch-nic-h">' + esc(T.nicH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
-        m.querySelector(".ch-mb").appendChild(el("p", "", T.nicP));
+        var np = el("p", "", T.nicP); np.id = "ch-nic-p"; m.setAttribute("aria-describedby", "ch-nic-p"); m.querySelector(".ch-mb").appendChild(np);
         var zpet = tlacitko(T.nicZpet, "pri", function () { m.close(); m.remove(); if (k !== i) { k = i; rezim = ""; ukaz(); } dv.focus(); });
         m.querySelector(".ch-df").appendChild(zpet);
         m.querySelector(".ch-df").appendChild(tlacitko(T.nicAno, "", function () { m.close(); m.remove(); dal(); }));
-        m.addEventListener("cancel", function () { m.remove(); });
+        m.addEventListener("cancel", function () { m.remove(); dv.focus(); });   // Esc = zpět ke kontrole, fokus nezůstane na <body>
         document.body.appendChild(m); m.showModal(); zpet.focus();
       }
       function paticka() {

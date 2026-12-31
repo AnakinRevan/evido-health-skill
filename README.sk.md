@@ -64,6 +64,9 @@ slovenskými textami.
 ![Kontrola začiernenej kópie lekárskej správy, kým ju Claude uvidí](docs/img/kontrola.png)
 **Nahrajte správu, najprv ju skontrolujte** – fotku alebo PDF pretiahnite do chatu: osobné údaje sa začiernia na vašom počítači, vy prejdete každú stranu (a môžete ručne dočierniť) a až potom kópiu číta Claude. Originál zostáva vo vašom priečinku. (Vymyslená správa, české rozhranie.)
 
+![Stránka správy: kópia bez osobných údajov vedľa originálu](docs/img/zprava.png)
+**Originál aj kópia vedľa seba** – stránka správy ukazuje najprv kópiu bez osobných údajov, jedným kliknutím prepnete na originál a „Stiahnuť“ ponúkne oboje. (Vymyslená správa, české rozhranie.)
+
 Ukážková osoba je vymyslená (testovacie dáta v `.claude/skills/evido/tests/ukazka/`). Jedinou výnimkou je **stránka
 Diagnózy s 3D mapou tela**: pochádza z vlastných záznamov autora, so súhlasom autora (len miesta na tele a počty – bez
 názvov diagnóz a dát).

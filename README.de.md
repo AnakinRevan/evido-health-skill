@@ -70,6 +70,9 @@ App gleich aus, nur mit deutschen Texten.
 ![Kontrolle der geschwärzten Kopie eines Arztbefunds, bevor Claude sie sieht](docs/img/kontrola.png)
 **Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner. (Erfundener Befund, tschechische Oberfläche.)
 
+![Befundseite: die Kopie ohne persönliche Angaben neben dem Original](docs/img/zprava.png)
+**Original und Kopie nebeneinander** – die Befundseite zeigt zuerst die Kopie ohne persönliche Angaben, ein Klick wechselt zum Original, und „Herunterladen“ bietet beides an. (Erfundener Befund, tschechische Oberfläche.)
+
 Die Demo-Person ist erfunden (Testdaten in `.claude/skills/evido/tests/ukazka/`). Einzige Ausnahme ist die **Seite
 Diagnosen mit der 3D-Körperkarte**: Sie stammt aus den eigenen Unterlagen des Autors, mit dessen Einverständnis (nur
 Körperbereiche und Anzahlen – keine Diagnosenamen oder Daten).

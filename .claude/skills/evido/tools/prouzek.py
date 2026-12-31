@@ -157,7 +157,7 @@ def zaznam(klic, hodnota, datum, znacka, cas, poznamka, jaz="cs"):
             z["priznak"] = "H"
             z["poznamka"] = S["mal"]
     elif druh == "jedn":
-        m = re.fullmatch(r"\s*([0-9]+(?:[.,][0-9]+)?)\s*([^\s0-9].*)\s*", hodnota)
+        m = re.fullmatch(r"\s*([0-9]+(?:[.,][0-9]+)?)\s*([^\W\d_].*?)\s*", hodnota)   # jednotka začíná písmenem („8.8“ bez ní není „8“ + „.8“)
         if not m:
             raise ValueError(f"{klic}={hodnota}: čekám číslo s jednotkou ze stupnice, např. \"8.8 mmol/l\"")
         z.update(hodnota=cislo(m.group(1)), jednotka=m.group(2).strip())
@@ -166,6 +166,11 @@ def zaznam(klic, hodnota, datum, znacka, cas, poznamka, jaz="cs"):
         if c is None:
             raise ValueError(f"{klic}={hodnota}: čekám číslo")
         _, od, do = druh
+        if klic == "sg" and 1000 <= c <= 1040:   # hustota zapsaná jako na stupnici „1020“ = 1,020
+            c = round(c / 1000, 3)
+        meze = {"ph": (4, 10), "sg": (1.0, 1.04)}.get(klic)
+        if meze and not meze[0] <= c <= meze[1]:
+            raise ValueError(f"{klic}={hodnota}: hodnota mimo stupnici proužku ({meze[0]:g}–{meze[1]:g})")
         z.update(hodnota=c, jednotka="bez jednotky", ref_od=od, ref_do=do)
         if c < od:
             z["priznak"] = "L"

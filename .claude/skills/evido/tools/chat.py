@@ -387,7 +387,7 @@ def _jiny_agent(agent, cesta, zprava, relace):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda, ne zpráva pro agenta nad skutečnými daty
         print(__doc__)
         sys.exit(2)
     for udalost in odpovez(" ".join(sys.argv[1:])):

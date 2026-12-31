@@ -53,6 +53,9 @@ Claude talks in your language and can look up the rules of another country, but 
 ![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
 **Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder. (Fictional report.)
 
+![A report page: the copy without personal data next to the original](docs/img/zprava.png)
+**Original and copy side by side** – the report page shows the copy without personal data by default; one click switches to the original, and "Download" offers both. (Fictional report.)
+
 Screenshots show a **fictional demo person** (test data in `.claude/skills/evido/tests/ukazka/`). The only exception
 is the **Diagnoses page with the 3D body map**: it comes from the author's own records, with the author's consent
 (body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; the app is also available in Slovak, English and German.
