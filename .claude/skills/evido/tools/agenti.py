@@ -2,7 +2,7 @@
 """Evido i v jiných nástrojích než Claude Code: OpenAI Codex a Google Antigravity CLI (nástupce Gemini CLI).
 
 Použití (z kořene repozitáře, na Windows `python -I -X utf8 …`):
-  agenti.py generuj        z CLAUDE.md a SKILL.md vytvoří AGENTS.md, GEMINI.md, .agents/skills/evido/SKILL.md
+  agenti.py generuj        z CLAUDE.md a SKILL.md vytvoří AGENTS.md, .gemini/settings.json, .agents/skills/evido/SKILL.md
                            a .codex/rules/evido.rules (spustit po každé změně CLAUDE.md nebo popisu skillu)
   agenti.py kontrola       kód 1, když vygenerované soubory neodpovídají zdroji (testy.py)
   agenti.py antigravity [--zapsat] [--originaly] [--chat]
@@ -118,10 +118,11 @@ def soubory():
             raise SystemExit(f"CLAUDE.md se změnil – v agenti.py uprav náhradu pro: {a[:60]}…")
         agents = agents.replace(a, b)
     agents = HLAVICKA + agents.rstrip("\n") + "\n" + ZAMKY
-    gemini = HLAVICKA + "Pokyny jsou v AGENTS.md (Gemini Code Assist / starší Gemini CLI ho načte přes import):\n\n" + "@AGENTS.md\n"
+    # Gemini Code Assist / Gemini CLI čte jinak jen GEMINI.md → projektové nastavení ať čte AGENTS.md (nic navíc v kořeni)
+    gemini = json.dumps({"context": {"fileName": ["AGENTS.md"]}}, ensure_ascii=False, indent=2) + "\n"
     return {
         "AGENTS.md": agents,
-        "GEMINI.md": gemini,
+        os.path.join(".gemini", "settings.json"): gemini,
         os.path.join(".agents", "skills", "evido", "SKILL.md"): STUB.format(hlavicka_fm=_frontmatter()),
         os.path.join(".codex", "rules", "evido.rules"): PRAVIDLA_CODEX,
     }

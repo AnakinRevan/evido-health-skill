@@ -10,7 +10,7 @@ under "Unreleased" and become the next version at the next release.
 ## Unreleased
 
 - **OpenAI Codex and Google Antigravity:** besides Claude Code, the skill now works in Codex and in Antigravity CLI
-  (Gemini CLI's successor). `AGENTS.md` (plus `GEMINI.md`), `.agents/skills/evido/` and Codex command rules
+  (Gemini CLI's successor). `AGENTS.md` (Gemini reads it via `.gemini/settings.json`), `.agents/skills/evido/` and Codex command rules
   (`.codex/rules/evido.rules`) are generated from `CLAUDE.md` and `SKILL.md` by `tools/agenti.py`; `agenti.py
   antigravity --zapsat` adds Evido's deny/ask rules to the user's Antigravity settings. The local web chat falls back to
   Codex (`codex exec --json`, workspace-write sandbox) or Antigravity (`agy -p`) when Claude Code isn't installed
