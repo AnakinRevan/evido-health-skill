@@ -83,12 +83,12 @@ jobs:
         env:
           SHORT_SHA: ${{ steps.fetch.outputs.short_sha }}
         run: |
-          if [ -f .git/MERGE_HEAD ] || [ -n "$(git status --porcelain)" ]; then
-            git add -A
-            if git diff --cached --name-only | grep -q '^personal-data/'; then
-              echo "ERROR: personal-data/ must never be staged!" >&2
-              exit 1
-            fi
+          git add -A
+          if git diff --cached --name-only | grep -q '^personal-data/'; then
+            echo "ERROR: personal-data/ must never be staged!" >&2
+            exit 1
+          fi
+          if [ -f .git/MERGE_HEAD ] || ! git diff --cached --quiet; then
             git commit -m "Sync upstream Evido (${SHORT_SHA}) and apply Antigravity adaptation"
             git push origin antigravity
           else
