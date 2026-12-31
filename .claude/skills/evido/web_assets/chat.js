@@ -1,5 +1,5 @@
-/* Chat s Claudem v lokálním webu Evido (prototyp). Tlačítko se ukáže jen tehdy, když web běží přes
-   `web.py serve` na tomto počítači a Claude Code je k dispozici (GET /api/chat/stav). Na nasazeném webu
+/* Chat s Evidem (Antigravity CLI) v lokálním webu Evido. Tlačítko se ukáže jen tehdy, když web běží přes
+   `web.py serve` na tomto počítači a Antigravity CLI (`agy`) je k dispozici (GET /api/chat/stav). Na nasazeném webu
    adresa neexistuje, takže se nic nezobrazí. Odpověď chodí po kouscích (POST /api/chat, text/event-stream). */
 (function () {
   if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
@@ -61,13 +61,13 @@
   function postav() {
     var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
     var fab = document.createElement("button");
-    fab.type = "button"; fab.className = "ch-fab"; fab.innerHTML = IK_CHAT + "<span>Zeptat se Clauda</span>";
+    fab.type = "button"; fab.className = "ch-fab"; fab.innerHTML = IK_CHAT + "<span>Zeptat se Evida</span>";
     var p = document.createElement("section");
-    p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Chat s Claudem");
-    p.innerHTML = '<div class="ch-h"><b>Claude · Evido</b><button type="button" class="ch-novy" title="Nový rozhovor" aria-label="Nový rozhovor">' + IK_NOVY
+    p.className = "ch-p"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Chat s Evidem");
+    p.innerHTML = '<div class="ch-h"><b>Evido · AI</b><button type="button" class="ch-novy" title="Nový rozhovor" aria-label="Nový rozhovor">' + IK_NOVY
       + '</button><button type="button" class="ch-zav" title="Zavřít" aria-label="Zavřít">' + IK_X + '</button></div>'
       + '<div class="ch-m" aria-live="polite"></div>'
-      + '<form class="ch-f"><textarea rows="1" placeholder="Napište zprávu…" aria-label="Zpráva pro Clauda" enterkeyhint="send"></textarea><button type="submit">Poslat</button></form>';
+      + '<form class="ch-f"><textarea rows="1" placeholder="Napište zprávu…" aria-label="Zpráva pro Evido" enterkeyhint="send"></textarea><button type="submit">Poslat</button></form>';
     document.body.appendChild(fab); document.body.appendChild(p);
     var m = p.querySelector(".ch-m"), f = p.querySelector("form"), ta = f.querySelector("textarea"), btn = f.querySelector("button");
     var bezi = false;
@@ -82,7 +82,7 @@
       m.innerHTML = "";
       if (!st.zpravy.length) {
         var h = document.createElement("p"); h.className = "ch-hint";
-        h.textContent = "Zeptejte se na cokoli ze svých dat nebo zdraví – třeba „Co znamená můj poslední cholesterol?“ nebo „Zapiš, že beru vitamin D 1000 IU denně.“ Claude odpovídá z vašich dat na tomto počítači. Nenahrazuje lékaře.";
+        h.textContent = "Zeptejte se na cokoli ze svých dat nebo zdraví – třeba „Co znamená můj poslední cholesterol?“ nebo „Zapiš, že beru vitamin D 1000 IU denně.“ AI asistent Evido odpovídá z vašich dat na tomto počítači. Nenahrazuje lékaře.";
         m.appendChild(h);
       }
       st.zpravy.forEach(function (z) { bublina(z.k, z.t); });
@@ -105,7 +105,7 @@
       if (!st.zpravy.length) m.innerHTML = "";
       bezi = true; btn.disabled = true; ta.value = ""; ta.style.height = "";
       st.zpravy.push({ k: "u", t: text }); uloz(); bublina("u", text);
-      var stav = document.createElement("div"); stav.className = "ch-s"; stav.textContent = "Claude přemýšlí…"; m.appendChild(stav);
+      var stav = document.createElement("div"); stav.className = "ch-s"; stav.textContent = "Evido přemýšlí…"; m.appendChild(stav);
       var odp = "", bubl = null, zmena = false;
       function hotovo() {
         bezi = false; btn.disabled = false; stav.remove();
@@ -122,7 +122,7 @@
       function udalost(u) {
         if (u.typ === "text") {
           if (!bubl) { bubl = bublina("a", ""); m.appendChild(stav); }
-          odp += u.text; bubl.innerHTML = md(odp); stav.textContent = "Claude píše…";
+          odp += u.text; bubl.innerHTML = md(odp); stav.textContent = "Evido píše…";
         } else if (u.typ === "novy_blok") {
           if (odp && !/\n\n$/.test(odp)) odp += "\n\n";
         } else if (u.typ === "stav") {
@@ -151,7 +151,7 @@
           });
         }
         return cti();
-      }).catch(function (err) { chyba("Spojení s Claudem selhalo. " + (err && err.message || "")); }).then(hotovo);
+      }).catch(function (err) { chyba("Spojení s Evidem selhalo. " + (err && err.message || "")); }).then(hotovo);
     };
     if (st.otevreno) otevri(true);
   }

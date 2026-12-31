@@ -397,7 +397,7 @@ ZDROJ_URL = "https://github.com/MiroTheNut/evido-health-skill"   # odkud skill j
 VERZE = ""             # verze skillu z CHANGELOG.md – nastaví build()
 PODTITUL = {"cs": "Moje zdraví", "sk": "Moje zdravie", "en": "My health", "de": "Meine Gesundheit", "pl": "Moje zdrowie",
             "fr": "Ma santé", "es": "Mi salud", "it": "La mia salute", "hu": "Az egészségem", "uk": "Моє здоров’я"}
-PODTITUL_PROFIL = None   # profil `nazev_aplikace` – pro jazyk, který PODTITUL nezná (vyplní Claude); nastaví build()
+PODTITUL_PROFIL = None   # profil `nazev_aplikace` – pro jazyk, který PODTITUL nezná (vyplní AI asistent); nastaví build()
 JAZYK_UZIVATELE = "cs"   # jazyk z profilu; rozhraní (JAZYK) je v něm jen s hotovým překladem – nastaví build()
 
 
@@ -421,10 +421,10 @@ ZEME = "CZ"            # země uživatele (profil zeme, ISO 3166-1) – nastaví
 
 
 def krize_veta():
-    """Krizová linka do věty; neznámá země bez zapsané linky → výzva, ať ji Claude doplní."""
+    """Krizová linka do věty; neznámá země bez zapsané linky → výzva, ať ji AI asistent doplní."""
     if CISLA.get("krize"):
         return f'{tel(CISLA["krize"])}' + (f' ({e(CISLA["krize_nazev"])})' if CISLA.get("krize_nazev") else "")
-    return "linku pro vaši zemi doplní Claude – napište mu „doplň krizovou linku“"
+    return "linku pro vaši zemi doplní AI – napište „doplň krizovou linku“"
 
 
 # lhůta „kdy k lékaři“ v textu potíže: „Trvá-li déle než 3 týdny“ → 21 dní
@@ -606,7 +606,7 @@ STARI_VETA =" <span>Hodnoty starší než rok už mohou být jiné – nové mě
 def stari_span(datum_z):
     """Stáří jako „ <span>(před 2 roky)</span>“ za údajem v řádku „Z vašich dat“ → (html, starší než rok);
     starší než rok zvýrazněné (třída zd-stare). Rozhodnutí autora 2026-12-16: web stáří údajů neukazuje vůbec –
-    co je staré, řekne Claude na otázku „co aktualizovat“ (`kontrola.py --stare`). Funkce proto vrací prázdno."""
+    co je staré, řekne AI asistent na otázku „co aktualizovat“ (`kontrola.py --stare`). Funkce proto vrací prázdno."""
     return "", False
 
 
@@ -923,10 +923,10 @@ def graf_vaha(body, hranice, dnes_rok, vychozi_let=5, cil=None):
     body = sorted(body)
     stav = cil_stav_html(cil) if cil else ""
     if not body:
-        return ('<p class="muted small">Zatím žádné vážení. Zvažte se a řekněte Claudovi, kolik vážíte – graf ukáže vývoj od dvou vážení.</p>') + stav
+        return ('<p class="muted small">Zatím žádné vážení. Zvažte se a řekněte AI, kolik vážíte – graf ukáže vývoj od dvou vážení.</p>') + stav
     if len(body) < 2:
         return ('<p class="muted small">Graf potřebuje aspoň 2 vážení – zatím je jedno. Zvažte se znovu za pár týdnů; víte-li, kolik jste vážil(a) '
-                'dřív (třeba před rokem), řekněte to Claudovi – zapíše to jako odhad a graf ukáže vývoj.</p>') + stav
+                'dřív (třeba před rokem), řekněte to AI – zapíše to jako odhad a graf ukáže vývoj.</p>') + stav
     rmin = int(body[0][0][:4])
     od_vych = max(rmin, dnes_rok - vychozi_let)
     if cil:   # s cílem začne graf rokem začátku cíle – cesta k cíli je pak čitelná (starší roky jdou vybrat)
@@ -998,7 +998,7 @@ def cil_vahy(n, vahy, dnes):
             v.update(uroven="ok", veta=f"Váha se drží v pásmu {kg(pasmo[0])}–{kg(pasmo[1])} kg – tak dál.")
         else:
             v.update(uroven="warn", veta=f"Váha je {'nad' if posl > pasmo[1] else 'pod'} pásmem {kg(pasmo[0])}–{kg(pasmo[1])} kg – "
-                                         "řekněte Claudovi, ať zásady stravy upraví.")
+                                         "řekněte AI, ať zásady stravy upraví.")
         v["fakta"] = f"Naposledy {kg(posl)} kg ({datum(d_posl.isoformat())}), udržet {kg(cil)} kg ± {kg(CIL_PASMO)} kg."
         return v
     zbyva = (cil - posl) * smer   # kladné = ještě kus cesty
@@ -1009,7 +1009,7 @@ def cil_vahy(n, vahy, dnes):
                   + (f", do cíle {kg(cil)} kg zbývá {kg(zbyva)} kg. Plán {kg(tempo)} kg týdně – "
                      + ("cíl zhruba " if konec >= dnes else "plán počítal s cílem kolem ") + f"{datum(konec.isoformat())}." if zbyva > 0 else "."))
     if zbyva <= 0:
-        v.update(uroven="ok", veta=f"Cíl {kg(cil)} kg je splněný – řekněte Claudovi, ať zásady stravy přepočítá na udržení váhy.")
+        v.update(uroven="ok", veta=f"Cíl {kg(cil)} kg je splněný – řekněte AI, ať zásady stravy přepočítá na udržení váhy.")
         return v
 
     def tempo_od(dny):   # posun správným směrem za týden od posledního vážení, které je aspoň `dny` dní před posledním
@@ -1444,7 +1444,7 @@ def simulator_kroky(vek, zaznam, odkazy):
     vych = (f'<h3>Odkud je výchozí hodnota</h3><p>Průměrně {f"{kroky:,.0f}".replace(",", " ")} kroků denně. '
             'Kroky bez telefonu v kapse se nepočítají – skutečně jich bývá víc.</p>' if kroky else
             f'<h3>Výchozí hodnota</h3><p>Kroky v datech nemáte – začíná se na světovém průměru asi 5 000 kroků denně (data z mobilů 717 tisíc lidí '
-            f'ze 111 zemí, {odkazy[5]}). Mobil nebo hodinky je počítají samy; průměr řekněte Claudovi.</p>')
+            f'ze 111 zemí, {odkazy[5]}). Mobil nebo hodinky je počítají samy; průměr řekněte AI.</p>')
     dlg = ('<dialog class="dlg" id="kr-dlg" aria-labelledby="kr-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
            '<div class="dlg-hl"><div><h2 id="kr-dlg-h">Jak simulátor funguje</h2><p class="small muted">Kroky – kolik kroků denně a co to dělá s délkou života</p></div>'
            '' + DLG_X + '</div>'
@@ -2115,7 +2115,7 @@ def simulator_srdce(vek, pohl, tlak, tc_z, hdl_z, koureni, vyluka, dm, odkazy, u
         z_dat += STARI_VETA
     vych = {"horní tlak": "130 mmHg", "celkový cholesterol": "5,5 mmol/l", "HDL cholesterol": "1,3 mmol/l" if pohl == "muz" else "1,6 mmol/l", "kouření": "jako nekuřák",
             "HbA1c": "53 mmol/mol", "eGFR": "90 ml/min", "rok zjištění cukrovky": "jako dnes"}
-    chybi_t = ", ".join(f"<span>{n} (nastaveno {vych[n]})</span>" for n in chybi) + ". <span>Řekněte Claudovi, ať údaje doplní.</span>" if chybi else ""
+    chybi_t = ", ".join(f"<span>{n} (nastaveno {vych[n]})</span>" for n in chybi) + ". <span>Řekněte AI, ať údaje doplní.</span>" if chybi else ""
     if tc is None or hdl is None:   # bez vlastního cholesterolu je číslo jen ilustrace (hodnotitelé: doplněné HDL může riziko podhodnotit)
         chybi_t = "<span><b>Výsledek je jen orientační</b> – bez vašeho cholesterolu.</span> " + chybi_t
 
@@ -2530,7 +2530,7 @@ def simulator_obrazovka(vek, odkazy, obr=None, pohyb=None):
                       + ([f"<span>obrazovka {cislo(celkem)} h denně včetně práce</span>"] if celkem is not None else [])
                       + ([f"<span>svižný pohyb {cislo(ps)} min denně</span>"] if ps is not None else [])
                       + ([f"<span>věk {vek} let</span>"] if vek else []))
-    chybi = ", ".join(([] if hs is not None else ["čas u obrazovky ve volném čase – jako příklad je nastaveno 3 h denně (řekněte Claudovi, kolik to je u vás"
+    chybi = ", ".join(([] if hs is not None else ["čas u obrazovky ve volném čase – jako příklad je nastaveno 3 h denně (řekněte AI, kolik to je u vás"
                                                   + (" mimo práci" if celkem is not None else "") + ")"])
                       + ([] if vek else ["věk – nastavte ho posuvníkem"]))
     puvod_html = puvod(z_dat + "." + (STARI_VETA if st_h[1] else "") if z_dat else "", chybi + "." if chybi else "")
@@ -2758,7 +2758,7 @@ def simulator_alkohol(odkazy, davky=None):
     if dv is not None:
         radky = stepper("davka", "Standardních dávek", "z vašich dat, 1 dávka", 10, min(40, dv)) + radky
     z_dat = f"<span>asi {dv} {'standardní dávka' if dv == 1 else 'standardní dávky' if 2 <= dv <= 4 else 'standardních dávek'} alkoholu týdně (1 dávka = 10 g)</span>." if dv is not None else ""
-    chybi = "" if dv is not None else "kolik pijete – začíná se na nule. Řekněte Claudovi, kolik a čeho obvykle týdně vypijete."
+    chybi = "" if dv is not None else "kolik pijete – začíná se na nule. Řekněte AI, kolik a čeho obvykle týdně vypijete."
     dlg = ('<dialog class="dlg" id="al-dlg" aria-labelledby="al-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
            '<div class="dlg-hl"><div><h2 id="al-dlg-h">Jak simulátor funguje</h2><p class="small muted">Alkohol – kolik týdně a co to dělá s délkou života</p></div>'
            '' + DLG_X + '</div>'
@@ -3038,9 +3038,9 @@ def simulator_posilovani(odkazy, minuty=None, posiluje=None, aerobni=None):
     elif posiluje is False:
         z_dat, chybi = "<span>bez posilování</span> – začíná se na nule.", ""
     elif posiluje:
-        z_dat, chybi = "", "kolik minut týdně posilujete – začíná se na nule. Řekněte to Claudovi."
+        z_dat, chybi = "", "kolik minut týdně posilujete – začíná se na nule. Řekněte to AI."
     else:
-        z_dat, chybi = "", "jestli posilujete – začíná se na nule. Řekněte Claudovi, kolik minut týdně posilujete."
+        z_dat, chybi = "", "jestli posilujete – začíná se na nule. Řekněte AI, kolik minut týdně posilujete."
     if aerobni is not None:
         z_dat = (z_dat + " " if z_dat else "") + (f"<span>{'S' if z_dat else 's'}vižný pohyb {'aspoň' if aerobni else 'méně než'} 150 minut týdně</span>.")   # nová věta = velké písmeno
     data = json.dumps({"body": POSIL_BODY, "nej": POSIL_NEJASNE, "komb": POSIL_KOMB, "aer": bool(aerobni)})
@@ -3207,7 +3207,7 @@ PLNENI = {"ano": ("Splňujete", "ok"), "castecne": ("Zčásti", "warn"), "ne": (
 
 def plneni_zasady(x):
     """Plníte zásadu? Z grafu „denne“ (odhad proti cíli: celý odhad pod cílem = ne, cíl uvnitř odhadu = zčásti, jinak ano),
-    jinak z pole `plneni` (ano/castecne/ne – Claude podle odpovědí uživatele). Nevíme-li, žádný štítek (nic nedomýšlet)."""
+    jinak z pole `plneni` (ano/castecne/ne – AI asistent podle odpovědí uživatele). Nevíme-li, žádný štítek (nic nedomýšlet)."""
     g = x.get("graf") if isinstance(x.get("graf"), dict) else {}
     cis = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     if g.get("typ") == "denne" and cis(g.get("cil")) and g["cil"] > 0:
@@ -3325,8 +3325,8 @@ R.addEventListener('mk-zmena',ev=>kresli(ev.detail));if(R.evMk)kresli(R.evMk);
 
 def prepocet_jidelnicku(plan, ma_plan):
     """Panel pod kalkulačkou: nabídne přepočet jídelníčku, když se výběr v kalkulačce liší od nastavení, pro které ho
-    Claude sestavil (plan = {cil, akt, pos, kcal} nebo None = neznámé); bez jídelníčku výzva ho sestavit. Web jídelníček
-    nepočítá – tlačítko zkopíruje jeden řádek, který uživatel vloží Claudovi (jako WHO-5)."""
+    AI asistent sestavil (plan = {cil, akt, pos, kcal} nebo None = neznámé); bez jídelníčku výzva ho sestavit. Web jídelníček
+    nepočítá – tlačítko zkopíruje jeden řádek, který uživatel vloží AI (jako WHO-5)."""
     tx = ('<div class="ck-tx">'
           '<span data-k="c-u">udržení váhy</span><span data-k="c-z">hubnutí</span><span data-k="c-p">přibírání</span>'
           + "".join(f'<span data-k="a-{k}">{t}</span>' for k, t in NAST_AKT_T.items())
@@ -3336,25 +3336,25 @@ def prepocet_jidelnicku(plan, ma_plan):
           '<span data-k="kp-0">ne</span><span data-k="kp-1">ano</span>'
           '<span data-k="l-prep">Strava: přepočítej zásady na cíl</span><span data-k="l-novy">Strava: sestav zásady na cíl</span>'
           '<span data-k="l-akt">aktivita</span><span data-k="l-pos">posiluji</span><span data-k="l-b">bílkoviny</span>'
-          '<span data-k="b-kop">Zkopírovat pro Claude</span><span data-k="b-ok">Zkopírováno – vložte Claudovi</span>'
-          '<span data-k="b-prompt">Zkopírujte a vložte Claudovi:</span>'
+          '<span data-k="b-kop">Zkopírovat pro Evido</span><span data-k="b-ok">Zkopírováno – vložte do Evida</span>'
+          '<span data-k="b-prompt">Zkopírujte a vložte AI:</span>'
           '<span data-k="s-ok"><b>Zásady odpovídají tomuto nastavení.</b> Když v kalkulačce změníte cíl, aktivitu nebo posilování, '
           'nabídne se tu přepočet.</span>'
           '<span data-k="s-jiny">Zásady jsou sestavené pro <b data-v="puv"></b> (<span data-v="puvd"></span>). V kalkulačce je teď vybráno '
           '<b data-v="nove"></b> (<span data-v="noved"></span>) – asi <b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně.</span>'
           '<span data-k="s-kcal">Zásady počítají asi s <b data-v="kcalp"></b> kcal denně, teď vychází asi <b data-v="kcal"></b> kcal – '
           'nejspíš se od té doby změnila váha.</span>'
-          '<span data-k="s-nevi">U zásad není uložené, pro jaký cíl je Claude sestavil. Můžete je nechat sestavit přesně pro '
+          '<span data-k="s-nevi">U zásad není uložené, pro jaký cíl je AI asistent sestavil. Můžete je nechat sestavit přesně pro '
           '<b data-v="nove"></b> (<span data-v="noved"></span>) – asi <b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně.</span>'
-          '<span data-k="s-novy">Claude vám sestaví zásady pro <b data-v="nove"></b> (<span data-v="noved"></span>) – asi '
+          '<span data-k="s-novy">AI asistent vám sestaví zásady pro <b data-v="nove"></b> (<span data-v="noved"></span>) – asi '
           '<b data-v="kcal"></b> kcal a <b data-v="b"></b> g bílkovin denně. Zeptá se ještě, co nejíte, a zásady přizpůsobí vašim nemocem a lékům.</span>'
           '</div>')
     data = json.dumps({"ma": bool(ma_plan), "plan": plan})
     return (f'<div class="panel" id="jd-prepocet"><h2>{"Zásady a váš cíl" if ma_plan else "Zatím žádné zásady"}</h2>'
             '<p class="jp-stav" aria-live="polite"></p>'
             '<div class="jp-akce" hidden><output class="jp-radek"></output>'
-            '<button type="button" class="btn jp-kop">Zkopírovat pro Claude</button>'
-            f'<p class="small muted">Text vložte do rozhovoru s Claudem. Zásady {"přepočítá" if ma_plan else "sestaví"} a uloží – pak je uvidíte tady.</p></div>'
+            '<button type="button" class="btn jp-kop">Zkopírovat pro Evido</button>'
+            f'<p class="small muted">Text vložte do rozhovoru s AI (nebo do chatu tady na webu). Zásady {"přepočítá" if ma_plan else "sestaví"} a uloží – pak je uvidíte tady.</p></div>'
             + tx + f'<script type="application/json" class="jp-data">{data}</script>{JS_JPREP}</div>')
 
 
@@ -3365,7 +3365,7 @@ def kalkulacka_makra(vek, pohl, kg, cm, ledviny, odkazy, start=None, tempo_ted=N
     tempo_ted = skutečná změna váhy v kg za týden podle vážení (záporná = ubývá) nebo None – text tempa pak říká obojí."""
     if not (vek and vek >= 18 and kg and cm and pohl in ("muz", "zena")):
         return ('<div class="panel"><h2>Kolik jíst podle vaší postavy</h2><p style="margin:0">Pro výpočet energie a rozpadu na bílkoviny, tuky '
-                'a sacharidy chybí váha, výška, věk nebo pohlaví. Řekněte je Claudovi.</p></div>')
+                'a sacharidy chybí váha, výška, věk nebo pohlaví. Řekněte je AI.</p></div>')
     bmi = kg / (cm / 100) ** 2
     s0 = {"cil": "u", "akt": 0, "pos": 0, **(start or {})}
     if bmi < 18.5 and s0["cil"] == "z":
@@ -3639,7 +3639,7 @@ def simulator_findrisc(findr, vaha, pas_cm, vyska, vek, pohl,zdroj_html="", zdro
            f'Bez změny váhy ho posunete nejvýš o {PAS_ODCHYLKA} cm: tolik může ubrat pohyb, i když váha stojí ({zdroje_pas[1]}). '
            'U jednotlivých lidí se to liší o několik centimetrů.</p>'
            '<h3>Pohyb a zelenina</h3><p>Když je nemáte v datech, simulátor počítá s „Ano“. U pohybu je to světový průměr: dost se hýbe asi 7 z 10 dospělých '
-           f'({zdroj_pohyb}). U zeleniny světový údaj nemáme. Nastavte, jak to opravdu máte – a řekněte to Claudovi, zapíše to.</p>'
+           f'({zdroj_pohyb}). U zeleniny světový údaj nemáme. Nastavte, jak to opravdu máte – a řekněte to AI, zapíše to.</p>'
            '<h3>Co změnit nejde</h3><p>Věk a cukrovka v rodině jsou v pruhu šedé. Přesto se vyplatí hlídat to, co ovlivnit jde.</p>'
            '<h3>Je to odhad</h3><p>Čísla platí pro skupiny lidí, ne přesně pro vás, a nejde o diagnózu. Vyšší skóre je důvod nechat si u praktického lékaře '
            'změřit cukr v krvi (glykémii).</p></div></div></dialog>')
@@ -4288,7 +4288,7 @@ def uk_akce(nazev, kal=""):
     aria-label nese název úkolu (čtečka v seznamu jinak slyší pět stejných tlačítek)."""
     return (f'<span class="uk-hw"><span class="uk-akce"><button type="button" class="uk-hot" aria-pressed="false" data-n="{e(nazev)}" '
             f'aria-label="Mám hotovo: {e(nazev)}">Mám hotovo</button>{kal}</span>'
-            '<span class="uk-pozn small" hidden>Označeno v tomto prohlížeči. Řekněte Claudovi „hotovo“ – zapíše to do vašich dat.</span></span>')
+            '<span class="uk-pozn small" hidden>Označeno v tomto prohlížeči. Řekněte AI „hotovo“ – zapíše to do vašich dat.</span></span>')
 JS_HOTOVO = r"""<script>(()=>{const K='ev_hotovo';let H={};try{H=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(x){}
 const ukaz=()=>document.querySelectorAll('[data-ukol]').forEach(li=>{const on=!!H[li.dataset.ukol],b=li.querySelector('.uk-hot');li.classList.toggle('uk-ok',on);
  if(b){b.setAttribute('aria-pressed',String(on));b.textContent=on?'Vrátit':'Mám hotovo';if(b.dataset.n)b.setAttribute('aria-label',b.textContent+': '+b.dataset.n)}const p=li.querySelector('.uk-pozn');if(p)p.hidden=!on});
@@ -6059,7 +6059,7 @@ def kalorie_html():
                '<a href="tel:+420774467293">774 467 293</a> (všední dny, i chat a e-mailová poradna). '
                'Děti a studenti do 26 let: <a href="https://www.linkabezpeci.cz/" target="_blank" rel="noopener">Linka bezpečí</a> <a href="tel:116111">116 111</a> (nonstop). '
                'Dospělí v krizi: <a href="https://www.linkapsychickepomoci.cz/" target="_blank" rel="noopener">Linka první psychické pomoci</a> <a href="tel:116123">116 123</a> (nonstop).'
-               if ZEME == "CZ" else   # jiná země: krizová linka z profilu (tisnova_cisla), kterou Claude dohledá při zadání země
+               if ZEME == "CZ" else   # jiná země: krizová linka z profilu (tisnova_cisla), kterou AI asistent dohledá při zadání země
                f'<span>Krizová linka: {krize_veta()}.</span> '
                + '<span>Promluvte si s lékařem – poruchy příjmu potravy se dají léčit.</span>')
             + '</p></details></div>'
@@ -6116,7 +6116,7 @@ def build():
     PSYCHIKA_WEB = (P.get("web_psychika") or {}).get("hodnota") is True
     global CISLA, ZEME
     zeme = ZEME = str((P.get("zeme") or {}).get("hodnota") or "CZ").upper()
-    CISLA = dict(CISLA_ZEME.get(zeme) or {"zachranka": "112", "krize": "", "krize_nazev": ""})   # neznámá země: Claude dohledá a zapíše do profilu tisnova_cisla
+    CISLA = dict(CISLA_ZEME.get(zeme) or {"zachranka": "112", "krize": "", "krize_nazev": ""})   # neznámá země: AI asistent dohledá a zapíše do profilu tisnova_cisla
     CISLA.update({k: v for k, v in ((P.get("tisnova_cisla") or {}).get("hodnota") or {}).items() if v})
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -6124,7 +6124,7 @@ def build():
     if os.path.isdir(ASSETS):
         shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(OUT, "fonts"))
         shutil.copy2(os.path.join(ASSETS, "fonts.css"), os.path.join(OUT, "fonts.css"))
-        if os.path.isfile(os.path.join(ASSETS, "chat.js")):   # chat s Claudem – ukáže se jen při `web.py serve`
+        if os.path.isfile(os.path.join(ASSETS, "chat.js")):   # chat s AI asistentem – ukáže se jen při `web.py serve`
             shutil.copy2(os.path.join(ASSETS, "chat.js"), os.path.join(OUT, "chat.js"))
         # three.js, model těla a plakáty (web_assets/telo, HuBMAP HRA CC BY 4.0) kopíruje mapa_kopiruj() – jen co Mapa těla potřebuje
         if os.path.isfile(os.path.join(ASSETS, "hra", "fakta.js")):   # Pravda, nebo lež? a Kvíz
@@ -6268,7 +6268,7 @@ def build():
     zpr_pod = (f"{len(klinicke)} {tvar(len(klinicke), 'lékařská zpráva', 'lékařské zprávy', 'lékařských zpráv')}"
                + (f" a {_nv} {tvar(_nv, 'výpis', 'výpisy', 'výpisů')} z pojišťovny" if _nv else "")
                + ", " + "–".join(dict.fromkeys([zpr[-1]["datum"][:4], zpr[0]["datum"][:4]])) if zpr else
-               "Zatím žádné zprávy. Vyfoťte nebo naskenujte zprávu od lékaře a řekněte Claudovi „tady je zpráva“ – zařadí ji sem a vysvětlí.")
+               "Zatím žádné zprávy. Vyfoťte nebo naskenujte zprávu od lékaře a řekněte AI „tady je zpráva“ – zařadí ji sem a vysvětlí.")
     zapis_soubor("zpravy.html", stranka("Zprávy", hlava("Zprávy", zpr_pod)
                                          + (f'{filtry}<div>{osa}</div>{js}' if zpr else ""), "zpravy.html"))
 
@@ -6494,7 +6494,7 @@ def build():
                        f'krvácení – volejte {tel(CISLA.get("zachranka") or "112")}.</span></p></div>') + lab_shrnuti
     zapis_soubor("laborator.html", stranka("Laboratoř",
         hlava("Laboratoř", (f"{len(D['laborator'])} {tvar(len(D['laborator']), 'výsledek', 'výsledky', 'výsledků')} {('z let ' + min(podle_data)[:4] + '–' + max(podle_data)[:4]) if min(podle_data)[:4] != max(podle_data)[:4] else 'z roku ' + min(podle_data)[:4]}. Zelené pásmo = norma laboratoře, pokud je známá.")
-              if podle_data else "Zatím žádné výsledky krve ani moči. Pošlete Claudovi výsledky z laboratoře (fotka nebo PDF) – uvidíte tu vývoj hodnot v čase.")
+              if podle_data else "Zatím žádné výsledky krve ani moči. Pošlete AI výsledky z laboratoře (fotka nebo PDF) – uvidíte tu vývoj hodnot v čase.")
         + lab_shrnuti
         + (obdobi_ovladani(int(min(podle_data)[:4]), DNES.year, 10) if podle_data else "")
         + (f'<div class="labs">{"".join(lab_karta(k, sledovane[k]) for k in poradi)}{egfr_panel}</div>'
@@ -6670,7 +6670,7 @@ def build():
                    + (f'Výše {tvar(len(komb), "je známá riziková kombinace", "jsou známé rizikové kombinace", "jsou známé rizikové kombinace")}; '
                       'celou kontrolu všech přípravků zatím nikdo neudělal.' if komb else
                       'Léky a doplňky zatím nikdo nezkontroloval, jestli se spolu nesnesou.') + '</span> '
-                   '<span>Řekněte Claudovi „zkontroluj interakce“, nebo se zeptejte v lékárně – doplňky a byliny mohou měnit účinek léků.</span></span></p>')
+                   '<span>Řekněte AI „zkontroluj interakce“, nebo se zeptejte v lékárně – doplňky a byliny mohou měnit účinek léků.</span></span></p>')
     else:
         ia_stav = ""
     interakce = ""
@@ -6716,7 +6716,7 @@ def build():
         + den_osa(leky_rx, "Léky na předpis", stav=ia_stav)
         + den_osa([x for x in uziva if x.get("typ") == "doplnek"], "Doplňky", rev, "" if leky_rx else ia_stav) + interakce
         + ('<p class="note">Změny léků jen po dohodě s lékařem.</p>' if leky_rx else "")   # bez léků na předpis zbytečné
-        + ('' if uziva or hist else '<div class="panel"><p style="margin:0">Zatím tu nic není. Řekněte Claudovi, jaké léky a doplňky berete – stačí vyfotit krabičky nebo lékový záznam z eReceptu. Zapíše, kdy je brát, a zkontroluje, jestli se spolu nepotkávají.</p></div>')
+        + ('' if uziva or hist else '<div class="panel"><p style="margin:0">Zatím tu nic není. Řekněte AI, jaké léky a doplňky berete – stačí vyfotit krabičky nebo lékový záznam z eReceptu. Zapíše, kdy je brát, a zkontroluje, jestli se spolu nepotkávají.</p></div>')
         # historie: řádek = název a období, podrobnosti (důvod, proč skončil, Co to je, leták) v okně; nad 50 položek stránkování
         + (f'<section class="panel" aria-labelledby="hist-h"><h2 id="hist-h" style="margin:0;font-size:1.25rem">Historie léků</h2><div style="margin-top:12px">{hist_ovl.split("<script>")[0]}<div class="tw"><table class="stk"><thead><tr>{th_raz("n", "Přípravek", "ascending")}{th_raz("d", "Období")}<th><span class="sr">Podrobnosti</span></th></tr></thead>'
            f'<tbody id="hist-t">{t_hist}</tbody></table></div>'
@@ -6804,10 +6804,10 @@ def build():
     # potíže po lhůtě (pripad_po_lhute) nahoře – termín nemají, ale k lékaři je čas teď
     _pt = "".join(f'<li class="pl po"><div class="when"><b>teď</b>{chip("čas k lékaři", "warn")}</div>'
                   f'<div class="pl-txt"><div><a href="pripady.html#{e(p_["id"])}">{e(p_.get("nazev"))}</a> – {e(pripad_po_lhute(p_))}. '
-                  'Objednejte se a napište Claudovi termín.</div></div></li>'
+                  'Objednejte se a napište AI termín.</div></div></li>'
                   for p_ in D["pripady"] if pripad_po_lhute(p_)) + _pt
     plan_terminy = ('<div class="panel"><div class="ph"><h2>Termíny a úkoly</h2></div>'
-                    + (f'<ul class="list">{_pt}</ul>' if _pt else '<p class="small muted" style="margin:0">Žádný termín. Až budete objednaní (k lékaři, na odběr, očkování), řekněte to Claudovi – termín sem zapíše a připomene.</p>') + '</div>')
+                    + (f'<ul class="list">{_pt}</ul>' if _pt else '<p class="small muted" style="margin:0">Žádný termín. Až budete objednaní (k lékaři, na odběr, očkování), řekněte to AI – termín sem zapíše a připomene.</p>') + '</div>')
     plan_otazky = (f'<div class="panel"><div class="ph"><h2>Otázky pro lékaře</h2></div>'
                    + '<p class="small muted" style="margin:0 0 8px">Vezměte si je na příští návštěvu – <a href="navsteva.html">list k vytištění i s léky a výsledky&nbsp;→</a></p>'
                    + '<ul class="list">'
@@ -6870,7 +6870,7 @@ def build():
     for xs in skup.values():
         xs.sort(key=lambda x: (MAPA_PORADI.get(x.get("stav"), 4), -int(re.sub(r"\D", "", str(x.get("od") or "0"))[:8] or 0)))
     poradi_obl = sorted(skup, key=lambda o: (-sum(1 for x in skup[o] if x.get("stav") == "aktivni"), list(OBLASTI).index(o)))
-    sekce = ('<div class="panel"><p class="muted" style="margin:0">Zatím žádné diagnózy. Přibudou ze zpráv, které Claudovi pošlete, '
+    sekce = ('<div class="panel"><p class="muted" style="margin:0">Zatím žádné diagnózy. Přibudou ze zpráv, které AI pošlete, '
              'nebo mu napište, s čím se léčíte.</p></div>' if not D["diagnozy"] else
              "".join(f'<div class="head"><h2>{e(OBLASTI[o])}</h2></div><div class="dg">{"".join(dg_karta(x) for x in skup[o])}</div>' for o in poradi_obl)
              + (f'<details class="panel dg-podez" style="margin-top:20px"><summary><b>Podezření – nepotvrzeno ({len(podez)})</b></summary>'
@@ -6914,7 +6914,7 @@ def build():
                       f'<div class="muted small">{("od ~" + str(x["vek_vzniku"]) + " let") if x.get("vek_vzniku") else ""}{(" · zemřel v " + str(x["zemrel_ve_veku"])) if x.get("zemrel_ve_veku") else ""}</div></div></li>' for x in D["rodina"])
     rodina_panel = ('<div class="panel" id="rodina"><div class="ph"><h2>Nemoci v rodině</h2></div>'
                     '<p class="small muted" style="margin:0 0 6px">Ovlivňují, jaká vyšetření a prevenci doporučit.</p>'
-                    + (f'<ul class="list">{rod_pol}</ul>' if rod_pol else '<p class="muted" style="margin:0">Zatím nic. Napište Claudovi, jaké nemoci jsou ve vaší rodině (rodiče, sourozenci, prarodiče).</p>')
+                    + (f'<ul class="list">{rod_pol}</ul>' if rod_pol else '<p class="muted" style="margin:0">Zatím nic. Napište AI, jaké nemoci jsou ve vaší rodině (rodiče, sourozenci, prarodiče).</p>')
                     + '</div>')
     # stará adresa (záložky): rodinná anamnéza je teď panel na stránce Zdravotní rizika
     zapis_soubor("rodina.html", '<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Evido</title>'
@@ -6943,7 +6943,7 @@ def build():
     lek_driv = [x for x in lek_vse if x not in lek_ted]
     tab = lambda xs: f'<div class="tw"><table class="stk"><thead><tr><th>Jméno</th><th>Obor</th><th>Pracoviště</th><th>Naposledy</th><th><span class="sr">Mapa</span></th></tr></thead><tbody>{"".join(lek_radek(x) for x in xs)}</tbody></table></div>'
     zapis_soubor("lekari.html", stranka("Lékaři", hlava("Lékaři", (f"Lékařů a pracovišť: {len(lek_vse)}." + (f" Z toho dřívější (naposledy před víc než 3 lety): {len(lek_driv)}." if lek_driv else "")) if lek_vse else
-                                                     "Zatím žádní lékaři. Napište Claudovi svého praktického lékaře a zubaře – další přibudou ze zpráv.")
+                                                     "Zatím žádní lékaři. Napište AI svého praktického lékaře a zubaře – další přibudou ze zpráv.")
         + ((f'<div class="panel"><h2>{"Současní (poslední 3 roky)" if lek_driv else "Vaši lékaři"}</h2>{tab(lek_ted)}</div>' if lek_ted else "")
            + (f'<details class="panel"><summary>Dřívější ({len(lek_driv)})</summary>{tab(lek_driv)}</details>' if lek_driv else "")), "lekari.html"))
     hledani.append({"t": "Lékaři", "k": "Stránka", "u": "lekari.html", "s": "lékaři a pracoviště", "x": "lékař lékaři doktor ordinace pracoviště"})
@@ -7137,7 +7137,7 @@ def build():
         kdy = ((f'<p class="pr-kdy"><b>Kdy k lékaři:</b> {ev(p["kdy_k_lekari"])}'
                 + (f' <span class="small muted">({", ".join(zdroj_odkaz(z) for z in p.get("kdy_k_lekari_zdroje") or [])})</span>' if p.get("kdy_k_lekari_zdroje") else "")
                 + '</p>' if p.get("kdy_k_lekari") and otevr else "")
-               + (f'<p class="pr-ph">' + (f'<b>Termín {datum(ph)}, do kdy se to mělo zlepšit, prošel.</b> Napište Claudovi, jak se potíž vyvíjí.'
+               + (f'<p class="pr-ph">' + (f'<b>Termín {datum(ph)}, do kdy se to mělo zlepšit, prošel.</b> Napište AI, jak se potíž vyvíjí.'
                   if ph_prosel else f'Když se to do <b>{datum(ph)}</b> nezlepší nebo se objeví varovné příznaky, jděte k lékaři.') + '</p>'
                   if ph and (ph_prosel or not po_lhute) else ""))   # po lhůtě nevzdalovat návštěvu pozdějším termínem
         # po lhůtě „zatím žádný nemáte“ neuklidňovat – k lékaři je čas i bez varovného příznaku
@@ -7170,7 +7170,7 @@ def build():
                 + (f' · {doba_trvani(trvani)}' if trvani is not None else f' – {datum(p.get("do"))}' if p.get("do") else "") + '</span></summary>'
                 + var_hore
                 + (f'<div class="lek-pozor pr-lhuta" style="margin:12px 0 0"><p class="small" style="margin:0"><b>Je čas jít k lékaři:</b> <span>{e(po_lhute)}.</span> '
-                   '<span>I když varovné příznaky nemáte, objednejte se – a napište Claudovi, jak to dopadlo.</span></p></div>' if po_lhute and not var_ano else "")
+                   '<span>I když varovné příznaky nemáte, objednejte se – a napište AI, jak to dopadlo.</span></p></div>' if po_lhute and not var_ano else "")
                 + (sekce("Shrnutí", shrnuti) if shrnuti else "")
                 + (sekce("Vývoj", f'<details class="pr-vyvsb"><summary>{len(den)} {tvar(len(den), "záznam", "záznamy", "záznamů")} · '
                          f'{datum(den[0].get("datum"))} – {datum(den[-1].get("datum"))}</summary>{vyvoj}</details>') if vyvoj else "")
@@ -7195,7 +7195,7 @@ def build():
           + (f' Zdravotní rada, když nejde o život: {tel(CISLA["rada"])} ({e(CISLA.get("rada_nazev") or "")}).' if CISLA.get("rada") else '') + '</p>'
         + ("".join(pripad_karta(p, len(pripady_otevrene) == 1 and p in pripady_otevrene) for p in pripady) if pripady else
            '<div class="panel"><h2>Zatím žádné potíže</h2><p style="margin:0">Když vás něco trápí – třeba pálí žáha, bolí záda nebo hůř spíte – '
-           'napište to Claudovi (např. „pálí mě žáha“). Projde s vámi varovné příznaky, zeptá se na pár věcí, poradí ověřené první kroky '
+           'napište to AI (např. „pálí mě žáha“). Projde s vámi varovné příznaky, zeptá se na pár věcí, poradí ověřené první kroky '
            'a připraví otázky pro lékaře. Potíž se pak objeví tady a můžete sledovat, jak se vyvíjí.</p></div>'))
     zapis_soubor("pripady.html", stranka("Potíže a příznaky", pripady_obsah, "pripady.html"))
     hledani.append({"t": "Potíže a příznaky", "k": "Stránka", "u": "pripady.html", "s": "co vás trápí a řešíte", "x": "případy pripady potíže obtíže příznaky žáha bolest"})
@@ -7271,7 +7271,7 @@ def build():
     else:
         jid_obsah = (hlava("Strava", "Zásady sestavené pro vás a kolik jíst.") + vka_pozor + makra_html
                      + (prepocet_jidelnicku(None, False) if kalk_ok else
-                        '<div class="panel"><h2>Zatím žádné zásady</h2><p style="margin:0">Napište Claudovi „poraď mi se stravou“. '
+                        '<div class="panel"><h2>Zatím žádné zásady</h2><p style="margin:0">Napište AI „poraď mi se stravou“. '
                         'Zeptá se na cíl (udržet, zhubnout, nabrat) a na to, co nejíte, a sestaví zásady podle vašich nemocí a léků.</p></div>'))
     zapis_soubor("jidelnicek.html", stranka("Strava", jid_obsah, "jidelnicek.html"))
     for x in JID:
@@ -7381,7 +7381,7 @@ def build():
              + vz_filtry + '<div style="margin-top:16px">'
              + ("".join(novinka_karta(n) for n in ted) if ted else "")
              + ('<div class="panel vz-nic" hidden><p style="margin:0">V tomto výběru nic není.</p></div>' if nov else
-                '<div class="panel"><p style="margin:0">Zatím nic. Napište Claudovi „co je nového k mým tématům?“ (nejlépe jednou za měsíc) '
+                '<div class="panel"><p style="margin:0">Zatím nic. Napište AI „co je nového k mým tématům?“ (nejlépe jednou za měsíc) '
                 'nebo „ověř tohle tvrzení: …“ s odkazem na článek, podcast nebo video.</p></div>')
              + (f'<details class="panel vz-star"><summary>Starší než rok ({len(star)})</summary>{"".join(novinka_karta(n) for n in star)}</details>' if star else "")
              + "</div>" + (vz_js if nov else ""))
@@ -7477,30 +7477,30 @@ def build():
     elif _pm_d is not None:
         obl_pohyb = ("ok", f"{round(_pm_d * 7)} min týdně", "WHO: 150–300 min týdně a 2× posilování")
     elif _poh_t:
-        obl_pohyb = ("neutral", "z vaší odpovědi", f"„{_poh_t if len(_poh_t) <= 60 else _poh_t[:57].rsplit(' ', 1)[0] + '…'}“ – potvrďte Claudovi minuty týdně")
+        obl_pohyb = ("neutral", "z vaší odpovědi", f"„{_poh_t if len(_poh_t) <= 60 else _poh_t[:57].rsplit(' ', 1)[0] + '…'}“ – potvrďte AI minuty týdně")
     else:
-        obl_pohyb = bez_dat("řekněte Claudovi, kolik minut týdně se hýbete")
+        obl_pohyb = bez_dat("řekněte AI, kolik minut týdně se hýbete")
     oblasti = [  # (název, stav, hodnota, poznámka, odkaz) – hodnota velkým písmem na dlaždici, poznámka pod ní
         ("Pohyb", *obl_pohyb, "telo.html#pohyb"),
         ("Obvod pasu", *((stav_pasu(pas[-1]["hodnota"], pv("pohlavi"), pv("vyska_cm"))[0], f'{cislo(pas[-1]["hodnota"])} cm',
-                          stav_pasu(pas[-1]["hodnota"], pv("pohlavi"), pv("vyska_cm"))[2]) if pas else bez_dat("změřte pas a řekněte to Claudovi")), "telo.html#pas"),
+                          stav_pasu(pas[-1]["hodnota"], pv("pohlavi"), pv("vyska_cm"))[2]) if pas else bez_dat("změřte pas a řekněte to AI")), "telo.html#pas"),
         ("BMI", *((stav_bmi(bmi[-1]["vysledek"])[0], cislo(round(float(bmi[-1]["vysledek"]), 1)) if isinstance(bmi[-1]["vysledek"], (int, float)) else cislo(bmi[-1]["vysledek"]),
-                   "zdravé 18,5–24,9 podle WHO") if bmi else bez_dat("řekněte Claudovi váhu a výšku")), "telo.html#bmi"),
+                   "zdravé 18,5–24,9 podle WHO") if bmi else bez_dat("řekněte AI váhu a výšku")), "telo.html#bmi"),
         ("Krevní tlak", *(("neutral" if tlak_stary or not tlak_k else tlak_k[0], tlaky[-1]["hodnota"],
-                           f'z roku {tlaky[-1]["datum"][:4]} – změřit' if tlak_stary else (tlak_k[1] if tlak_k else "")) if tlaky else bez_dat("změřte tlak a řekněte to Claudovi")), "telo.html#tlak"),
+                           f'z roku {tlaky[-1]["datum"][:4]} – změřit' if tlak_stary else (tlak_k[1] if tlak_k else "")) if tlaky else bez_dat("změřte tlak a řekněte to AI")), "telo.html#tlak"),
         # bez výsledku vede dlaždice na Laboratoř bez kotvy (karta parametru neexistuje)
         *((n_, *stav_lab(n_), f'laborator.html#{lab_kotva(n_)}' if n_ in sledovane else "laborator.html")
           for n_ in ("HDL cholesterol", "LDL cholesterol", "Glukóza nalačno")),
         ("Kouření", *(({"nekouri": "ok", "byvaly": "ok", "kouri": "bad"}[ko_st],
                        {"nekouri": "nekouříte", "byvaly": "bývalý kuřák", "kouri": "kouříte"}[ko_st],
                        "nejúčinnější změna pro zdraví je přestat" if ko_st == "kouri" else "") if ko_st in ("nekouri", "byvaly", "kouri")
-                      else bez_dat("řekněte Claudovi, jestli kouříte")), "telo.html#koureni"),
+                      else bez_dat("řekněte AI, jestli kouříte")), "telo.html#koureni"),
         ("Prevence", *((("warn" if (DNES - jako_datum(pp)).days > 730 else "ok"), datum(str(pp)[:7]),
                         "poslední prohlídka" + (" – po termínu" if (DNES - jako_datum(pp)).days > 730 else "")) if pp
-                       else bez_dat("řekněte Claudovi, kdy jste byli na preventivní prohlídce")), "prevence.html"),
+                       else bez_dat("řekněte AI, kdy jste byli na preventivní prohlídce")), "prevence.html"),
         ("Očkování", *((("ok" if (DNES - jako_datum(tet["datum"])).days < 3650 else "warn"), f'tetanus {datum(tet["datum"])[-4:]}',
                         "platí" if (DNES - jako_datum(tet["datum"])).days < 3650 else "přeočkovat") if tet
-                       else bez_dat(OCK_PRAZDNE.lower().replace("očkování zatím ", "zatím ") + " – pošlete Claudovi fotku průkazu")), "prevence.html"),
+                       else bez_dat(OCK_PRAZDNE.lower().replace("očkování zatím ", "zatím ") + " – pošlete AI fotku průkazu")), "prevence.html"),
     ]
     # Kondice a pády: jen když je test kondice pod hranicí ve věku, pro který platí (stejné hranice jako Tělo → Testy kondice:
     # 5× vstát ze židle nad 15 s od 60 let – EWGSOP2; stoj na jedné noze pod 10 s od 50 let – Araujo 2022)
@@ -7659,31 +7659,31 @@ def build():
                                                    + (f'; skutečná změna: {", ".join(LAB_ZMENY)}' if LAB_ZMENY else "")) if posl_lab else "zatím bez výsledků"),
           ("zpravy.html", "file", "Zprávy", f'Poslední {datum(posl_k["datum"])}, {nazev_odd(posl_k)}' if posl_k else "zatím žádné"),
           ("leky.html", "pill", "Léky a doplňky", f'{len(uziva)} {tvar(len(uziva), "přípravek", "přípravky", "přípravků")}' + (f', {len(leky_rx)} na předpis' if leky_rx else "")),
-          ("pripady.html", "chat", "Potíže a příznaky", (f'{len(pripady_otevrene)} se řeší: ' + ", ".join(p.get("nazev") or "" for p in pripady_otevrene)) if pripady_otevrene else "Nic neřešíte. Trápí-li vás něco, napište Claudovi."),
+          ("pripady.html", "chat", "Potíže a příznaky", (f'{len(pripady_otevrene)} se řeší: ' + ", ".join(p.get("nazev") or "" for p in pripady_otevrene)) if pripady_otevrene else "Nic neřešíte. Trápí-li vás něco, napište AI."),
           ("rizika.html", "shield", "Zdravotní rizika", ("Věnovat pozornost: " + ", ".join(r["oblast"] for r in rizika_vyznam)) if rizika_vyznam
            else f'{len(D["rizika"])} {tvar(len(D["rizika"]), "oblast hodnocena", "oblasti hodnoceny", "oblastí hodnoceno")}, nic zvýšeného' if D["rizika"]
-           else "zatím nehodnoceno – řekněte Claudovi „zhodnoť moje rizika“"),
+           else "zatím nehodnoceno – řekněte AI „zhodnoť moje rizika“"),
           ("diagnozy.html", "steth", "Diagnózy", f'{len(dg_akt)} {tvar(len(dg_akt), "aktivní diagnóza", "aktivní diagnózy", "aktivních diagnóz")}')]
     qlinks = ('<div class="panel"><h2>Kam dál</h2><div class="qlinks">'
               + "".join(f'<a href="{u}"><b>{ikona(i)}{e(t)}</b><span>{e(s)}</span></a>' for u, i, t, s in ql) + "</div></div>")
     # nový uživatel bez dat: místo uklidňujícího „Nic naléhavého“ první kroky (hodnotitelé: nevím, co udělat jako první)
     zacatek = not pv("rok_narozeni") and not klinicke and not D["laborator"] and not D["leky"]
     start = ('<div class="panel"><h2>Začněte ve 3 krocích</h2><ol class="start">'
-             '<li><b>Napište Claudovi „začneme“ a řekněte, co chcete řešit</b> – prevenci, váhu, kondici, léky a doplňky, '
+             '<li><b>Napište AI „začneme“ a řekněte, co chcete řešit</b> – prevenci, váhu, kondici, léky a doplňky, '
              'nebo konkrétní potíž. Po pár otázkách dostanete první radu.</li>'
              '<li><b>Přidejte první lékařskou zprávu nebo výsledky krve.</b> Stačí fotka nebo PDF a věta „tady je zpráva“.</li>'
              '<li><b>Řekněte, čím se léčí rodiče a sourozenci.</b> Zpřesní to prevenci i odhad rizik.</li></ol>'
-             '<p class="small muted" style="margin:8px 0 0">Údaje jsou jen v tomto počítači. Při rozhovoru je čte Claude – '
+             '<p class="small muted" style="margin:8px 0 0">Údaje jsou jen v tomto počítači. Při rozhovoru je čte AI asistent – '
              '<a href="jak.html">jak to funguje a kam data jdou&nbsp;→</a></p></div>') if zacatek else ""
     uvod = ('<div class="panel uvod" id="uvod" hidden><div class="ph" style="margin:0"><h2>Poprvé tady?</h2><button class="btn ghost sm" id="uvod-x">Zavřít</button></div>'
             '<p style="margin:6px 0 0">Za dvě minuty: odkud jsou údaje, jak je aplikace hodnotí a co nedělá. <a href="jak.html">Jak to funguje&nbsp;→</a></p>'
             # málo údajů (pod 3 dlaždice s daty): co říct Claudovi, ať se Přehled zaplní; web je jen k prohlížení
-            + ('<p style="margin:12px 0 4px"><b>Co říct Claudovi, ať se tu objeví vaše údaje:</b></p><ul class="uvod-l">'
+            + ('<p style="margin:12px 0 4px"><b>Co říct AI, ať se tu objeví vaše údaje:</b></p><ul class="uvod-l">'
                '<li>„Měřím 170 cm a vážím 72 kg, pas mám 84 cm.“</li>'
                '<li>„Poslední tlak mám 125/80.“</li>'
                '<li>„Tady je zpráva od lékaře“ – a přiložte fotku nebo PDF.</li>'
                '<li>„Jak jsem na tom s prevencí?“</li></ul>'
-               '<p class="small muted" style="margin:6px 0 0">Údaje zapisuje Claude v rozhovoru na počítači. Tento web (i v telefonu) slouží k prohlížení – nic se v něm nevyplňuje.</p>'
+               '<p class="small muted" style="margin:6px 0 0">Údaje zapisuje AI asistent v rozhovoru na počítači. Tento web (i v telefonu) slouží k prohlížení – nic se v něm nevyplňuje.</p>'
                if sum(1 for o in oblasti if o[1] != "neutral") < 3 else "")
             + f'<p class="small muted" style="margin:6px 0 0">Evido nenahrazuje lékaře, lékárníka ani jiné zdravotníky. V nouzi volejte {tel(CISLA.get("zachranka") or "112")}.</p></div>'
             '<script>(()=>{const u=document.getElementById("uvod");let v=null;try{v=localStorage.getItem("uvod_videno")}catch(x){}if(!v)u.hidden=false;'
@@ -7780,10 +7780,10 @@ def build():
                   + "".join(f'<li><span>{t}</span> <a href="{u}">{n}&nbsp;→</a></li>' for t, u, n in pozor_pol)
                   + '</ul><p class="small muted" style="margin:6px 0 0">Léky sami nevysazujte ani neměňte.</p></div></div></section>') if pozor_pol else ""
     # prázdný stav doporučení: „až Claude zná vaše údaje“ jen bez dat – s daty (oblasti k řešení, Pozor) by si to odporovalo
-    DOP_PRAZDNE = ("Claude zatím doporučení nesepsal – řekněte mu „zhodnoť moje zdraví“. Co z vašich údajů vychází k řešení, "
+    DOP_PRAZDNE = ("AI asistent zatím doporučení nesepsal – řekněte mu „zhodnoť moje zdraví“. Co z vašich údajů vychází k řešení, "
                    "ukazuje Jak na tom jste a Pozor na Přehledu."
                    if any(o[1] in ("warn", "bad") for o in oblasti) or pozor_pol else
-                   "Zatím žádná doporučení. Vzniknou, až Claude zná vaše údaje – řekněte mu „zhodnoť moje zdraví“.")
+                   "Zatím žádná doporučení. Vzniknou, až AI asistent zná vaše údaje – řekněte mu „zhodnoť moje zdraví“.")
     obsah = (hlava("Přehled", "")
              + (start or uvod) + tlak_veta + pozor_html
              # Jak na tom jste a Objevujte vedle sebe (na úzké obrazovce pod sebou) – reference/design.md → Přehled
@@ -7909,7 +7909,7 @@ def build():
             t_graf = t_graf.replace("{T_PAS_GRAF}", '<h3 class="graf-h">Obvod pasu</h3>' + graf_pas)
         elif len(pasy) == 1:
             t_graf = t_graf.replace("{T_PAS_GRAF}", '<h3 class="graf-h">Obvod pasu</h3><p class="muted small" style="margin:0">Graf potřebuje aspoň '
-                                    '2 měření pasu – zatím je jedno. Změřte znovu za pár týdnů; víte-li, jaký byl pas dřív, Claude ho zapíše jako odhad.</p>')
+                                    '2 měření pasu – zatím je jedno. Změřte znovu za pár týdnů; víte-li, jaký byl pas dřív, AI asistent ho zapíše jako odhad.</p>')
     t_meritko = ('<div class="panel"><div class="ph"><h2>Jak se hodnotí postava</h2></div>'
                  f'<p class="small" style="margin:0 0 8px">Používají se dvě měřítka. Doporučený postup NICE radí hodnotit <b>obě spolu</b> '
                  f'(u BMI pod 35) – každé ukáže něco jiného ({zdroj_kratce("nice_ng246_2025", "NICE")}).</p><ul class="list small">'
@@ -7978,7 +7978,7 @@ def build():
     pozdeji_t = [x for x in testy_k if x not in ted_t]
     t_testy = ('<div class="panel" id="testy-kondice"><div class="ph"><h2>Testy kondice</h2></div>'
                '<p class="small muted" style="margin:0 0 8px">Jednoduché testy, které podle studií souvisejí s tím, jak dlouho a ve zdraví žijeme. '
-               'Nejsou diagnóza – ukazují, kde trénovat. Výsledek řekněte Claudovi, zapíše ho a ukáže vývoj.</p>'
+               'Nejsou diagnóza – ukazují, kde trénovat. Výsledek řekněte AI, zapíše ho a ukáže vývoj.</p>'
                + (f'<ul class="list">{"".join(test_li(i, n, jak, v, m, hra, zd, s, st) for i, n, jak, v, m, hra, zd, (s, st) in ted_t)}</ul>' if ted_t else "")
                + ('<p class="small" style="margin:8px 0">Pro váš věk je nejlepším ukazatelem <b>kondice</b> (jak dobře zvládáte vytrvalostní zátěž) – '
                   'u dospělých souvisí s menším rizikem nemocí srdce a s delším zdravým životem (<a href="https://pubmed.ncbi.nlm.nih.gov/19454641/" target="_blank" rel="noopener">Kodama 2009</a>).' + (' <a href="simulace.html#kondice">Vyzkoušejte simulaci Kondice&nbsp;→</a>' if SIM_OK["kondice"] else "") + '</p>' if not ted_t else "")
@@ -8074,7 +8074,7 @@ def build():
     if sila_neuv:
         chybi_t.append("Posilování – kolikrát týdně a jak dlouho?")
     if vek_t and vek_t >= 60 and not zidle:
-        chybi_t.append("Síla nohou a rovnováha – vyzkoušejte testy kondice níže a výsledek řekněte Claudovi.")
+        chybi_t.append("Síla nohou a rovnováha – vyzkoušejte testy kondice níže a výsledek řekněte AI.")
     if any(r[0] == "pady" for r in radky_kosti) and pf("pady_12m").get("hodnota") is None:
         chybi_t.append("Pády – upadli jste za poslední rok? Cítíte se při chůzi nejistě, nebo se pádu bojíte?")
     for k, n in (("sezeni_hodin_denne", "Sezení"), ("spanek", "Spánek"), ("strava", "Strava")):
@@ -8133,22 +8133,22 @@ def build():
     test = ('<form class="panel who5" id="who5"><h2>Dotazník WHO‑5 – vyplňte pro sebe</h2>'
             '<p class="small muted" style="margin:0 0 10px">U každého tvrzení vyberte, jak často to platilo <b>v posledních dvou týdnech</b>. '
             'Vyšší číslo = lepší pohoda. Výsledek se spočítá jen v tomto prohlížeči; uložit ho můžete do tohoto zařízení a do Evida ho přenesete '
-            'tlačítkem „Zkopírovat pro Claude“.</p>'
+            'tlačítkem „Zkopírovat pro Evido“.</p>'
             + "".join(f'<fieldset><legend>{i + 1}. {e(t)}</legend><div class="w5opt">'
                       + "".join(f'<label><input type="radio" name="q{i}" value="{5 - j}" aria-label="{5 - j} – {e(STUPNE[j])}"><b>{5 - j}</b><span>{e(k)}</span></label>'
                                 for j, k in enumerate(KRATCE))
                       + "</div></fieldset>" for i, t in enumerate(WHO5))
             + '<div id="w5out" class="w5out" aria-live="polite"></div></form>'
             '<div class="panel" id="w5ulozene" hidden><h2>Uloženo v tomto zařízení</h2>'
-            '<p class="small muted" style="margin:0 0 8px">Zatím jen v tomto prohlížeči. Do Evida se dostane, až výsledek zkopírujete a vložíte Claudovi.</p>'
+            '<p class="small muted" style="margin:0 0 8px">Zatím jen v tomto prohlížeči. Do Evida se dostane, až výsledek zkopírujete a vložíte AI.</p>'
             '<ul class="list" id="w5seznam"></ul></div>'
             r"""<script>(()=>{const f=document.getElementById("who5"),o=document.getElementById("w5out"),P=document.getElementById("w5ulozene"),L=document.getElementById("w5seznam");
 const K="who5";const nacti=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(x){return[]}};const uloz=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(x){}};
 const dnes=()=>{const t=new Date(),z=n=>String(n).padStart(2,"0");return t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate())};
 const dat=d=>{const p=d.split("-");return +p[2]+". "+(+p[1])+". "+p[0]};const txt=r=>"WHO-5 "+r.d+": "+r.v.join(", ")+" ("+r.v.reduce((a,b)=>a+b,0)+"/25)";
-const kopiruj=(t,btn)=>{const ok=()=>{btn.textContent="Zkopírováno – vložte Claudovi"};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>prompt("Zkopírujte:",t));else prompt("Zkopírujte:",t)};
+const kopiruj=(t,btn)=>{const ok=()=>{btn.textContent="Zkopírováno – vložte do Evida"};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>prompt("Zkopírujte:",t));else prompt("Zkopírujte:",t)};
 const kresli=()=>{const a=nacti();P.hidden=!a.length;L.innerHTML="";a.slice().reverse().forEach((r,i)=>{const h=r.v.reduce((x,y)=>x+y,0),li=document.createElement("li");
-li.innerHTML=`<div class="when"><b>${dat(r.d)}</b></div><div>${h} z 25 · ${h*4} %<div class="w5akce"><button type="button" class="btn ghost sm" data-k>Zkopírovat pro Claude</button><button type="button" class="btn ghost sm" data-s>Smazat</button></div></div>`;
+li.innerHTML=`<div class="when"><b>${dat(r.d)}</b></div><div>${h} z 25 · ${h*4} %<div class="w5akce"><button type="button" class="btn ghost sm" data-k>Zkopírovat pro Evido</button><button type="button" class="btn ghost sm" data-s>Smazat</button></div></div>`;
 li.querySelector("[data-k]").onclick=e=>kopiruj(txt(r),e.target);li.querySelector("[data-s]").onclick=()=>{const b=nacti();b.splice(b.length-1-i,1);uloz(b);kresli()};L.appendChild(li)})};
 f.addEventListener("change",()=>{const v=[0,1,2,3,4].map(i=>{const r=f.querySelector(`input[name=q${i}]:checked`);return r?+r.value:null});
 if(v.includes(null)){o.textContent="Odpovězeno "+v.filter(x=>x!==null).length+" z 5.";return}
@@ -8157,7 +8157,7 @@ o.innerHTML=`<p><b>Hrubé skóre ${h} z 25 · ${p} %</b></p>`+(h<13
 ?`<p><b>Pod 50 %: nízká duševní pohoda.</b> Podle WHO je to důvod probrat, jak se máte, s praktickým lékařem nebo psychologem. Není to diagnóza.</p>`
 :nizko?`<p>Celkově nad hranicí 50 %, ale u některého tvrzení jste odpověděl/a 0 nebo 1 – i to stojí za rozhovor s lékařem (česká verze dotazníku).</p>`
 :`<p>Nad hranicí 50 %: nízkou pohodu dotazník neukazuje.</p>`)
-+`<div class="w5akce"><button type="button" class="btn" id="w5uloz">Uložit výsledek</button><button type="button" class="btn ghost" id="w5kop">Zkopírovat pro Claude</button></div>`
++`<div class="w5akce"><button type="button" class="btn" id="w5uloz">Uložit výsledek</button><button type="button" class="btn ghost" id="w5kop">Zkopírovat pro Evido</button></div>`
 +`<p class="small muted">Změna o 10 % a víc je významná.</p>`;
 const r={d:dnes(),v};document.getElementById("w5kop").onclick=e=>kopiruj(txt(r),e.target);
 document.getElementById("w5uloz").onclick=e=>{const a=nacti().filter(x=>x.d!==r.d);a.push(r);uloz(a);kresli();e.target.textContent="Uloženo";e.target.disabled=true}});
@@ -8203,12 +8203,12 @@ kresli()})()</script>""")
     # ===== jak to funguje (onboarding) =====
     jak = (hlava("Jak to funguje", "Krátký průvodce: odkud jsou údaje, jak je aplikace hodnotí a co nedělá.")
         + '<div class="panel"><h2>Dvě části</h2><ul class="list">'
-          '<li><span class="chip accent">1</span><div><b>Claude ve VS Code</b> – s ním mluvíte. Přepisuje zprávy od lékařů, dohledává a ověřuje zdroje '
+          '<li><span class="chip accent">1</span><div><b>AI asistent</b> – s ním mluvíte. Přepisuje zprávy od lékařů, dohledává a ověřuje zdroje '
           '(PubMed, doporučené postupy, SÚKL, EFSA), zapisuje údaje a připravuje doporučení a otázky pro lékaře.</div></li>'
           '<li><span class="chip accent">2</span><div><b>Tento web</b> – jen zobrazuje, co je zapsané, a počítá podle pevných pravidel (BMI, poměr pas/výška, termíny). '
           'Neobsahuje žádnou umělou inteligenci a nic sám nikam neposílá.</div></li></ul>'
-          '<p class="small muted" style="margin:8px 0 0">Nová data přidáte tak, že je napíšete nebo pošlete Claudovi – např. „byl jsem u doktora, tady je zpráva“, '
-          '„pálí mě žáha“, „přidej doplněk“, „jak jsem na tom s prevencí?“. Claude pak web aktualizuje – stačí obnovit stránku.</p></div>'
+          '<p class="small muted" style="margin:8px 0 0">Nová data přidáte tak, že je napíšete nebo pošlete AI asistentovi – např. „byl jsem u doktora, tady je zpráva“, '
+          '„pálí mě žáha“, „přidej doplněk“, „jak jsem na tom s prevencí?“. AI asistent pak web aktualizuje – stačí obnovit stránku.</p></div>'
         + '<div class="panel"><h2>Odkud údaje jsou</h2><p class="small" style="margin:0 0 8px">U hodnot vidíte malý štítek původu:</p><ul class="list">'
           '<li><span class="puv">od lékaře</span><div>ze zprávy, výpisu nebo dokladu – nejspolehlivější</div></li>'
           '<li><span class="puv">vaše odpověď</span><div>z rozhovoru, podle paměti</div></li>'
@@ -8246,25 +8246,25 @@ kresli()})()</script>""")
            '<li><b>Android (Chrome):</b> otevřete adresu, přihlaste se, menu ⋮ → <b>Instalovat aplikaci</b>.</li>'
            '<li><b>iPhone (Safari):</b> otevřete adresu, přihlaste se, Sdílet → <b>Přidat na plochu</b>.</li>'
            '<li><b>Otisk prstu / Face ID:</b> v aplikaci Více → Nastavení → Zámek aplikace → Zapnout. Pak se po otevření a po minutě mimo aplikaci zeptá na otisk.</li>'
-           '<li><b>Odhlásit</b> najdete v menu Více. Verze v telefonu se aktualizuje, když Claude uloží změny.</li></ul></div>' if ONLINE else '')
-        + '<div class="panel"><h2>Ptát se Clauda odjinud</h2><ul class="small" style="margin:0;padding-left:20px">'
-          '<li><b>Tady na počítači:</b> když web běží z Claude Code, je vpravo dole tlačítko <b>Zeptat se Clauda</b>.</li>'
-          '<li><b>Z mobilu, počítač zapnutý:</b> napište Claudovi „chci psát z mobilu“ – nastaví Remote Control a v aplikaci Claude v telefonu pak funguje všechno jako tady, včetně zápisu.</li>'
-          '<li><b>Bez zapnutého počítače:</b> napište „chci Evido v aplikaci Claude“. Claude připraví soubory pro Projekt v aplikaci Claude (skill a otisk vašich dat), které si tam sami nahrajete. Tam se můžete ptát a posílat videa k ověření, ale nic se nezapisuje – co je potřeba zapsat, vám Claude shrne a vy to vložíte sem. Otisk vašich dat se tím uloží do vašeho účtu Claude.</li></ul></div>'
+           '<li><b>Odhlásit</b> najdete v menu Více. Verze v telefonu se aktualizuje, když AI asistent uloží změny.</li></ul></div>' if ONLINE else '')
+        + '<div class="panel"><h2>Ptát se Evida odjinud</h2><ul class="small" style="margin:0;padding-left:20px">'
+          '<li><b>Tady na počítači:</b> když web běží přes <code>web.py serve</code> a máte nainstalované Antigravity CLI (<code>agy</code>), je vpravo dole tlačítko <b>Zeptat se Evida</b>.</li>'
+          '<li><b>Z mobilu, počítač zapnutý:</b> spusťte v terminálu v této složce <code>agy remote-control</code> a otevřete relaci v prohlížeči nebo telefonu.</li>'
+          '<li><b>Bez zapnutého počítače:</b> zobrazení jen pro čtení zajistí volitelná kopie na Cloudflare Pages (přes váš účet Cloudflare a Cloudflare Access).</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
           + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare.</li>'
              if ONLINE else '<li>Web běží jen na tomto počítači (adresa 127.0.0.1) a není přístupný z internetu.</li>')
           + 
           '<li>Ven odchází jen to, na co sami kliknete: „Outlook“ a „Google Kalendář“ v nabídce Kalendář (název a datum termínu), „Mapa“ (název pracoviště), odkazy na zdroje.</li>'
-          '<li>Claude neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery firmy Anthropic, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně funguje i ChatGPT). Jak dlouho se text uchovává, určuje nastavení soukromí vašeho účtu Claude.</li>'
+          '<li>AI asistent neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery poskytovatele vaší AI služby, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně fungují i ostatní cloudové AI služby). Jak dlouho se text uchovává, určuje nastavení soukromí vašeho AI účtu.</li>'
           '<li>Originály zpráv zůstávají ve složce <code>dokumenty/</code> a nejdou do gitu; rodné číslo ani hesla se neukládají.</li></ul></div>')
     # Nahlásit chybu (odkaz z patičky každé stránky): hlášení připraví Claude bez osobních údajů, odešle ho uživatel sám
     jak += ('<div class="panel" id="nahlasit"><h2>Nahlásit chybu nebo nápad</h2><ol class="small" style="margin:0;padding-left:20px">'
-            '<li>Řekněte Claudovi <b>„připrav report pro autora Evida“</b>. Sepíše, co jste dělali, co jste čekali a co se stalo – bez jmen, diagnóz, léků a čísel z vašich dat.</li>'
-            '<li>Přečtěte si ho. Je-li tam cokoli osobního, nechte to Clauda smazat. Snímek obrazovky přiložte jen oříznutý.</li>'
+            '<li>Řekněte AI <b>„připrav report pro autora Evida“</b>. Sepíše, co jste dělali, co jste čekali a co se stalo – bez jmen, diagnóz, léků a čísel z vašich dat.</li>'
+            '<li>Přečtěte si ho. Je-li tam cokoli osobního, nechte to AI smazat. Snímek obrazovky přiložte jen oříznutý.</li>'
             f'<li>Odešlete ho sami přes <a href="{ZDROJ_URL}/issues/new/choose" target="_blank" rel="noopener">formulář na GitHubu ↗</a> '
             '(potřebujete účet na GitHubu; hlášení je veřejné).</li></ol>'
-            '<p class="small muted" style="margin:8px 0 0">Claude nic neodesílá sám. Verzi Evida, kterou máte, uvádí patička stránky.</p></div>')
+            '<p class="small muted" style="margin:8px 0 0">AI asistent nic neodesílá sám. Verzi Evida, kterou máte, uvádí patička stránky.</p></div>')
     zapis_soubor("jak.html", stranka("Jak to funguje", jak, "jak.html"))
     hledani.append({"t": "Jak to funguje", "k": "Stránka", "u": "jak.html", "s": "průvodce aplikací, soukromí, jak číst hodnocení",
                     "x": "jak to funguje návod průvodce nápověda soukromí původ údajů úvaha AI síla důkazu"})
@@ -8327,7 +8327,7 @@ kresli()})()</script>""")
              '<li><div><b>iPhone:</b> aplikace Zdraví → vaše fotka vpravo nahoře → Zdravotní ID → Upravit; zapněte „Zobrazit při zamknutí“.</div></li>'
              '<li><div><b>Android:</b> Nastavení → Bezpečnost a nouzové situace → Zdravotní informace (a Nouzové kontakty). Názvy se podle výrobce mohou lišit.</div></li>'
              '<li><div><b>Na papíře:</b> vytiskněte tuto kartu a noste ji v peněžence u kartičky pojišťovny.</div></li></ul>'
-             + ('' if pv("kontakt_nouze") else '<p class="small muted" style="margin:8px 0 0">Kontakt na blízkého na kartě zatím chybí – řekněte Claudovi jméno a telefon, zapíše ho.</p>')
+             + ('' if pv("kontakt_nouze") else '<p class="small muted" style="margin:8px 0 0">Kontakt na blízkého na kartě zatím chybí – řekněte AI jméno a telefon, zapíše ho.</p>')
              + '</details>')
     zapis_soubor("karta.html", stranka("Karta pacienta", karta, "karta.html"))
 
@@ -8417,7 +8417,7 @@ kresli()})()</script>""")
                 f'<header><span class="k-h1" aria-hidden="true">Na návštěvu lékaře</span><span class="kid">připraveno {datum(DNES.isoformat())}</span></header>'
                 # rozvržení: sekce pod sebou přes celou šířku (nadpis sekce nad obsahem, žádný levý sloupec); prázdné sekce chybí, kromě Alergií a Poznámek
                 + nv_sekce("Otázky", (nv_navrh + (otazky_podle_potizi(otazky) if otazky else "")) if otazky or nv_navrh
-                           else '<span class="muted">Zatím žádné – Claude je připraví, když mu řeknete, proč k lékaři jdete.</span>')
+                           else '<span class="muted">Zatím žádné – AI asistent je připraví, když mu řeknete, proč k lékaři jdete.</span>')
                 + (nv_sekce("Potíže", "".join(nv_potiz(x) for x in _potize)) if _potize else "")
                 + nv_sekce("Léky a doplňky",
                            nv_pod("Léky na předpis", e(", ".join(kratky(x) + (f' ({x["davkovani"]})' if x.get("davkovani") else "") for x in uziva if x.get("typ") != "doplnek")) or "žádné")
@@ -8432,7 +8432,7 @@ kresli()})()</script>""")
                 + nv_sekce("Alergie", karta_al)
                 + nv_sekce("Poznámky z návštěvy", '<div class="nv-pozn"></div>')
                 + '<p class="footer" style="color:var(--k-2)">Sestaveno z osobní zdravotní dokumentace; nenahrazuje lékařskou zprávu. '
-                'Co lékař řekne, pak řekněte Claudovi (nebo pošlete zprávu) – zapíše to a pohlídá další kroky.</p></div>')
+                'Co lékař řekne, pak řekněte AI (nebo pošlete zprávu) – zapíše to a pohlídá další kroky.</p></div>')
     zapis_soubor("navsteva.html", stranka("Na návštěvu lékaře", navsteva, "navsteva.html"))
 
     # ===== slovníček =====
@@ -8609,7 +8609,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     vax_ul = (f'<ul class="list vax">'
            + "".join(f'<li><b class="num">{datum(x.get("datum"))}</b><span><b>{e(x.get("vakcina"))}</b> <span class="muted small">{e(proti_txt(x))}</span></span>'
                      f'<span class="muted small">{e(x.get("davka") or "")}</span></li>' for x in ock)
-           + ("" if ock else f'<li class="muted">{OCK_PRAZDNE}. Pošlete Claudovi fotku očkovacího průkazu – zapíše data a hlídá přeočkování.</li>')
+           + ("" if ock else f'<li class="muted">{OCK_PRAZDNE}. Pošlete AI fotku očkovacího průkazu – zapíše data a hlídá přeočkování.</li>')
            + "</ul>")
     # ===== Očkování a prevence: Co máte hotové → Co udělat teď → Brzy na řadě (5 let) → Později podle věku → Samovyšetření =====
     # (reference/design.md „Očkování a prevence“): každé pravidlo jen jednou; milník téže nemoci jako položka výš = poznámka u ní
@@ -8665,7 +8665,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
         else:
             akce = (f'<div class="small" style="margin-top:4px">{e(x["cast"])}</div>' if x.get("cast") else
                     '<div class="small" style="margin-top:4px">' + ("Kdy jste to měli naposledy?" if x.get("lab") else "Kdy jste byli naposledy?")
-                    + ' Řekněte Claudovi – pohlídá další termín.</div>')
+                    + ' Řekněte AI – pohlídá další termín.</div>')
         return (f'<li><div><b>{ev(x["n"])}</b>' + (f'<div class="muted small">{ev(x["pod"])}</div>' if x.get("pod") else "")
                 + akce + pozn_html(x) + '</div></li>')
 
@@ -8677,7 +8677,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     # tři stavy (design.md „Očkování a prevence“): úkoly · pravidla pro zemi chybí → výzva · pravidla jsou a vše splněno → „nic nechybí“
     PREV_VYZVA = ('Pravidla prevence pro vaši zemi zatím nejsou'
                   + (' (zapsaná jsou jen pro jinou zemi)' if prav_jinde else '')
-                  + '. Řekněte Claudovi „jak jsem na tom s prevencí“ – dohledá je z oficiálních zdrojů a doplní, co vám chybí.')
+                  + '. Řekněte AI „jak jsem na tom s prevencí“ – dohledá je z oficiálních zdrojů a doplní, co vám chybí.')
     ted_html = ('<div class="panel"><div class="ph"><h2>Co udělat teď</h2></div>'
                 + (('<ul class="list">' + "".join(ted_li(x) for x in ted) + '</ul>') if ted
                    else f'<p class="muted" style="margin:0">{PREV_VYZVA}</p>' if not ma_pravidla
@@ -8686,7 +8686,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     brzy_html = ('<div class="panel"><div class="ph"><h2>Brzy na řadě</h2><span class="muted small">do 5 let</span></div>'
                  + (f'<ul class="osa-r">{"".join(osa_li(x) for x in brzy)}</ul>' if brzy else
                     '<p class="muted small" style="margin:0">V příštích 5 letech nic nového – další milníky jsou níž podle věku.</p>' if ma_pravidla else
-                    '<p class="muted small" style="margin:0">Až Claude doplní pravidla prevence, uvidíte tu, co vás čeká v příštích 5 letech.</p>')
+                    '<p class="muted small" style="margin:0">Až AI asistent doplní pravidla prevence, uvidíte tu, co vás čeká v příštích 5 letech.</p>')
                  + '</div>')
     hot_li = lambda x: (f'<li><div><b>{ev(x["n"])}</b>' + (f'<div class="muted small">{ev(x["pod"])}</div>' if x.get("pod") else "")
                         + f'<div style="margin-top:4px">{chip(x["st"][0], x["st"][1])}</div>{pozn_html(x)}</div></li>')
@@ -8703,7 +8703,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
         skup_p.setdefault(x.get("od") or (int(x["t"][:4]) - rok_nar if rok_nar else 0), []).append(x)
     pozdeji_html = ('<div class="panel"><div class="ph"><h2>Později podle věku</h2></div><p class="muted small" style="margin:0">'
                     + ('Podle věku vás už nic dalšího nečeká – pravidelné prohlídky pokračují podle termínů výš.' if ma_pravidla else
-                       'Až Claude doplní pravidla prevence, uvidíte tu milníky podle věku.') + '</p></div>') if not pozdeji else (
+                       'Až AI asistent doplní pravidla prevence, uvidíte tu milníky podle věku.') + '</p></div>') if not pozdeji else (
                    '<details class="sbal pv-pozdeji"><summary><span><b>Později podle věku</b> (' + str(len(pozdeji)) + ')</span>'
                     '<span class="sbal-x"><span class="sb-z">Zobrazit</span><span class="sb-s">Skrýt</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>'
                     '<div class="sbal-in">' + "".join(f'<h3 class="pv-pod">Od {k} let</h3><ul class="list">' + "".join(
@@ -8738,7 +8738,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                                         for skup in PAS_ZDROJE), odkaz_pmid("38942042"),
                                   max(vahy[-1]["datum"], pas[-1]["datum"]) if vahy and pas else "", P.get("pohyb_svizny_min_denne"),
                                   vahy[-1].get("datum") if vahy else None, pas[-1].get("datum") if pas else None)
-    SKORE_PRAZDNE = ('<p class="small muted" style="margin:0">Zatím žádné. Skóre (třeba riziko cukrovky nebo nemocí srdce) Claude spočítá '
+    SKORE_PRAZDNE = ('<p class="small muted" style="margin:0">Zatím žádné. Skóre (třeba riziko cukrovky nebo nemocí srdce) AI asistent spočítá '
                      'při celkovém vyhodnocení, až bude znát váš věk, tlak, cholesterol a další údaje.</p>' if not sim_html and not SIM_OK["srdce"] else "")
     rizika_obsah = (hlava("Zdravotní rizika", f"Odhad podle vašich dat, rodiny a {'českých pravidel prevence' if prav_cz else 'pravidel prevence vaší země'}{' pro muže' if pohl == 'muz' else ' pro ženy' if pohl == 'zena' else ''}{(' ve věku ' + str(vek) + ' let') if vek else ''}. Nejde o diagnózu. "
                           '<a href="prevence.html">Kdy která prevence&nbsp;→</a>')
@@ -8803,7 +8803,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
             "nizke": "Vaše země patří podle ESC mezi země s nízkým rizikem – skutečné riziko bude spíš nižší.",
             "stredni": "Vaše země patří podle ESC mezi země se středním rizikem – skutečné riziko bude spíš nižší.",
             "velmi_vysoke": "Vaše země patří podle ESC mezi země s velmi vysokým rizikem – skutečné riziko bude spíš vyšší."}.get(
-            s2_reg, "Řekněte Claudovi, ať zjistí, do které skupiny zemí podle ESC patříte.") + "</span>"
+            s2_reg, "Řekněte AI, ať zjistí, do které skupiny zemí podle ESC patříte.") + "</span>"
     srdce_html = simulator_srdce(vek, pohl, tlaky[-1] if tlaky else None, lab_posl("Cholesterol celkový"), lab_posl("HDL cholesterol"),
                                  pv("koureni"), s2_vyluka, s2_dm, tuple(odkaz_pmid(pm) for pm in SCORE2_ZDROJE + (LIFECVD2_ZDROJ,)), s2_pozor)
     posil_html = simulator_posilovani([odkaz_pmid(x) for x in POSIL_ZDROJE], cislo_z(pv("posilovani_min_tydne")), posil_data,
@@ -8865,10 +8865,10 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                            {"koureni": bool(koureni_html), "tlak": bool(tlak_html), "srdce": bool(s2_ok), "cukrovka": bool(sim_html), "kroky": bool(kroky_html)})
     # tisk: vytiskne se jen otevřená záložka s aktuálním nastavením; záložky a tlačítka se skryjí, dole datum a upozornění
     cokdyby_obsah = (hlava("Simulace", "Vyzkoušejte, co vašemu zdraví pomůže – rovnou s vašimi daty." if sim_z_dat else
-                           "Vyzkoušejte, co vašemu zdraví pomůže. Až Claude zapíše vaše údaje, simulace začnou z nich.",
+                           "Vyzkoušejte, co vašemu zdraví pomůže. Až AI asistent zapíše vaše údaje, simulace začnou z nich.",
                            f'<button type="button" class="btn ghost noprint tisk-btn sh-tb" style="visibility:hidden" title="Vytisknout / uložit PDF" onclick="print()">{ikona("doc")}<span>Vytisknout / uložit PDF</span></button>')
                     + (rozcestnik_simulaci(sim_skupiny, sim_zacni) or '<div class="panel"><p style="margin:0">Zatím tu nic není: simulátor „Co kdyby…“ potřebuje váhu, obvod pasu, výšku, '
-                       'rok narození a vyhodnocený dotazník FINDRISC. Řekněte Claudovi, ať je doplní.</p></div>'))
+                       'rok narození a vyhodnocený dotazník FINDRISC. Řekněte AI, ať je doplní.</p></div>'))
     cokdyby_obsah += (f'<p class="tisk-pata small">Vytištěno z Evida {datum(DNES.isoformat())}. Simulace je odhad podle studií, '
                       'ne diagnóza – výsledky proberte s lékařem.</p>')
     zapis_soubor("simulace.html", stranka("Simulace", cokdyby_obsah, "simulace.html"))
@@ -8885,7 +8885,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     # Plán bez vlastních otázek nesmí tvrdit „žádné“, když list Na návštěvu má otázky navržené z dat (stejná data, jiná stránka)
     plan_otazky_hot = plan_otazky.replace("{PLAN_OTAZKY_PRAZDNE}", (
         f"<li><div>Z vašich dat jsou navržené otázky ({len(_navrh)}) – najdete je na <a href=\"navsteva.html\">listu Na návštěvu lékaře&nbsp;→</a></div></li>"
-        if _navrh else "<li class=muted>Zatím žádné. Claude je připraví ke každé zprávě a doporučení – laicky, abyste je mohli lékaři rovnou přečíst.</li>"))
+        if _navrh else "<li class=muted>Zatím žádné. AI asistent je připraví ke každé zprávě a doporučení – laicky, abyste je mohli lékaři rovnou přečíst.</li>"))
     zapis_soubor("plan.html", stranka("Plán",
         hlava("Plán", 'Co je na řadě a otázky na příští návštěvu. Prevence podle věku a očkování: <a href="prevence.html">Očkování a prevence&nbsp;→</a>')
         + f'<div class="stack">{plan_terminy}{plan_otazky_hot}{plan_hotovo}</div>{JS_HOTOVO}', "plan.html"))
@@ -8905,11 +8905,11 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                  '<p class="small muted" style="margin:0 0 10px">Podrobné návody mají specializované weby – odkazujeme na ně. '
                  'Nejde o povinnost: že pravidelné samovyšetření prodlužuje život, studie neprokázaly. Pomáhá ale znát své tělo a změnu hned ukázat lékaři.</p>'
                  + (f'<div class="samo-g">{"".join(samo_karta(pr) for pr in samo)}</div>' if samo else
-                    ('<p class="muted small" style="margin:0">Návody se vyberou podle roku narození a pohlaví – řekněte je Claudovi.</p>' if ma_pravidla and not (rok_nar and pohl in ("muz", "zena")) else
+                    ('<p class="muted small" style="margin:0">Návody se vyberou podle roku narození a pohlaví – řekněte je AI.</p>' if ma_pravidla and not (rok_nar and pohl in ("muz", "zena")) else
                      '<p class="muted small" style="margin:0">Pro váš věk a pohlaví tu zatím žádný návod není.</p>' if ma_pravidla else
-                     '<p class="muted small" style="margin:0">Návody k samovyšetření pro vaši zemi zatím nejsou – Claude je doplní spolu s pravidly prevence.</p>'))
+                     '<p class="muted small" style="margin:0">Návody k samovyšetření pro vaši zemi zatím nejsou – AI asistent je doplní spolu s pravidly prevence.</p>'))
                  + '</div>')
-    OSA_PRAZDNA = '<li class="muted">Osa se vyplní podle roku narození a pohlaví – řekněte je Claudovi.</li>'
+    OSA_PRAZDNA = '<li class="muted">Osa se vyplní podle roku narození a pohlaví – řekněte je AI.</li>'
     zapis_soubor("prevence.html", stranka("Očkování a prevence",
         hlava("Očkování a prevence", f'Co máte hotové, co udělat teď a co vás čeká – podle {"českých pravidel" if prav_cz else "pravidel vaší země"}{pohl_txt}. Konkrétní termíny jsou v <a href="plan.html">Plánu</a>.')
 
@@ -8942,7 +8942,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                  + '<div class="seg-ctl" role="radiogroup" aria-label="Barevný režim">'
                  + "".join(f'<label><input type="radio" name="tema" id="tema-{v}" value="{v}">{ikona(i)}{t}</label>' for v, t, i in volby)
                  + '</div></div>'
-                 + ('<div class="set-row"><div><b>Jazyk aplikace</b><p>Menu, nadpisy a tlačítka. Vaše údaje (zprávy, doporučení) zůstávají v jazyce, ve kterém je Claude zapsal.</p></div>'
+                 + ('<div class="set-row"><div><b>Jazyk aplikace</b><p>Menu, nadpisy a tlačítka. Vaše údaje (zprávy, doporučení) zůstávají v jazyce, ve kterém je AI asistent zapsal.</p></div>'
                     '<div class="seg-ctl" role="radiogroup" aria-label="Jazyk aplikace">'
                     + "".join(f'<label><input type="radio" name="jazyk" value="{k}" lang="{k}">{JAZYKY_NAZEV.get(k, k)}</label>' for k in (PRIMARNI_JAZYK, ALT_JAZYK))
                     + '</div></div>' if ALT_JAZYK else '')
@@ -8953,10 +8953,10 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                  + ('<div class="panel" id="zamek-nast"><h2>Zámek aplikace</h2><div class="set-row"><div><b>Otisk prstu</b><p id="zamek-stav">…</p>'
                     '<p>Zámek platí jen v tomto zařízení a jen ve verzi otevřené z internetu (telefon: otisk prstu nebo Face ID, počítač: Windows Hello). Data dál chrání přihlášení e-mailem a zámek telefonu.</p></div>'
                     '<button class="btn" type="button" id="zamek-btn">Zapnout zámek (otisk / Face ID)</button></div></div>' if ONLINE else '')   # zámek jen pro verzi z internetu (Cloudflare), lokálně nejde použít
-                 + '<div class="panel"><h2>O webu</h2><div class="set-row"><div><b>Data</b><p>Web ukazuje vaše data uložená v tomto počítači. Když Claudovi něco řeknete nebo pošlete zprávu, web aktualizuje – stačí obnovit stránku.</p></div></div>'
+                 + '<div class="panel"><h2>O webu</h2><div class="set-row"><div><b>Data</b><p>Web ukazuje vaše data uložená v tomto počítači. Když AI asistentovi něco řeknete nebo pošlete zprávu, web aktualizuje – stačí obnovit stránku.</p></div></div>'
                  + '<div class="set-row"><div><b>Soukromí</b><p>' + ('Na počítači web běží jen u vás. Kopie pro mobil je uložená u služby Cloudflare a otevře ji jen váš e-mail po přihlášení kódem.'
                                                                          if ONLINE else 'Web běží jen na tomto počítači a z internetu není přístupný.')
-                 + ' Stránky nic nestahují z internetu; ven jde jen to, na co sami kliknete (odkazy na zdroje, mapa, kalendář). Co čte Claude, zpracují servery firmy Anthropic – podrobně v <a href="jak.html">Jak to funguje</a>.' + (' Výsledky dotazníků o psychické pohodě jsou na webu, protože jste to povolili; vypnout to můžete požádáním Clauda.' if PSYCHIKA_WEB else ' Dotazníky o psychice se na web nedávají.') + '</p></div></div>'
+                 + ' Stránky nic nestahují z internetu; ven jde jen to, na co sami kliknete (odkazy na zdroje, mapa, kalendář). Co čte AI asistent, zpracují servery poskytovatele vaší AI služby – podrobně v <a href="jak.html">Jak to funguje</a>.' + (' Výsledky dotazníků o psychické pohodě jsou na webu, protože jste to povolili; vypnout to můžete požádáním AI asistenta.' if PSYCHIKA_WEB else ' Dotazníky o psychice se na web nedávají.') + '</p></div></div>'
                  + LICENCE_HTML + '</div>'
                  + """<script>
 const R=document.querySelectorAll('input[name=tema]');let ulozeno='system';try{ulozeno=localStorage.getItem('tema')||'system'}catch(x){}
@@ -9014,7 +9014,7 @@ function run(){const t=norm(inp.value).split(/\s+/).filter(Boolean);const out=do
  if(!t.length){out.innerHTML='<p class="muted">Hledá ve zprávách včetně přepisů, v laboratoři, lécích a diagnózách, ale i ve zdrojích a hrách. Diakritika nevadí.</p>';return}
  const s=evSlova(IDX.map(x=>x.n),t);let r=evRad(IDX.filter(x=>s.every(w=>evMa(x.n,w))),s),cast=false;
  if(!r.length&&s.length>1){r=IDX.map((x,k)=>[s.filter(w=>evMa(x.n,w)).length,k,x]).filter(z=>z[0]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(z=>z[2]);cast=r.length>0}
- if(!r.length){out.innerHTML='<p class="muted small">Nic jsme nenašli. Zkuste jiné nebo kratší slovo (např. „tlak“ místo „tlaku“), nebo se zeptejte Clauda.</p>';return}
+ if(!r.length){out.innerHTML='<p class="muted small">Nic jsme nenašli. Zkuste jiné nebo kratší slovo (např. „tlak“ místo „tlaku“), nebo se zeptejte AI.</p>';return}
  out.innerHTML='<p class="muted small">'+(cast?'Nic neobsahuje všechna slova – výsledky s některým z nich: ':'Nalezeno: ')+r.length+'</p><ul class="list">'+r.map(x=>{const p=String(x.s||'');return'<li><span class="chip accent">'+esc(x.k)+'</span><div><a href="'+esc(x.u)+'"><b>'+esc(x.t)+'</b></a><div class="small muted">'+esc(p.slice(0,220))+(p.length>220?'…':'')+'</div>'+ukazka(x,s)+'</div></li>'}).join('')+'</ul>';zvyrazni([out],s)}
 inp.addEventListener('input',run);run();</script>"""
     zapis_soubor("hledat.html", stranka("Hledat", hlava("Hledat") + pole_hledani('<input type="search" id="q" aria-label="Hledat ve vašich datech" class="big-search" placeholder="např. cholesterol, ferritin, očkování, praktik" autofocus>', "sbox-str")
@@ -9034,7 +9034,7 @@ def serve(port):
                 return
             if self._host_ok() and not self._bez_html():
                 super().do_GET()
-        def do_POST(self):   # chat s Claudem (tools/chat.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
+        def do_POST(self):   # chat s AI asistentem (tools/chat.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
             if not self._host_ok():
                 return
             if self.path != "/api/chat":

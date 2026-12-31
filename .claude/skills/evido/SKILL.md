@@ -71,7 +71,7 @@ lékový záznam, očkovací průkaz) – s rozhovorem se ale nečeká. Všechno
 „Odmítnuto“ a nepřipomínat dokola.
 - Po kolech (5–7 otázek), ne dotazníkem. Nedomýšlej – nejasné → zeptej se, nebo zapiš s „(?)“.
 - Uživatel vždy ví, kde je: mapa 8 kroků na začátku a řádek „Krok N z 8“ u každého nového kroku. Otázky s pevnými
-  odpověďmi na výběr kliknutím (`AskUserQuestion`). Obojí v `rozhovor.md` → Zásady.
+  odpověďmi na výběr kliknutím (`ask_question` v Antigravity, dříve `AskUserQuestion`). Obojí v `rozhovor.md` → Zásady.
 - U každého údaje **původ** (`zprava` / `doklad` / `pamet` / `odhad`).
 - **Nikdy neukládej** rodné číslo, číslo pojištěnce, hesla a přihlašovací údaje – ani do přepisu zprávy.
 - **Kolo je hotové**, když jsi shrnul („rozumím správně, že…?“), uložil přes `zapis.py` a zapsal do STAV.md, kde rozhovor skončil.
@@ -146,12 +146,12 @@ Na otázku „co bych měl aktualizovat / doplnit?“ (i při revizi) spusť `ko
 a laboratoře starší než rok – a nabídni jejich aktualizaci. Web stáří údajů neukazuje.
 
 ## Data a ukládání
-- Zápis **jen přes `zapis.py`**, formát `data.md`, nástroje a web `nastroje.md`. Hotovo = kontrola 0 chyb a žádné „může být zastaralé“ (nový výsledek, měření nebo prohlídka → oprav rizika, hodnocení a doporučení, která cituje starší čísla; `zpravy.md` → Navazující údaje), uloženo
+- Zápis **jen přes `zapis.py`**, formát `data.md`, nástroje a web `nastroje.md` (v tomto prostředí spouštěj Python z `.venv` s `-I -X utf8` podle `AGENTS.md`). Hotovo = kontrola 0 chyb a žádné „může být zastaralé“ (nový výsledek, měření nebo prohlídka → oprav rizika, hodnocení a doporučení, která cituje starší čísla; `zpravy.md` → Navazující údaje), uloženo
   (`nastroje.md` → Ukládání), web přestavěn (`zapis.py` to dělá sám od zápisu cíle; po dávce s `--bez-webu` ručně `web.py build`); řádek do `data/research_log.md`.
 - Osobní složka `personal-data/` (cesty `data/…`, `prepisy/…`, `dokumenty/…`, `pracovni/…` jsou relativní k ní) je ve
   veřejném repu skillu v `.gitignore` a musí zůstat soukromá; nikam nic nenahrávej bez výslovného souhlasu.
 - **„Otevři web“:** `web.py build`, pak `web.py serve` spusť na pozadí a dej odkaz http://127.0.0.1:8765 (běží-li už,
-  stačí build a obnovit stránku). **„Připrav list na návštěvu“:** doplň otázky do plánu, build a odkaz na stránku Na návštěvu lékaře.
+  stačí build a obnovit stránku). V Antigravity CLI lze pro přístup z mobilu použít `agy remote-control` místo `claude remote-control`. **„Připrav list na návštěvu“:** doplň otázky do plánu, build a odkaz na stránku Na návštěvu lékaře.
 - **Skill je veřejný:** při jeho změně záznam do `CHANGELOG.md` pod `## Unreleased` (anglicky, obecně – nikdy nic z dat uživatele);
   číslo verze dává autor až při vydání.
 
@@ -175,10 +175,11 @@ Pak nejdřív za 3 měsíce (při revizi), a dřív jen když máš ve „Nápad
 Web běží jen lokálně (127.0.0.1), dokud uživatel nerozhodne jinak (pak jen za Cloudflare Access). Doporuč šifrování
 disku (BitLocker) a 2FA.
 **Souhlas (jednou, na začátku)** vysvětli lidsky: „Vaše soubory zůstávají u vás v počítači a web běží jen u vás. Já ale
-neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
-jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde, stejně to funguje i u ChatGPT.
-Jak dlouho se text uchovává a k čemu se smí použít, určují podmínky vašeho účtu – zkontrolujte nastavení soukromí.“
+neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery poskytovatele vaší AI služby
+(v Antigravity Google / Gemini), tam ho jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde,
+stejně to funguje i u ostatních cloudových AI služeb. Jak dlouho se text uchovává a k čemu se smí použít, určují podmínky
+a nastavení soukromí vašeho AI účtu.“
 U firemního účtu dodej, že nastavení řídí správce organizace.
-Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
+Dodej, že kdo chce, aby model viděl méně, může si zprávy před vložením anonymizovat (začernit nebo oříznout jméno,
 rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

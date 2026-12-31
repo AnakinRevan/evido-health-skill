@@ -1,0 +1,96 @@
+name: Sync upstream Evido and adapt for Antigravity
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_readapt:
+        description: 'Force re-running adapt.py from upstream even when main is unchanged'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout antigravity branch
+        uses: actions/checkout@v4
+        with:
+          ref: antigravity
+          fetch-depth: 0
+
+      - name: Configure git and fetch upstream
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/MiroTheNut/evido-health-skill.git
+          git fetch upstream main
+          git fetch origin main
+          UPSTREAM_SHA=$(git rev-parse upstream/main)
+          ORIGIN_MAIN_SHA=$(git rev-parse origin/main)
+          echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${UPSTREAM_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          if [ "$UPSTREAM_SHA" != "$ORIGIN_MAIN_SHA" ]; then
+            echo "upstream_changed=true" >> "$GITHUB_OUTPUT"
+            echo "Upstream moved: $ORIGIN_MAIN_SHA -> $UPSTREAM_SHA"
+          else
+            echo "upstream_changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream unchanged at $UPSTREAM_SHA"
+          fi
+
+      - name: Sync main mirror and merge into antigravity
+        if: steps.fetch.outputs.upstream_changed == 'true'
+        run: |
+          git push origin upstream/main:refs/heads/main
+          git merge -X theirs --no-commit upstream/main || true
+          git checkout HEAD -- AGENTS.md GEMINI.md .agents/ antigravity/ scripts/ .github/workflows/sync-upstream.yml
+
+      - name: Refresh upstream base files (force_readapt)
+        if: steps.fetch.outputs.upstream_changed != 'true' && inputs.force_readapt == true
+        run: |
+          git checkout upstream/main -- .claude/skills/evido/SKILL.md .claude/skills/evido/tools/chat.py .claude/skills/evido/tools/web.py .claude/skills/evido/web_assets/chat.js
+
+      - name: Set up Python
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install requirements
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        run: python3 -m pip install -r .claude/skills/evido/requirements.txt
+
+      - name: Apply Antigravity adaptation
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        run: python3 antigravity/adapt.py
+
+      - name: Run Evido test suite
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        run: python3 -I -X utf8 .claude/skills/evido/tools/testy.py
+
+      - name: Verify zero Claude references in built web
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        run: python3 antigravity/adapt.py --verify
+
+      - name: Commit and push updated antigravity branch
+        if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true
+        env:
+          SHORT_SHA: ${{ steps.fetch.outputs.short_sha }}
+        run: |
+          if [ -f .git/MERGE_HEAD ] || [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            if git diff --cached --name-only | grep -q '^personal-data/'; then
+              echo "ERROR: personal-data/ must never be staged!" >&2
+              exit 1
+            fi
+            git commit -m "Sync upstream Evido (${SHORT_SHA}) and apply Antigravity adaptation"
+            git push origin antigravity
+          else
+            echo "No changes to commit."
+          fi
