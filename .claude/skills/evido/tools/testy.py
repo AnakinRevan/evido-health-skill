@@ -141,6 +141,15 @@ def spust(args, cwd, env=None):
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
+def pamet_buildu(out):
+    """Výstup web.py build s EVIDO_PAMET=1 → (text výstupu, {stránka: obsah}). Za stránkami může být chybový výstup."""
+    pred, _, za = out.partition("\x00EVIDO-PAMET\x00")
+    if not za:
+        return out, {}
+    pamet, konec = json.JSONDecoder().raw_decode(za)
+    return pred + za[konec:], pamet
+
+
 def over(persona, nechat):
     tmp = tempfile.mkdtemp(prefix=f"evido-test-{persona}-")
     chyby = []
@@ -174,8 +183,7 @@ def over(persona, nechat):
                 if ma != pct:
                     chyby.append(f"davky.py: {latka} čekám {pct} % hranice, je {ma}")
         kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp, {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_PAMET": "1"})   # očekávání jsou česky
-        out, _, pamet = out.partition("\x00EVIDO-PAMET\x00")
-        pamet = json.loads(pamet) if pamet else {}
+        out, pamet = pamet_buildu(out)
         # stránky z paměti buildu, ne z disku (antivirus by každý čerstvý soubor při čtení prověřoval ~0,4 s)
         cti = lambda jm: pamet[jm] if jm in pamet else open(os.path.join(dist, jm), encoding="utf-8").read()
         if kod:
@@ -205,8 +213,7 @@ def over(persona, nechat):
                 mob = os.path.join(tmp, "mobil")
                 kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp,
                                  {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_WEB_VEN": mob, "EVIDO_BEZ_CITLIVYCH": "1", "EVIDO_PAMET": "1"})
-                out, _, pm = out.partition("\x00EVIDO-PAMET\x00")
-                pm = json.loads(pm) if pm else {}
+                out, pm = pamet_buildu(out)
                 if kod:
                     chyby.append("web.py build bez citlivých: " + out[-400:])
                 else:

@@ -50,6 +50,9 @@ Claude talks in your language and can look up the rules of another country, but 
 ![Chat with Claude in the app on a computer](docs/img/chat.png)
 **Ask Claude right in the app** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. Not in the phone copy.
 
+![Steps, sleep and resting heart rate from an iPhone and watch, as monthly charts](docs/img/hodinky.png)
+**Your watch and phone** – export your data from the Health app on your iPhone and give the ZIP to Claude: steps, sleep, resting heart rate, heart rate variability and VO2max as 30-day averages and monthly charts for the last year. It is read on your computer and only daily totals are kept. (Fictional data.)
+
 ![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
 **Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder; the report page then shows the copy, and the original is one click away. (Fictional report.)
 

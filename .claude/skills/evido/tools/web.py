@@ -1006,7 +1006,7 @@ def panel_aktivita(akt):
         pr = aktivita_prumer(akt, pole)
         if not pr:
             continue
-        hod = f"{round(pr[0]):,}".replace(",", " ") if pole == "kroky" else cislo(round(pr[0], des) if des else round(pr[0]))
+        hod = f"{round(pr[0]):,}".replace(",", " ") if pole == "kroky" else (f"{pr[0]:.{des}f}".replace(".", ",") if des else cislo(round(pr[0])))
         karty.append(f'<li><span class="small muted">{e(nazev)}</span><b class="num">{hod}</b> <span class="small">{e(jedn)}</span></li>')
         body = [(t, round(v, des) if des else round(v), "M") for t, v in aktivita_mesice(akt, pole, min_dni=1 if pole == "vo2max" else 5)]
         g = svg_graf(body, jedn)
@@ -1036,14 +1036,15 @@ const fmt=s=>{const p=s.split('-').map(Number);if(p.length===2)return p[1]+'/'+p
 const t=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],(p[1]||1)-1,p[2]||1)};
 """ + JS_ESC + """
 const MALO='Méně než 2 měření v letech';
-const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return r.replace('.',EVD)};
+const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return (d?r:r.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')).replace('.',EVD)};   /* 7 861 – tisíce úzkou mezerou */
 function kresli(box){const W=box.clientWidth;if(!W)return;const G=JSON.parse(box.querySelector('script').textContent),pe=box.querySelector('.graf-p'),O=window.evidoObdobi;const b=box.classList.contains('obd')&&O?G.b.filter(x=>{const y=+x[0].slice(0,4);return y>=O.a&&y<=O.b}):G.b;box.querySelectorAll('svg,.graf-msg').forEach(el=>el.remove());if(b.length<2){if(O&&box.classList.contains('obd'))box.insertAdjacentHTML('beforeend','<p class="graf-msg muted small">'+MALO+' '+O.a+'–'+O.b+'.</p>');return}
- const H=W<480?190:210,x0=40,x1=W-16,y0=20,y1=H-28,spol=box.classList.contains('obd')&&O&&O.t0!=null;
+ const H=W<480?190:210,x1=W-16,y0=20,y1=H-28,spol=box.classList.contains('obd')&&O&&O.t0!=null;let x0=40;
  const ys=b.map(x=>x[1]).concat([G.lo,G.hi].filter(v=>v!==null));let ymin=Math.min(...ys),ymax=Math.max(...ys);if(ymin===ymax){ymin-=1;ymax+=1}
  const pad=(ymax-ymin)*0.18;ymin-=pad;ymax+=pad;
  /* osa Y: zaokrouhlené kroky 1-2-5 (ne 1,00 / 1,13 / 1,25) */
  const kr=(()=>{const x=(ymax-ymin)/3,p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p})(),dec=Math.max(0,-Math.floor(Math.log10(kr)+1e-9));
  const tik=[];for(let v=Math.ceil(ymin/kr)*kr;v<=ymax+1e-9;v+=kr)tik.push(+v.toFixed(6));
+ x0=Math.max(40,12+7*Math.max(...tik.map(v=>cz(v,dec).length)));   /* osa Y: místo i pro „10 000“ */
  const t0=spol?O.t0:t(b[0][0]),t1=spol?Math.max(O.t1,t(b[b.length-1][0])):t(b[b.length-1][0]),X=s=>x0+14+(x1-x0-28)*((t(s)-t0)/((t1-t0)||1)),Y=v=>y1-(y1-y0)*((v-ymin)/(ymax-ymin));
  let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" class="graf" aria-hidden="true">';const prek=[];   /* popisek normy – popisky hodnot se mu vyhnou */
  if(pe){const h_=G.hi!==null?Y(G.hi):y0,d_=G.lo!==null?Y(G.lo):y1,wn=pe.textContent.length*6.2;

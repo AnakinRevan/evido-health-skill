@@ -67,6 +67,9 @@ App gleich aus, nur mit deutschen Texten.
 ![Chat mit Claude in der App am Computer](docs/img/chat.png)
 **Claude direkt in der App fragen** – wenn die App auf Ihrem Computer läuft (über Claude Code oder per Doppelklick auf `Evido.bat` / `Evido.command`), beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen, kann neue Angaben speichern und bietet anklickbare Vorschläge. Nicht in der Handy-Version.
 
+![Schritte, Schlaf und Ruhepuls von iPhone und Uhr als Monatsdiagramme](docs/img/hodinky.png)
+**Uhr und Handy** – exportieren Sie Ihre Daten aus der Health-App auf dem iPhone und geben Sie das ZIP Claude: Schritte, Schlaf, Ruhepuls, Herzfrequenzvariabilität und VO2max als 30-Tage-Durchschnitte und Monatsdiagramme des letzten Jahres. Gelesen wird auf Ihrem Computer, gespeichert werden nur Tageswerte. (Erfundene Daten, tschechische Oberfläche.)
+
 ![Kontrolle der geschwärzten Kopie eines Arztbefunds, bevor Claude sie sieht](docs/img/kontrola.png)
 **Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner; die Befundseite zeigt dann die Kopie, das Original ist einen Klick entfernt. (Erfundener Befund, tschechische Oberfläche.)
 

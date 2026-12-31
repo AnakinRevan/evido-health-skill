@@ -61,6 +61,9 @@ slovenskými textami.
 ![Chat s Claudom v aplikácii na počítači](docs/img/chat.png)
 **Opýtajte sa Clauda priamo v aplikácii** – keď aplikácia beží na vašom počítači (z Claude Code alebo dvojklikom na `Evido.bat` / `Evido.command`), okno chatu odpovedá z vašich záznamov, vie zapísať nové údaje a ponúka klikacie nápovedy. Vo verzii v mobile nie je.
 
+![Kroky, spánok a pokojový tep z iPhonu a hodiniek ako mesačné grafy](docs/img/hodinky.png)
+**Hodinky a telefón** – v aplikácii Zdravie v iPhone exportujte dáta a ZIP dajte Claudovi: kroky, spánok, pokojový tep, variabilita tepu a VO2max ako priemery za 30 dní a mesačné grafy za posledný rok. Číta sa vo vašom počítači a ukladajú sa len denné súhrny. (Vymyslené dáta, české rozhranie.)
+
 ![Kontrola začiernenej kópie lekárskej správy, kým ju Claude uvidí](docs/img/kontrola.png)
 **Nahrajte správu, najprv ju skontrolujte** – fotku alebo PDF pretiahnite do chatu: osobné údaje sa začiernia na vašom počítači, vy prejdete každú stranu (a môžete ručne dočierniť) a až potom kópiu číta Claude. Originál zostáva vo vašom priečinku; stránka správy potom ukazuje kópiu a originál je o jedno kliknutie ďalej. (Vymyslená správa, české rozhranie.)
 
