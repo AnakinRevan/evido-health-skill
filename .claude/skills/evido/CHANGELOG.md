@@ -9,6 +9,31 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **Watch and phone data (`tools/aktivita.py`):** `aktivita.py apple <export.zip>` reads the iPhone Health export
+  (streams `export.xml` from the ZIP, nothing is extracted or sent; workout routes and ECGs are ignored) into daily
+  totals in `data/aktivita.json` – steps (the device with the most steps that day, so iPhone + watch are not added up),
+  sleep (asleep stages only, per wake-up day), resting heart rate, HRV (SDNN), VO2max and weight; implausible values are
+  dropped and re-importing a newer export merges the days. The Body → Lifestyle tab shows "From your watch and phone":
+  30-day averages and monthly charts for the last year; the 30-day step average is used by the steps simulation when it
+  is newer than steps from the interview.
+- **Update check:** `kontrola.py` asks GitHub for the version tags at most once a week (no user data; cached in
+  `pracovni/aktualizace.json`) and prints `AKTUALIZACE:` when a newer version exists; Claude tells the user and offers
+  the update. Off with the profile field `hlidat_aktualizace: false`; tests and personas (`EVIDO_ROOT`) never ask.
+- **Local web chat permissions narrowed:** the chat runs without permission prompts, so `Read`/`Glob`/`Grep` are now
+  limited to the personal folder and the skill, and `WebFetch` to a list of verified health domains (PubMed, WHO, NICE,
+  SÚKL …) – a prompt injected through a report or web page can no longer read other files or send data to an unknown
+  address. Other links (an article to check) go through Claude Code. Tests check that no unrestricted rule is back.
+- **Phone password explained:** the lock screen of the encrypted phone copy now says that the Cloudflare login is
+  done and the data password unlocks the data (in the web's language – cs/sk/de/en, before Czech only); README,
+  `nasadit.py heslo` and the phone guide explain the two steps up front.
+- **Tests in about 75 seconds instead of ~20 minutes:** built pages are checked from the build's memory
+  (`EVIDO_PAMET=1`, pages over stdout) instead of re-reading fresh files, which Windows antivirus scans in full on first
+  read (~0.4 s per page); translation coverage extracts the keys once for all languages (`preklad.py pokryti vse`) and
+  runs both passes in parallel; translation tables are loaded once per build. `testy.py` prints the total time and the
+  slowest parts.
+- **README:** the free Claude plan does not include Claude Code (Pro or higher, or pay-per-use via Claude Console);
+  one screenshot of the blacked-out report instead of two near-identical ones.
+
 - **OpenAI Codex and Google Antigravity:** besides Claude Code, the skill now works in Codex and in Antigravity CLI
   (Gemini CLI's successor). `AGENTS.md` (Gemini reads it via `.gemini/settings.json`), `.agents/skills/evido/` and Codex command rules
   (`.codex/rules/evido.rules`) are generated from `CLAUDE.md` and `SKILL.md` by `tools/agenti.py`; `agenti.py

@@ -4,6 +4,23 @@
    ani neukládá. Odhlášení a „Zrušit zámek“ klíč zapomenou. Sůl a počet kol doplní zasifruj.mjs. */
 (function () {
   var SUL = "__SUL__", KOL = __KOL__, DB = "evido-sifra", klic = null;
+  // texty zámku v jazyce webu (<html lang> doplní zasifruj.mjs); Cloudflare už pustil dovnitř, heslo odemyká data
+  var TX = {
+    cs: ["Evido je zašifrované", "Přihlášení přes Cloudflare máte za sebou – to hlídá, kdo se sem dostane. Teď ještě vaše heslo k datům, které jste si zvolili při nastavení mobilu. Bez něj jsou data nečitelná, i pro Cloudflare. Stačí jednou na tomto zařízení.",
+      "Heslo k datům", "Odemknout", "Heslo zná jen vy – server vidí jen zašifrovaná data. Zapomenuté heslo: na počítači řekněte Claudovi „nové heslo pro mobil“.",
+      "Ověřuji…", "Špatné heslo. Zkuste to znovu.", "Tento prohlížeč neumí rozšifrovat Evido (chybí Web Crypto). Otevřete stránku v aktuálním Chromu nebo Safari.", "Heslo se mezitím změnilo – zadejte nové."],
+    sk: ["Evido je zašifrované", "Prihlásenie cez Cloudflare máte za sebou – to stráži, kto sa sem dostane. Teraz ešte vaše heslo k dátam, ktoré ste si zvolili pri nastavení mobilu. Bez neho sú dáta nečitateľné, aj pre Cloudflare. Stačí raz na tomto zariadení.",
+      "Heslo k dátam", "Odomknúť", "Heslo poznáte len vy – server vidí len zašifrované dáta. Zabudnuté heslo: na počítači povedzte Claudovi „nové heslo pre mobil“.",
+      "Overujem…", "Nesprávne heslo. Skúste to znova.", "Tento prehliadač nevie rozšifrovať Evido (chýba Web Crypto). Otvorte stránku v aktuálnom Chrome alebo Safari.", "Heslo sa medzitým zmenilo – zadajte nové."],
+    de: ["Evido ist verschlüsselt", "Die Cloudflare-Anmeldung haben Sie hinter sich – sie regelt, wer hereinkommt. Jetzt noch Ihr Passwort für die Daten, das Sie beim Einrichten des Handys gewählt haben. Ohne es sind die Daten unlesbar, auch für Cloudflare. Nur einmal auf diesem Gerät nötig.",
+      "Passwort für die Daten", "Entsperren", "Das Passwort kennen nur Sie – der Server sieht nur verschlüsselte Daten. Passwort vergessen: Sagen Sie Claude am Computer „neues Passwort für das Handy“.",
+      "Wird geprüft…", "Falsches Passwort. Bitte erneut versuchen.", "Dieser Browser kann Evido nicht entschlüsseln (Web Crypto fehlt). Öffnen Sie die Seite in einem aktuellen Chrome oder Safari.", "Das Passwort wurde inzwischen geändert – geben Sie das neue ein."],
+    en: ["Evido is encrypted", "You have already signed in with Cloudflare – that controls who gets in. Now enter your data password, the one you chose when setting up the phone. Without it the data is unreadable, even to Cloudflare. Needed only once on this device.",
+      "Data password", "Unlock", "Only you know the password – the server sees only encrypted data. Forgot it? On your computer, tell Claude “new password for the phone”.",
+      "Checking…", "Wrong password. Try again.", "This browser cannot decrypt Evido (Web Crypto is missing). Open the page in a current Chrome or Safari.", "The password has changed – enter the new one."]
+  };
+  var T = TX[(document.documentElement.lang || "cs").slice(0, 2)] || TX.cs;
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   var TYP = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", ics: "text/calendar" };
 
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -77,10 +94,10 @@
   function formular(b, zprava) {
     document.title = "Evido";
     document.body.innerHTML = '<main class="evs"><img src="icon-192.png" alt="" width="88" height="88">'
-      + '<h1>Evido je zašifrované</h1><p>Zadejte heslo, které jste si zvolili při nastavení mobilu. Stačí jednou na tomto zařízení.</p>'
-      + '<form><input type="text" name="username" value="Evido" autocomplete="username" hidden><label for="evs-h">Heslo</label><input id="evs-h" type="password" autocomplete="current-password" required>'
-      + '<button type="submit">Odemknout</button><p class="evs-m" role="status" aria-live="polite"></p></form>'
-      + '<p class="evs-pozn">Heslo zná jen vy – server vidí jen zašifrovaná data. Zapomenuté heslo: na počítači řekněte Claudovi „nové heslo pro mobil“.</p></main>';
+      + '<h1>' + esc(T[0]) + '</h1><p>' + esc(T[1]) + '</p>'
+      + '<form><input type="text" name="username" value="Evido" autocomplete="username" hidden><label for="evs-h">' + esc(T[2]) + '</label><input id="evs-h" type="password" autocomplete="current-password" required>'
+      + '<button type="submit">' + esc(T[3]) + '</button><p class="evs-m" role="status" aria-live="polite"></p></form>'
+      + '<p class="evs-pozn">' + esc(T[4]) + '</p></main>';
     var st = document.createElement("style");
     st.textContent = "body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#f3f6f5;color:#1b1b1b}"
       + "@media (prefers-color-scheme:dark){body{background:#141a19;color:#eef2f1}.evs input{background:#1f2826!important;color:#eef2f1!important}}"
@@ -95,24 +112,24 @@
     if (zprava) m.textContent = zprava;
     h.focus();
     f.onsubmit = function (e) {
-      e.preventDefault(); bt.disabled = true; m.style.color = "inherit"; m.textContent = "Ověřuji…";
+      e.preventDefault(); bt.disabled = true; m.style.color = "inherit"; m.textContent = T[5];
       var k;
       odvod(h.value).then(function (x) { k = x; return text(k, b); }).then(function (t) {
         klic = k; return ulozKlic(k).then(function () { zobraz(t); });
-      }, function () { bt.disabled = false; m.style.color = ""; m.textContent = "Špatné heslo. Zkuste to znovu."; h.select(); });
+      }, function () { bt.disabled = false; m.style.color = ""; m.textContent = T[6]; h.select(); });
     };
   }
 
   var p = document.getElementById("evs");
   if (!p) return;
   if (!window.crypto || !crypto.subtle || !window.indexedDB) {
-    document.body.textContent = "Tento prohlížeč neumí rozšifrovat Evido (chybí Web Crypto). Otevřete stránku v aktuálním Chromu nebo Safari.";
+    document.body.textContent = T[7];
     return;
   }
   var b = p.textContent.trim();
   nactiKlic().then(function (k) {
     if (!k) return formular(b);
     return text(k, b).then(function (t) { klic = k; zobraz(t); },
-      function () { zapomen(); formular(b, "Heslo se mezitím změnilo – zadejte nové."); });
+      function () { zapomen(); formular(b, T[8]); });
   });
 })();

@@ -10,7 +10,7 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
   preklad.py vytahni [jazyk]   sestaví web nanečisto s ANONYMIZOVANÝMI daty (do tabulky se nedostane nic osobního),
                                vytáhne texty rozhraní, které v tabulce chybí → pracovni/preklad_<jazyk>_chybi.json
   preklad.py chybi [jazyk]     sestaví web v daném jazyce nanečisto (anonymně) a vypíše, co zůstalo česky
-  preklad.py pokryti [jazyk]   pro nového uživatele a všechny testovací osoby (tests/, každá v dočasné složce) vypíše
+  preklad.py pokryti [jazyk|vse] pro nového uživatele a všechny testovací osoby (tests/, každá v dočasné složce) vypíše
                                texty, které v tabulce chybí, a zastaralé klíče, které už web nepoužívá; kód 1 = něco
   preklad.py prohlizec [jazyk] totéž v prohlížeči (Playwright): po spuštění skriptů vypíše česká slova, která zůstala
                                na stránkách – odhalí i texty skládané ve skriptech, které „chybi“ nevidí
@@ -64,10 +64,18 @@ DESET = re.compile(r"(?<=\d),(?=\d)")
 MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
+_TABULKY = {}
+
+
 def tabulka(jazyk):
+    """Tabulka překladu; načte se jednou za běh (stavba webu ji chce u každé stránky). Změna souboru = nové načtení."""
     p = os.path.join(PREKLADY, f"{jazyk}.json")
-    t = json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {}
-    return {d: {k: v for k, v in t.get(d, {}).items() if v} for d in ("texty", "js", "chat")}
+    zmena = os.path.getmtime(p) if os.path.isfile(p) else None
+    if jazyk not in _TABULKY or _TABULKY[jazyk][0] != zmena:
+        t = json.load(open(p, encoding="utf-8")) if zmena is not None else {}
+        _TABULKY[jazyk] = (zmena, {d: {k: v for k, v in t.get(d, {}).items() if v} for d in ("texty", "js", "chat")})
+    tab = _TABULKY[jazyk][1]
+    return {d: dict(tab[d]) for d in tab}
 
 
 def normalizuj(text):
@@ -411,6 +419,7 @@ def sestav(jazyk, cil):
     else:
         web.nacti = lambda soubor: anonymizuj(puv(soubor), soubor)
     web.OUT = cil
+    web.PAMET = {}   # stránky i v paměti – uzly_rozhrani je pak nečte z disku (antivirus ~0,4 s na čerstvý soubor)
     web.BEZ_OSOBNIHO = True
     web.VYNUCENY_JAZYK = jazyk
     web.PRIMARNI_JAZYK, web.ALT_JAZYK = "cs", jazyk   # i přepínač jazyka v Nastavení
@@ -439,7 +448,10 @@ def hesla_slovnicku():
 JEN_S_DATY = {
     "ověřit", "· za {0} den", "· za {0} dny", "· za {0} dní",
     "za {0} den", "za {0} dny", "za {0} dní", "za {0} měsíc", "za {0} měsíce", "za {0} měsíců", "za {0} rok", "za {0} roky", "za {0} let",   # značka nespolehlivé hodnoty; skloňování podle počtu dní do termínu
-    "Originál na tomto počítači chybí.",   # zpráva s „soubor“, jehož soubor na disku chybí – testovací osoby to nemají
+    "Originál na tomto počítači chybí.",
+    "Průměrně {0} {1} kroků denně. Kroky bez telefonu v kapse se nepočítají – skutečně jich bývá víc.",   # kroky z rozhovoru (ukázka má kroky z hodinek)
+    "z hodinek",   # štítek původu údaje z hodinek
+    "Data jsou starší než měsíc. Pro aktuální čísla udělejte v iPhonu nový export ze Zdraví a dejte ho Claudovi.",   # data z hodinek starší než měsíc (persony mají čerstvá)   # zpráva s „soubor“, jehož soubor na disku chybí – testovací osoby to nemají
     "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.",
     "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.",
     "Poslední číslo je potřeba ověřit podle originálu zprávy.",
@@ -480,10 +492,12 @@ JEN_S_DATY = {
 def uzly_rozhrani(slozka):
     nalez = {}
     hesla = hesla_slovnicku()
+    pamet = getattr(sys.modules.get("web"), "PAMET", None) or {}
     for f in sorted(os.listdir(slozka)):
         if not f.endswith(".html") and f not in ("hledat.js", "chat.js"):
             continue
-        t = zpet(open(os.path.join(slozka, f), encoding="utf-8").read())
+        cesta = os.path.join(slozka, f)
+        t = zpet(pamet[cesta] if cesta in pamet else open(cesta, encoding="utf-8").read())
         if f == "chat.js":   # okno chatu: jen jeho textové tabulky (preloz_chat)
             casti, texty = [], [("c", x) for x in chat_texty(t)[2]]
         else:
@@ -582,16 +596,28 @@ def vzorem(klic, T):
     return any(rx.match(vzorek) for rx, _ in vzory(T))
 
 
+_KLICE = None
+
+
 def pokryti(jazyk):
-    """Klíče rozhraní ze všech testovacích osob (každá zvlášť v podprocesu) → (chybí v tabulce, zastaralé v tabulce)."""
+    """Klíče rozhraní ze všech testovacích osob (každá zvlášť v podprocesu) → (chybí v tabulce, zastaralé v tabulce).
+    Klíče se berou z české stavby – pro všechny jazyky stejné, proto se v jednom běhu vytáhnou jen jednou."""
+    global _KLICE
+    if _KLICE is None:
+        _KLICE = _klice_osob(jazyk)
+    return _porovnej(_KLICE, jazyk)
+
+
+def _klice_osob(jazyk):
     import subprocess
     from concurrent.futures import ThreadPoolExecutor
     testy = os.path.join(SKILL, "tests")
     persony = ["novy"] + sorted(d for d in os.listdir(testy) if os.path.isdir(os.path.join(testy, d)) and d != "xss")
     nastroje = os.path.dirname(os.path.abspath(__file__))
 
-    def jedna(persona):
-        tmp = tempfile.mkdtemp(prefix=f"preklad-{persona}-")
+    def jedna(uloha):
+        persona, rezim = uloha
+        tmp = tempfile.mkdtemp(prefix=f"preklad-{persona}-{rezim}-")
         try:
             subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zalozit.py"), "--cil", tmp]
                            + ([] if persona == "novy" else ["--persona", persona]), cwd=tmp, capture_output=True)
@@ -603,22 +629,21 @@ def pokryti(jazyk):
             if zeme != "CZ" and os.path.isdir(os.path.join(SKILL, "zeme", zeme)):
                 subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zeme.py"), zeme],
                                cwd=tmp, env=env, capture_output=True)
-            # dvakrát: plně anonymně (stavy bez údajů – „vše v normě“, prázdné stránky) a v režimu testů (ZACHOVAT:
-            # upozornění na kritické hodnoty, INR, kombinace léků, prohlížeč originálu…) – klíče z obou
-            klice = {}
-            for rezim in ("0", "1"):
-                r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
-                                   cwd=tmp, env={**env, "EVIDO_PREKLAD_TESTY": rezim}, capture_output=True, text=True, encoding="utf-8")
-                if r.returncode:
-                    raise RuntimeError(f"{persona}: {r.stdout[-300:]} {r.stderr[-300:]}")
-                k = json.load(open(os.path.join(tmp, "personal-data", "pracovni", "preklad_klice.json"), encoding="utf-8"))
-                for d, v in k.items():
-                    klice[d] = sorted(set(klice.get(d, [])) | set(v))
-            return klice
+            # režim 0 = plně anonymně (stavy bez údajů – „vše v normě“, prázdné stránky), 1 = režim testů (ZACHOVAT:
+            # upozornění na kritické hodnoty, INR, kombinace léků, prohlížeč originálu…) – klíče z obou, souběžně
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
+                               cwd=tmp, env={**env, "EVIDO_PREKLAD_TESTY": rezim}, capture_output=True, text=True, encoding="utf-8")
+            if r.returncode:
+                raise RuntimeError(f"{persona}: {r.stdout[-300:]} {r.stderr[-300:]}")
+            return json.load(open(os.path.join(tmp, "personal-data", "pracovni", "preklad_klice.json"), encoding="utf-8"))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    with ThreadPoolExecutor(max_workers=len(persony)) as ex:
-        vse = list(ex.map(jedna, persony))
+    ulohy = [(p, r) for p in persony for r in ("0", "1")]
+    with ThreadPoolExecutor(max_workers=len(ulohy)) as ex:
+        return list(ex.map(jedna, ulohy))
+
+
+def _porovnej(vse, jazyk):
     tab = tabulka(jazyk)
     chybi, stare = {}, {}
     # řetězec ve skriptu se překládá přesně z „js“, jinak z „texty“ (preloz_html → lit) – stačí, je-li v jedné z nich
@@ -690,18 +715,26 @@ def main(argv):
             if rovne:
                 return 1
         elif argv[1] == "pokryti":
-            chybi, stare = pokryti(jazyk)
-            for druh in ("texty", "js", "chat"):
-                for k in chybi[druh]:
-                    print(f"CHYBÍ ({druh}): {k[:110]}")
-                for k in stare[druh]:
-                    print(f"ZASTARALÉ ({druh}): {k[:110]}")
-            p = os.path.join(KOREN, "pracovni", f"preklad_{jazyk}_chybi.json")   # k přeložení (jen texty rozhraní, nic z dat)
-            os.makedirs(os.path.dirname(p), exist_ok=True)
-            json.dump({d: {k: "" for k in chybi[d]} for d in chybi}, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            n_ch, n_st = sum(map(len, chybi.values())), sum(map(len, stare.values()))
-            print(f"Chybí: {n_ch}, zastaralé: {n_st}")
-            return 1 if n_ch or n_st else 0
+            # „pokryti vse“ = všechny tabulky v jednom běhu (stavby osob jen jednou – testy.py)
+            jazyky = (sorted(f[:-5] for f in os.listdir(PREKLADY) if f.endswith(".json"))
+                      if len(argv) > 2 and argv[2] == "vse" else [jazyk])
+            vysl = 0
+            for j in jazyky:
+                if len(jazyky) > 1:
+                    print(f"== {j} ==")
+                chybi, stare = pokryti(j)
+                for druh in ("texty", "js", "chat"):
+                    for k in chybi[druh]:
+                        print(f"CHYBÍ ({druh}): {k[:110]}")
+                    for k in stare[druh]:
+                        print(f"ZASTARALÉ ({druh}): {k[:110]}")
+                p = os.path.join(KOREN, "pracovni", f"preklad_{j}_chybi.json")   # k přeložení (jen texty rozhraní, nic z dat)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                json.dump({d: {k: "" for k in chybi[d]} for d in chybi}, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                n_ch, n_st = sum(map(len, chybi.values())), sum(map(len, stare.values()))
+                print(f"Chybí: {n_ch}, zastaralé: {n_st}")
+                vysl |= bool(n_ch or n_st)
+            return vysl
         elif argv[1] == "prohlizec":
             sestav(jazyk, tmp)
             web = sys.modules["web"]   # stránky, které se v tomto jazyce nenabízejí (hra s českými jídly)

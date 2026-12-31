@@ -29,11 +29,23 @@ NASTROJE = ",".join([*SHELLY, "Read", "Write", "Edit", "Glob", "Grep", "Skill", 
 NASTROJE_CHATU = ["zapis.py", "navrh.py", "kontrola.py", "pdf_text.py", "foto.py", "zacernit.py", "pubmed.py",
                   "sukl.py", "davky.py", "zeme.py", "prouzek.py"]
 _PRIKAZ = ".claude/skills/evido/tools/"
+# Chat běží bez dotazů na povolení – proto smí číst jen osobní složku a skill (ne zbytek disku) a stahovat stránky jen
+# z ověřených zdravotních zdrojů: návod podstrčený v textu zprávy nebo stránky tak nemůže přečíst cizí soubor ani poslat
+# data na neznámou adresu. Jiný web (článek k ověření) → uživatel ho dá Claudovi v Claude Code, kde se na povolení ptá.
+WEBY = ["pubmed.ncbi.nlm.nih.gov", "www.ncbi.nlm.nih.gov", "eutils.ncbi.nlm.nih.gov", "pmc.ncbi.nlm.nih.gov",
+        "medlineplus.gov", "ods.od.nih.gov", "nccih.nih.gov", "www.nih.gov", "clinicaltrials.gov", "www.cdc.gov", "www.fda.gov",
+        "www.who.int", "who.int", "iris.who.int", "www.nice.org.uk", "www.nhs.uk", "www.gov.uk", "www.cochranelibrary.com",
+        "www.cochrane.org", "www.efsa.europa.eu", "www.ema.europa.eu", "www.ecdc.europa.eu", "www.escardio.org",
+        "academic.oup.com", "doi.org", "api.openalex.org",
+        "www.sukl.cz", "prehledy.sukl.cz", "mzd.gov.cz", "www.mzd.gov.cz", "www.nzip.cz", "nzip.cz", "www.vzp.cz",
+        "www.szu.cz", "kdp.uzis.cz", "www.vakcinace.eu", "www.sukl.sk", "www.rki.de", "www.g-ba.de",
+        "www.gesundheitsinformation.de", "www.iqwig.de", "world.openfoodfacts.org", "fdc.nal.usda.gov"]
 POVOLENO = [
     *[f"{sh}({py} -I -X utf8 {_PRIKAZ}{n}{x})" for sh in SHELLY for py in ("python", "python3")
       for n in NASTROJE_CHATU for x in ("", " *")],
     *[f"{sh}({py} -I -X utf8 {_PRIKAZ}web.py build{x})" for sh in SHELLY for py in ("python", "python3") for x in ("", " *")],
-    "Read", "Glob", "Grep", "Skill", "WebSearch", "WebFetch",
+    *[f"{n}({x}/**)" for n in ("Read", "Glob", "Grep") for x in ("{data}", "./.claude/skills/evido")],
+    "Skill", "WebSearch", *[f"WebFetch(domain:{w})" for w in WEBY],
     "Write({data}/pracovni/**)", "Edit({data}/pracovni/**)",
     # poznámky (stav, cíle, log rešerší) – úvodní rozhovor i běžná práce je potřebují; data JSON jen přes zapis.py
     *[f"{n}({{data}}/data/{f})" for n in ("Write", "Edit") for f in ("STAV.md", "cile.md", "research_log.md")],
@@ -88,6 +100,8 @@ POKYN = (
     "uživatel uvidí tlačítko a rozhodne sám; nepiš, že je hotovo. Ostatní, co vyžaduje povolení (instalace, nahrání "
     "ven), nedělej a řekni, ať to uživatel udělá v Claude Code. Originály zpráv (personal-data/dokumenty/) nikdy "
     "neotevírej – zprávy dostáváš jen jako kopii, kterou uživatel zkontroloval. "
+    "Číst smíš jen osobní složku a skill, stránky stahovat jen z ověřených zdravotních zdrojů (PubMed, WHO, NICE, SÚKL…); "
+    "jiný odkaz (článek, video k ověření) ať uživatel dá Claudovi v Claude Code. "
     "Web se po zápisu dat přestaví sám; uživateli stačí obnovit stránku. "
     "Močový proužek z fotky: ať klikne na sponku vedle pole a zvolí „Močový proužek“ – barvy přečte program na tomto "
     "počítači a uživatel hodnoty potvrdí; fotku nedostaneš a barvy sám neodhaduj. Zapsané hodnoty ti přijdou jako poznámka. "

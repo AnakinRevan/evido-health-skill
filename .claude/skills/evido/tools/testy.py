@@ -173,7 +173,11 @@ def over(persona, nechat):
                 ma = next((r["procent"] for r in latky if r["latka"].startswith(latka)), "nic" if not kod else out[-200:])
                 if ma != pct:
                     chyby.append(f"davky.py: {latka} čekám {pct} % hranice, je {ma}")
-        kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp, {"EVIDO_BEZ_PREKLADU": "1"})   # očekávání jsou česky
+        kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp, {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_PAMET": "1"})   # očekávání jsou česky
+        out, _, pamet = out.partition("\x00EVIDO-PAMET\x00")
+        pamet = json.loads(pamet) if pamet else {}
+        # stránky z paměti buildu, ne z disku (antivirus by každý čerstvý soubor při čtení prověřoval ~0,4 s)
+        cti = lambda jm: pamet[jm] if jm in pamet else open(os.path.join(dist, jm), encoding="utf-8").read()
         if kod:
             chyby.append("web.py build: " + out[-600:])
         else:
@@ -181,33 +185,35 @@ def over(persona, nechat):
             chybi = [s for s in STRANKY if not os.path.isfile(os.path.join(dist, adresy.soubor(s + ".html")))]
             if chybi:
                 chyby.append("chybí stránky: " + ", ".join(chybi))
-            # three.js a model těla načítá jen Mapa těla a dlaždice mapy na Přehledu (jinde ani odkaz na skript nebo GLB);
-            # stačí u jedné persony – čtení každé nové stránky zdrží antivirus (~0,4 s na soubor, ~90 stránek)
+            # three.js a model těla načítá jen Mapa těla a dlaždice mapy na Přehledu (jinde ani odkaz na skript nebo GLB)
             smi = {adresy.soubor("mapa.html"), adresy.soubor("index.html")}
             for jm in (os.listdir(dist) if persona == "ukazka" else []):
                 if jm.endswith(".html") and jm not in smi:
-                    t = open(os.path.join(dist, jm), encoding="utf-8").read()
+                    t = cti(jm)
                     if "three-evido" in t or ".glb" in t:
                         chyby.append(f"{jm}: three.js nebo model těla mimo Mapu těla")
             if os.path.isfile(os.path.join(dist, "three-evido.min.js")) and not os.path.isfile(os.path.join(dist, "three-LICENSE.txt")):
                 chyby.append("three.js bez licence (three-LICENSE.txt) v dist/")
             if persona == "xss":
-                chyby += over_xss(dist)
+                chyby += over_xss(dist, cti)
             for stranka, text, ma in OCEKAVANI.get(persona, []):
-                f = os.path.join(dist, stranka if stranka.endswith(".js") else adresy.soubor(stranka + ".html"))   # .js = soubor v dist/ (herní engine)
-                obsah = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
+                jm = stranka if stranka.endswith(".js") else adresy.soubor(stranka + ".html")   # .js = soubor v dist/ (herní engine)
+                obsah = cti(jm) if jm in pamet or os.path.isfile(os.path.join(dist, jm)) else ""
                 if (text in obsah) != ma:
                     chyby.append(f"{stranka}: {'chybí' if ma else 'nemá tam být'} „{text}“")
             if persona == "zuzana":   # kopie pro mobil (nasadit.py): záznam „citlive: true“ nikde, ani v hledání
                 mob = os.path.join(tmp, "mobil")
                 kod, out = spust([os.path.join(TOOLS, "web.py"), "build"], tmp,
-                                 {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_WEB_VEN": mob, "EVIDO_BEZ_CITLIVYCH": "1"})
+                                 {"EVIDO_BEZ_PREKLADU": "1", "EVIDO_WEB_VEN": mob, "EVIDO_BEZ_CITLIVYCH": "1", "EVIDO_PAMET": "1"})
+                out, _, pm = out.partition("\x00EVIDO-PAMET\x00")
+                pm = json.loads(pm) if pm else {}
                 if kod:
                     chyby.append("web.py build bez citlivých: " + out[-400:])
                 else:
                     for kor, _, jm in os.walk(mob):
                         for f in jm:
-                            if f.endswith((".html", ".js")) and "Depresívna" in open(os.path.join(kor, f), encoding="utf-8").read():
+                            rel = os.path.relpath(os.path.join(kor, f), mob).replace(os.sep, "/")
+                            if f.endswith((".html", ".js")) and "Depresívna" in (pm[rel] if rel in pm else open(os.path.join(kor, f), encoding="utf-8").read()):
                                 chyby.append(f"kopie pro mobil: citlivá diagnóza v {f}")
                     if not os.path.isfile(os.path.join(mob, adresy.soubor("diagnozy.html"))):
                         chyby.append("kopie pro mobil se nepostavila do EVIDO_WEB_VEN")
@@ -379,14 +385,14 @@ def over_originaly():
     return chyby
 
 
-def over_xss(dist):
+def over_xss(dist, cti=None):
     """Web persony xss (škodlivé HTML a odkazy v textech i výčtech): žádný odkaz javascript: a po otevření stránek
     (a psaní do hledání) žádný dialog. Prohlížeč (playwright), je-li nainstalovaný; jinak jen kontrola souborů."""
     import html as h, re
     chyby = []
     for jm in sorted(os.listdir(dist)):
         if jm.endswith(".html"):
-            t = open(os.path.join(dist, jm), encoding="utf-8").read()
+            t = cti(jm) if cti else open(os.path.join(dist, jm), encoding="utf-8").read()
             if re.search(r"""\s(?:href|src|action)=["']?\s*(?:java|vb)script:""", re.sub(r"[\x00-\x20]", "", h.unescape(t)).replace("href=", " href=").replace("src=", " src="), re.I):
                 chyby.append(f"{jm}: odkaz javascript:")
             if re.search(r"<(?:script|img)[^>]*>\s*alert\(|<img src=x onerror", re.sub(r"<script[^>]*>.*?</script>", "", t, flags=re.S | re.I)):
@@ -560,6 +566,32 @@ def over_prouzek_foto():
                     chyby.append(f"{kw}: {x['klic']} = {x['hodnota']} označeno jako jisté, správně {ocek}")
             if sum(x["hodnota"] == pf.STUPNE[x["klic"]][0][pravda[x["klic"]]] for x in v["vysledky"]) < len(v["vysledky"]) - 1:
                 chyby.append(f"{kw}: víc než jedno políčko odečteno špatně")
+        # data z hodinek (aktivita.py): kroky ze dvou zařízení se nesčítají, bdění a „v posteli“ se do spánku nepočítá,
+        # libry → kg, nesmysl mimo meze pryč
+        import aktivita, io
+        R = lambda t, z, k, h, v, u="": (f'<Record type="{t}" sourceName="{z}" unit="{u}" startDate="{k} +0100" '
+                                         f'endDate="{h} +0100" value="{v}"/>')
+        Q = "HKQuantityTypeIdentifier"
+        xml = ('<?xml version="1.0"?><HealthData locale="cs_CZ">'
+               + R(Q + "StepCount", "iPhone", "2026-12-01 08:00:00", "2026-12-01 09:00:00", 4000)
+               + R(Q + "StepCount", "Hodinky", "2026-12-01 08:00:00", "2026-12-01 09:00:00", 3000)
+               + R(Q + "StepCount", "Hodinky", "2026-12-01 18:00:00", "2026-12-01 19:00:00", 3000)
+               + R("HKCategoryTypeIdentifierSleepAnalysis", "Hodinky", "2026-11-30 23:00:00", "2026-12-01 03:00:00", "HKCategoryValueSleepAnalysisAsleepCore")
+               + R("HKCategoryTypeIdentifierSleepAnalysis", "Hodinky", "2026-12-01 03:00:00", "2026-12-01 03:30:00", "HKCategoryValueSleepAnalysisAwake")
+               + R("HKCategoryTypeIdentifierSleepAnalysis", "Hodinky", "2026-12-01 03:30:00", "2026-12-01 06:30:00", "HKCategoryValueSleepAnalysisAsleepREM")
+               + R("HKCategoryTypeIdentifierSleepAnalysis", "iPhone", "2026-11-30 22:00:00", "2026-12-01 07:00:00", "HKCategoryValueSleepAnalysisInBed")
+               + R(Q + "BodyMass", "Váha", "2026-12-01 07:00:00", "2026-12-01 07:00:00", 176.4, "lb")
+               + R(Q + "RestingHeartRate", "Hodinky", "2026-12-01 20:00:00", "2026-12-01 20:00:00", 900)
+               + "</HealthData>")
+        dny, _ = aktivita.precti_apple(io.BytesIO(xml.encode()))
+        if dny.get("2026-12-01") != {"kroky": 6000, "spanek_h": 7.0, "vaha_kg": 80.0}:
+            chyby.append(f"aktivita: čekám kroky 6000 (jen hodinky), spánek 7 h, váha 80 kg, bez tepu 900 – je {dny.get('2026-12-01')}")
+        # chat bez dotazů na povolení: číst jen osobní složku a skill, stahovat jen z ověřených zdrojů
+        import chat
+        if any(x in ("Read", "Glob", "Grep", "WebFetch") for x in chat.POVOLENO) or not all(
+                x.startswith(("WebFetch(domain:", "Read(", "Glob(", "Grep(", "Bash(", "PowerShell(", "Write(", "Edit(")) or x in ("Skill", "WebSearch")
+                for x in chat.POVOLENO):
+            chyby.append("chat: povolení čtení nebo stahování bez omezení")
         # chat: nahrání → návrh → zápis jen z nabídnutých hodnot (chat_akce, bez Clauda a bez přestavby webu)
         import chat_akce
         chat_akce._prestav_web = lambda: None
@@ -751,23 +783,29 @@ def over_zacerneni():
 
 def over_preklady():
     """Každá tabulka překladu (web_assets/preklady/<jazyk>.json) pokrývá všechny texty rozhraní testovacích osob
-    a nemá klíče, které se už nepoužívají (preklad.py pokryti) → seznam chyb."""
+    a nemá klíče, které se už nepoužívají (preklad.py pokryti vse – stavby osob jednou pro všechny jazyky) → chyby."""
     chyby = []
     slozka = os.path.join(SKILL, "web_assets", "preklady")
-    for f in sorted(os.listdir(slozka)) if os.path.isdir(slozka) else []:
-        if not f.endswith(".json"):
-            continue
-        tmp = tempfile.mkdtemp(prefix="evido-test-preklad-")
-        os.makedirs(os.path.join(tmp, "data"))
-        open(os.path.join(tmp, "data", "STAV.md"), "w", encoding="utf-8").close()   # prázdná osobní složka (nástroje ji vyžadují)
-        try:   # seznam chybějících se zapíše do dočasné složky, ne do osobní
-            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "preklad.py"), "pokryti", f[:-5]],
-                               cwd=tmp, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "EVIDO_ROOT": tmp})
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-        if r.returncode:
-            radky = [l for l in (r.stdout + r.stderr).strip().splitlines() if l.strip()]
-            chyby.append(f"{f}: " + " | ".join(radky[-4:])[:400] + " (doplň: preklad.py pokryti " + f[:-5] + ")")
+    if not os.path.isdir(slozka) or not any(f.endswith(".json") for f in os.listdir(slozka)):
+        return chyby
+    tmp = tempfile.mkdtemp(prefix="evido-test-preklad-")
+    os.makedirs(os.path.join(tmp, "data"))
+    open(os.path.join(tmp, "data", "STAV.md"), "w", encoding="utf-8").close()   # prázdná osobní složka (nástroje ji vyžadují)
+    try:   # seznam chybějících se zapíše do dočasné složky, ne do osobní
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "preklad.py"), "pokryti", "vse"],
+                           cwd=tmp, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "EVIDO_ROOT": tmp})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode:
+        bloky, j = {}, None
+        for l in (r.stdout + r.stderr).splitlines():
+            if l.startswith("== ") and l.endswith(" =="):
+                j = l[3:-3]
+            elif l.strip():
+                bloky.setdefault(j, []).append(l)
+        for j, radky in bloky.items():
+            if radky and not radky[-1].startswith("Chybí: 0, zastaralé: 0"):
+                chyby.append(f"{j}.json: " + " | ".join(radky[-4:])[:400] + f" (doplň: preklad.py pokryti {j})")
     return chyby
 
 
@@ -903,14 +941,24 @@ def main(argv):
              (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_vyber_zakryti, "výběr zakrytí na fotce (návrhy vypnout, vlastní přidat, podklad pryč)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_agenti, "Codex a Antigravity (AGENTS.md, pravidla, výstup chatu)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
-    pool = ThreadPoolExecutor(max_workers=8)
-    kopie = pool.submit(over_cista_kopie) if not jen else None
-    preklady = pool.submit(over_preklady) if not jen else None
-    bezi = [(p, pool.submit(over, p, nechat)) for p in persony]
+    import time
+    start = time.time()
+    trvani = {}
+
+    def mer(klic, fn, *a):   # jak dlouho která část běžela (cíl: celé testy do 2 minut)
+        t = time.time()
+        try:
+            return fn(*a)
+        finally:
+            trvani[klic] = time.time() - t
+    pool = ThreadPoolExecutor(max_workers=12)
+    preklady = pool.submit(mer, "preklady", over_preklady) if not jen else None
+    kopie = pool.submit(mer, "kopie", over_cista_kopie) if not jen else None
+    bezi = [(p, pool.submit(mer, p, over, p, nechat)) for p in persony]
     selhalo = 0
     try:
         for fn, popis in testy:
-            chyby = fn()
+            chyby = mer(popis, fn)
             print(f"{'OK ' if not chyby else 'CHYBA'} {popis}")
             for c in chyby:
                 print("   - " + c)
@@ -939,7 +987,9 @@ def main(argv):
     finally:
         pool.shutdown(wait=True)
         shutil.rmtree(zaklad, ignore_errors=True)
-    print(f"Hotovo: {len(persony) + len(testy) - selhalo}/{len(persony) + len(testy)} v pořádku.")
+    nejdele = ", ".join(f"{k[:30]} {v:.0f} s" for k, v in sorted(trvani.items(), key=lambda x: -x[1])[:4])
+    print(f"Hotovo: {len(persony) + len(testy) - selhalo}/{len(persony) + len(testy)} v pořádku za {time.time() - start:.0f} s"
+          f" (nejdéle: {nejdele}).")
     return 1 if selhalo else 0
 
 

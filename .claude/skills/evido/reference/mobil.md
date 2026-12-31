@@ -58,7 +58,10 @@ v terminálu VS Code (předpona `!` tam nefunguje).
    ručně a nech si posílat snímky obrazovky.
 6. **Ty: `nasadit.py over`** → všechny stránky s daty „přesměrováno na přihlášení“, 6 souborů aplikace „veřejné“.
    Dokud to neplatí, **nic nenahrávej** (`nahrat` to sám odmítne).
-7a. **Uživatel: `nasadit.py heslo`** v terminálu (doporučeno; heslo zadává sám, ty ho nevidíš ani nežádáš):
+7a. **Uživatel: `nasadit.py heslo`** v terminálu (doporučeno; heslo zadává sám, ty ho nevidíš ani nežádáš).
+   **Předem vysvětli**, ať ho nepřekvapí dvě přihlášení: v telefonu nejdřív přihlášení Cloudflare (e-mail a kód –
+   pustí dovnitř jen jeho), pak jeho vlastní heslo k datům (odemkne je; bez něj by kopii mohl číst i Cloudflare nebo
+   kdokoli s přístupem k jeho účtu Cloudflare). Heslo jen jednou na zařízení, potom stačí otisk prstu / Face ID.
    `python -I -X utf8 .claude/skills/evido/tools/nasadit.py heslo`. Aspoň 10 znaků, nejlépe 3–4 slova; obnovit nejde
    (zapomenuté = nové heslo a znovu nahrát). Od teď `nahrat` kopii zašifruje (AES-256-GCM, klíč z hesla PBKDF2-SHA256
    600 000 kol, `web_assets/sifra/`): stránky, index hledání, originály zpráv a kalendář; obecné soubory (písma, 3D

@@ -2404,7 +2404,21 @@
   "užívá · {X}": "eingenommen · {X}",
   "občas · {X}": "gelegentlich · {X}",
   "vysazeno · {X}": "abgesetzt · {X}",
-  "Praktický lékař: {X}": "Hausärztin oder Hausarzt: {X}"
+  "Praktický lékař: {X}": "Hausärztin oder Hausarzt: {X}",
+  "Průměr za posledních {0} dní z aplikace Zdraví": "Durchschnitt der letzten {0} Tage aus der Health-App",
+  "poslední den": "letzter Tag",
+  "Klidový tep": "Ruhepuls",
+  "Grafy ukazují měsíční průměry za poslední rok. Hodinky a telefon měří přibližně – sledujte hlavně vývoj, ne jedno číslo. Klidový tep a variabilita tepu se liší člověk od člověka; náhlou velkou změnu, která se nevysvětlí nemocí nebo tréninkem, proberte s lékařem.": "Die Diagramme zeigen Monatsdurchschnitte des letzten Jahres. Uhren und Handys messen ungefähr – achten Sie vor allem auf den Verlauf, nicht auf eine einzelne Zahl. Ruhepuls und Herzfrequenzvariabilität sind von Mensch zu Mensch verschieden; eine plötzliche große Veränderung, die sich nicht durch Krankheit oder Training erklärt, besprechen Sie mit Ihrer Ärztin oder Ihrem Arzt.",
+  "Průměr za posledních {0} dní z hodinek nebo telefonu: {1} {2} kroků denně.": "Durchschnitt der letzten {0} Tage von Uhr oder Handy: {1}.{2} Schritte am Tag.",
+  "Data jsou starší než měsíc. Pro aktuální čísla udělejte v iPhonu nový export ze Zdraví a dejte ho Claudovi.": "Die Daten sind älter als einen Monat. Für aktuelle Zahlen erstellen Sie auf dem iPhone einen neuen Export aus Health und geben ihn Claude.",
+  "Z hodinek a telefonu": "Von Uhr und Handy",
+  "z hodinek": "von der Uhr",
+  "Variabilita tepu (HRV)": "Herzfrequenzvariabilität (HRV)",
+  "za den": "pro Tag",
+  "VO2max": "VO2max",
+  "ml/kg/min": "ml/kg/min",
+  "ms": "ms",
+  "/min": "/min"
  },
  "js": {
   ", při vysokém tlaku asi o": ", bei hohem Blutdruck um etwa",

@@ -686,7 +686,73 @@ def main(argv):
     n = novinky(len(prof))
     if n:
         print(n)
+    a = aktualizace(prof)
+    if a:
+        print(a)
     return 1 if chyby else 0
+
+
+GITHUB_REPO = "MiroTheNut/evido-health-skill"   # kde vychází nové verze (GitHub Releases)
+
+
+def _verze(t):
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)$", str(t or "").strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def aktualizace(prof):
+    """Nejvýš jednou za 7 dní se zeptá GitHubu na čísla vydaných verzí (štítky) (jen veřejné číslo verze – žádná data
+    uživatele se neposílají; GitHub vidí jen IP adresu). Novější verze → pokyn Claudovi „AKTUALIZACE:“.
+    Vypnutí: profil `hlidat_aktualizace` = false. Testy a persony (EVIDO_ROOT) se neptají."""
+    import datetime as dt, json as js
+    if os.environ.get("EVIDO_ROOT") or os.environ.get("EVIDO_BEZ_SITE"):
+        return ""
+    if (prof.get("hlidat_aktualizace") or {}).get("hodnota") is False:
+        return ""
+    skill = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        mam = re.search(r"^## (\d+\.\d+\.\d+)", open(os.path.join(skill, "CHANGELOG.md"), encoding="utf-8").read(), re.M).group(1)
+    except (OSError, AttributeError):
+        return ""
+    soubor = os.path.join(ROOT, "pracovni", "aktualizace.json")
+    try:
+        c = js.load(open(soubor, encoding="utf-8"))
+    except (OSError, ValueError):
+        c = {}
+    dnes = dt.date.today().isoformat()
+    try:
+        stare = (dt.date.today() - dt.date.fromisoformat(c.get("zkontrolovano", ""))).days >= 7
+    except ValueError:
+        stare = True
+    if stare:
+        import urllib.request
+        try:
+            # štítky verzí (vX.Y.Z) – existují u každého vydání, i bez GitHub Release
+            r = urllib.request.Request(f"https://api.github.com/repos/{GITHUB_REPO}/tags?per_page=100",
+                                       headers={"User-Agent": "evido-skill", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(r, timeout=4) as o:
+                stitky = js.loads(o.read(500000).decode("utf-8"))
+            tag = max((t.get("name") for t in stitky if isinstance(t, dict) and _verze(t.get("name"))), key=_verze, default=None)
+            if _verze(tag):
+                c = {"zkontrolovano": dnes, "posledni": str(tag).lstrip("v")}
+            else:
+                c["zkontrolovano"] = dnes
+        except Exception:   # bez internetu, sandbox, limit GitHubu – zkusí se příště, nic neříkat
+            return ""
+        try:
+            os.makedirs(os.path.dirname(soubor), exist_ok=True)
+            with open(soubor, "w", encoding="utf-8", newline="\n") as f:
+                js.dump(c, f, ensure_ascii=False)
+        except OSError:
+            pass
+    nova = c.get("posledni")
+    if _verze(nova) and _verze(mam) and _verze(nova) > _verze(mam):
+        git = os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(skill))), ".git"))
+        return (f"AKTUALIZACE: vyšla Evido {nova} (máte {mam}). Řekni to uživateli jednou větou v jeho jazyce a nabídni "
+                + ("aktualizaci: se souhlasem spusť `git pull` v kořeni repozitáře (data v personal-data/ se nemění)."
+                   if git else "postup z README → „Updating and deleting“ (nový ZIP do nové složky, přesunout personal-data/).")
+                + f" Co je nového: https://github.com/{GITHUB_REPO}/blob/main/.claude/skills/evido/CHANGELOG.md")
+    return ""
 
 
 def novinky(poli_profilu):

@@ -52,7 +52,9 @@ režim jen pro čtení z `claude-ai.md` místo bodů níže.
 1. Přečti `data/STAV.md` a konec `data/research_log.md`.
 2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat. Vypíše-li `NOVINKY:`
    (skill se aktualizoval), řekni jednou 2–4 větami v jazyce uživatele, co je pro něj nového (`novinky/<verze>.md`),
-   a zapiš verzi do STAV.md; `VERZE:` = jen tiše zapsat. A `zamky.py stav` –
+   a zapiš verzi do STAV.md; `VERZE:` = jen tiše zapsat. `AKTUALIZACE:` (vyšla novější verze; kontrola se GitHubu ptá
+   nejvýš jednou týdně jen na čísla verzí) = řekni jednou větou a nabídni aktualizaci podle pokynu; „nehlídej
+   aktualizace“ → profil `hlidat_aktualizace: false`. A `zamky.py stav` –
    chybí-li zámek, `zamky.py` (Soukromí → Tvrdé zámky).
 3. Řekni termíny z `data/plan.json` v příštích 30 dnech a prošlé. Pak pokračuj podle „Rozpracováno“ ve STAV.md.
    Má-li profil `cil` (rychlý start proběhl): `web.py build`, `web.py serve` na pozadí a jednou větou odkaz
@@ -119,6 +121,10 @@ Podrobně `bezpecnost.md` → Doplňky. Ke každému doplňku:
 - **Rozvrh** do slotů nalačno · snídaně · oběd · večeře · před spaním, s rozestupy.
 
 ## Cíle: hubnutí, přibírání, strava, spánek, pohyb
+- **Hodinky a telefon:** export ze Zdraví v iPhonu (ZIP) načti `aktivita.py apple <cesta>` – nikdy ho nerozbaluj ani
+  nečti sám (stovky MB, trasy GPS). Web pak ukáže měsíční grafy v Tělo → Životní styl a průměr kroků použije
+  v simulaci. Řekni 2–3 věty z `prehled` (bez hodnocení tam, kde zdroj chybí) a ať ZIP smaže nebo uloží mimo
+  `personal-data/`. Váhu z exportu zapiš do `mereni.json` jen se souhlasem (poslední vážení). Android zatím ne.
 - Doložené vzorce (středomořská strava, DASH, přiměřené bílkoviny; pohyb podle WHO – aerobní + silový).
 - **Strava** (`data/jidelnicek.json`, web → Strava) = **zásady a kolik jíst, žádný vzorový týden jídel** (zatím ho
   Evido nesestavuje – chce-li uživatel jídelníček, řekni to a nabídni zásady a cíl energie). Nejdřív cíl (udržet /

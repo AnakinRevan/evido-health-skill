@@ -2404,7 +2404,21 @@
   "užívá · {X}": "užíva · {X}",
   "občas · {X}": "občas · {X}",
   "vysazeno · {X}": "vysadené · {X}",
-  "Praktický lékař: {X}": "Všeobecný lekár: {X}"
+  "Praktický lékař: {X}": "Všeobecný lekár: {X}",
+  "Průměr za posledních {0} dní z aplikace Zdraví": "Priemer za posledných {0} dní z aplikácie Zdravie",
+  "poslední den": "posledný deň",
+  "Klidový tep": "Pokojový tep",
+  "Grafy ukazují měsíční průměry za poslední rok. Hodinky a telefon měří přibližně – sledujte hlavně vývoj, ne jedno číslo. Klidový tep a variabilita tepu se liší člověk od člověka; náhlou velkou změnu, která se nevysvětlí nemocí nebo tréninkem, proberte s lékařem.": "Grafy ukazujú mesačné priemery za posledný rok. Hodinky a telefón merajú približne – sledujte hlavne vývoj, nie jedno číslo. Pokojový tep a variabilita tepu sa líšia od človeka k človeku; náhlu veľkú zmenu, ktorú nevysvetlí choroba ani tréning, preberte s lekárom.",
+  "Průměr za posledních {0} dní z hodinek nebo telefonu: {1} {2} kroků denně.": "Priemer za posledných {0} dní z hodiniek alebo telefónu: {1} {2} krokov denne.",
+  "Data jsou starší než měsíc. Pro aktuální čísla udělejte v iPhonu nový export ze Zdraví a dejte ho Claudovi.": "Dáta sú staršie ako mesiac. Pre aktuálne čísla urobte v iPhone nový export zo Zdravia a dajte ho Claudovi.",
+  "Z hodinek a telefonu": "Z hodiniek a telefónu",
+  "z hodinek": "z hodiniek",
+  "Variabilita tepu (HRV)": "Variabilita tepu (HRV)",
+  "za den": "za deň",
+  "VO2max": "VO2max",
+  "ml/kg/min": "ml/kg/min",
+  "ms": "ms",
+  "/min": "/min"
  },
  "js": {
   "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj váhy": "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj hmotnosti",

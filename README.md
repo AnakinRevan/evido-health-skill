@@ -51,10 +51,8 @@ Claude talks in your language and can look up the rules of another country, but 
 **Ask Claude right in the app** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. Not in the phone copy.
 
 ![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
-**Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder. (Fictional report.)
+**Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder; the report page then shows the copy, and the original is one click away. (Fictional report.)
 
-![A report page: the copy without personal data next to the original](docs/img/zprava.png)
-**Original and copy side by side** – the report page shows the copy without personal data by default; one click switches to the original, and "Download" offers both. (Fictional report.)
 
 Screenshots show a **fictional demo person** (test data in `.claude/skills/evido/tests/ukazka/`). The only exception
 is the **Diagnoses page with the 3D body map**: it comes from the author's own records, with the author's consent
@@ -64,7 +62,8 @@ is the **Diagnoses page with the 3D body map**: it comes from the author's own r
 - A computer with Windows, macOS or Linux and **Python 3.10 or newer**. Tested on Windows 11; macOS and Linux should
   work – feedback welcome.
 - A paid [Claude](https://claude.com/pricing) subscription that includes Claude Code (the assistant you will talk to) –
-  **Claude Pro is enough**.
+  **Claude Pro is enough**. The free Claude plan does not include Claude Code; instead of a subscription you can pay per
+  use with a Claude Console (API) account (checked December 2026; current prices at the link).
 - About 20 minutes to install. No programming – you control everything by typing ordinary sentences.
   Not comfortable installing programs? Someone more experienced can do the installation for you (about 20 minutes);
   after that you just type.
@@ -130,7 +129,9 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Phone access (experimental):** say "I want it on my phone" and Claude sets it up step by step. A copy of the app
   **with your data** is then uploaded to **your own Cloudflare account**, behind a Cloudflare Access login (your e-mail
   and a one-time code); only you can log in. Recommended: encrypt the copy with your own password, so Cloudflare
-  stores only unreadable data. Skip this if you prefer everything to stay
+  stores only unreadable data. On the phone you then go through two steps: the Cloudflare login (e-mail and code)
+  checks that it is you, and your own password unlocks the data – needed only once per device. Why both: the login
+  keeps strangers out, but without your password Cloudflare itself could read the copy. Skip this if you prefer everything to stay
   on your computer.
 - **Chat with Claude from your phone (Remote Control):** the phone app above is for viewing. To *talk* to Evido from
   your phone – add a report, ask a question – run `claude remote-control` in a terminal in the Evido folder, leave it
@@ -146,7 +147,9 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   into Claude Code at home. Uploading the snapshot stores your health data in your Claude account – your choice;
   a personal account is better than a work one. Needs skills and code execution enabled in claude.ai.
 - **Chat in the local app:** when the app runs from Claude Code on your computer, a **Chat** button in the
-  bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy).
+  bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy). Because it never asks for
+  permission, it may read only your personal folder and the skill and fetch pages only from verified health sources
+  (PubMed, WHO, NICE, SÚKL and similar); to check another link, such as an article, use Claude Code.
 
 ### What you can tell Claude
 
@@ -178,6 +181,9 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   self-care tips from guidelines, questions for your doctor, and a "time to see a doctor" note when a complaint lasts
   longer than it should.
 - **Doctor:** a patient card for paramedics and a new doctor, a printable sheet for your visit.
+- **Watch and phone data (iPhone Health):** export everything from the Health app and give the ZIP to Claude – steps,
+  sleep, resting heart rate, heart rate variability and VO2max become monthly charts under Lifestyle. It is read on your
+  computer and only daily totals are kept (GPS routes and ECGs are not read). Android is not supported yet.
 - **Search** across all your records, with the matches highlighted.
 - **Extras:** diet principles and how much to eat, "what if" simulations, health games, From research (new studies and health claims checked
   against studies).
@@ -223,6 +229,9 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   archive). Without a backup you lose your data if you lose your computer.
 
 ## Updating and deleting
+- **Evido tells you about updates:** at the start of a conversation, at most once a week, Evido asks GitHub for the
+  number of the latest version. Nothing about you is sent – GitHub only sees your internet address. If there is a newer
+  version, Claude tells you and offers to update. Don't want this? Tell Claude "don't check for updates".
 - **New version:** your data is only in `personal-data/`. Download the new ZIP, unzip it into a **new** folder, then
   **move** the `personal-data/` folder from the old folder into the new one and open the new folder in VS Code. Keep
   the old folder until you have checked that everything works. (With git: `git pull` – your data is not in the
@@ -243,7 +252,8 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - The skill's own instructions are written in Czech; Claude follows them in any language.
 
 ## Frequently asked questions
-- **What does it cost?** Evido is free. You only pay for your Claude subscription.
+- **What does it cost?** Evido is free. You only pay for Claude: a Pro plan or higher, or pay-per-use API credit – the free plan does
+  not include Claude Code.
 - **Can it be wrong?** Yes. Claude can misread a report or miss an interaction, and guidelines change. That is why
   every piece of advice shows its source, assumptions are labelled "AI reasoning", and nothing about medicines
   changes without your doctor. Check anything important with your doctor or pharmacist.

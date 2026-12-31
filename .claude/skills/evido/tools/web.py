@@ -14,6 +14,11 @@ from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna
 import adresy   # české názvy stránek v kódu → anglické adresy na webu (hry.html → /games)
 
 OUT = os.environ.get("EVIDO_WEB_VEN") or os.path.join(ROOT, "web", "dist")   # EVIDO_WEB_VEN: kopie pro mobil (nasadit.py)
+# testy a překlady: zapsané stránky drží i v paměti (cesta → text). Na Windows antivirus při prvním čtení čerstvého souboru
+# prověří celý obsah (~0,4 s na stránku) – testy tak stránky po sobě z disku znovu nečtou. EVIDO_PAMET=1 → na konci
+# buildu je vypíše na stdout za značku PAMET_ZNACKA (JSON {cesta relativně k dist: text}).
+PAMET = {} if os.environ.get("EVIDO_PAMET") else None
+PAMET_ZNACKA = "\x00EVIDO-PAMET\x00"
 # EVIDO_SOUBORY=zacernene: kopie pro mobil – místo originálů zpráv jen začerněné kopie (profil ulozeni.pdf_online)
 # EVIDO_BEZ_CITLIVYCH=1: kopie pro mobil bez záznamů „citlive: true“ (data.md) – nasadit.py ji staví do dočasné složky
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web_assets")
@@ -959,6 +964,71 @@ def spark(hodnoty, w=120, h=36):
             f'<polyline class="cara" points="{pts}"/><circle class="bod posl" cx="{X(len(hodnoty) - 1):.1f}" cy="{Y(hodnoty[-1]):.1f}" r="3.5"/></svg>')
 
 
+# ---------- data z hodinek a telefonu (aktivita.py → data/aktivita.json) ----------
+AKT_POLE = (("kroky", "Kroky", "za den", 0), ("spanek_h", "Spánek", "h", 1), ("tep_klid", "Klidový tep", "/min", 0),
+            ("hrv_ms", "Variabilita tepu (HRV)", "ms", 0), ("vo2max", "VO2max", "ml/kg/min", 1))
+
+
+def aktivita_prumer(akt, pole, dni=30):
+    """Průměr pole za posledních `dni` dní před posledním dnem s daty → (hodnota, počet dní, poslední den) nebo None."""
+    dny = (akt or {}).get("dny") or {}
+    s = sorted(d for d, v in dny.items() if isinstance(v, dict) and isinstance(v.get(pole), (int, float)))
+    if not s:
+        return None
+    od = (jako_datum(s[-1]) - dt.timedelta(days=dni - 1)).isoformat()
+    h = [dny[d][pole] for d in s if d >= od]
+    return sum(h) / len(h), len(h), s[-1]
+
+
+def aktivita_mesice(akt, pole, mesicu=12, min_dni=5):
+    """Měsíční průměry (15. den měsíce, průměr) za posledních `mesicu` měsíců do posledního dne s daty."""
+    dny = (akt or {}).get("dny") or {}
+    s = sorted(d for d, v in dny.items() if isinstance(v, dict) and isinstance(v.get(pole), (int, float)))
+    if not s:
+        return []
+    k = jako_datum(s[-1])
+    prvni = (k.year * 12 + k.month - 1) - (mesicu - 1)
+    mes = {}
+    for d in s:
+        dd = jako_datum(d)
+        if dd.year * 12 + dd.month - 1 >= prvni:
+            mes.setdefault(dt.date(dd.year, dd.month, 15), []).append(dny[d][pole])
+    return [(t, sum(v) / len(v)) for t, v in sorted(mes.items()) if len(v) >= min_dni]   # měsíc s aspoň 5 dny s daty (VO2max se měří zřídka)
+
+
+def panel_aktivita(akt):
+    """Panel „Z hodinek a telefonu“ na stránce Tělo → Životní styl: průměry za 30 dní a grafy měsíčních průměrů za rok."""
+    dny = (akt or {}).get("dny") or {}
+    if not dny:
+        return ""
+    karty, grafy = [], []
+    for pole, nazev, jedn, des in AKT_POLE:
+        pr = aktivita_prumer(akt, pole)
+        if not pr:
+            continue
+        hod = f"{round(pr[0]):,}".replace(",", " ") if pole == "kroky" else cislo(round(pr[0], des) if des else round(pr[0]))
+        karty.append(f'<li><span class="small muted">{e(nazev)}</span><b class="num">{hod}</b> <span class="small">{e(jedn)}</span></li>')
+        body = [(t, round(v, des) if des else round(v), "M") for t, v in aktivita_mesice(akt, pole, min_dni=1 if pole == "vo2max" else 5)]
+        g = svg_graf(body, jedn)
+        if g:
+            grafy.append(f'<h3 class="graf-h">{e(nazev)}</h3>' + g)
+    if not karty:
+        return ""
+    posl = max(dny)
+    stare = (DNES - jako_datum(posl)).days > 30
+    return ('<style>.akt-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 8px;padding:0;list-style:none}'
+            '.akt-k li{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.akt-k li>span:first-child{display:block}'
+            '.akt-k b{font-size:1.25rem}</style>'
+            '<div class="panel" id="aktivita"><div class="ph"><h2>Z hodinek a telefonu</h2></div>'
+            f'<p class="small muted" style="margin:0 0 8px"><span>Průměr za posledních 30 dní z aplikace Zdraví</span> · <span>poslední den</span> {datum(posl)}</p>'
+            f'<ul class="akt-k">{"".join(karty)}</ul>'
+            + ('<p class="small ch-varov" style="margin:8px 0 0">Data jsou starší než měsíc. Pro aktuální čísla udělejte v iPhonu nový export ze Zdraví a dejte ho Claudovi.</p>' if stare else "")
+            + "".join(grafy)
+            + '<p class="small muted" style="margin:8px 0 0">Grafy ukazují měsíční průměry za poslední rok. Hodinky a telefon měří přibližně – '
+              'sledujte hlavně vývoj, ne jedno číslo. Klidový tep a variabilita tepu se liší člověk od člověka; náhlou velkou změnu, '
+              'která se nevysvětlí nemocí nebo tréninkem, proberte s lékařem.</p></div>')
+
+
 # grafy (laboratoř, obvod pasu) se kreslí v prohlížeči v opravdové šířce – na telefonu i na širokém panelu stejně velké písmo
 JS_GRAF = """<script>
 (function(){
@@ -1615,7 +1685,9 @@ def simulator_kroky(vek, zaznam, odkazy):
     st_kr = stari_span(zaznam.get("datum")) if kroky else ("", False)
     data = json.dumps({"vek": vek, "body": KROKY_BODY, "plato": 7000 if vek >= 60 else 10000, "real": round(kroky) if kroky else None})
     odem = "".join(f'<li data-l="{json.dumps([[o, pr] for o, pr, _ in st])}">{CIP_IKONY}<span>{t}</span><b></b></li>' for _, t, st in KROKY_PRINOSY)
-    vych = (f'<h3>Odkud je výchozí hodnota</h3><p>Průměrně {f"{kroky:,.0f}".replace(",", " ")} kroků denně. '
+    vych = (f'<h3>Odkud je výchozí hodnota</h3><p>Průměr za posledních 30 dní z hodinek nebo telefonu: {f"{kroky:,.0f}".replace(",", " ")} kroků denně.</p>'
+            if kroky and zaznam.get("puvod") == "zarizeni" else
+            f'<h3>Odkud je výchozí hodnota</h3><p>Průměrně {f"{kroky:,.0f}".replace(",", " ")} kroků denně. '
             'Kroky bez telefonu v kapse se nepočítají – skutečně jich bývá víc.</p>' if kroky else
             f'<h3>Výchozí hodnota</h3><p>Kroky v datech nemáte – začíná se na světovém průměru asi 5 000 kroků denně (data z mobilů 717 tisíc lidí '
             f'ze 111 zemí, {odkazy[5]}). Mobil nebo hodinky je počítají samy; průměr řekněte Claudovi.</p>')
@@ -4826,6 +4898,8 @@ def zapis_soubor(jmeno, text):
         text = adresy.prepis(text)
     with open(os.path.join(OUT, jmeno), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    if PAMET is not None:
+        PAMET[os.path.join(OUT, jmeno)] = text
 
 
 def nazev_odd(z):
@@ -6291,6 +6365,13 @@ def build():
     D = {s: nacti_bezpecne(s, []) for s in ("zpravy", "laborator", "diagnozy", "leky", "plan", "doporuceni", "zdroje",
                                           "lekari", "ockovani", "mereni", "hodnoceni", "rodina", "zakroky", "pravidla_prevence", "rizika", "pripady", "dotazniky", "novinky", "jidelnicek", "autori", "alergie")}
     P = nacti_bezpecne("profil", {})
+    AKT = nacti_bezpecne("aktivita", {})   # data z hodinek a telefonu (aktivita.py)
+    if not isinstance(AKT, dict):
+        AKT = {}
+    # průměr kroků za 30 dní z hodinek/telefonu = „měření“ kroky, je-li novější než kroky z rozhovoru (simulace Kroky, Začněte tady)
+    _ak = aktivita_prumer(AKT, "kroky")
+    if _ak and not any(m.get("typ") == "kroky" and str(m.get("datum") or "") >= _ak[2] for m in D["mereni"] if isinstance(m, dict)):
+        D["mereni"] = D["mereni"] + [{"id": "aktivita-kroky", "datum": _ak[2], "typ": "kroky", "hodnota": round(_ak[0]), "jednotka": "za den", "puvod": "zarizeni"}]
     if os.environ.get("EVIDO_BEZ_CITLIVYCH"):
         # citlivé záznamy (uživatel je nechce mít mimo počítač): pryč i výsledky a originály z citlivé zprávy
         citl_zpr = {z.get("id") for z in D["zpravy"] if z.get("citlive")}
@@ -8093,7 +8174,7 @@ def build():
                     "x": "doporučení doporuceni rady co dělat doplňky plusy minusy ponechat zvážit v pořádku"})
 
     # ===== tělo a kondice =====
-    PUVOD = {"doklad": "od lékaře", "zprava": "od lékaře", "pamet": "vaše odpověď", "odhad": "odhad", "vypocet": "výpočet"}
+    PUVOD = {"doklad": "od lékaře", "zprava": "od lékaře", "pamet": "vaše odpověď", "odhad": "odhad", "vypocet": "výpočet", "zarizeni": "z hodinek"}
     pf = lambda k: P.get(k) or {}
 
     def puv(p, kdy=None):
@@ -8369,7 +8450,7 @@ def build():
     # záložky (Fluent 2 TabList, stejné chování jako Simulace): hash = id záložky nebo id prvku uvnitř (#testy-kondice);
     # tečka u záložky = je tam něco k řešení; tisk a stránka bez JS ukážou všechny panely
     _tk_pozor = bool(t_pady) or ' bad' in t_testy
-    zal = [("hodnoty", "Hodnoty", t_hodnoty, False), ("styl", "Životní styl", t_styl[:-len("</div>")] + leg + "</div>" + t_dop, False),
+    zal = [("hodnoty", "Hodnoty", t_hodnoty, False), ("styl", "Životní styl", t_styl[:-len("</div>")] + leg + "</div>" + panel_aktivita(AKT) + t_dop, False),
            ("kondice", "Kondice a pády", t_testy + t_pady, _tk_pozor),
            ("chybi", "Co chybí" + (f' <span class="tab-n">{len(chybi_t)}</span>' if chybi_t else ""), t_chybi, False)]
     telo_tabs = zalozky_stranky(zal)
@@ -9564,7 +9645,11 @@ def main(argv):
         print(__doc__)
         return 2
     if argv[1] == "build":
+        koren_ven = OUT
         build_vse()
+        if PAMET is not None:
+            sys.stdout.write(PAMET_ZNACKA + json.dumps({os.path.relpath(k, koren_ven).replace(os.sep, "/"): v for k, v in PAMET.items()},
+                                                       ensure_ascii=False))
     elif argv[1] == "serve":
         serve(int(argv[argv.index("--port") + 1]) if "--port" in argv else 8765)
     else:

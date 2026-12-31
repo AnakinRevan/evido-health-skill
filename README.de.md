@@ -68,10 +68,8 @@ App gleich aus, nur mit deutschen Texten.
 **Claude direkt in der App fragen** – wenn die App auf Ihrem Computer läuft (über Claude Code oder per Doppelklick auf `Evido.bat` / `Evido.command`), beantwortet ein Chatfenster Fragen aus Ihren eigenen Unterlagen, kann neue Angaben speichern und bietet anklickbare Vorschläge. Nicht in der Handy-Version.
 
 ![Kontrolle der geschwärzten Kopie eines Arztbefunds, bevor Claude sie sieht](docs/img/kontrola.png)
-**Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner. (Erfundener Befund, tschechische Oberfläche.)
+**Befund hochladen, zuerst prüfen** – ziehen Sie ein Foto oder PDF in den Chat: Persönliche Angaben werden auf Ihrem Computer geschwärzt, Sie prüfen jede Seite (und können von Hand nachschwärzen), erst dann liest Claude die Kopie. Das Original bleibt in Ihrem Ordner; die Befundseite zeigt dann die Kopie, das Original ist einen Klick entfernt. (Erfundener Befund, tschechische Oberfläche.)
 
-![Befundseite: die Kopie ohne persönliche Angaben neben dem Original](docs/img/zprava.png)
-**Original und Kopie nebeneinander** – die Befundseite zeigt zuerst die Kopie ohne persönliche Angaben, ein Klick wechselt zum Original, und „Herunterladen“ bietet beides an. (Erfundener Befund, tschechische Oberfläche.)
 
 Die Demo-Person ist erfunden (Testdaten in `.claude/skills/evido/tests/ukazka/`). Einzige Ausnahme ist die **Seite
 Diagnosen mit der 3D-Körperkarte**: Sie stammt aus den eigenen Unterlagen des Autors, mit dessen Einverständnis (nur
@@ -81,7 +79,8 @@ Körperbereiche und Anzahlen – keine Diagnosenamen oder Daten).
 - Einen Computer mit Windows, macOS oder Linux und **Python 3.10 oder neuer**. Getestet unter Windows 11; macOS und
   Linux sollten funktionieren – Rückmeldungen willkommen.
 - Ein kostenpflichtiges [Claude](https://claude.com/pricing)-Abonnement mit Claude Code (dem Assistenten, mit dem Sie
-  sprechen) – **Claude Pro genügt**.
+  sprechen) – **Claude Pro genügt**. Der kostenlose Claude-Tarif enthält Claude Code nicht; statt eines Abos können Sie nach
+  Verbrauch über ein Claude-Console-Konto (API) zahlen (geprüft im Dezember 2026, aktuelle Preise unter dem Link).
 - Etwa 20 Minuten für die Installation. Programmieren müssen Sie nicht – alles läuft über normale Sätze, die Sie
   eintippen. Programme installieren ist nicht Ihr Ding? Jemand mit mehr Erfahrung kann die Installation für Sie
   übernehmen (etwa 20 Minuten); danach tippen Sie nur noch.
@@ -155,7 +154,9 @@ Befehl?“, bevor Sie ihn erlauben.**
 - **Zugriff vom Handy (experimentell):** Sagen Sie „Ich möchte es auf dem Handy“, und Claude richtet es Schritt für
   Schritt ein. Eine Kopie der App **mit Ihren Daten** wird dann in **Ihr eigenes Cloudflare-Konto** hochgeladen, hinter
   einer Cloudflare-Access-Anmeldung (Ihre E-Mail-Adresse und ein Einmalcode); nur Sie können sich anmelden. Empfohlen:
-  Verschlüsseln Sie die Kopie mit einem eigenen Passwort, dann speichert Cloudflare nur unlesbare Daten. Lassen Sie
+  Verschlüsseln Sie die Kopie mit einem eigenen Passwort, dann speichert Cloudflare nur unlesbare Daten. Auf dem Handy gibt es dann zwei Schritte: Die Cloudflare-Anmeldung
+  (E-Mail und Code) prüft, dass Sie es sind, und Ihr Passwort entsperrt die Daten – nur einmal pro Gerät. Warum beides:
+  Die Anmeldung hält Fremde fern, aber ohne Ihr Passwort könnte Cloudflare selbst die Kopie lesen. Lassen Sie
   diesen Schritt weg, wenn alles auf Ihrem Computer bleiben soll.
 - **Vom Handy aus mit Claude chatten (Remote Control):** Die Handy-App oben dient zum Ansehen. Um vom Telefon aus mit
   Evido zu *sprechen* – einen Bericht hinzufügen, etwas fragen –, starten Sie im Evido-Ordner in einem Terminal
@@ -176,7 +177,9 @@ Befehl?“, bevor Sie ihn erlauben.**
   Entscheidung; ein privates Konto ist besser als ein dienstliches. In claude.ai müssen Skills und Codeausführung
   aktiviert sein.
 - **Chat in der lokalen App:** Wenn die App über Claude Code auf Ihrem Computer läuft, können Sie über die Schaltfläche
-  **Chat** unten rechts direkt auf der Seite mit Evido chatten (Prototyp; nicht in der Handy-Version).
+  **Chat** unten rechts direkt auf der Seite mit Evido chatten (Prototyp; nicht in der Handy-Version). Weil er nie um Erlaubnis fragt, darf er nur Ihren
+  persönlichen Ordner und den Skill lesen und Seiten nur von geprüften Gesundheitsquellen laden (PubMed, WHO, NICE
+  u. Ä.); einen anderen Link, etwa einen Artikel, geben Sie Claude in Claude Code.
 
 ### Was Sie Claude sagen können
 
@@ -222,6 +225,10 @@ Befehl?“, bevor Sie ihn erlauben.**
   „Zeit für einen Arztbesuch“, wenn eine Beschwerde länger dauert als sie sollte.
 - **Ärztin und Arzt:** ein Notfallausweis für den Rettungsdienst und neue Ärztinnen und Ärzte, ein druckbares Blatt für
   den Arztbesuch.
+- **Daten von Uhr und Handy (Health auf dem iPhone):** exportieren Sie alle Daten aus der Health-App und geben Sie das
+  ZIP Claude – Schritte, Schlaf, Ruhepuls, Herzfrequenzvariabilität und VO2max erscheinen als Monatsdiagramme unter
+  Lebensstil. Gelesen wird auf Ihrem Computer, gespeichert werden nur Tageswerte (GPS-Routen und EKGs werden nicht
+  gelesen). Android noch nicht.
 - **Suche** in allen Ihren Unterlagen, mit hervorgehobenen Treffern.
 - **Extras:** Ernährungsgrundsätze und wie viel Sie essen sollten, „Was wäre, wenn“-Simulationen, Spiele (auf Deutsch:
   Quiz und „Wahr oder falsch?“), Aus der Forschung (neue Studien und anhand von Studien geprüfte
@@ -274,6 +281,9 @@ Befehl?“, bevor Sie ihn erlauben.**
   verlieren.
 
 ## Aktualisieren und Löschen
+- **Evido meldet Updates:** zu Beginn eines Gesprächs, höchstens einmal pro Woche, fragt Evido bei GitHub die Nummer
+  der neuesten Version ab. Nichts über Sie wird gesendet – GitHub sieht nur Ihre Internetadresse. Gibt es eine neuere
+  Version, sagt Claude es Ihnen und bietet das Update an. Nicht gewünscht? Sagen Sie Claude „keine Updates prüfen“.
 - **Neue Version:** Ihre Daten liegen nur in `personal-data/`. Laden Sie das neue ZIP herunter, entpacken Sie es in
   einen **neuen** Ordner, **verschieben** Sie dann den Ordner `personal-data/` aus dem alten in den neuen Ordner und
   öffnen Sie den neuen Ordner in VS Code. Behalten Sie den alten Ordner, bis Sie geprüft haben, dass alles
@@ -295,7 +305,8 @@ Befehl?“, bevor Sie ihn erlauben.**
 - Die internen Anweisungen des Skills sind auf Tschechisch geschrieben; Claude befolgt sie in jeder Sprache.
 
 ## Häufige Fragen
-- **Was kostet es?** Evido ist kostenlos. Sie zahlen nur Ihr Claude-Abonnement.
+- **Was kostet es?** Evido ist kostenlos. Sie zahlen nur Claude: einen Pro-Tarif oder höher oder API-Guthaben nach Verbrauch – der
+  kostenlose Tarif enthält Claude Code nicht.
 - **Kann es sich irren?** Ja. Claude kann einen Bericht falsch lesen oder eine Wechselwirkung übersehen, und Leitlinien
   ändern sich. Deshalb zeigt jeder Rat seine Quelle, Annahmen sind als „KI-Einschätzung“ gekennzeichnet, und an
   Medikamenten ändert sich nichts ohne Ihre Ärztin oder Ihren Arzt. Prüfen Sie alles Wichtige mit Ihrer Ärztin, Ihrem

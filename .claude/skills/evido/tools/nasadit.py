@@ -181,7 +181,10 @@ def heslo(argv):
         return 0
     if not sys.stdin.isatty():
         sys.exit("Heslo zadejte sami v terminálu:  python -I -X utf8 .claude/skills/evido/tools/nasadit.py heslo")
-    print("Heslo pro mobil: aspoň 10 znaků, nejlépe 3–4 slova (např. „modry-kos-pod-mostem“). Zapamatujte si ho –\n"
+    print("Heslo k datům v mobilu. V telefonu se pak přihlásíte dvakrát: nejdřív u Cloudflare (e-mail a kód – pustí\n"
+          "dovnitř jen vás), potom tímto heslem (odemkne data – bez něj jsou nečitelná i pro Cloudflare). Heslo stačí\n"
+          "zadat jednou na každém zařízení.\n"
+          "Aspoň 10 znaků, nejlépe 3–4 slova (např. „modry-kos-pod-mostem“). Zapamatujte si ho –\n"
           "obnovit nejde; při zapomenutí zvolíte nové a web nahrajete znovu.")
     h = getpass.getpass("Heslo: ")
     if len(h) < 10:
