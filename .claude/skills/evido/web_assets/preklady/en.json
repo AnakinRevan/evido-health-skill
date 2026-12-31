@@ -3354,7 +3354,6 @@
   "Nic ke kontrole": "Nothing to check",
   "Zmenšit": "Zoom out",
   "Zvětšit": "Zoom in",
-  "Přizpůsobit oknu / 100 %": "Fit to window / 100%",
   "Kontrola odložena": "Review postponed",
   "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger.",
   "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Black will be covered. Click a box that should stay visible (for example the ward's phone number). Drag over any place you want to cover as well.",
@@ -3374,11 +3373,15 @@
   "Zpět ke kontrole": "Back to review",
   "Dokončit kontrolu": "Finish review",
   "Kopie bez osobních údajů čeká na schválení.": "The copy without personal data is waiting for approval.",
-  "Některou zprávu nešlo schválit": "A report could not be approved"
+  "Některou zprávu nešlo schválit": "A report could not be approved",
+  "Šířka": "Width",
+  "Velikost zobrazení": "Zoom",
+  "Přizpůsobit oknu": "Fit to window",
+  "Přizpůsobit šířce": "Fit to width",
+  "100 % (skutečná velikost)": "100% (actual size)"
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",
- "Přizpůsobit oknu / 100 %": "Fit to window / 100%",
  "Kontrola odložena": "Review postponed",
  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger.",
  "Stáhnout originál": "Download original",
@@ -3397,5 +3400,11 @@
  "Bez osobních údajů": "Without personal data",
  "Zpráva – bez osobních údajů": "Report – without personal data",
  "Kopie zprávy bez osobních údajů": "Copy of the report without personal data",
- "Zobrazena kopie bez osobních údajů": "Showing copy without personal data"
+ "Zobrazena kopie bez osobních údajů": "Showing copy without personal data",
+ "Přizpůsobit": "Fit",
+ "Šířka": "Width",
+ "Velikost zobrazení": "Zoom",
+ "Přizpůsobit oknu": "Fit to window",
+ "Přizpůsobit šířce": "Fit to width",
+ "100 % (skutečná velikost)": "100% (actual size)"
 }

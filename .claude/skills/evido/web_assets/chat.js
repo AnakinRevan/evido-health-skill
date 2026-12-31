@@ -71,7 +71,7 @@
     ccHotovoVic: "Hotovo. Kopie bez osobních údajů jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
     ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii bez osobních údajů zakryté", znovuHotovo: "Hotovo. Nová kopie bez osobních údajů je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
-    predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", zmensit: "Zmenšit", zvetsit: "Zvětšit", prepZoom: "Přizpůsobit oknu / 100 %",
+    predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", zSirka: "Šířka", zVel: "Velikost zobrazení", zOkno: "Přizpůsobit oknu", zSirce: "Přizpůsobit šířce", z100: "100 % (skutečná velikost)", zmensit: "Zmenšit", zvetsit: "Zvětšit",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
     oznacte: "Označte myší text, který chcete zakrýt.", zacernitText: "Začernit označený text",
     mys: "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.",
@@ -189,6 +189,11 @@
     + ".ch-vyn{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:.875rem;cursor:pointer}.ch-vyn input{width:18px;height:18px;margin:0;accent-color:var(--accent)}"
     // Další / Schválit / Schválit vše stejně široké → Přeskočit vedle neposkočí
     + ".ch-dlg:not(.ch-mini) .ch-df .ch-btn.pri{min-width:128px}"
+    // velikost zobrazení (Fluent 2 Menu button): pevná šířka, aby −/+ neskákaly; nabídka pod tlačítkem
+    + ".ch-zw{position:relative}.ch-zoom{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:112px;font-variant-numeric:tabular-nums}"
+    + ".ch-sip{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}.ch-zoom[aria-expanded=true] .ch-sip{transform:rotate(180deg)}"
+    + ".ch-zmenu{left:50%;bottom:auto;top:calc(100% + 4px);transform:translateX(-50%);z-index:8}.ch-zmenu button{flex-direction:row;align-items:center;gap:8px;min-height:32px;font-weight:400;white-space:nowrap;padding:0 12px 0 8px}@media (pointer:coarse){.ch-zmenu button{min-height:44px}}"
+    + ".ch-ck{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;visibility:hidden}.ch-zmenu [aria-checked=true] .ch-ck{visibility:visible}.ch-zsep{height:1px;margin:4px 0;background:var(--line)}"
     + ".ch-dinfo{margin:0 0 8px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);font-size:.875rem}"
     + ".ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
     + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button{min-height:44px}}"
@@ -690,7 +695,13 @@
         + '<button type="button" class="ch-ib ch-otP" aria-label="' + esc(T.otocitP) + '" title="' + esc(T.otocitP) + '">' + IK.otP + '</button>'
         + '<span class="ch-sep" aria-hidden="true"></span>'
         + '<button type="button" class="ch-ib ch-zm" aria-label="' + esc(T.zmensit) + '" title="' + esc(T.zmensit) + ' (−)">' + IK.minus + '</button>'
-        + '<button type="button" class="ch-btn tichy ch-zoom" title="' + esc(T.prepZoom) + '"></button>'
+        + '<span class="ch-zw"><button type="button" class="ch-btn tichy ch-zoom" aria-haspopup="menu" aria-expanded="false" aria-controls="ch-zmenu"><span class="ch-zt"></span>'
+        + '<svg class="ch-sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+        + '<div class="ch-menu ch-zmenu" id="ch-zmenu" role="menu" aria-label="' + esc(T.zVel) + '" hidden>'
+        + [["0", T.zOkno], ["-1", T.zSirce], ["0.5", "50 %"], ["1", T.z100], ["2", "200 %"]].map(function (x) {
+            return '<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-z="' + x[0] + '"><svg class="ch-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + esc(x[1]) + '</button>'
+              + (x[0] === "-1" ? '<span class="ch-zsep" role="separator"></span>' : ""); }).join("")
+        + '</div></span>'
         + '<button type="button" class="ch-ib ch-zv" aria-label="' + esc(T.zvetsit) + '" title="' + esc(T.zvetsit) + ' (+)">' + IK.plus + '</button><span class="sp"></span>'
         + '<button type="button" class="ch-ib ch-oko" aria-pressed="false"></button></div>'
         + '<div class="ch-dv" tabindex="0"></div></div></div>'
@@ -740,19 +751,43 @@
         if (!d.isConnected) return window.removeEventListener("resize", prizpusob);
         var img = dv.querySelector(".ch-wrap img");
         if (!img) return;
-        if (zm) { img.style.maxHeight = ""; img.style.width = img.naturalWidth * zm + "px"; dv.classList.add("plna"); }
+        if (zm > 0) { img.style.maxHeight = ""; img.style.width = img.naturalWidth * zm + "px"; dv.classList.add("plna"); }
+        else if (zm < 0) {   // přizpůsobit šířce: celá šířka okna, výška se posouvá (místo na posuvník)
+          var cs2 = getComputedStyle(dv), sir = dv.clientWidth - parseFloat(cs2.paddingLeft) - parseFloat(cs2.paddingRight);
+          if (img.naturalHeight * sir / img.naturalWidth > dv.clientHeight && dv.scrollHeight <= dv.clientHeight) sir -= 17;
+          img.style.maxHeight = ""; img.style.width = Math.min(sir, img.naturalWidth * 4) + "px"; dv.classList.add("plna");
+        }
         else {
           img.style.width = ""; dv.classList.remove("plna");
           var cs = getComputedStyle(dv), zbyva = dv.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
           [].forEach.call(dv.children, function (c) { if (!c.classList.contains("ch-wrap")) zbyva -= c.offsetHeight + 8; });
           img.style.maxHeight = Math.max(240, zbyva) + "px";
         }
-        if (img.naturalWidth) { zmAkt = img.getBoundingClientRect().width / img.naturalWidth; if (!zm) zmFit = zmAkt; zoomText(Math.round(zmAkt * 100) + " %");
+        if (img.naturalWidth) { zmAkt = img.getBoundingClientRect().width / img.naturalWidth; if (!zm) zmFit = zmAkt; zoomText();
           d.querySelector(".ch-zv").disabled = zmAkt >= 3.99; d.querySelector(".ch-zm").disabled = zmAkt <= Math.min(0.1, zmFit) + 0.001; }
       }
       // čtečka: jméno tlačítka začíná tím, co je vidět (WCAG 2.5.3); změnu oznámí živá oblast
       var zoomSr = el("span", "ch-sr"); zoomSr.setAttribute("aria-live", "polite"); zoom.after(zoomSr);
-      function zoomText(p) { if (zoom.textContent === p) return; var bylo = zoom.textContent; zoom.textContent = p; zoom.setAttribute("aria-label", p + ", " + T.prepZoom); if (bylo && /%/.test(bylo)) zoomSr.textContent = p; }
+      // v klidu název režimu („Přizpůsobit“, „Šířka“), po −/+ nebo pevné volbě procento; zaškrtnutá položka nabídky
+      var zt = zoom.querySelector(".ch-zt"), zmenu = d.querySelector(".ch-zmenu"), zpol = function () { return Array.prototype.slice.call(zmenu.querySelectorAll("button")); };
+      function zoomText() {
+        var p = zm === 0 ? T.prizpusobit : zm < 0 ? T.zSirka : Math.round(zm * 100) + " %";
+        zpol().forEach(function (b) { b.setAttribute("aria-checked", String(+b.dataset.z === zm)); });
+        zoom.setAttribute("aria-label", T.zVel + ": " + (zm === 0 ? T.zOkno : zm < 0 ? T.zSirce : p));
+        if (zt.textContent === p) return; var bylo = zt.textContent; zt.textContent = p; if (bylo) zoomSr.textContent = p;
+      }
+      function zmZavri(f) { zmenu.hidden = true; zoom.setAttribute("aria-expanded", "false"); if (f) zoom.focus(); }
+      function zmOtevri() { zmenu.hidden = false; zoom.setAttribute("aria-expanded", "true"); (zpol().filter(function (b) { return b.getAttribute("aria-checked") === "true"; })[0] || zpol()[0]).focus(); }
+      zoom.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); zmOtevri(); } });
+      zmenu.addEventListener("keydown", function (e) {
+        var b = zpol(), i = b.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") b[(i + 1) % b.length].focus(); else if (e.key === "ArrowUp") b[(i + b.length - 1) % b.length].focus();
+        else if (e.key === "Home") b[0].focus(); else if (e.key === "End") b[b.length - 1].focus();
+        else if (e.key === "Escape") zmZavri(true); else if (e.key === "Tab") { zmZavri(); return; } else return;
+        e.preventDefault(); e.stopPropagation();
+      });
+      zmenu.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; zm = +b.dataset.z; zmZavri(true); prizpusob(); };
+      d.addEventListener("click", function (e) { if (!zmenu.hidden && !e.target.closest(".ch-zw")) zmZavri(); });
       function krok(f) {
         if (!dv.querySelector(".ch-wrap img")) return;
         var n = Math.min(4, Math.max(Math.min(0.1, zmFit), zmAkt * f));
@@ -762,12 +797,13 @@
         prizpusob();
       }
       window.addEventListener("resize", prizpusob);
-      zoom.onclick = function () { zm = zm ? 0 : 1; prizpusob(); };
+      zoom.onclick = function () { if (zmenu.hidden) zmOtevri(); else zmZavri(); };
       d.querySelector(".ch-zm").onclick = function () { krok(0.8); };
       d.querySelector(".ch-zv").onclick = function () { krok(1.25); };
       d.addEventListener("keydown", function (e) {   // klávesy +/− v celém okně (jako v okně originálu), ne při psaní
         if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !dv.querySelector(".ch-wrap img")) return;
         if (e.key === "+" || e.key === "=") { krok(1.25); e.preventDefault(); } else if (e.key === "-") { krok(0.8); e.preventDefault(); }
+        else if (e.key === "0" || e.key === "1") { zm = +e.key; prizpusob(); e.preventDefault(); }   // 0 = přizpůsobit oknu, 1 = 100 %
       });
       function url(r, s) { return "/api/nahled/" + encodeURIComponent(r.id) + "/" + s.n + "?t=" + Date.now(); }
       function jit(o) { if (k + o >= 0 && k + o < kroky.length) { k += o; rezim = ""; ukaz(); dv.focus(); } }
@@ -778,7 +814,7 @@
         pos.textContent = (vice ? T.zpravaN + (a.zi + 1) + T.ze + zpravy.length + " · " : "") + T.strana + (a.si + 1) + T.ze + r.strany.length;
         d.querySelector(".ch-dnav").style.display = s.typ === "obraz" ? "" : "none";
         d.querySelector(".ch-otL").hidden = d.querySelector(".ch-otP").hidden = oko.hidden = d.querySelector(".ch-sep").hidden = !(s.navrhy && !rezim);
-        zoomText(zm ? Math.round(zm * 100) + " %" : T.prizpusobit);
+        zoomText();
         dv.innerHTML = ""; var info = d.querySelector(".ch-dlinfo"); info.innerHTML = "";
         if (vynech[a.zi]) info.appendChild(el("p", "ch-varov", r.znovu ? T.vynechanaZnovu : T.vynechana));
         if (rezim) info.appendChild(el("p", "ch-dinfo", s.typ === "obraz" ? T.tahnete : T.oznacte));

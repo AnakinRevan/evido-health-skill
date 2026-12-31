@@ -3354,7 +3354,6 @@
   "Nic ke kontrole": "Nichts zu prüfen",
   "Zmenšit": "Verkleinern",
   "Zvětšit": "Vergrößern",
-  "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %",
   "Kontrola odložena": "Prüfung verschoben",
   "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
   "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Schwarz wird abgedeckt. Klicken Sie auf ein Rechteck, das sichtbar bleiben soll (z. B. die Telefonnummer der Station). Ziehen Sie mit der Maus oder dem Finger über eine Stelle, die zusätzlich abgedeckt werden soll.",
@@ -3374,11 +3373,15 @@
   "Zpět ke kontrole": "Zurück zur Prüfung",
   "Dokončit kontrolu": "Prüfung abschließen",
   "Kopie bez osobních údajů čeká na schválení.": "Die Kopie ohne persönliche Daten wartet auf Freigabe.",
-  "Některou zprávu nešlo schválit": "Ein Bericht konnte nicht freigegeben werden"
+  "Některou zprávu nešlo schválit": "Ein Bericht konnte nicht freigegeben werden",
+  "Šířka": "Breite",
+  "Velikost zobrazení": "Zoom",
+  "Přizpůsobit oknu": "An Fenster anpassen",
+  "Přizpůsobit šířce": "An Breite anpassen",
+  "100 % (skutečná velikost)": "100 % (Originalgröße)"
  },
  "Zmenšit": "Verkleinern",
  "Zvětšit": "Vergrößern",
- "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %",
  "Kontrola odložena": "Prüfung verschoben",
  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
  "Stáhnout originál": "Original herunterladen",
@@ -3397,5 +3400,11 @@
  "Bez osobních údajů": "Ohne persönliche Daten",
  "Zpráva – bez osobních údajů": "Bericht – ohne persönliche Daten",
  "Kopie zprávy bez osobních údajů": "Kopie des Berichts ohne persönliche Daten",
- "Zobrazena kopie bez osobních údajů": "Kopie ohne persönliche Daten angezeigt"
+ "Zobrazena kopie bez osobních údajů": "Kopie ohne persönliche Daten angezeigt",
+ "Přizpůsobit": "Anpassen",
+ "Šířka": "Breite",
+ "Velikost zobrazení": "Zoom",
+ "Přizpůsobit oknu": "An Fenster anpassen",
+ "Přizpůsobit šířce": "An Breite anpassen",
+ "100 % (skutečná velikost)": "100 % (Originalgröße)"
 }

@@ -132,6 +132,11 @@ Evido si nechává **vlastní značku**: logo, zelenou barvu (`--accent`), písm
   a Kondice vlevo pod výsledkem (vpravo je hodně ovládání), u Kroků vpravo pod posuvníkem (vlevo je vysoký graf). Na mobilu
   vždy výsledek → ovládání → přínosy (`display:contents` + `order`).
   Plovoucí souhrn `.ck-mini` mají všechny (`mini_souhrn`).
+- **Velikost zobrazení** (prohlížeč zprávy i kontrola začernění, stejně): − | Menu button | +. Tlačítko v klidu ukazuje
+  název režimu („Přizpůsobit“, „Šířka“), procento jen po −/+ nebo pevné volbě; pevná šířka (112 px), aby −/+ neskákaly.
+  Nabídka `menuitemradio` s fajfkou: Přizpůsobit oknu · Přizpůsobit šířce | 50 % · 100 % (skutečná velikost) · 200 %.
+  −/+ po ×1,25 (10–400 %) se zastávkami „přizpůsobit“ a 100 %; klávesy +/−, 0 = přizpůsobit oknu, 1 = 100 %;
+  Esc zavře jen nabídku.
 - **Segmentová tlačítka:** vybrané = `--accent-soft` + vnitřní okraj 2 px `--accent` (kontrast stavu ≥ 3 : 1 i v tmavém režimu).
   Pořadí vždy „Ne | Ano“. Původ výchozích hodnot vždy na jednom místě: `puvod()` pod nadpisem panelu („Z vašich dat: …“ / „Není v datech: … – nastaven světový průměr“), nic u popisků ovládacích prvků; podrobnosti do dialogu.
 - **Údaje k výchozí hodnotě** („podle telefonu průměrně…“, „Váš běh…“) a vysvětlivky nepatří pod ovládání, ale do „Jak to funguje“.

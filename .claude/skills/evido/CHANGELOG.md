@@ -24,6 +24,9 @@ under "Unreleased" and become the next version at the next release.
   called "copy without personal data" everywhere in the app.
 - **Unfinished review on the report page:** while a blackout review is pending, the button says "Finish review" and a
   note says the copy without personal data is waiting for approval.
+- **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at
+  rest it says "Fit" (or "Width") instead of an ever-changing number, and opens Fit to window · Fit to width · 50 % ·
+  100 % (actual size) · 200 %. Keys: +/−, 0 = fit, 1 = 100 %.
 - **Fixes in the blackout review:** "Approve all" no longer stops at the first report that fails (the rest is approved
   and a short message says what failed); PDFs whose pages are only drawings (no text, no image) are rendered with
   `pypdfium2` (new in `requirements.txt`), otherwise the tool says so right away instead of creating an empty review; the primary footer

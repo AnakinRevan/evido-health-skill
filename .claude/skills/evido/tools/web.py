@@ -619,13 +619,18 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     + "".join(f'<label><input type="radio" name="ov-ver" value="{k}">{n[0]}</label>' for k, n in VERZE_NAZVY.items()) + '</div>'
     # texty pro skript v HTML, aby je přeložil preklad.py (titulek okna, oznámení po přepnutí)
     '<div class="ov-texty" hidden>' + "".join(f'<span data-t="{k}-n">{n[3]}</span><span data-t="{k}-n1">{n[4]}</span>' for k, n in VERZE_NAZVY.items())
-    + '<span data-t="zac-sr">Zobrazena kopie bez osobních údajů</span><span data-t="orig-sr">Zobrazen originál</span></div>'
+    + '<span data-t="z-fit">Přizpůsobit</span><span data-t="z-sir">Šířka</span><span data-t="z-vel">Velikost zobrazení</span>'
+    '<span data-t="zac-sr">Zobrazena kopie bez osobních údajů</span><span data-t="orig-sr">Zobrazen originál</span></div>'
     '<div class="ov-nav" role="toolbar" aria-label="Nástroje"><span class="ov-obr">'
     '<button type="button" class="ov-ib ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
     '<button type="button" class="ov-ib ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
     '<span class="ov-sep" aria-hidden="true"></span>'
     '<button type="button" class="ov-ib ov-m" aria-label="Zmenšit" title="Zmenšit (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>'
-    '<button type="button" class="ov-zoom" title="Přizpůsobit oknu / 100 %"></button><span class="ov-sr" aria-live="polite"></span>'
+    '<span class="ov-zw"><button type="button" class="ov-zoom" aria-haspopup="menu" aria-expanded="false" aria-controls="ov-zmenu"><span class="ov-zt">Přizpůsobit</span><svg class="ov-sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+    '<div class="ov-zmenu" id="ov-zmenu" role="menu" aria-label="Velikost zobrazení" hidden>'
+    + "".join(f'<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-z="{z}"><svg class="ov-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{n}</button>' + ('<span class="ov-zsep" role="separator"></span>' if z == "-1" else "")
+              for z, n in (("0", "Přizpůsobit oknu"), ("-1", "Přizpůsobit šířce"), ("0.5", "50 %"), ("1", "100 % (skutečná velikost)"), ("2", "200 %")))
+    + '</div></span><span class="ov-sr" aria-live="polite"></span>'
     '<button type="button" class="ov-ib ov-v" aria-label="Zvětšit" title="Zvětšit (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span><span class="ov-msp"></span>'
     '<a class="ov-ib ov-dl" download aria-label="Stáhnout zobrazenou verzi" title="Stáhnout zobrazenou verzi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>'
     '<div class="ov-b" tabindex="0"></div></dialog>'
@@ -636,8 +641,11 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     # lišta jako v kontrole začernění (chat.js .ch-ib / .ch-btn.tichy): tlačítka 36 px (dotyk 44), mezera 4 px
     '.ov-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}.ov-ib:hover{background:var(--surface-2)}'
     '.ov-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}'
-    '.ov-zoom{min-width:60px;min-height:32px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}.ov-zoom:hover{background:var(--surface-2)}'
-    '.ov-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (pointer:coarse){.ov-ib{width:44px;height:44px}.ov-zoom{min-height:44px}}'
+    '.ov-zw{position:relative}.ov-zoom{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:112px;min-height:32px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}.ov-zoom:hover{background:var(--surface-2)}.ov-sip{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}.ov-zoom[aria-expanded=true] .ov-sip{transform:rotate(180deg)}'
+    '.ov-zmenu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;min-width:240px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.14)}.ov-zmenu[hidden]{display:none}'
+    '.ov-zmenu button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:.875rem;text-align:left;white-space:nowrap;cursor:pointer}.ov-zmenu button:hover,.ov-zmenu button:focus{background:var(--surface-2);outline:none}.ov-zmenu button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}'
+    '.ov-ck{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;visibility:hidden}.ov-zmenu [aria-checked=true] .ov-ck{visibility:visible}.ov-zsep{height:1px;margin:4px 0;background:var(--line)}'
+    '.ov-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (pointer:coarse){.ov-ib{width:44px;height:44px}.ov-zoom,.ov-zmenu button{min-height:44px}}'
     '.ov-b{flex:1;min-height:0;overflow:auto;background:var(--surface-2);display:grid;place-items:center;padding:16px}'
     '.ov-b.plna{place-items:start;cursor:grab}.ov-ib:disabled{opacity:.4;cursor:default;background:none}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
     '.ov-b iframe{width:100%;height:100%;border:0;background:#fff;align-self:stretch;justify-self:stretch}'
@@ -650,14 +658,15 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     'const PDF=v=>v.typ!=="pdf"||navigator.pdfViewerEnabled||!LOK;'
     'document.querySelectorAll(".ov-otevrit[hidden]").forEach(b=>{if(navigator.pdfViewerEnabled)b.hidden=false});'
     'function rozmer(){if(!img||!img.naturalWidth)return;const w=img.naturalWidth,h=img.naturalHeight,bok=uh%180!==0,rw=bok?h:w,rh=bok?w:h;'
-    'fitS=Math.min((B.clientWidth-32)/rw,(B.clientHeight-32)/rh,1);const s=cur=z||fitS,W=img.parentNode;'
-    'B.classList.toggle("plna",rw*s>B.clientWidth-32||rh*s>B.clientHeight-32);D.querySelector(".ov-v").disabled=s>=3.99;D.querySelector(".ov-m").disabled=s<=Math.min(.1,fitS)+.001;const p=Math.round(s*100)+" %";if(Z.textContent!==p){Z.textContent=p;Z.setAttribute("aria-label",p+", "+Z.title);if(Z.dataset.ozn)D.querySelector(".ov-sr").textContent=p}Z.dataset.ozn=1;'
+    'fitS=Math.min((B.clientWidth-32)/rw,(B.clientHeight-32)/rh,1);let sirS=(B.clientWidth-32)/rw;if(rh*sirS>B.clientHeight-32&&B.scrollHeight<=B.clientHeight)sirS=(B.clientWidth-49)/rw;sirS=Math.min(4,sirS);'
+    'const s=cur=z>0?z:z<0?sirS:fitS,W=img.parentNode;'
+    'B.classList.toggle("plna",rw*s>B.clientWidth-32||rh*s>B.clientHeight-32);D.querySelector(".ov-v").disabled=s>=3.99;D.querySelector(".ov-m").disabled=s<=Math.min(.1,fitS)+.001;zoomPopis(s);'
     'W.style.width=rw*s+"px";W.style.height=rh*s+"px";img.style.width=w*s+"px";img.style.height=h*s+"px";'
     'img.style.transform="translate(-50%,-50%) rotate("+uh+"deg)"}'
     # verze: začerněná kopie je výchozí, volba se pamatuje (ov-verze); u PDF mimo počítač nová záložka (X-Frame-Options)
     'function ukazV(k,ozn){const v=V.find(x=>x.k===k)||V[0];if(v.typ==="pdf"&&!LOK){open(v.src,"_blank","noopener");return false}'
     'const TX=x=>D.querySelector(".ov-texty [data-t=\\""+x+"\\"]").textContent;D.querySelector("#ov-h").textContent=TX(v.k+(V.length>1?"-n":"-n1"));S.querySelectorAll("input").forEach(i=>{i.checked=i.value===v.k});DL.href=v.dl;'
-    'B.innerHTML="";uh=0;z=0;B.classList.remove("plna");Z.textContent="";delete Z.dataset.ozn;'
+    'B.innerHTML="";uh=0;z=0;B.classList.remove("plna");delete Z.dataset.ozn;'
     'if(v.typ==="pdf"){O.hidden=true;const f=document.createElement("iframe");f.src=v.src;f.title=TX(v.k+"-n");B.appendChild(f);img=null}'
     'else{O.hidden=false;const w=document.createElement("div");w.className="ov-w";img=document.createElement("img");img.alt=TX(v.k+"-n");img.onload=rozmer;img.src=v.src;try{uh=+localStorage.getItem(UH())||0}catch(e){}w.appendChild(img);B.appendChild(w)}'
     'if(ozn)D.querySelector(".ov-sr").textContent=TX(v.k+"-sr");return true}'
@@ -677,8 +686,20 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     # zvětšení drží střed toho, co je vidět; zastávky přizpůsobit a 100 %
     'const cx=(B.scrollLeft+B.clientWidth/2)/Math.max(B.scrollWidth,1),cy=(B.scrollTop+B.clientHeight/2)/Math.max(B.scrollHeight,1);rozmer();'
     'B.scrollLeft=cx*B.scrollWidth-B.clientWidth/2;B.scrollTop=cy*B.scrollHeight-B.clientHeight/2}'
-    'Z.onclick=()=>{z=z?0:1;rozmer()};D.querySelector(".ov-m").onclick=()=>krok(.8);D.querySelector(".ov-v").onclick=()=>krok(1.25);'
-    'D.addEventListener("keydown",ev=>{if(O.hidden||ev.target.matches("input")||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==="+"||ev.key==="="){krok(1.25);ev.preventDefault()}else if(ev.key==="-"){krok(.8);ev.preventDefault()}});'
+    # tlačítko velikosti (Fluent 2 Menu button): v klidu název režimu, po −/+ nebo pevné volbě procento
+    'const ZT=Z.querySelector(".ov-zt"),ZM=D.querySelector(".ov-zmenu"),ZP=()=>[...ZM.querySelectorAll("button")];'
+    'function zoomPopis(s){const T=x=>D.querySelector(".ov-texty [data-t="+x+"]").textContent,p=z===0?T("z-fit"):z<0?T("z-sir"):Math.round(s*100)+" %";'
+    'ZP().forEach(b=>b.setAttribute("aria-checked",String(+b.dataset.z===z)));Z.setAttribute("aria-label",T("z-vel")+": "+(z>0?p:z<0?ZP()[1].textContent:ZP()[0].textContent));'
+    'if(ZT.textContent!==p){ZT.textContent=p;if(Z.dataset.ozn)D.querySelector(".ov-sr").textContent=p}Z.dataset.ozn=1}'
+    'function zmZavri(f){ZM.hidden=true;Z.setAttribute("aria-expanded","false");if(f)Z.focus()}'
+    'function zmOtevri(){ZM.hidden=false;Z.setAttribute("aria-expanded","true");(ZP().find(b=>b.getAttribute("aria-checked")==="true")||ZP()[0]).focus()}'
+    'Z.onclick=()=>ZM.hidden?zmOtevri():zmZavri();Z.addEventListener("keydown",ev=>{if(ev.key==="ArrowDown"){ev.preventDefault();zmOtevri()}});'
+    'ZM.addEventListener("keydown",ev=>{const p=ZP(),i=p.indexOf(document.activeElement);if(ev.key==="ArrowDown")p[(i+1)%p.length].focus();else if(ev.key==="ArrowUp")p[(i-1+p.length)%p.length].focus();'
+    'else if(ev.key==="Home")p[0].focus();else if(ev.key==="End")p[p.length-1].focus();else if(ev.key==="Escape")zmZavri(true);else if(ev.key==="Tab"){zmZavri();return}else return;ev.preventDefault();ev.stopPropagation()});'
+    'ZM.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;z=+b.dataset.z;zmZavri(true);rozmer()});'
+    'D.addEventListener("click",ev=>{if(!ZM.hidden&&!ev.target.closest(".ov-zw"))zmZavri()});'
+    'D.querySelector(".ov-m").onclick=()=>krok(.8);D.querySelector(".ov-v").onclick=()=>krok(1.25);'
+    'D.addEventListener("keydown",ev=>{if(O.hidden||ev.target.matches("input")||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==="+"||ev.key==="="){krok(1.25);ev.preventDefault()}else if(ev.key==="-"){krok(.8);ev.preventDefault()}else if(ev.key==="0"||ev.key==="1"){z=+ev.key;rozmer();ev.preventDefault()}});'
     'addEventListener("resize",()=>{if(D.open)rozmer()});D.addEventListener("close",()=>{if(!D.open){B.innerHTML="";img=null}})})()</script>')
 
 
