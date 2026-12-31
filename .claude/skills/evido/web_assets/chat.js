@@ -62,7 +62,7 @@
     ocrH: "Jak nainstalovat Tesseract", ocr1: "Tesseract je bezplatný program, který přečte text z fotky. Běží jen ve vašem počítači.",
     ocr2: "Otevřete terminál (ve Windows: Start → napište „Terminal“) a vložte:", ocr3: "V instalátoru zaškrtněte u „Additional language data“ češtinu, slovenštinu a němčinu.",
     ocr4: "Pak tady klikněte na „Zkusit znovu“.",
-    dlgH: "Zkontrolujte začernění", nicH: "Nic není zakryté", nicP: "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?", nicAno: "Přesto schválit", dokoncitK: "Dokončit kontrolu", cekaSchv: "Kopie bez osobních údajů čeká na schválení.", nicZpet: "Zpět ke kontrole", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
+    dlgH: "Zkontrolujte začernění", nicH: "Nic není zakryté", nicP: "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?", nicAno: "Přesto schválit", ccNeslo: "Některou zprávu nešlo schválit", dokoncitK: "Dokončit kontrolu", cekaSchv: "Kopie bez osobních údajů čeká na schválení.", nicZpet: "Zpět ke kontrole", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
@@ -187,6 +187,8 @@
     + ".ch-tah{position:absolute;box-sizing:border-box;border:2px dashed #000;background:rgba(0,0,0,.35);pointer-events:none}"
     + ".ch-dlg.ch-mini{width:min(440px,calc(100vw - 32px));height:fit-content;max-height:90vh}.ch-mini .ch-mb{padding:16px 24px;font-size:.875rem;line-height:1.45}.ch-mini .ch-mb p{margin:0 0 8px}"
     + ".ch-vyn{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:.875rem;cursor:pointer}.ch-vyn input{width:18px;height:18px;margin:0;accent-color:var(--accent)}"
+    // Další / Schválit / Schválit vše stejně široké → Přeskočit vedle neposkočí
+    + ".ch-dlg:not(.ch-mini) .ch-df .ch-btn.pri{min-width:128px}"
     + ".ch-dinfo{margin:0 0 8px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);font-size:.875rem}"
     + ".ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
     + "@media (pointer:coarse){.ch-ib,.ch-f .ch-ib{width:44px;height:44px}.ch-btn,.ch-sug button{min-height:44px}}"
@@ -801,15 +803,16 @@
         var vysl = {}, chyba = "";
         hotovoUkladani().then(function () {
           return zpravy.reduce(function (pr, r, zi) {
-            return pr.then(function () {
-              if (chyba) return;
+            return pr.then(function () {   // chyba u jedné zprávy nezastaví ostatní
               if (vynech[zi]) { vysl[r.id] = "ne"; return post("/api/nezpracovat", { id: r.id }); }
-              return post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) chyba = x.chyba; else vysl[r.id] = "ok"; });
+              return post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) chyba = chyba || x.chyba; else vysl[r.id] = "ok"; },
+                function () { chyba = chyba || T.spojeni; });
             });
           }, Promise.resolve());
         }).then(function () {
-          if (chyba) { alertMsg(chyba); paticka(); return; }
+          if (chyba && !Object.keys(vysl).length) { alertMsg(chyba); paticka(); return; }
           d.close(); d.remove(); hotovo(vysl);
+          if (chyba) maly(T.ccNeslo, chyba);   // část schválena; co nešlo, zůstane ke kontrole
         }).catch(function () { alertMsg(T.spojeni); paticka(); });
       }
       // schválení kopie, na které není nic zakryté (všechny návrhy vypnuté, žádné vlastní) → potvrzení, výchozí je návrat

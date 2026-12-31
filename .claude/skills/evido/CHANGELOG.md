@@ -24,6 +24,10 @@ under "Unreleased" and become the next version at the next release.
   called "copy without personal data" everywhere in the app.
 - **Unfinished review on the report page:** while a blackout review is pending, the button says "Finish review" and a
   note says the copy without personal data is waiting for approval.
+- **Fixes in the blackout review:** "Approve all" no longer stops at the first report that fails (the rest is approved
+  and a short message says what failed); PDFs whose pages are only drawings (no text, no image) are rendered with the
+  optional `pypdfium2`, otherwise the tool says so right away instead of creating an empty review; the primary footer
+  button has a fixed width and "Add blackout" sits on the left, so the buttons no longer jump between pages.
 - **Warning before approving an empty blackout:** approving a copy on which nothing is covered asks first ("Nothing is
   covered … Approve anyway?"); the default button goes back to the review.
 

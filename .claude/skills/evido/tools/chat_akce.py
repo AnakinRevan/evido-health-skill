@@ -146,7 +146,10 @@ def zpracuj(zid):
                 else:
                     from PIL import Image
                     obr = sorted(s.images, key=lambda x: len(x.data), reverse=True)
-                    casti.append(("obraz", Image.open(io.BytesIO(obr[0].data)).convert("RGB")) if obr else ("prazdna", None))
+                    if obr:
+                        casti.append(("obraz", Image.open(io.BytesIO(obr[0].data)).convert("RGB")))
+                    else:   # strana jako kresba (vektor): bez textu i obrázku – vykreslit, umí-li to pypdfium2 (volitelné)
+                        casti.append(_vykresli_pdf(orig, i - 1))
         else:
             casti = [("obraz", zo.otevri(orig))]
     except Exception:   # poškozený soubor – nic z něj neukazovat
@@ -183,6 +186,10 @@ def zpracuj(zid):
             continue
         pocty += p
         strany.append({"n": n, "typ": druh})
+    if not strany:   # nic ke kontrole (strany jen jako kresba bez pypdfium2) – prázdnou kontrolu nejde schválit
+        m["stav"] = "chyba"
+        _uloz_meta(zid, m)
+        return {"chyba": PDF_KRESBA}
     m.update(stav="kontrola", strany=strany, pocty=_spocti(strany),
              varovani=(["jazyky:" + ",".join(j for j in ("ces", "slk", "deu") if j not in jazyky)]
                        if any(s["typ"] == "obraz" for s in strany) and {"ces", "slk", "deu"} - set(jazyky) else [])
@@ -374,6 +381,23 @@ def docernit(zid, n, obdelniky=None, text=None):
     m["pocty"] = _spocti(m.get("strany", []))
     _uloz_meta(zid, m)
     return None
+
+
+PDF_KRESBA = ("Z tohoto PDF se nepodařilo získat stránky – nejsou v něm text ani obrázek, jen kresba. "
+              "Vyfoťte nebo naskenujte papírovou zprávu, nebo doinstalujte čtení takových PDF (reference/instalace.md → pypdfium2).")
+
+
+def _vykresli_pdf(orig, index):
+    """Strana PDF jako obrázek (200 dpi) přes pypdfium2, je-li nainstalované; jinak („prazdna“, None)."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        return ("prazdna", None)
+    doc = pdfium.PdfDocument(orig)
+    try:
+        return ("obraz", doc[index].render(scale=200 / 72).to_pil().convert("RGB"))
+    finally:
+        doc.close()
 
 
 @_pod_zamkem
