@@ -62,7 +62,7 @@
     ocrH: "Jak nainstalovat Tesseract", ocr1: "Tesseract je bezplatný program, který přečte text z fotky. Běží jen ve vašem počítači.",
     ocr2: "Otevřete terminál (ve Windows: Start → napište „Terminal“) a vložte:", ocr3: "V instalátoru zaškrtněte u „Additional language data“ češtinu, slovenštinu a němčinu.",
     ocr4: "Pak tady klikněte na „Zkusit znovu“.",
-    dlgH: "Zkontrolujte začernění", nicH: "Nic není zakryté", nicP: "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?", nicAno: "Přesto schválit", nicZpet: "Zpět ke kontrole", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
+    dlgH: "Zkontrolujte začernění", nicH: "Nic není zakryté", nicP: "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?", nicAno: "Přesto schválit", dokoncitK: "Dokončit kontrolu", cekaSchv: "Kopie bez osobních údajů čeká na schválení.", nicZpet: "Zpět ke kontrole", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
@@ -906,8 +906,9 @@
     if (zprAkce) fetch("/api/zacerneni-zpravy/" + encodeURIComponent(zprAkce.dataset.zprava), { cache: "no-store" })
       .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (z) {
         if (!z || !z.id) return;
-        var b = el("button", "btn ghost", T.znovu); b.type = "button"; b.title = T.znovuTip;
-        function hotovo() { b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = T.znovu; }
+        var ceka = z.stav === "kontrola", popis = ceka ? T.dokoncitK : T.znovu;   // rozdělaná kontrola → dokončit
+        var b = el("button", "btn ghost", popis); b.type = "button"; if (!ceka) b.title = T.znovuTip;
+        function hotovo() { b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = popis; }
         b.onclick = function () {
           if (b.disabled) return;   // OCR trvá pár sekund – žádný druhý požadavek dvojklikem
           b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = T.pripravuji;
@@ -922,6 +923,7 @@
           }).catch(function () { hotovo(); maly(T.ccZnovuH, T.spojeni); });
         };
         zprAkce.appendChild(b);
+        if (ceka) { var pozn = el("span", "muted small zpr-ceka", T.cekaSchv); pozn.id = "zpr-ceka"; b.setAttribute("aria-describedby", "zpr-ceka"); zprAkce.appendChild(pozn); }
       });
     function maly(titulek, text) {   // malý dialog: titulek, text, „Zavřít“ (Fluent 2)
       var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-m-h");

@@ -22,6 +22,8 @@ under "Unreleased" and become the next version at the next release.
   default, the choice is remembered) and downloads the version shown. With only one version there is a plain
   "Download original" (or "Download copy without personal data" on the phone site) button. The blacked-out copy is now
   called "copy without personal data" everywhere in the app.
+- **Unfinished review on the report page:** while a blackout review is pending, the button says "Finish review" and a
+  note says the copy without personal data is waiting for approval.
 - **Warning before approving an empty blackout:** approving a copy on which nothing is covered asks first ("Nothing is
   covered … Approve anyway?"); the default button goes back to the review.
 

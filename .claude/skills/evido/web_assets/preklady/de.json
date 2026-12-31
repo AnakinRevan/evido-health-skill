@@ -3371,7 +3371,9 @@
   "Nic není zakryté": "Nichts ist verdeckt",
   "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?": "Auf der Kopie ist nichts verdeckt. Claude sieht den ganzen Bericht, auch Namen und Nummern, falls vorhanden. Trotzdem freigeben?",
   "Přesto schválit": "Trotzdem freigeben",
-  "Zpět ke kontrole": "Zurück zur Prüfung"
+  "Zpět ke kontrole": "Zurück zur Prüfung",
+  "Dokončit kontrolu": "Prüfung abschließen",
+  "Kopie bez osobních údajů čeká na schválení.": "Die Kopie ohne persönliche Daten wartet auf Freigabe."
  },
  "Zmenšit": "Verkleinern",
  "Zvětšit": "Vergrößern",

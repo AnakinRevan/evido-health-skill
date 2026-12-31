@@ -3371,7 +3371,9 @@
   "Nic není zakryté": "Nothing is covered",
   "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?": "Nothing is covered on the copy. Claude will see the whole report, including the name and numbers if there are any. Approve anyway?",
   "Přesto schválit": "Approve anyway",
-  "Zpět ke kontrole": "Back to review"
+  "Zpět ke kontrole": "Back to review",
+  "Dokončit kontrolu": "Finish review",
+  "Kopie bez osobních údajů čeká na schválení.": "The copy without personal data is waiting for approval."
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",

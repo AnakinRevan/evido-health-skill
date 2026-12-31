@@ -3371,7 +3371,9 @@
   "Nic není zakryté": "Nič nie je zakryté",
   "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?": "Na kópii nie je nič zakryté. Claude uvidí celú správu aj s menom a číslami, ak na nej sú. Naozaj schváliť?",
   "Přesto schválit": "Napriek tomu schváliť",
-  "Zpět ke kontrole": "Späť ku kontrole"
+  "Zpět ke kontrole": "Späť ku kontrole",
+  "Dokončit kontrolu": "Dokončiť kontrolu",
+  "Kopie bez osobních údajů čeká na schválení.": "Kópia bez osobných údajov čaká na schválenie."
  },
  "Zmenšit": "Zmenšiť",
  "Zvětšit": "Zväčšiť",
