@@ -648,7 +648,7 @@ def zacernena_kopie(soubor, cil):
         obr[0].save(os.path.join(cil, zaklad + ".jpg"), "JPEG", quality=85)
         return zaklad + ".jpg"
     obr[0].save(os.path.join(cil, zaklad + ".pdf"), "PDF", save_all=True, append_images=obr[1:], resolution=150,
-                title="Začerněná kopie", author="", subject="", creator="Evido", producer="Evido")
+                title="Kopie bez osobních údajů", author="", subject="", creator="Evido", producer="Evido")
     return zaklad + ".pdf"
 
 

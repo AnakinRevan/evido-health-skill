@@ -51,7 +51,7 @@
     zmena: "Vaše data se změnila. Obnovte stránku, ať vidíte novou verzi.", obnovit: "Obnovit",
     pustte: "Pusťte soubory sem", pustteP: "Fotky nebo PDF. Osobní údaje se nejdřív začerní na tomto počítači.",
     souborN: "Zpráva", fotka: "fotka", pdf: "PDF", nahravam: "Nahrávám…", zacernuji: "Začerňuji osobní údaje na tomto počítači…",
-    cekaKontrola: "Zkontrolujte začerněnou kopii. Claude ji zatím nevidí.", zkontrolovat: "Zkontrolovat",
+    cekaKontrola: "Zkontrolujte kopii bez osobních údajů. Claude ji zatím nevidí.", zkontrolovat: "Zkontrolovat",
     cte: "Claude čte zprávu…", hotovo: "Zpracováno. Výsledek je v odpovědi výše.", zobrazit: "Zobrazit zprávy ›",
     nezprac: "Nezpracováno. Originál zůstal ve vašich dokumentech.", zrusit: "Zrušit", zkusit: "Zkusit znovu",
     chybiOcr: "Na tomto počítači chybí program, který fotky začerňuje (Tesseract). PDF s textem jde zpracovat i bez něj.",
@@ -62,14 +62,14 @@
     ocrH: "Jak nainstalovat Tesseract", ocr1: "Tesseract je bezplatný program, který přečte text z fotky. Běží jen ve vašem počítači.",
     ocr2: "Otevřete terminál (ve Windows: Start → napište „Terminal“) a vložte:", ocr3: "V instalátoru zaškrtněte u „Additional language data“ češtinu, slovenštinu a němčinu.",
     ocr4: "Pak tady klikněte na „Zkusit znovu“.",
-    dlgH: "Zkontrolujte začernění", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
+    dlgH: "Zkontrolujte začernění", nicH: "Nic není zakryté", nicP: "Na kopii není nic zakryté. Claude uvidí celou zprávu, i se jménem a čísly, pokud na ní jsou. Opravdu schválit?", nicAno: "Přesto schválit", nicZpet: "Zpět ke kontrole", strana: "Strana ", ze: " ze ", naCo: "Na co se dívat",
     naCoSeznam: "Zkontrolujte, že je zakryté: jméno · adresa · rodné číslo · číslo pojištěnce · telefon a e-mail · razítko a podpis · ručně psané poznámky · čárový nebo QR kód.",
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
-    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Upravit začernění", ccNenalezenoH: "Nic ke kontrole", znovuHotovoCC: "Hotovo. Nová začerněná kopie je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.", nastroje: "Nástroje obrázku", skrytNavrhy: "Skrýt zakrytí (jen pro prohlížení)", ukazatNavrhy: "Zobrazit zakrytí", otocitL: "Otočit doleva", otocitP: "Otočit doprava", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
+    proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Upravit začernění", ccNenalezenoH: "Nic ke kontrole", znovuHotovoCC: "Hotovo. Nová kopie bez osobních údajů je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.", nastroje: "Nástroje obrázku", skrytNavrhy: "Skrýt zakrytí (jen pro prohlížení)", ukazatNavrhy: "Zobrazit zakrytí", otocitL: "Otočit doleva", otocitP: "Otočit doprava", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
     znovuPozdeji: "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.",
-    ccHotovoVic: "Hotovo. Začerněné kopie jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
-    ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii pro Clauda začerněné", znovuHotovo: "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
+    ccHotovoVic: "Hotovo. Kopie bez osobních údajů jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
+    ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii bez osobních údajů zakryté", znovuHotovo: "Hotovo. Nová kopie bez osobních údajů je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
     predchozi: "‹ Předchozí", dalsi: "Další ›", prizpusobit: "Přizpůsobit", zmensit: "Zmenšit", zvetsit: "Zvětšit", prepZoom: "Přizpůsobit oknu / 100 %",
     tahnete: "Táhněte přes místo, které chcete zakrýt.", ulozitZ: "Uložit začernění", zpetZ: "Zpět", jinde: "Upravit v jiném programu",
@@ -77,7 +77,7 @@
     mys: "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.",
     vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.",
     zakrytoBox: "Zakryto – kliknutím nechat vidět", odkrytoBox: "Zůstane vidět – kliknutím zakrýt", vlastniBox: "Vaše zakrytí – kliknutím odebrat",
-    ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", ccHotovo: "Hotovo. Začerněná kopie je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
+    ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", ccHotovo: "Hotovo. Kopie bez osobních údajů je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
     ccH: "Kontrola dokončena", ccOdlozH: "Kontrola odložena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ",
     ccNic: "Nic nebylo schváleno. Originály zůstaly ve vašich dokumentech.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
@@ -812,6 +812,22 @@
           d.close(); d.remove(); hotovo(vysl);
         }).catch(function () { alertMsg(T.spojeni); paticka(); });
       }
+      // schválení kopie, na které není nic zakryté (všechny návrhy vypnuté, žádné vlastní) → potvrzení, výchozí je návrat
+      function nicZakryto(dal) {
+        var i = kroky.findIndex(function (x, j) {
+          var r = zpravy[x.z]; if (vynech[x.z] || kroky.findIndex(function (y) { return y.z === x.z; }) !== j) return false;
+          return r.strany.every(function (s) { return s.typ === "obraz" && s.navrhy && !s.vlastni.length && !s.navrhy.some(function (n) { return n.zap; }); });
+        });
+        if (i < 0) return dal();
+        var m = document.createElement("dialog"); m.className = "ch-dlg ch-mini"; m.setAttribute("aria-labelledby", "ch-nic-h"); m.setAttribute("role", "alertdialog");
+        m.innerHTML = '<div class="ch-dh"><h2 id="ch-nic-h">' + esc(T.nicH) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
+        m.querySelector(".ch-mb").appendChild(el("p", "", T.nicP));
+        var zpet = tlacitko(T.nicZpet, "pri", function () { m.close(); m.remove(); if (k !== i) { k = i; rezim = ""; ukaz(); } dv.focus(); });
+        m.querySelector(".ch-df").appendChild(zpet);
+        m.querySelector(".ch-df").appendChild(tlacitko(T.nicAno, "", function () { m.close(); m.remove(); dal(); }));
+        m.addEventListener("cancel", function () { m.remove(); });
+        document.body.appendChild(m); m.showModal(); zpet.focus();
+      }
       function paticka() {
         df.innerHTML = "";
         var a = akt(), r = a.r, s = a.s;
@@ -851,7 +867,7 @@
         else {
           var nic = !pot.length;
           var zprav = zpravy.filter(function (_, zi) { return !vynech[zi]; }).length;   // „Schválit vše“ jen u víc schvalovaných
-          var ok = tlacitko(nic ? T.dokoncit : zprav > 1 ? T.schvalitVse : T.dobre, "pri", function () { if (ok.getAttribute("aria-disabled") !== "true") dokoncit(ok); });
+          var ok = tlacitko(nic ? T.dokoncit : zprav > 1 ? T.schvalitVse : T.dobre, "pri", function () { if (ok.getAttribute("aria-disabled") !== "true") nicZakryto(function () { dokoncit(ok); }); });
           if (zbyva) { ok.setAttribute("aria-disabled", "true"); ok.title = T.proc; }
           df.appendChild(ok);
         }

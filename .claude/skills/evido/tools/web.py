@@ -560,7 +560,7 @@ OBRAZKY_PRIPONY = (".jpg", ".jpeg", ".png", ".webp", ".gif")
 
 
 # verze dokumentu zprávy: klíč → (přepínač v okně, položka menu Stáhnout, samostatné tlačítko, titulek okna, titulek jediné verze)
-VERZE_NAZVY = {"zac": ("Začerněná", "Začerněnou kopii", "Stáhnout začerněnou kopii", "Zpráva – začerněná kopie", "Začerněná kopie zprávy"),
+VERZE_NAZVY = {"zac": ("Bez osobních údajů", "Kopii bez osobních údajů", "Stáhnout kopii bez osobních údajů", "Zpráva – bez osobních údajů", "Kopie zprávy bez osobních údajů"),
                "orig": ("Originál", "Originál", "Stáhnout originál", "Zpráva – originál", "Originál zprávy")}
 IKONA_STAHNOUT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg>'
 
@@ -619,7 +619,7 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     + "".join(f'<label><input type="radio" name="ov-ver" value="{k}">{n[0]}</label>' for k, n in VERZE_NAZVY.items()) + '</div>'
     # texty pro skript v HTML, aby je přeložil preklad.py (titulek okna, oznámení po přepnutí)
     '<div class="ov-texty" hidden>' + "".join(f'<span data-t="{k}-n">{n[3]}</span><span data-t="{k}-n1">{n[4]}</span>' for k, n in VERZE_NAZVY.items())
-    + '<span data-t="zac-sr">Zobrazena začerněná kopie</span><span data-t="orig-sr">Zobrazen originál</span></div>'
+    + '<span data-t="zac-sr">Zobrazena kopie bez osobních údajů</span><span data-t="orig-sr">Zobrazen originál</span></div>'
     '<div class="ov-nav" role="toolbar" aria-label="Nástroje"><span class="ov-obr">'
     '<button type="button" class="ov-ib ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
     '<button type="button" class="ov-ib ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
@@ -641,7 +641,7 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     '.ov-b{flex:1;min-height:0;overflow:auto;background:var(--surface-2);display:grid;place-items:center;padding:16px}'
     '.ov-b.plna{place-items:start;cursor:grab}.ov-ib:disabled{opacity:.4;cursor:default;background:none}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
     '.ov-b iframe{width:100%;height:100%;border:0;background:#fff;align-self:stretch;justify-self:stretch}'
-    '@media (max-width:640px){.ov-ver{align-self:stretch;margin:0 16px 12px}.ov-ver label{flex:1;justify-content:center}.ov-dlg{width:100vw;max-width:100%;height:100dvh;max-height:100%;border-radius:0}}</style>'
+    '@media (max-width:640px){.ov-ver{align-self:stretch;margin:0 16px 12px}.ov-ver label{flex:1 1 0;justify-content:center;padding:8px;font-size:.875rem;text-align:center}.ov-dlg{width:100vw;max-width:100%;height:100dvh;max-height:100%;border-radius:0}}</style>'
     '<script>(()=>{const D=document.getElementById("ov-dlg");if(!D||D.dataset.ok)return;D.dataset.ok=1;'
     'const B=D.querySelector(".ov-b"),O=D.querySelector(".ov-obr"),Z=D.querySelector(".ov-zoom"),S=D.querySelector(".ov-ver"),DL=D.querySelector(".ov-dl");let img=null,uh=0,z=0,cur=1,fitS=1,V=[];'
     # PDF jen tam, kde ho prohlížeč umí ukázat (Android Chrome ne) – jinak zůstane jen Stáhnout
