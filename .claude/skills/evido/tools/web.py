@@ -636,7 +636,7 @@ def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
     '<div class="ov-b" tabindex="0"></div></dialog>'
     '<style>.ov-dlg{width:min(1200px,calc(100vw - 32px));height:min(90vh,1000px);max-height:none}.ov-dlg[open]{display:flex;flex-direction:column}'
     '.ov-hl{position:static;margin:0;padding:16px 24px 12px}.ov-hl h2{margin:0;font-size:1.25rem}'
-    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-obr{display:flex;align-items:center;gap:4px}.ov-obr[hidden]{display:none}.ov-msp{flex:1}'
+    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-dl,.ov-ib{flex:none}@media (max-width:640px){.ov-nav{padding:4px 8px;gap:0}.ov-zoom{min-width:0;padding:0 4px}}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-obr{display:flex;align-items:center;gap:4px}.ov-obr[hidden]{display:none}.ov-msp{flex:1}'
     '.ov-ver{margin:0 24px 12px;align-self:flex-start}.ov-ver[hidden]{display:none}.ov-nav{min-height:44px}'
     # lišta jako v kontrole začernění (chat.js .ch-ib / .ch-btn.tichy): tlačítka 36 px (dotyk 44), mezera 4 px
     '.ov-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}.ov-ib:hover{background:var(--surface-2)}'
@@ -4401,7 +4401,7 @@ details.panel:not(.pripad):not(.lab-den)>summary:not(.btn){margin:-4px -8px;padd
 @media (pointer:coarse){details>summary,details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn),.uk-hot,.uk-akce .kalmenu.tiche>summary{min-height:44px}details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn){display:flex;align-items:center;flex-wrap:wrap;column-gap:0;padding-block:0}}
 /* dotykové cíle: drobky v titulku 44 px na dotyku, drobné odkazy a rozbalovače aspoň 24 px (WCAG 2.2) */
 @media not (pointer:coarse){.maplink,a.small{display:inline-block;min-height:24px}}@media (pointer:coarse){h1.bc .bc-r{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}h1.bc .bc-r::after{content:none}}
-.pr-jak{white-space:nowrap}.pr-hero>.ph{flex-wrap:nowrap}.pr-hero>.ph>div{flex:1 1 auto;min-width:0}@media (max-width:639px){.pr-jak{position:relative;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}.pr-jak span{display:none}}@media (max-width:639px) and (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
+.pr-jak{white-space:nowrap}.pr-hero>.ph{flex-wrap:nowrap}.pr-hero>.ph>div{flex:1 1 auto;min-width:0}@media (max-width:639px){.btn.pr-jak{position:relative;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}.pr-jak span{display:none}}@media (max-width:639px) and (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
 /* patička: dotyková plocha odkazů přes ::after (min-height by roztáhl řádkování textu) */
 @media (pointer:coarse){.pata a{position:relative;display:inline-block}.pata a::after{content:"";position:absolute;inset:-12px -4px}}
 .uvod-l{margin:0;padding-left:20px}.uvod-l li{margin:2px 0}
@@ -7744,7 +7744,7 @@ def build():
         *((n_, *stav_lab(n_), f'laborator.html#{lab_kotva(n_)}' if n_ in sledovane else "laborator.html")
           for n_ in ("HDL cholesterol", "LDL cholesterol", "Glukóza nalačno")),
         ("Kouření", *(({"nekouri": "ok", "byvaly": "ok", "kouri": "bad"}[ko_st],
-                       {"nekouri": "nekouříte", "byvaly": "bývalý kuřák", "kouri": "kouříte"}[ko_st],
+                       {"nekouri": "nekouříte", "byvaly": "dříve jste kouřili", "kouri": "kouříte"}[ko_st],
                        "nejúčinnější změna pro zdraví je přestat" if ko_st == "kouri" else "") if ko_st in ("nekouri", "byvaly", "kouri")
                       else bez_dat("řekněte Claudovi, jestli kouříte")), "telo.html#koureni"),
         ("Prevence", *((("warn" if (DNES - jako_datum(pp)).days > 730 else "ok"), datum(str(pp)[:7]),
@@ -9417,6 +9417,13 @@ def serve(port):
                     return int(v or 0)
                 except (TypeError, ValueError, OverflowError):
                     return 0
+            def obnov_kopii(orig):
+                """Kopie bez osobních údajů ve webu hned podle posledního schválení (jinak by se stahovala stará až do buildu)."""
+                if orig:
+                    try:
+                        chat_akce.zacernena_kopie(orig, os.path.join(OUT, "soubory"))
+                    except Exception as x:   # web se opraví při příštím sestavení
+                        print("Kopii bez osobních údajů se nepodařilo obnovit:", x)
             if self.path == "/api/zpracovat":
                 return self._json(200, chat_akce.zpracuj(zid))
             if self.path == "/api/docernit":
@@ -9424,6 +9431,8 @@ def serve(port):
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/schvalit":
                 m, chyba = chat_akce.schvalit(zid)
+                if not chyba:
+                    obnov_kopii((m or {}).get("original"))
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
             if self.path == "/api/otocit":   # otočení strany fotky v okně kontroly
                 chyba = chat_akce.otocit(zid, cele(data.get("strana")), cele(data.get("smer")))
@@ -9432,7 +9441,9 @@ def serve(port):
                 okno, chyba = chat_akce.znovu(zid)
                 return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else okno)
             if self.path == "/api/nezpracovat":
+                orig = (chat_akce.meta(zid) or {}).get("original")
                 chat_akce.nezpracovat(zid)
+                obnov_kopii(orig)   # „Přeskočit“ u znovuověření vrací dřívější kopii
                 return self._json(200, {"ok": True})
             if self.path == "/api/otevrit":
                 chyba = chat_akce.otevrit_slozku(zid)

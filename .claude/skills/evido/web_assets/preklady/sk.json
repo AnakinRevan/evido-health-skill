@@ -3348,7 +3348,6 @@
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nič sa nezmenilo – Claude ďalej vidí predchádzajúcu kópiu.",
   "Připravuji…": "Pripravujem…",
   "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nič sa nezmení – Claude ďalej vidí predchádzajúcu kópiu.",
-  "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Odložené. Kým kontrolu nedokončíte, Claude kópiu nevidí – dokončíte ju tlačidlom „Skontrolovať znova“.",
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Odložené. Kontrolu dokončíte, keď Claude okno otvorí znova.",
   "Tuto zprávu ke kontrole jsem nenašel.": "Túto správu na kontrolu som nenašiel.",
   "Otočit doleva": "Otočiť doľava",
@@ -3383,7 +3382,9 @@
   "Přizpůsobit oknu": "Prispôsobiť oknu",
   "Přizpůsobit šířce": "Prispôsobiť šírke",
   "100 % (skutečná velikost)": "100 % (skutočná veľkosť)",
-  "Odpovídá:": "Odpovedá:"
+  "Odpovídá:": "Odpovedá:",
+  "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Dokončit kontrolu“.": "Odložené. Kým kontrolu nedokončíte, Claude kópiu nevidí – dokončíte ju tlačidlom „Dokončiť kontrolu“.",
+  "Nešlo schválit:": "Nepodarilo sa schváliť:"
  },
  "Zmenšit": "Zmenšiť",
  "Zvětšit": "Zväčšiť",

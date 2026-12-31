@@ -67,7 +67,7 @@
     mohl: "Program mohl něco přehlédnout. Claude kopii uvidí až po vašem potvrzení.",
     dobre: "Schválit", prohlednete: "Prohlédněte všechny strany ", neco: "Dočernit", nezpracovavat: "Přeskočit",
     proc: "Nejdřív prohlédněte všechny strany", schvalitVse: "Schválit vše", ccZadna: "Nic ke kontrole – tyto zprávy už jsou zkontrolované.", ccZnovuH: "Už zkontrolováno", ccZnovuP: "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.", znovu: "Upravit začernění", ccNenalezenoH: "Nic ke kontrole", znovuHotovoCC: "Hotovo. Nová kopie bez osobních údajů je připravená – v Claude Code napište „hotovo“ a Claude zprávu přečte znovu.", nastroje: "Nástroje obrázku", skrytNavrhy: "Skrýt zakrytí (jen pro prohlížení)", ukazatNavrhy: "Zobrazit zakrytí", otocitL: "Otočit doleva", otocitP: "Otočit doprava", pripravuji: "Připravuji…", vynechanaZnovu: "Nic se nezmění – Claude dál vidí dřívější kopii.",
-    znovuPozdeji: "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.",
+    znovuPozdeji: "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Dokončit kontrolu“.",
     ccHotovoVic: "Hotovo. Kopie bez osobních údajů jsou připravené – vraťte se do Claude Code a napište tam „hotovo“.",
     ccOdlozeno: "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.", ccNenalezeno: "Tuto zprávu ke kontrole jsem nenašel.", vyberRucne: "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.", znovuTip: "Změnit, co je na kopii bez osobních údajů zakryté", znovuHotovo: "Hotovo. Nová kopie bez osobních údajů je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.", znovuBeze: "Nic se nezměnilo – Claude dál vidí dřívější kopii.", dokoncit: "Dokončit", pozdeji: "Zavřít – rozhodnu později",
     nezpracovatTuto: "Tuto zprávu nezpracovávat", vynechana: "Tato zpráva se nezpracuje – Claude ji neuvidí.", predchoziNe: "Toto je první strana",
@@ -78,7 +78,7 @@
     vyberInfo: "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.",
     zakrytoBox: "Zakryto – kliknutím nechat vidět", odkrytoBox: "Zůstane vidět – kliknutím zakrýt", vlastniBox: "Vaše zakrytí – kliknutím odebrat",
     ukladam: "Ukládám výběr…", zpravaN: "Zpráva ", ccHotovo: "Hotovo. Kopie bez osobních údajů je připravená – vraťte se do Claude Code a napište tam „hotovo“.",
-    ccH: "Kontrola dokončena", ccOdlozH: "Kontrola odložena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ",
+    ccH: "Kontrola dokončena", ccOdlozH: "Kontrola odložena", ccSchv: "Schváleno: ", ccPresk: "Přeskočeno: ", ccPozdeji: "Odloženo na později: ", ccNesloPocet: "Nešlo schválit: ",
     ccNic: "Nic nebylo schváleno. Originály zůstaly ve vašich dokumentech.",
     zpracuj: "Zpracuj prosím tuto zprávu od lékaře.", ceka: "Claude žádá o povolení: ", vypr: "Vypršelo – Claude se zeptá znovu, bude-li to potřeba.",
     uvodH: "Vítejte v Evidu", uvodP: "Pomůžu vám dát dohromady vaše zdravotní údaje a porozumět jim. Začneme krátkým rozhovorem.",
@@ -176,7 +176,7 @@
     + ".ch-dv pre{margin:0;padding:16px;background:var(--surface);border-radius:4px;white-space:pre-wrap;font:.875rem/1.5 'IBM Plex Mono',ui-monospace,monospace}.ch-dv mark{background:var(--accent-soft);color:inherit;border-radius:2px}"
     + ".ch-wrap{position:relative;display:inline-block;max-width:100%}.ch-dv:not(.plna) .ch-wrap{display:block;width:fit-content;margin:0 auto}.ch-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}"
     + ".ch-dp{display:flex;flex-direction:column;min-width:0;min-height:0}.ch-dp .ch-dv{flex:1;min-height:0}"
-    + ".ch-dnav{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-bottom:1px solid var(--line);font-size:.875rem;background:var(--surface)}.ch-dnav .sp{flex:1}"
+    + ".ch-dnav{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-bottom:1px solid var(--line);font-size:.875rem;background:var(--surface)}.ch-dnav .ch-ib{flex:none}.ch-dv:focus-visible{outline-offset:-2px}.ch-dlg.ch-mini{border-radius:12px}@media (max-width:640px){.ch-df .ch-vyn{flex:1 0 100%}}@media (max-width:400px){.ch-dnav{gap:0;padding:0 4px}.ch-zoom{min-width:0}}@media (pointer:coarse){.ch-lnk{display:inline-flex;align-items:center;min-height:44px}}.ch-dnav .sp{flex:1}"
     + ".ch-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ch-ib[aria-pressed=true]{background:var(--surface-2);color:var(--ink)}"
     + ".ch-dv.bez-boxu .ch-box{opacity:0;pointer-events:none}.ch-dv.bez-boxu .ch-vrstva{pointer-events:none;cursor:default}"
     + ".ch-df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}.ch-df .sp{flex:1}.ch-df .muted{color:var(--ink-2);font-size:.875rem}"
@@ -841,14 +841,17 @@
           return zpravy.reduce(function (pr, r, zi) {
             return pr.then(function () {   // chyba u jedné zprávy nezastaví ostatní
               if (vynech[zi]) { vysl[r.id] = "ne"; return post("/api/nezpracovat", { id: r.id }); }
-              return post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) chyba = chyba || x.chyba; else vysl[r.id] = "ok"; },
-                function () { chyba = chyba || T.spojeni; });
+              var zle = function (txt) { vysl[r.id] = "chyba"; chyba = chyba || (zpravy.length > 1 ? T.zpravaN + (zi + 1) + ": " : "") + txt; };
+              return post("/api/schvalit", { id: r.id }).then(function (x) { if (x.chyba) zle(x.chyba); else vysl[r.id] = "ok"; },
+                function () { zle(T.spojeni); });
             });
           }, Promise.resolve());
         }).then(function () {
-          if (chyba && !Object.keys(vysl).length) { alertMsg(chyba); paticka(); return; }
-          d.close(); d.remove(); hotovo(vysl);
-          if (chyba) maly(T.ccNeslo, chyba);   // část schválena; co nešlo, zůstane ke kontrole
+          if (chyba && !Object.keys(vysl).some(function (k) { return vysl[k] !== "chyba"; })) {
+            Object.keys(vysl).forEach(function (k) { delete vysl[k]; }); alertMsg(chyba); paticka(); return;
+          }
+          d.close(); d.remove(); hotovo(vysl, chyba);   // část schválena; co nešlo, zůstane ke kontrole
+          if (chyba && hotovo.length < 2) maly(T.ccNeslo, chyba);   // volající bez vlastního souhrnu
         }).catch(function () { alertMsg(T.spojeni); paticka(); });
       }
       // schválení kopie, na které není nic zakryté (všechny návrhy vypnuté, žádné vlastní) → potvrzení, výchozí je návrat
@@ -941,7 +944,7 @@
       d.showModal(); ukaz(); dv.focus();
     }
 
-    // detail zprávy (web.py serve): tlačítko „Zkontrolovat znovu“, vznikla-li zpráva z fotky se začerněním
+    // detail zprávy (web.py serve): tlačítko „Dokončit kontrolu“ / „Upravit začernění“, vznikla-li zpráva z fotky se začerněním
     var zprAkce = document.querySelector(".zpr-akce[data-zprava]");
     if (zprAkce) fetch("/api/zacerneni-zpravy/" + encodeURIComponent(zprAkce.dataset.zprava), { cache: "no-store" })
       .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (z) {
@@ -979,14 +982,15 @@
     var ccId = (new URLSearchParams(location.search).get("kontrola") || "").split(",").filter(function (x) { return /^[0-9A-Za-z_-]{6,40}$/.test(x); });
     if (ccId.length) {
       history.replaceState(null, "", location.pathname);
-      var ccN = ccId.length, ccPocet = { ok: 0, ne: 0, pozdeji: 0, vraceno: 0, okZnovu: 0 };
+      var ccN = ccId.length, ccPocet = { ok: 0, ne: 0, pozdeji: 0, vraceno: 0, okZnovu: 0, chyba: 0 }, ccChyba = "";
       // po poslední zprávě souhrn v malém dialogu (Fluent 2: titulek, text, „Zavřít“) – chat se neotevírá
       function souhrnCC(text, titulek, akce) {
         var d = document.createElement("dialog"); d.className = "ch-dlg ch-mini"; d.setAttribute("aria-labelledby", "ch-cc-h");
         d.innerHTML = '<div class="ch-dh"><h2 id="ch-cc-h">' + esc(titulek || (!ccPocet.ok && !ccPocet.ne && !ccPocet.vraceno && ccPocet.pozdeji ? T.ccOdlozH : T.ccH)) + '</h2></div><div class="ch-mb"></div><div class="ch-df"><span class="sp"></span></div>';
         var b = d.querySelector(".ch-mb");
         b.appendChild(el("p", "", text || (ccPocet.ok && ccPocet.okZnovu === ccPocet.ok ? T.znovuHotovoCC : ccPocet.ok > 1 ? T.ccHotovoVic : ccPocet.ok ? T.ccHotovo : ccPocet.vraceno ? T.znovuBeze : ccPocet.pozdeji && !ccPocet.ne ? T.ccOdlozeno : T.ccNic)));
-        var radky = [[T.ccSchv, ccPocet.ok], [T.ccPresk, ccPocet.ne], [T.ccPozdeji, ccPocet.pozdeji]].filter(function (x) { return x[1]; });
+        if (ccChyba) b.appendChild(el("p", "ch-varov", T.ccNeslo + " – " + ccChyba));
+        var radky = [[T.ccSchv, ccPocet.ok], [T.ccPresk, ccPocet.ne], [T.ccPozdeji, ccPocet.pozdeji], [T.ccNesloPocet, ccPocet.chyba]].filter(function (x) { return x[1]; });
         if (!text && (ccN > 1 || ccPocet.pozdeji)) b.appendChild(el("p", "muted", radky.map(function (x) { return x[0] + x[1]; }).join(" · ")));
         // s akcí (znovuověření): hlavní akce první, „Zavřít“ vedle (design.md → Tlačítka v dialogu)
         if (akce) d.querySelector(".ch-df").appendChild(tlacitko(akce[0], "pri", function () { d.close(); d.remove(); akce[1](); }));
@@ -997,7 +1001,8 @@
       }
       function pruvodce(seznam) {
         ccN = seznam.length;
-        kontrola(seznam, function (v) {
+        kontrola(seznam, function (v, chyba) {
+          ccChyba = chyba ? textServeru(chyba) : "";
           seznam.forEach(function (r) { ccPocet[v[r.id] || "pozdeji"]++; if (v[r.id] === "ne" && r.znovu) ccPocet.vraceno++; if (v[r.id] === "ok" && r.znovu) ccPocet.okZnovu++; });
           souhrnCC();
         });

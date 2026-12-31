@@ -3348,7 +3348,6 @@
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nothing changed – Claude still sees the earlier copy.",
   "Připravuji…": "Preparing…",
   "Nic se nezmění – Claude dál vidí dřívější kopii.": "Nothing changes – Claude still sees the earlier copy.",
-  "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Zkontrolovat znovu“.": "Postponed. Until you finish the check, Claude can't see the copy – finish it with “Check again”.",
   "Odloženo. Kontrolu dokončíte, až Claude okno otevře znovu.": "Postponed. You'll finish the check when Claude opens the window again.",
   "Tuto zprávu ke kontrole jsem nenašel.": "I couldn't find this report to check.",
   "Otočit doleva": "Rotate left",
@@ -3383,7 +3382,9 @@
   "Přizpůsobit oknu": "Fit to window",
   "Přizpůsobit šířce": "Fit to width",
   "100 % (skutečná velikost)": "100% (actual size)",
-  "Odpovídá:": "Answering:"
+  "Odpovídá:": "Answering:",
+  "Odloženo. Dokud kontrolu nedokončíte, Claude kopii nevidí – dokončíte ji tlačítkem „Dokončit kontrolu“.": "Postponed. Until you finish the check, Claude can't see the copy – finish it with “Finish review”.",
+  "Nešlo schválit:": "Could not be approved:"
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",
