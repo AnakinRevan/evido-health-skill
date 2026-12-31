@@ -30,7 +30,10 @@ under "Unreleased" and become the next version at the next release.
   which made the upload stop.
 - **Logging out of the encrypted phone copy** now forgets the password (it is asked again next time), and files
   downloaded from it (calendar, report copies) are decrypted again.
-- **Overview:** the "How we rate" button is a small question mark in the top-right corner.
+- **Overview:** on phones the "How we rate" button is a small question mark in the top-right corner of the card
+  (the text button stays on larger screens).
+- **Release notes rewritten:** `novinky/0.4.0.md` now says concretely what is covered, what the encryption protects
+  and what the locks block, instead of general "more privacy".
 - **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at
   rest it says "Fit" (or "Width") instead of an ever-changing number, and opens Fit to window · Fit to width · 50 % ·
   100 % (actual size) · 200 %. Keys: +/−, 0 = fit, 1 = 100 %.
