@@ -17,6 +17,9 @@ under "Unreleased" and become the next version at the next release.
   (`EVIDO_AGENT` picks one); the chat window then names the tool that answers ("Codex · Evido", "Antigravity · Evido"). The consent text names the company that runs the chosen model. Folder read locks can't be
   enforced there – the guides say so.
 
+- **Bigger review dialog:** the blackout review dialog fills almost the whole window, the hint moved into the left
+  column (so the photo gets the full height) and on phones the "What to look for" list folds away.
+
 - **Choose what gets blacked out on photos:** the program only proposes what to cover (name, birth number, phone…);
   in the review dialog each black box can be clicked to keep it visible (e.g. the ward's phone number) and new boxes
   can be dragged over anything it missed. The copy is drawn from the original according to the choice; the
