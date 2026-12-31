@@ -38,6 +38,10 @@ slovenštinou a němčinou. Instaluje uživatel sám:
 Ověření: `tesseract --list-langs` vypíše `ces`, `slk`, `deu`. Nástroj Tesseract najde v PATH i v obvyklé složce
 instalace. OCR je spolehlivé u rovných skenů, horší u fotek pořízených šikmo nebo ve stínu – proto vždy kontrola
 výsledku uživatelem.
+- **PDF jen s kresbou** (strany bez textu i obrázku – některé laboratorní výsledky a exporty z nemocničních systémů):
+  vykreslí je knihovna **pypdfium2** (je v `requirements.txt`; samostatně `python -m pip install "pypdfium2<6"`,
+  na Windows s `$env:PIP_USER='0'`). Bez ní nástroj u takového PDF ohlásí, že z něj nedostal žádnou stranu –
+  pak zprávu vyfotit nebo naskenovat.
 
 ## Sandbox (volitelné, nejsilnější ochrana)
 - Claude Code umí běžet v sandboxu (příkaz `/sandbox`): příkazy smějí zapisovat jen do složky projektu a připojit se
