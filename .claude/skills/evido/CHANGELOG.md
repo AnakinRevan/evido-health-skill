@@ -32,6 +32,14 @@ under "Unreleased" and become the next version at the next release.
   downloaded from it (calendar, report copies) are decrypted again.
 - **Overview:** on phones the "How we rate" button is a small question mark in the top-right corner of the card
   (the text button stays on larger screens).
+- **Translations: a blind spot fixed.** The translation check built the app from anonymised data, so screens that
+  only appear with real values (the report viewer, critical-value and blood-thinner warnings, lab variation, blood
+  pressure chart, running simulation, "What changed" list) were never checked and stayed Czech in German, Slovak and
+  English. The check now also builds the fictional test persons with those values kept; about 300 texts per language
+  were translated.
+- **QA round before 0.4.0:** the copy without personal data is refreshed right after a new approval; "Approve all"
+  reports a failed report in its summary; phone layouts of the report viewer and the review dialog fit 360 px; urine
+  strip entry rejects values off the scale and a number without a unit; the smoking tile is gender-neutral.
 - **Release notes rewritten:** `novinky/0.4.0.md` now says concretely what is covered, what the encryption protects
   and what the locks block, instead of general "more privacy".
 - **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at

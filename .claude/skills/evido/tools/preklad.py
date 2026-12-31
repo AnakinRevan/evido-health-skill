@@ -14,6 +14,8 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
                                texty, které v tabulce chybí, a zastaralé klíče, které už web nepoužívá; kód 1 = něco
   preklad.py prohlizec [jazyk] totéž v prohlížeči (Playwright): po spuštění skriptů vypíše česká slova, která zůstala
                                na stránkách – odhalí i texty skládané ve skriptech, které „chybi“ nevidí
+  … --persona <jméno>          vytahni/chybi/prohlizec nad testovací osobou z tests/ (dočasná složka); vymyšlená data,
+                               a tak zůstanou čitelná pole, na kterých závisí rozhraní (ZACHOVAT) – pokryti to dělá samo
 Tabulka: {"texty": {"<český klíč>": "<překlad>"}, "js": {"<český řetězec ve skriptu>": "<překlad>"},
           "chat": {"<text okna chatu (chat.js)>": "<překlad>"}}
 """
@@ -46,7 +48,7 @@ def je_cesky(slovo, jazyk):
         return bool(CESKE_SK.search(slovo)) or slovo.lower() in CESKA_SLOVA_SK
     return bool(CESKE.search(slovo))
 # vlastní názvy s diakritikou, které v překladu zůstávají (úřady, značky) – nejsou nepřeložený text
-VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed"   # sautéed = anglický název zdroje (Ciqual)
+VLASTNI_NAZVY = re.compile(r"SÚKL|ÚZIS|SZÚ|ČLS JEP|ČR|Čeština|sautéed|Ricós"   # sautéed = anglický název zdroje (Ciqual); Ricós = jméno v citaci
                            # hra Víc, nebo míň?: databáze, výrobci, značky a česká jídla jménem; francouzské názvy záznamů Ciqual
                            r"|Plzeňský Prazdroj|Nestlé|Studentská pečeť|Dobré ráno|Tuzemák|Větrník|Svíčková|chlebíček"
                            r"|chlupaté knedlíky|[Bb]ábovka|[Šš]kubánky|[Vv]lašský|[Pp]ochoutkový|pâté|Canapés|gélifié")
@@ -281,30 +283,133 @@ def latka_obecne(v):
     return web.UL_ASCII.get(u[0], u[0]) if u else anonymizuj(v)
 
 
-def anonymizuj(x):
+# Režim testovacích osob (pokryti, prohlizec nad tests/<osoba>): data jsou vymyšlená, a tak tato pole zůstanou čitelná –
+# na nich závisí velká část rozhraní (upozornění na kritickou hodnotu, INR, kolísání laboratoře, kombinace léků, graf
+# tlaku, mapa těla…), která by se s „Zq…“ nikdy nevykreslila a kontrola překladů by ji neviděla. Do tabulky se texty
+# z těchto polí stejně nedostanou: uzly_rozhrani je před vytažením klíčů vrátí na zástupce „Zq…“ (zpet).
+ZACHOVAT = {"laborator": {"parametr", "jednotka", "hodnota", "ref_text", "priznak"},
+            "mereni": {"typ", "jednotka", "hodnota"},
+            "leky": {"nazev", "ucinna_latka", "interakce_leky", "jednotka"},
+            "diagnozy": {"mkn10"},
+            "zpravy": {"soubor"}}
+BEZ_NAVRATU = {"jednotka", "priznak"}   # jednotky a příznak H/L jsou i v textech rozhraní („{0} kg“) a nic osobního neprozradí
+_ZACHOVANE = {}   # zachovaná hodnota z dat → zástupce „Zq…“ (pro zpet)
+_SUROVE = set()   # všechny zachované hodnoty z dat (i obecné pojmy, které zpet nevrací) – pro data_jen
+TESTY = False
+
+
+def rezim_testu():
+    """Zapne zachování polí ZACHOVAT – jen s EVIDO_PREKLAD_TESTY=1 a osobní složkou v dočasné složce systému mimo
+    repozitář (testovací osoba z tests/, kterou tam založí pokryti / --persona). Skutečná data se anonymizují vždy celá."""
+    global TESTY
+    cesta = lambda p: os.path.normcase(os.path.realpath(str(p))) + os.sep
+    repo, koren, tmp = cesta(os.path.join(SKILL, "..", "..", "..")), cesta(KOREN), cesta(tempfile.gettempdir())
+    TESTY = os.environ.get("EVIDO_PREKLAD_TESTY") == "1" and koren.startswith(tmp) and not koren.startswith(repo)
+    return TESTY
+
+
+def anonymizuj(x, soubor=None, klic=None):
     """Každý text z dat → „Zq<n>“ (ASCII, stejná hodnota = stejný zástupce, aby fungovaly odkazy mezi záznamy).
     Zůstanou jen data (RRRR-MM-DD), čísla a výčtové hodnoty, které zná kód webu (jsou ve web.py v uvozovkách) –
-    na nich závisí rozhraní. Tak se do tabulky překladů nedostane nic z dat uživatele (ani URL, ID či typy měření)."""
+    na nich závisí rozhraní. Tak se do tabulky překladů nedostane nic z dat uživatele (ani URL, ID či typy měření).
+    U testovacích osob (rezim_testu) navíc pole ZACHOVAT – viz výše."""
     global _ZNAME
     if _ZNAME is None:
         src = open(os.path.join(SKILL, "tools", "web.py"), encoding="utf-8").read()
         _ZNAME = set(re.findall(r'"([a-z0-9_]+)"', src))
     if isinstance(x, dict):
-        return {k: ("" if k == "prepis" else latka_obecne(v) if k == "latka" else anonymizuj(v)) for k, v in x.items()}
+        return {k: ("" if k == "prepis" else latka_obecne(v) if k == "latka" else anonymizuj(v, soubor, k)) for k, v in x.items()}
     if isinstance(x, list):
-        return [anonymizuj(v) for v in x]
+        return [anonymizuj(v, soubor, klic) for v in x]
     if isinstance(x, str) and x and not re.fullmatch(r"\d{4}(-\d{2}){0,2}", x) and x not in _ZNAME:
+        if TESTY and klic in ZACHOVAT.get(soubor, ()):
+            if klic == "soubor":
+                return SOUBOR_TEST
+            _SUROVE.add(x)
+            # obecný pojem, který píše i kód webu (INR, eGFR, ibuprofen…), zůstane – jinak by zmizel i z vět rozhraní
+            if klic not in BEZ_NAVRATU and len(x) > 2 and re.search(r"[A-Za-zÀ-ž]", x) \
+                    and not re.search(r"(?<![\wÀ-ž])" + re.escape(x) + r"(?![\wÀ-ž])", _web_src()):
+                _ZACHOVANE.setdefault(x, _MAPA.setdefault(x, f"Zq{len(_MAPA) + 1}"))
+            return x
         if x not in _MAPA:
             _MAPA[x] = f"Zq{len(_MAPA) + 1}"
         return _MAPA[x]
     return x
 
 
+_SRC = None
+
+
+def _web_src():
+    global _SRC
+    if _SRC is None:
+        _SRC = open(os.path.join(SKILL, "tools", "web.py"), encoding="utf-8").read()
+    return _SRC
+
+
+JEDNOTKA = re.compile(r"(?<![\wÀ-ž])[µA-Za-z]{1,5}/[A-Za-z]{1,5}(?:/\{?\d+\}?)?(?: m[²2])?(?![\wÀ-ž])")
+
+
+def data_jen(klic):
+    """Režim testů: klíč složený jen z hodnot z dat testovací osoby (název parametru, výčet parametrů, číslo
+    s jednotkou „{0} mg/dl ↑“) není text rozhraní. Sjednocené názvy, které píše web sám (LAB_ALIAS), text rozhraní jsou."""
+    if not TESTY:
+        return False
+    web = sys.modules.get("web")
+    vlastni = set(web.LAB_ALIAS.values()) | {k for _, k in web.LAB_ALIAS_VZOR} if web else set()
+    t = klic
+    for v in sorted({w for v in _SUROVE - vlastni for w in (v, normalizuj(v)[0])}, key=len, reverse=True):
+        t = re.sub(r"(?<![\wÀ-ž])" + re.escape(v) + r"(?![\wÀ-ž])", " ", t)
+    t = JEDNOTKA.sub(" ", re.sub(r"^[a-z]{1,3}:", "", t))
+    return not re.search(r"[A-Za-zÀ-ž]{2}", re.sub(r"\{X\}|\{D?\d+\}", "", t))
+
+
+def zpet(text):
+    """Zachované hodnoty z dat testovací osoby v textu stránky → zástupce „Zq…“ (jako v plně anonymní stavbě)."""
+    if not _ZACHOVANE:
+        return text
+    global _ZPET_RE
+    if _ZPET_RE is None or _ZPET_RE[0] != len(_ZACHOVANE):
+        vz = "|".join(re.escape(v) for v in sorted(_ZACHOVANE, key=len, reverse=True))
+        _ZPET_RE = (len(_ZACHOVANE), re.compile(r"(?<![\wÀ-ž])(?:" + vz + r")(?![\wÀ-ž])"))
+    return _ZPET_RE[1].sub(lambda m: _ZACHOVANE[m.group(0)], text)
+
+
+_ZPET_RE = None
+# originál zprávy testovací osoby (vymyšlený obrázek) a jeho schválená kopie bez osobních údajů – ať se vykreslí
+# prohlížeč originálu s oběma verzemi (Bez osobních údajů | Originál, Stáhnout ▾, nástroje zobrazení)
+SOUBOR_TEST = "dokumenty/zq-zprava.jpg"
+
+
+def priprav_soubory_testu():
+    from PIL import Image
+    orig = os.path.join(KOREN, *SOUBOR_TEST.split("/"))
+    os.makedirs(os.path.dirname(orig), exist_ok=True)
+    Image.new("RGB", (40, 56), (250, 250, 250)).save(orig, "JPEG")
+    kop = os.path.join(KOREN, "pracovni", "zacernene", "zqkopie1")
+    os.makedirs(kop, exist_ok=True)
+    Image.new("RGB", (40, 56), (20, 20, 20)).save(os.path.join(kop, "s1.jpg"), "JPEG")
+    json.dump({"id": "zqkopie1", "stav": "schvaleno", "original": SOUBOR_TEST, "strany": [{"n": 1, "typ": "obraz"}]},
+              open(os.path.join(kop, "meta.json"), "w", encoding="utf-8"))
+
+
 def sestav(jazyk, cil):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import web
     puv = web.nacti
-    web.nacti = lambda soubor: anonymizuj(puv(soubor))
+    if rezim_testu():
+        priprav_soubory_testu()
+
+        def nacti_test(soubor):
+            d = anonymizuj(puv(soubor), soubor)
+            # první zpráva dostane originál (osoba bez zpráv zůstane bez nich – i prázdná stránka Zprávy má své texty)
+            if soubor == "zpravy" and isinstance(d, list) and d and isinstance(d[0], dict):
+                if not d[0].get("soubor"):
+                    d[0]["soubor"] = SOUBOR_TEST
+            return d
+        web.nacti = nacti_test
+    else:
+        web.nacti = lambda soubor: anonymizuj(puv(soubor), soubor)
     web.OUT = cil
     web.BEZ_OSOBNIHO = True
     web.VYNUCENY_JAZYK = jazyk
@@ -347,6 +452,28 @@ JEN_S_DATY = {
     "Z {0} vyšetřených hodnot jsou při posledním měření mimo normu {1}:",
     "Neznamená to hned nemoc – proberte je s lékařem.", "Neznamená to hned nemoc – proberte je s lékařem; ostatní jsou v normě.",
     "{0} mimo normu", "norma neuvedena", "neuvedeny",
+    # místa a oblasti těla, kategorie funkce ledvin, změny výsledků a kritické hodnoty, které testovací osoby nemají;
+    # „Stáhnout originál/kopii…“ = zpráva jen s jednou verzí (testovací zpráva má obě)
+    "Nervy a mozek", "Močové cesty, pohlavní orgány a plodnost", "Dýchání", "Trávení", "Uši", "Kůže",
+    "Krev a imunita", "Nádory", "Krk a štítná žláza", "Záda a páteř", "Ledviny", "Pánev, močové a pohlavní orgány",
+    "Pravá ruka", "Levá ruka", "Ruka (strana neuvedena)", "Pravá noha", "Levá noha", "Noha (strana neuvedena)",
+    "G1 · normální nebo vysoká", "G3a · mírně až středně snížená", "G3b · středně až výrazně snížená",
+    "G4 · výrazně snížená", "G5 · selhání ledvin", "zlepšení", "dlouhodobý posun", "Stáhnout originál",
+    "Stáhnout kopii bez osobních údajů", "Velmi neobvyklá hodnota: draslík {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: sodík {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: cukr v krvi (glukóza) {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: kreatinin (ledviny) {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: hemoglobin {0} {X} ({D0}).", "Velmi neobvyklá hodnota: krevní destičky {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: neutrofily {0} {X} ({D0}).", "Velmi neobvyklá hodnota: vápník {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: INR (srážlivost krve) {0} {X} ({D0}).",
+    "Velmi neobvyklá hodnota: jaterní test {X} {0} {X} ({D0}).", "Velmi neobvyklá hodnota: {X}.", "draslík {0} {X}",
+    "sodík {0} {X}", "cukr v krvi (glukóza) {0} {X}", "kreatinin (ledviny) {0} {X}", "hemoglobin {0} {X}",
+    "krevní destičky {0} {X}", "neutrofily {0} {X}", "vápník {0} {X}", "INR (srážlivost krve) {0} {X}",
+    "jaterní test {X} {0} {X}", "{0} hodnot z odběru {D0} – mimo normu: {X}",
+    "{0} hodnoty z odběru {D0} – mimo normu: {X}",
+    "{0} se řeší: {X}",   # karta Přehledu s názvy otevřených potíží
+    # seznam „Co se změnilo od minula“ (stavy potíží, diagnóz, plánu, úrovně rizik) a podtitulky léků v hledání
+    "{X} – řeší se", "{X} – u lékaře", "{X} – uzavřeno", "{X} (aktivní)", "{X} (podezření)", "{X} (mimo normu)", "{X} (prodělané)", "{X} (už neplatí)", "{X} – hotovo", "{X} – zrušeno", "{X}: nízké", "{X}: běžné", "{X}: mírně zvýšené", "{X}: zvýšené", "{X}: zatím nelze určit", "{X}: netýká se", "Krevní tlak {X} mmHg ({D0})", "užívá · {X}", "občas · {X}", "vysazeno · {X}",
 }
 
 
@@ -356,7 +483,7 @@ def uzly_rozhrani(slozka):
     for f in sorted(os.listdir(slozka)):
         if not f.endswith(".html") and f not in ("hledat.js", "chat.js"):
             continue
-        t = open(os.path.join(slozka, f), encoding="utf-8").read()
+        t = zpet(open(os.path.join(slozka, f), encoding="utf-8").read())
         if f == "chat.js":   # okno chatu: jen jeho textové tabulky (preloz_chat)
             casti, texty = [], [("c", x) for x in chat_texty(t)[2]]
         else:
@@ -368,13 +495,17 @@ def uzly_rozhrani(slozka):
             if i % 2:
                 # řetězce s čísly jsou z dat (index hledání: počty, data odběrů) – překládají se vzory v „texty“, ne přesně
                 texty += [("js", m.strip()) for m in re.findall(r">([^<>`$]*[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^<>`$]*)<", c) if m.strip() and "Zq" not in m and not re.search(r"[=(){}\[\];'\"]", m)]
-                texty += [("js", a or b) for a, b in DRUH_HLEDANI.findall(c) if "Zq" not in (a or b) and not re.match(r"[a-z]:", a or b)]   # d:…, r:… = interní kód
+                texty += [("js", a or b) for a, b in DRUH_HLEDANI.findall(c) if "Zq" not in (a or b) and not re.match(r"[a-z]{1,3}:", a or b)]   # d:…, r:…, lz:… = interní kód
                 texty += [("js", a or b) for a, b in JS_RETEZEC.findall(c)
-                          if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))]
+                          if len(a or b) < 200 and "Zq" not in (a or b) and not re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))
+                          and not re.match(r"[a-z]{1,3}:\S", a or b)]   # „lz:<parametr>“ = interní klíč změny
                 # řetězce s čísly (karty „Objevujte“, popisky) – jako vzor textu s {0}, překládá je tabulka „texty“
                 # (preloz_html je v literálech hledá přes preloz_text); s textem z dat (Zq…) ne
                 texty += [("t", a or b) for a, b in JS_RETEZEC.findall(c)
                           if len(a or b) < 300 and "Zq" not in (a or b) and re.search(r"\d", a or b) and not (b and JSON_USEK.search(b))]
+                # řetězce s textem z dat („Zq5 – řeší se“ v seznamu Co se změnilo) – jako vzor s {X}, překládá je tabulka „texty“
+                texty += [("t", a or b) for a, b in JS_RETEZEC.findall(c)
+                          if f != "hledat.js" and len(a or b) < 300 and "Zq" in (a or b) and not (b and JSON_USEK.search(b))]
                 continue
             texty += [("t", H.unescape(m)) for m in UZEL.findall(c)]
             texty += [("t", H.unescape(m[1])) for m in ATRIBUT.findall(c)]
@@ -384,7 +515,7 @@ def uzly_rozhrani(slozka):
                 continue
             klic = s if druh in ("js", "c") else normalizuj(s)[0]
             bez = re.sub(r"\{X\}|\{D?\d+\}", "", klic)
-            if not re.search(r"[A-Za-zÀ-ž]{2}", bez):
+            if not re.search(r"[A-Za-zÀ-ž]{2}", bez) or data_jen(klic):
                 continue
             # v anonymní stavbě je každý zbylý text rozhraní – i bez diakritiky („Novinky“, „Rizika“); vynechat jen zkratky a jednotky
             if re.fullmatch(r"[\W\d_]*(BMI|LDL|HDL|EFSA|UL|WHO|ESC|NICE|PubMed|DOI|PMID|Evido|PDF|kg|cm|mmHg|mmol/l|µg|mg|g|ml)?[\W\d_]*", bez):
@@ -434,13 +565,21 @@ def prohlizec(slozka, vynech=(), jazyk=""):
                 if txt is None:
                     nalez.setdefault(f"(stránka se nenačetla: {chyba})", []).append(f)
                     continue
-                for slovo in set(re.findall(r"[\wÀ-ž]+", VLASTNI_NAZVY.sub("", txt))):
+                for slovo in set(re.findall(r"[\wÀ-ž]+", VLASTNI_NAZVY.sub("", zpet(txt)))):
                     if je_cesky(slovo, jazyk):
                         nalez.setdefault(slovo, []).append(f)
             b.close()
     finally:
         srv.shutdown()
     return nalez
+
+
+def vzorem(klic, T):
+    """Přeloží klíč s textem z dat ({X}) některý vzor tabulky? („… mimo normu: {X}, {X}“ pokryje „… mimo normu: {X}“.)"""
+    if "{X}" not in klic:
+        return False
+    vzorek = re.sub(r"\{D\d+\}", "1. 1. 2026", re.sub(r"\{\d+\}", "1", klic.replace("{X}", "Zq")))
+    return any(rx.match(vzorek) for rx, _ in vzory(T))
 
 
 def pokryti(jazyk):
@@ -464,11 +603,18 @@ def pokryti(jazyk):
             if zeme != "CZ" and os.path.isdir(os.path.join(SKILL, "zeme", zeme)):
                 subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zeme.py"), zeme],
                                cwd=tmp, env=env, capture_output=True)
-            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
-                               cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8")
-            if r.returncode:
-                raise RuntimeError(f"{persona}: {r.stdout[-300:]} {r.stderr[-300:]}")
-            return json.load(open(os.path.join(tmp, "personal-data", "pracovni", "preklad_klice.json"), encoding="utf-8"))
+            # dvakrát: plně anonymně (stavy bez údajů – „vše v normě“, prázdné stránky) a v režimu testů (ZACHOVAT:
+            # upozornění na kritické hodnoty, INR, kombinace léků, prohlížeč originálu…) – klíče z obou
+            klice = {}
+            for rezim in ("0", "1"):
+                r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "preklad.py"), "vytahni", jazyk],
+                                   cwd=tmp, env={**env, "EVIDO_PREKLAD_TESTY": rezim}, capture_output=True, text=True, encoding="utf-8")
+                if r.returncode:
+                    raise RuntimeError(f"{persona}: {r.stdout[-300:]} {r.stderr[-300:]}")
+                k = json.load(open(os.path.join(tmp, "personal-data", "pracovni", "preklad_klice.json"), encoding="utf-8"))
+                for d, v in k.items():
+                    klice[d] = sorted(set(klice.get(d, [])) | set(v))
+            return klice
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     with ThreadPoolExecutor(max_workers=len(persony)) as ex:
@@ -477,7 +623,7 @@ def pokryti(jazyk):
     chybi, stare = {}, {}
     # řetězec ve skriptu se překládá přesně z „js“, jinak z „texty“ (preloz_html → lit) – stačí, je-li v jedné z nich
     pouzite = {d: set().union(*[set(v.get(d, ())) for v in vse]) for d in ("texty", "js", "chat")}
-    chybi["texty"] = sorted(pouzite["texty"] - set(tab["texty"]))
+    chybi["texty"] = sorted(k for k in pouzite["texty"] - set(tab["texty"]) if not vzorem(k, tab["texty"]))
     chybi["js"] = sorted(pouzite["js"] - set(tab["js"]) - set(tab["texty"]))
     stare["texty"] = sorted(set(tab["texty"]) - pouzite["texty"] - pouzite["js"] - JEN_S_DATY)
     stare["js"] = sorted(set(tab["js"]) - pouzite["js"])
@@ -486,10 +632,33 @@ def pokryti(jazyk):
     return chybi, stare
 
 
+def s_osobou(argv, persona):
+    """Příkaz nad testovací osobou z tests/ v dočasné složce (režim testů: vymyšlená data, viz ZACHOVAT)."""
+    import subprocess
+    tmp = tempfile.mkdtemp(prefix=f"preklad-{persona}-")
+    try:
+        nastroje = os.path.dirname(os.path.abspath(__file__))
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(nastroje, "zalozit.py"), "--cil", tmp, "--persona", persona],
+                           cwd=tmp, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            print(r.stdout, r.stderr)
+            return 2
+        env = {**os.environ, "EVIDO_ROOT": os.path.join(tmp, "personal-data"), "EVIDO_PREKLAD_TESTY": "1"}
+        return subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__)] + argv[1:], cwd=tmp, env=env).returncode
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
         return 2
+    if "--persona" in argv:
+        i = argv.index("--persona")
+        if i + 1 >= len(argv):
+            print(__doc__)
+            return 2
+        return s_osobou(argv[:i] + argv[i + 2:], argv[i + 1])
     jazyk = argv[2] if len(argv) > 2 else "en"
     tmp = tempfile.mkdtemp(prefix="preklad_")
     try:
