@@ -561,7 +561,8 @@ OBRAZKY_PRIPONY = (".jpg", ".jpeg", ".png", ".webp", ".gif")
 
 def originaly_tlacitka(url, nahled=None, zacernena=False):
     """Detail zprávy: „Zobrazit originál“ v okně aplikace (fotky s otočením a zvětšením, PDF vložené – jen kde ho
-    prohlížeč umí ukázat, jinak tlačítko zmizí) a tiché „Stáhnout“. Okno je jedno na stránce (prohlizec_originalu)."""
+    prohlížeč umí ukázat, jinak tlačítko zmizí) a tiché „Stáhnout originál“. Má-li zpráva schválenou začerněnou kopii,
+    okno ukáže ji (nahled) a stáhne se originál (url). Okno je jedno na stránce (prohlizec_originalu)."""
     zobraz = nahled or url
     typ = "obraz" if zobraz.lower().endswith(OBRAZKY_PRIPONY) else "pdf" if zobraz.lower().endswith(".pdf") else ""
     nazev = "Originál zprávy (začerněný)" if zacernena else "Originál zprávy"   # začerněná kopie = náš originál
@@ -6319,7 +6320,16 @@ def build():
         elif z.get("soubor") and os.path.isfile(src):
             shutil.copy2(src, os.path.join(OUT, "soubory", os.path.basename(src)))
             soubor_url[z["id"]] = "soubory/" + os.path.basename(src)
-            if src.lower().endswith((".heic", ".heif")):   # prohlížeče HEIC neukážou → JPG jen pro okno (bez EXIF/GPS)
+            try:   # schválená začerněná kopie → „Zobrazit originál“ ukáže ji, „Stáhnout originál“ dá originál bez začernění
+                import chat_akce
+                jm = chat_akce.zacernena_kopie(z["soubor"], os.path.join(OUT, "soubory"))
+            except Exception as ex:   # kopie je doplněk – web se sestaví i bez ní
+                print(f'Začerněnou kopii zprávy {z.get("id")} se nepodařilo připravit ({ex.__class__.__name__}).', file=sys.stderr)
+                jm = None
+            if jm:
+                soubor_nahled[z["id"]] = "soubory/" + jm
+                soubor_zac.add(z["id"])
+            elif src.lower().endswith((".heic", ".heif")):   # prohlížeče HEIC neukážou → JPG jen pro okno (bez EXIF/GPS)
                 jm = nahled_heic(src, os.path.join(OUT, "soubory"))
                 if jm:
                     soubor_nahled[z["id"]] = "soubory/" + jm

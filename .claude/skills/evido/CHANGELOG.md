@@ -35,7 +35,9 @@ under "Unreleased" and become the next version at the next release.
   with rotate and zoom (− / percentage / +, stops at "fit" and 100 %, keys + and −, Ctrl + wheel, drag to pan; the
   rotation is remembered per file); the review dialog has the same zoom control. iPhone HEIC photos are converted to JPG
   for viewing at build time, PDFs are embedded where the browser can show them (on the deployed site they open in a new
-  tab); "Download" stays as a quiet button.
+  tab); "Download original" stays as a quiet button. When the report has an approved blacked-out copy, "Show
+  original" displays that copy and "Download original" still gives the unredacted original (both are uploaded when
+  originals go to the phone).
 - **Mobile copy: originals, blacked-out copies or transcript only** – profile `ulozeni.pdf_online` can now be
   `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies instead of originals – photo pages as they
   were approved and text pages of PDFs drawn as images with each hidden item shown as a black label ("birth number");
