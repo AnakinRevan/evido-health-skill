@@ -856,6 +856,8 @@
           lb.appendChild(cb); lb.appendChild(document.createTextNode(" " + T.nezpracovatTuto)); df.appendChild(lb);
         }
         var posledni = k === kroky.length - 1, pot = potreba(), zbyva = pot.filter(function (x) { return !videno[kroky.indexOf(x)]; }).length;
+        // „Dočernit“ jen u stran bez návrhů → vlevo, aby pravá skupina (Předchozí | Další | Přeskočit) mezi stranami neskákala
+        if (!(s.typ === "obraz" && s.navrhy) && !vynech[a.zi]) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
         if (posledni && zbyva) df.appendChild(el("span", "muted", T.prohlednete + "(" + (pot.length - zbyva) + T.ze + pot.length + ")"));
         df.appendChild(el("span", "sp"));
         if (kroky.length > 1) {   // Předchozí drží směr vlevo od Další (výjimka z „hlavní první“, design.md)
@@ -871,7 +873,6 @@
           if (zbyva) { ok.setAttribute("aria-disabled", "true"); ok.title = T.proc; }
           df.appendChild(ok);
         }
-        if (!(s.typ === "obraz" && s.navrhy) && !vynech[a.zi]) df.appendChild(tlacitko(T.neco, "", function () { rezim = "kresli"; ukaz(); }));
         if (!vice) df.appendChild(tlacitko(T.nezpracovavat, "", function () {   // i v Claude Code a u znovuověření (vrátí dřívější kopii)
           var v = {}; v[r.id] = "ne";
           hotovoUkladani().then(function () { return post("/api/nezpracovat", { id: r.id }); }).then(function () { d.close(); d.remove(); hotovo(v); })
