@@ -2100,7 +2100,12 @@
   "Spermiogram": "Semen analysis",
   "norma": "normal",
   "{0} hodnot · {X}": "{0} values · {X}",
-  "Chat": "Chat"
+  "Chat": "Chat",
+  "· za {0} den": "· in {0} day",
+  "za {0} den": "in {0} day",
+  "za {0} dny": "in {0} days",
+  "za {0} rok": "in {0} year",
+  "za {0} roky": "in {0} years"
  },
  "js": {
   ", při vysokém tlaku asi o": ", and with high blood pressure by about",
@@ -3360,7 +3365,6 @@
   "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Drag with the mouse or a finger over everything that should be covered (name, address, birth number, phone, stamp…). Click a black box to remove it again.",
   "Upravit začernění": "Edit blackout",
   "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Do you want to edit the blackout? You'll see your earlier selection and can change it. Claude won't see the copy until you approve it again.",
-  "Odpovídá: ": "Answering: ",
   "Zkontrolujte kopii bez osobních údajů. Claude ji zatím nevidí.": "Check the copy without personal data. Claude can't see it yet.",
   "Hotovo. Kopie bez osobních údajů je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Done. The copy without personal data is ready – go back to Claude Code and type “done” there.",
   "Změnit, co je na kopii bez osobních údajů zakryté": "Change what is covered on the copy without personal data",
@@ -3378,7 +3382,8 @@
   "Velikost zobrazení": "Zoom",
   "Přizpůsobit oknu": "Fit to window",
   "Přizpůsobit šířce": "Fit to width",
-  "100 % (skutečná velikost)": "100% (actual size)"
+  "100 % (skutečná velikost)": "100% (actual size)",
+  "Odpovídá:": "Answering:"
  },
  "Zmenšit": "Zoom out",
  "Zvětšit": "Zoom in",

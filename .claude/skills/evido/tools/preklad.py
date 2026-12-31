@@ -332,7 +332,8 @@ def hesla_slovnicku():
 # texty, které anonymní stavba nikdy neukáže (vznikají jen ze skutečných čísel nebo podle dnešního data) – v tabulkách
 # zůstávají, i když je pokryti v žádné personě nenajde; nový takový text sem přidej a přelož ručně
 JEN_S_DATY = {
-    "ověřit", "· za {0} dny", "· za {0} dní",   # značka nespolehlivé hodnoty; skloňování podle počtu dní do termínu
+    "ověřit", "· za {0} den", "· za {0} dny", "· za {0} dní",
+    "za {0} den", "za {0} dny", "za {0} dní", "za {0} měsíc", "za {0} měsíce", "za {0} měsíců", "za {0} rok", "za {0} roky", "za {0} let",   # značka nespolehlivé hodnoty; skloňování podle počtu dní do termínu
     "Originál na tomto počítači chybí.",   # zpráva s „soubor“, jehož soubor na disku chybí – testovací osoby to nemají
     "Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy.",
     "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.",

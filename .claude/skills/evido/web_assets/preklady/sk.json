@@ -2100,7 +2100,12 @@
   "Spermiogram": "Spermiogram",
   "norma": "norma",
   "{0} hodnot · {X}": "{0} hodnôt · {X}",
-  "Chat": "Chat"
+  "Chat": "Chat",
+  "· za {0} den": "· o {0} deň",
+  "za {0} den": "o {0} deň",
+  "za {0} dny": "o {0} dni",
+  "za {0} rok": "o {0} rok",
+  "za {0} roky": "o {0} roky"
  },
  "js": {
   "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj váhy": "\" class=\"graf vg\" role=\"img\" aria-label=\"Vývoj hmotnosti",
@@ -3360,7 +3365,6 @@
   "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou alebo prstom cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte.",
   "Upravit začernění": "Upraviť začiernenie",
   "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Chcete začiernenie upraviť? Uvidíte svoj predchádzajúci výber a môžete ho zmeniť. Kým ho znova neschválite, Claude kópiu neuvidí.",
-  "Odpovídá: ": "Odpovedá: ",
   "Zkontrolujte kopii bez osobních údajů. Claude ji zatím nevidí.": "Skontrolujte kópiu bez osobných údajov. Claude ju zatiaľ nevidí.",
   "Hotovo. Kopie bez osobních údajů je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Hotovo. Kópia bez osobných údajov je pripravená – vráťte sa do Claude Code a napíšte tam „hotovo“.",
   "Změnit, co je na kopii bez osobních údajů zakryté": "Zmeniť, čo je na kópii bez osobných údajov zakryté",
@@ -3378,7 +3382,8 @@
   "Velikost zobrazení": "Veľkosť zobrazenia",
   "Přizpůsobit oknu": "Prispôsobiť oknu",
   "Přizpůsobit šířce": "Prispôsobiť šírke",
-  "100 % (skutečná velikost)": "100 % (skutočná veľkosť)"
+  "100 % (skutečná velikost)": "100 % (skutočná veľkosť)",
+  "Odpovídá:": "Odpovedá:"
  },
  "Zmenšit": "Zmenšiť",
  "Zvětšit": "Zväčšiť",

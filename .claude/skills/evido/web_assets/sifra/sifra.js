@@ -31,7 +31,8 @@
   function rozsifruj(k, u8) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: u8.subarray(0, 12) }, k, u8.subarray(12)); }
   function text(k, b) { return rozsifruj(k, b64(b)).then(function (x) { return new TextDecoder().decode(x); }); }
   function zasifrovano(t) { var m = /<script type="application\/x-evido-sifra" id="evs">([^<]*)<\/script>/.exec(t); return m ? m[1] : null; }
-  function zobraz(t) { document.open(); document.write(t); document.close(); }
+  // document.open() smaže posluchače okna (i ten na odhlášení a soubory níž) → po vykreslení připojit znovu
+  function zobraz(t) { document.open(); document.write(t); document.close(); addEventListener("click", klik, true); }
 
   window.evSifra = {
     zapnuto: true,
@@ -52,7 +53,7 @@
   };
 
   // originály zpráv a kalendář: stáhnout zašifrované, rozšifrovat v telefonu, otevřít / uložit; odhlášení zapomene klíč
-  addEventListener("click", function (e) {
+  function klik(e) {
     var a = e.target && e.target.closest && e.target.closest("a[href]");
     if (!a) return;
     var u; try { u = new URL(a.getAttribute("href"), location.href); } catch (x) { return; }
@@ -70,7 +71,8 @@
       else if (okno) okno.location.href = url; else location.href = url;
       setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
     }, function (err) { if (okno) okno.close(); console.error("Evido: soubor se nepodařilo rozšifrovat", err); });
-  }, true);
+  }
+  addEventListener("click", klik, true);
 
   function formular(b, zprava) {
     document.title = "Evido";

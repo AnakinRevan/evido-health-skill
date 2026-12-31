@@ -354,8 +354,12 @@ def over_originaly():
             sul = os.urandom(16)
             json.dump({"klic": hashlib.pbkdf2_hmac("sha256", b"testovaci-heslo", sul, 100000, 32).hex(),
                        "sul": base64.b64encode(sul).decode(), "kol": 100000}, open(nasadit.SIFRA, "w"))
+            for sl in ("kalendar", "fonts"):   # druhý jazyk webu (en/…) má vlastní kalendář a písma
+                os.makedirs(os.path.join(dist, "en", sl), exist_ok=True)
+            open(os.path.join(dist, "en", "kalendar", "termin.ics"), "w", encoding="utf-8").write("TAJNE-ICS")
+            open(os.path.join(dist, "en", "fonts", "OFL.txt"), "w", encoding="utf-8").write("licence")
             cil = nasadit.k_nahrani(dist, True, os.path.join(tmp, "k-nahrani"))
-            for f in ("index.html", os.path.join("en", "index.html"), os.path.join("soubory", "zprava.pdf")):
+            for f in ("index.html", os.path.join("en", "index.html"), os.path.join("soubory", "zprava.pdf"), os.path.join("en", "kalendar", "termin.ics")):
                 obsah = open(os.path.join(cil, f), "rb").read()
                 if b"TAJNE" in obsah or (f.endswith(".html") and b"x-evido-sifra" not in obsah):
                     chyby.append(f"šifrovaná kopie: {f} není zašifrovaný")

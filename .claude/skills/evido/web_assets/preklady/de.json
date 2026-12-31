@@ -2100,7 +2100,12 @@
   "Spermiogram": "Spermiogramm",
   "norma": "normal",
   "{0} hodnot · {X}": "{0} Werte · {X}",
-  "Chat": "Chat"
+  "Chat": "Chat",
+  "· za {0} den": "· in {0} Tag",
+  "za {0} den": "in {0} Tag",
+  "za {0} dny": "in {0} Tagen",
+  "za {0} rok": "in {0} Jahr",
+  "za {0} roky": "in {0} Jahren"
  },
  "js": {
   ", při vysokém tlaku asi o": ", bei hohem Blutdruck um etwa",
@@ -3360,7 +3365,6 @@
   "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ziehen Sie mit der Maus oder dem Finger über alles, was verdeckt werden soll (Name, Adresse, Geburtsnummer, Telefon, Stempel…). Ein Klick auf ein schwarzes Rechteck entfernt es wieder.",
   "Upravit začernění": "Schwärzung bearbeiten",
   "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Möchten Sie die Schwärzung bearbeiten? Sie sehen Ihre frühere Auswahl und können sie ändern. Bis zur erneuten Freigabe sieht Claude die Kopie nicht.",
-  "Odpovídá: ": "Antwortet: ",
   "Zkontrolujte kopii bez osobních údajů. Claude ji zatím nevidí.": "Prüfen Sie die Kopie ohne persönliche Daten. Claude sieht sie noch nicht.",
   "Hotovo. Kopie bez osobních údajů je připravená – vraťte se do Claude Code a napište tam „hotovo“.": "Fertig. Die Kopie ohne persönliche Daten ist bereit – gehen Sie zurück zu Claude Code und schreiben Sie dort „fertig“.",
   "Změnit, co je na kopii bez osobních údajů zakryté": "Ändern, was auf der Kopie ohne persönliche Daten verdeckt ist",
@@ -3378,7 +3382,8 @@
   "Velikost zobrazení": "Zoom",
   "Přizpůsobit oknu": "An Fenster anpassen",
   "Přizpůsobit šířce": "An Breite anpassen",
-  "100 % (skutečná velikost)": "100 % (Originalgröße)"
+  "100 % (skutečná velikost)": "100 % (Originalgröße)",
+  "Odpovídá:": "Antwortet:"
  },
  "Zmenšit": "Verkleinern",
  "Zvětšit": "Vergrößern",

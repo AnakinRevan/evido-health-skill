@@ -28,6 +28,9 @@ under "Unreleased" and become the next version at the next release.
   also used for the GitHub Release); after an update Claude tells the user once, in their language, what is new.
 - **Phone copy with a second interface language:** encryption also handles the language folders (`en/`, `de/` …),
   which made the upload stop.
+- **Logging out of the encrypted phone copy** now forgets the password (it is asked again next time), and files
+  downloaded from it (calendar, report copies) are decrypted again.
+- **Overview:** the "How we rate" button is a small question mark in the top-right corner.
 - **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at
   rest it says "Fit" (or "Width") instead of an ever-changing number, and opens Fit to window · Fit to width · 50 % ·
   100 % (actual size) · 200 %. Keys: +/−, 0 = fit, 1 = 100 %.

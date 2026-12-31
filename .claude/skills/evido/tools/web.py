@@ -4313,7 +4313,7 @@ table.lab-t td.mez{font-size:.75rem}}
 .ob-tecky{display:flex;justify-content:center;gap:6px;margin-top:8px}.ob-tecky i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .2s,background .2s}.ob-tecky i.on{width:16px;background:var(--accent)}}
 .ob-tecky{display:none}@media (max-width:639px){.ob-tecky{display:flex}}.pr-par>.panel{margin:0}
 .pr-par2 .hr-karta{flex-wrap:wrap;align-content:center}.pr-par2 .hr-tx{flex-basis:calc(100% - 64px)}.pr-par2 .hr-btn{margin-left:64px}
-@media (max-width:639px){.pr-jak{min-height:44px;justify-content:center}.pr-obl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-o>a{padding:12px}.pr-o .k-sim{padding:0 12px 12px}.pr-v{font-size:1rem}.pr-par2 .hr-btn{margin-left:0}}
+.pr-obl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-o>a{padding:12px}.pr-o .k-sim{padding:0 12px 12px}.pr-v{font-size:1rem}.pr-par2 .hr-btn{margin-left:0}}
 .kal-ik{min-width:36px;min-height:36px;padding:0;justify-content:center}.kal-ik svg{margin:0}
 @media (max-width:900px){.todo li:has(.kal-ik){grid-template-columns:auto minmax(0,1fr) auto}.todo li:has(.kal-ik) .kalmenu{grid-column:auto}.todo li:has(.kal-ik) .kalpop{left:auto;right:0}.kal-ik{min-width:44px;min-height:44px}}
 @media (max-width:639px){.todo li:has(.kal-ik){grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.todo li:has(.kal-ik)>.d{grid-column:1;grid-row:1}.todo li:has(.kal-ik)>span:not(.d){grid-column:1;grid-row:2}.todo li:has(.kal-ik) .kalmenu{grid-column:2;grid-row:1/span 2;align-self:start}}
@@ -4401,7 +4401,7 @@ details.panel:not(.pripad):not(.lab-den)>summary:not(.btn){margin:-4px -8px;padd
 @media (pointer:coarse){details>summary,details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn),.uk-hot,.uk-akce .kalmenu.tiche>summary{min-height:44px}details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn){display:flex;align-items:center;flex-wrap:wrap;column-gap:0;padding-block:0}}
 /* dotykové cíle: drobky v titulku 44 px na dotyku, drobné odkazy a rozbalovače aspoň 24 px (WCAG 2.2) */
 @media not (pointer:coarse){.maplink,a.small{display:inline-block;min-height:24px}}@media (pointer:coarse){h1.bc .bc-r{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}h1.bc .bc-r::after{content:none}}
-.pr-jak{white-space:nowrap}
+.pr-jak{position:relative;flex:none;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}@media (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
 /* patička: dotyková plocha odkazů přes ::after (min-height by roztáhl řádkování textu) */
 @media (pointer:coarse){.pata a{position:relative;display:inline-block}.pata a::after{content:"";position:absolute;inset:-12px -4px}}
 .uvod-l{margin:0;padding-left:20px}.uvod-l li{margin:2px 0}
@@ -7812,8 +7812,8 @@ def build():
                   for s_, c, t in pocty)
     # cíl uživatele (profil cil) se na Přehledu nevypisuje – jen opakoval jeho větu; dál řídí výběr témat Objevujte
     # „Jak hodnotíme“: vysvětlení dlaždic v dialogu místo poznámky pod nimi (vzor dialogů simulací, Fluent Dialog)
-    PR_JAK = (f'<button type="button" class="btn ghost sm pr-jak" aria-haspopup="dialog" aria-label="Jak hodnotíme" '
-              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}<span>Jak hodnotíme</span></button>')
+    PR_JAK = (f'<button type="button" class="btn ghost sm pr-jak" aria-haspopup="dialog" aria-label="Jak hodnotíme" title="Jak hodnotíme" '
+              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}</button>')   # jen ikona (Fluent subtle icon button)
     PR_DLG = ('<dialog class="dlg" id="pr-dlg" aria-labelledby="pr-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
               '<div class="dlg-hl"><div><h2 id="pr-dlg-h">Jak hodnotíme oblasti</h2><p class="small muted">Jak na tom jste – co znamenají dlaždice</p></div>' + DLG_X + '</div>'
               '<h3>Kontrolní seznam, ne známka</h3><p>Každá dlaždice porovná váš poslední údaj s cílem z doporučeného postupu '
