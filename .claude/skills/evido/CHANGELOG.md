@@ -17,6 +17,11 @@ under "Unreleased" and become the next version at the next release.
   (`EVIDO_AGENT` picks one); the chat window then names the tool that answers ("Codex · Evido", "Antigravity · Evido"). The consent text names the company that runs the chosen model. Folder read locks can't be
   enforced there – the guides say so.
 
+- **Original and blacked-out copy side by side:** the report page has "View report" and a "Download" menu (blacked-out
+  copy / original). The viewer switches between "Blacked-out | Original" (blacked-out by default, the choice is
+  remembered) and downloads the version shown. With only one version there is a plain "Download original" (or
+  "Download blacked-out copy" on the phone site) button.
+
 - **Bigger review dialog:** the blackout review dialog fills almost the whole window, the hint moved into the left
   column (so the photo gets the full height) and on phones the "What to look for" list folds away.
 

@@ -3375,5 +3375,20 @@
  "Kontrola odložena": "Review postponed",
  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "You can turn the suggested coverings on and off with the keyboard too (Tab and Space). Your own coverings are drawn with a mouse or finger.",
  "Stáhnout originál": "Download original",
- "Odpovídá: ": "Answering: "
+ "Odpovídá: ": "Answering: ",
+ "Zobrazit zprávu": "View report",
+ "Stáhnout": "Download",
+ "Začerněnou kopii": "Blacked-out copy",
+ "Originál": "Original",
+ "Stáhnout začerněnou kopii": "Download blacked-out copy",
+ "Verze dokumentu": "Document version",
+ "Začerněná": "Blacked-out",
+ "Zpráva – začerněná kopie": "Report – blacked-out copy",
+ "Začerněná kopie zprávy": "Blacked-out copy of the report",
+ "Zpráva – originál": "Report – original",
+ "Originál zprávy": "Original report",
+ "Zobrazena začerněná kopie": "Showing blacked-out copy",
+ "Zobrazen originál": "Showing original",
+ "Stáhnout zobrazenou verzi": "Download the version shown",
+ "Nástroje": "Tools"
 }

@@ -3375,5 +3375,20 @@
  "Kontrola odložena": "Prüfung verschoben",
  "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
  "Stáhnout originál": "Original herunterladen",
- "Odpovídá: ": "Antwortet: "
+ "Odpovídá: ": "Antwortet: ",
+ "Zobrazit zprávu": "Bericht anzeigen",
+ "Stáhnout": "Herunterladen",
+ "Začerněnou kopii": "Geschwärzte Kopie",
+ "Originál": "Original",
+ "Stáhnout začerněnou kopii": "Geschwärzte Kopie herunterladen",
+ "Verze dokumentu": "Dokumentversion",
+ "Začerněná": "Geschwärzt",
+ "Zpráva – začerněná kopie": "Bericht – geschwärzte Kopie",
+ "Začerněná kopie zprávy": "Geschwärzte Kopie des Berichts",
+ "Zpráva – originál": "Bericht – Original",
+ "Originál zprávy": "Originalbericht",
+ "Zobrazena začerněná kopie": "Geschwärzte Kopie angezeigt",
+ "Zobrazen originál": "Original angezeigt",
+ "Stáhnout zobrazenou verzi": "Angezeigte Version herunterladen",
+ "Nástroje": "Werkzeuge"
 }
