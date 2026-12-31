@@ -88,7 +88,7 @@ under "Unreleased" and become the next version at the next release.
   "a kol." and the simulation card title is translated. The game's first-card hint moves more slowly, pauses 5 s and
   plays only twice.
 
-- **Chat in the local app grows up (beta):** a "What can you do?" panel; three clickable hints right above the input
+- **Chat in the local app grows up:** a "What can you do?" panel; three clickable hints right above the input
   (for the page, or the answer options Claude offers as `[[volby: …]]`); the button in the corner is simply "Chat"
   (no "Ask Claude" links on the cards); phrases like "tell Claude „let's start“" on the pages become links
   that open the chat. Medical reports can be uploaded with the paperclip or by dragging: the server blacks out
@@ -99,7 +99,7 @@ under "Unreleased" and become the next version at the next release.
   chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing). The chat may run only a named list of
   everyday tools (no deploying, backups, publishing or paths with `..`). The chat window is
   translated into Slovak, German and English with the rest of the app (own `chat` part of the translation tables).
-- **Start without VS Code (beta):** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
+- **Start without VS Code:** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
   install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. The app is
   built in the system's language; when a new user opens the chat (it never opens by itself), it greets them in that
   language – no language picker – and runs the intake interview. The chat is meant for everyday

@@ -47,7 +47,7 @@ ručními kroky.
 **Z výzkumu** – nové studie k vašim tématům a tvrzení z podcastů nebo videí ověřená proti studiím: co říkají studie, kdo to tvrdí a zda má na věci doložený finanční zájem, s otevřenými zdroji. Hledání a filtry podle druhu a tématu.
 
 ![Chat s Claudem v aplikaci na počítači](docs/img/chat.png)
-**Zeptejte se Clauda přímo v aplikaci (beta)** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. Ve verzi v mobilu není.
+**Zeptejte se Clauda přímo v aplikaci** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. Ve verzi v mobilu není.
 
 ![Kontrola začerněné kopie lékařské zprávy, než ji Claude uvidí](docs/img/kontrola.png)
 **Nahrajte zprávu, nejdřív ji zkontrolujte** – fotku nebo PDF přetáhněte do chatu: osobní údaje se začerní na vašem počítači, vy projdete každou stranu (a můžete ručně dočernit) a teprve pak kopii čte Claude. Originál zůstává ve vaší složce. (Smyšlená zpráva.)
@@ -101,7 +101,7 @@ počítači. *GitHub* je web, kde je Evido zveřejněné. *ZIP* je jeden zabalen
 Raději terminál? Claude Code funguje i jako program v příkazové řádce (CLI): otevřete terminál ve složce Evida,
 spusťte `claude` a pište stejné věty.
 
-**Bez VS Code – jen aplikace s chatem (beta):** nainstalujte Python (krok 1) a Claude Code jako program v příkazové
+**Bez VS Code – jen aplikace s chatem:** nainstalujte Python (krok 1) a Claude Code jako program v příkazové
 řádce ([claude.com/claude-code](https://claude.com/claude-code)), jednou se přihlaste příkazem `claude` v terminálu
 a pak ve složce Evida dvakrát klikněte na **`Evido.bat`** (Windows) nebo **`Evido.command`** (macOS; na Linuxu
 `./Evido.command`). Nabídne instalaci knihoven, založí složku `personal-data/`, postaví vaši aplikaci a otevře ji

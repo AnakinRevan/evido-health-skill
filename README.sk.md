@@ -59,7 +59,7 @@ slovenskými textami.
 **Z výskumu** – nové štúdie k vašim témam a tvrdenia z podcastov alebo videí overené proti štúdiám: čo hovoria štúdie, kto to tvrdí a či má na veci doložený finančný záujem, s otvorenými zdrojmi. Vyhľadávanie a filtre podľa druhu a témy.
 
 ![Chat s Claudom v aplikácii na počítači](docs/img/chat.png)
-**Opýtajte sa Clauda priamo v aplikácii (beta)** – keď aplikácia beží na vašom počítači (z Claude Code alebo dvojklikom na `Evido.bat` / `Evido.command`), okno chatu odpovedá z vašich záznamov, vie zapísať nové údaje a ponúka klikacie nápovedy. Vo verzii v mobile nie je.
+**Opýtajte sa Clauda priamo v aplikácii** – keď aplikácia beží na vašom počítači (z Claude Code alebo dvojklikom na `Evido.bat` / `Evido.command`), okno chatu odpovedá z vašich záznamov, vie zapísať nové údaje a ponúka klikacie nápovedy. Vo verzii v mobile nie je.
 
 ![Kontrola začiernenej kópie lekárskej správy, kým ju Claude uvidí](docs/img/kontrola.png)
 **Nahrajte správu, najprv ju skontrolujte** – fotku alebo PDF pretiahnite do chatu: osobné údaje sa začiernia na vašom počítači, vy prejdete každú stranu (a môžete ručne dočierniť) a až potom kópiu číta Claude. Originál zostáva vo vašom priečinku. (Vymyslená správa, české rozhranie.)
@@ -114,7 +114,7 @@ vašom počítači. *GitHub* je web, kde je Evido zverejnené. *ZIP* je jeden za
 Radšej terminál? Claude Code funguje aj ako program v príkazovom riadku (CLI): otvorte terminál v priečinku Evida,
 spustite `claude` a píšte rovnaké vety.
 
-**Bez VS Code – len aplikácia s chatom (beta):** nainštalujte Python (krok 1) a Claude Code ako program
+**Bez VS Code – len aplikácia s chatom:** nainštalujte Python (krok 1) a Claude Code ako program
 v príkazovom riadku ([claude.com/claude-code](https://claude.com/claude-code)), raz sa prihláste príkazom `claude`
 v termináli a potom v priečinku Evida dvakrát kliknite na **`Evido.bat`** (Windows) alebo **`Evido.command`** (macOS;
 na Linuxe `./Evido.command`). Ponúkne inštaláciu knižníc, založí priečinok `personal-data/`, postaví vašu aplikáciu
