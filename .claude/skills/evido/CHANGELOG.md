@@ -7,7 +7,7 @@ public – write generically, never details about a particular user.
 A new version number is given only when a release is published on GitHub. Changes made in between are collected
 under "Unreleased" and become the next version at the next release.
 
-## Unreleased
+## 0.4.0 – 2026-12-31
 
 - **Watch and phone data (`tools/aktivita.py`):** `aktivita.py apple <export.zip>` reads the iPhone Health export
   (streams `export.xml` from the ZIP, nothing is extracted or sent; workout routes and ECGs are ignored) into daily
