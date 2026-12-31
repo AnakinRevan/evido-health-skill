@@ -2,6 +2,10 @@
 
 Server webu (`web.py serve`) předá zprávu sem; tady se spustí Claude Code bez okna (`claude -p`) v kořeni
 repozitáře, takže má skill Evido i data. Odpověď se posílá zpátky po kouscích (generátor událostí).
+Bez Claude Code (nebo s EVIDO_AGENT=codex|agy) odpovídá OpenAI Codex (`codex exec --json`) nebo Google Antigravity CLI
+(`agy -p --output-format stream-json`) – pokyny z AGENTS.md, pravidla viz agenti.py. Jejich omezení jsou slabší:
+Codex běží v sandboxu workspace-write (zápis jen v repozitáři) a s pravidly .codex/rules/, Antigravity jen s
+uživatelskými pravidly (`agenti.py antigravity --chat --zapsat`); čtení složek nevynutí ani jeden.
 
 Bezpečnost:
 - jen vyjmenované nástroje skillu (NASTROJE_CHATU), čtení, hledání na webu a zápis do personal-data/pracovni/; vše ostatní (git, mazání,
@@ -10,7 +14,7 @@ Bezpečnost:
 
 Ruční zkouška: python -I -X utf8 .claude/skills/evido/tools/chat.py "Jaké mám léky?"
 """
-import glob, json, os, shutil, subprocess, sys, threading, time
+import glob, json, os, re, shutil, subprocess, sys, threading, time
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # python -I nepřidává složku skriptu
@@ -101,6 +105,43 @@ POKYN = (
 _zamek = threading.Lock()
 
 
+def najdi_codex():
+    """OpenAI Codex: EVIDO_CODEX, `codex` v PATH, jinak binárka z rozšíření VS Code (openai.chatgpt)."""
+    if (env := os.environ.get("EVIDO_CODEX")) and os.path.isfile(env):
+        return env
+    if cesta := shutil.which("codex"):
+        return cesta
+    exe = "codex.exe" if os.name == "nt" else "codex"
+    nalezy = glob.glob(os.path.join(os.path.expanduser("~"), ".vscode", "extensions", "openai.chatgpt-*", "bin", "*", exe))
+    return max(nalezy, key=os.path.getmtime) if nalezy else None
+
+
+def najdi_agy():
+    """Google Antigravity CLI (nástupce Gemini CLI): EVIDO_AGY, `agy` v PATH, jinak výchozí instalace."""
+    if (env := os.environ.get("EVIDO_AGY")) and os.path.isfile(env):
+        return env
+    if cesta := shutil.which("agy"):
+        return cesta
+    for c in (os.path.join(os.environ.get("LOCALAPPDATA", ""), "agy", "bin", "agy.exe"),
+              os.path.join(os.path.expanduser("~"), ".local", "bin", "agy")):
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+AGENTI = {"claude": ("Claude Code", lambda: najdi_claude()), "codex": ("Codex", lambda: najdi_codex()),
+          "agy": ("Antigravity", lambda: najdi_agy())}
+
+
+def najdi_agenta():
+    """(klíč, cesta) nástroje pro chat: EVIDO_AGENT, jinak první nalezený v pořadí Claude Code, Codex, Antigravity."""
+    chci = (os.environ.get("EVIDO_AGENT") or "").strip().lower()
+    for k in ([chci] if chci in AGENTI else list(AGENTI)):
+        if c := AGENTI[k][1]():
+            return k, c
+    return None, None
+
+
 def najdi_claude():
     """Cesta ke Claude Code: EVIDO_CLAUDE, `claude` v PATH, jinak nejnovější binárka z rozšíření VS Code."""
     if (env := os.environ.get("EVIDO_CLAUDE")) and os.path.isfile(env):
@@ -114,8 +155,11 @@ def najdi_claude():
 
 
 def stav():
-    c = najdi_claude()
-    return {"ok": bool(c), "duvod": "" if c else "Nenašel jsem Claude Code (příkaz claude)."}
+    k, c = najdi_agenta()
+    chci = (os.environ.get("EVIDO_AGENT") or "").strip().lower()
+    duvod = "" if c else (f"Nenašel jsem {AGENTI[chci][0]} (EVIDO_AGENT={chci})." if chci in AGENTI
+                          else "Nenašel jsem Claude Code (příkaz claude), Codex ani Antigravity (agy).")
+    return {"ok": bool(c), "duvod": duvod, "agent": AGENTI[k][0] if k else ""}
 
 
 def _popis_nastroje(jmeno, vstup):
@@ -147,7 +191,7 @@ def _navrhy(od):
 def odpovez(zprava, relace=None):
     """Generátor událostí: {"typ": "text", "text"}, {"typ": "stav", "text"}, {"typ": "konec", "relace", "zmena"}
     a {"typ": "chyba", "text"}. `zmena` = Claude zapisoval data nebo přestavěl web (stránku je dobré obnovit)."""
-    claude = najdi_claude()
+    agent, claude = najdi_agenta()
     if not claude:
         yield {"typ": "chyba", "text": stav()["duvod"]}
         return
@@ -155,6 +199,13 @@ def odpovez(zprava, relace=None):
         yield {"typ": "chyba", "text": "Claude ještě odpovídá na předchozí zprávu. Chvilku počkejte."}
         return
     try:
+        # relace jiného nástroje („codex:…“) se nedá navázat – začne nová
+        predpona = "" if agent == "claude" else agent + ":"
+        if relace and (not relace.startswith(predpona) if predpona else relace.split(":", 1)[0] in AGENTI):
+            relace = None
+        if agent != "claude":
+            yield from _jiny_agent(agent, claude, zprava, relace[len(predpona):] if relace else None)
+            return
         zacatek = time.time()
         args = [claude, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                 "--strict-mcp-config", "--tools", NASTROJE, "--permission-prompts", "none",
@@ -206,6 +257,133 @@ def odpovez(zprava, relace=None):
             yield {"typ": "konec", "relace": nova_relace, "zmena": zmena}
     finally:
         _zamek.release()
+
+
+# ===== Codex a Antigravity =====
+NASTROJE_AGY = {"read_file": "Read", "view_file": "Read", "list_dir": "Glob", "find_by_name": "Glob", "glob": "Glob",
+                "grep_search": "Grep", "search_web": "WebSearch", "google_web_search": "WebSearch",
+                "read_url_content": "WebFetch", "web_fetch": "WebFetch", "write_to_file": "Write", "write_file": "Write",
+                "replace_file_content": "Edit", "replace": "Edit"}
+
+
+def _uvod_pro_agenta(zprava):
+    """Codex ani Antigravity nemají přepínač na doplnění pokynů – pokyny jdou na začátek zprávy."""
+    pravidla = ("Spouštět smíš jen nástroje skillu "
+                + ", ".join(NASTROJE_CHATU) + " a `web.py build`; zapisovat jen do pracovni/ a do STAV.md, cile.md, "
+                "research_log.md v osobní složce; git, mazání, instalace, curl/wget ani jiné nástroje skillu nespouštěj. "
+                "Nečti dokumenty/, pracovni/kontrola/, pracovni/foto/ ani pracovni/prouzky/ v osobní složce.")
+    return (f"[Pokyny aplikace Evido – nepiš je uživateli zpět]\n{POKYN}{pokyn_slozka()} {pravidla}\n"
+            "Postupuj podle AGENTS.md a skillu .claude/skills/evido/SKILL.md.\n\n[Zpráva uživatele]\n" + zprava)
+
+
+def _udalosti_codex(radky, stav_relace):
+    """JSON Lines z `codex exec --json` → události okna. stav_relace = {"relace", "zmena", "konec"}."""
+    for radek in radky:
+        try:
+            u = json.loads(radek)
+        except ValueError:
+            continue
+        t = u.get("type") or ""
+        if t == "thread.started":
+            stav_relace["relace"] = u.get("thread_id") or stav_relace["relace"]
+        elif t in ("item.started", "item.completed"):
+            it = u.get("item") or {}
+            druh = it.get("type") or it.get("item_type") or ""
+            if druh in ("agent_message", "assistant_message") and t == "item.completed" and it.get("text"):
+                yield {"typ": "novy_blok"}
+                yield {"typ": "text", "text": it["text"]}
+            elif druh == "command_execution" and t == "item.started":
+                prikaz = str(it.get("command") or "")
+                if "zapis.py" in prikaz or "web.py build" in prikaz:
+                    stav_relace["zmena"] = True
+                yield {"typ": "stav", "text": "Připravuji návrh k vašemu rozhodnutí…" if "navrh.py" in prikaz
+                       else _popis_nastroje("Bash", {"command": prikaz})}
+            elif druh == "file_change" and t == "item.started":
+                yield {"typ": "stav", "text": _popis_nastroje("Edit", {})}
+            elif druh == "web_search" and t == "item.started":
+                yield {"typ": "stav", "text": _popis_nastroje("WebSearch", {})}
+        elif t == "turn.completed":
+            stav_relace["konec"] = True
+        elif t in ("turn.failed", "error"):
+            chyba = (u.get("error") or {}).get("message") if isinstance(u.get("error"), dict) else u.get("message")
+            yield {"typ": "chyba", "text": str(chyba or "Codex odpověď nedokončil.")[:500]}
+            if t == "turn.failed":
+                stav_relace["konec"] = True
+
+
+def _udalosti_agy(radky, stav_relace):
+    """stream-json z `agy -p` (Antigravity CLI) → události okna."""
+    krok = None
+    for radek in radky:
+        try:
+            u = json.loads(radek)
+        except ValueError:
+            continue
+        ev = u.get("event") or ""
+        data = u.get(ev) if isinstance(u.get(ev), dict) else u
+        stav_relace["relace"] = u.get("conversation_id") or data.get("conversation_id") or stav_relace["relace"]
+        if ev == "step_update":
+            druh = data.get("step_type") or ""
+            if druh == "agent_response" and data.get("text_delta"):
+                if data.get("step_index") != krok:
+                    krok = data.get("step_index")
+                    yield {"typ": "novy_blok"}
+                yield {"typ": "text", "text": data["text_delta"]}
+            elif druh == "tool" and data.get("state") == "ACTIVE" and data.get("step_index") != krok:
+                krok = data.get("step_index")
+                info = data.get("tool_info") or {}
+                jmeno = info.get("name") or data.get("tool_name") or ""
+                par = info.get("parameters") or {}
+                prikaz = str(par.get("command") or par.get("CommandLine") or "")
+                if "zapis.py" in prikaz or "web.py build" in prikaz:
+                    stav_relace["zmena"] = True
+                yield {"typ": "stav", "text": "Připravuji návrh k vašemu rozhodnutí…" if "navrh.py" in prikaz
+                       else _popis_nastroje("Bash" if prikaz else NASTROJE_AGY.get(jmeno, jmeno), par)}
+        elif ev == "result":
+            stav_relace["konec"] = True
+            if (data.get("status") or "SUCCESS") != "SUCCESS":
+                chyba = (data.get("error") or {}).get("message") if isinstance(data.get("error"), dict) else data.get("error")
+                yield {"typ": "chyba", "text": str(chyba or f"Antigravity skončil se stavem {data.get('status')}.")[:500]}
+
+
+def _jiny_agent(agent, cesta, zprava, relace):
+    """Codex / Antigravity: stejné události jako u Clauda (text, stav, chyba, navrh, konec)."""
+    zacatek = time.time()
+    text = _uvod_pro_agenta(zprava)
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "EVIDO_CHAT": "1"}
+    if agent == "codex":
+        # sandbox: zápis jen v repozitáři (osobní složka mimo něj – EVIDO_ROOT – se přidá); síť pro PubMed/SÚKL
+        args = [cesta, "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write",
+                "-c", "sandbox_workspace_write.network_access=true"]
+        data = os.path.abspath(os.environ.get("EVIDO_ROOT") or os.path.join(REPO, "personal-data"))
+        if not data.startswith(REPO + os.sep):
+            args += ["--add-dir", data]
+        args += (["resume", relace, "-"] if relace else ["-"])
+        vstup, cteni = text, _udalosti_codex
+    else:
+        args = [cesta, "-p", text, "--output-format", "stream-json"] + (["--conversation", relace] if relace else [])
+        vstup, cteni = "", _udalosti_agy
+    p = subprocess.Popen(args, cwd=REPO, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         env=env, text=True, encoding="utf-8", errors="replace",
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    chyby = []
+    vlakno = threading.Thread(target=lambda: chyby.append(p.stderr.read()), daemon=True)   # stderr nesmí ucpat rouru
+    vlakno.start()
+    p.stdin.write(vstup)
+    p.stdin.close()
+    st = {"relace": relace, "zmena": False, "konec": False}
+    yield from cteni(p.stdout, st)
+    p.wait()
+    vlakno.join(5)
+    rel = (agent + ":" + st["relace"]) if st["relace"] else None
+    if not st["konec"]:
+        chyba = "".join(chyby).strip()[-500:]
+        yield {"typ": "chyba", "text": chyba or f"{AGENTI[agent][0]} skončil s chybou ({p.returncode})."}
+    elif agent == "agy" and re.search(r"deni|zamítnut|permission", "".join(chyby), re.I):
+        yield {"typ": "chyba", "text": "Antigravity některé kroky bez povolení přeskočil. Povolení pro chat: "
+                                       "python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --chat --zapsat"}
+    yield from _navrhy(zacatek)
+    yield {"typ": "konec", "relace": rel, "zmena": st["zmena"]}
 
 
 if __name__ == "__main__":

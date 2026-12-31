@@ -28,6 +28,8 @@ At the start of every conversation:
 - Libraries: `pip install -r .claude/skills/evido/requirements.txt` (steps and pitfalls: `reference/instalace.md`).
 - Give interactive commands (logins etc.) to the user to run manually in a terminal.
 - Pass these rules on to helpers (subagents) as well.
+- `AGENTS.md`, `GEMINI.md`, `.agents/skills/evido/` and `.codex/rules/` (for OpenAI Codex and Google Antigravity) are generated
+  from this file and SKILL.md: after editing either, run `python -I -X utf8 .claude/skills/evido/tools/agenti.py generuj`.
 - Web design follows Microsoft Fluent 2 (https://fluent2.microsoft.design/); when unsure, check it first. Rules: `reference/design.md`.
 - Public-facing files (README, LICENSE, CHANGELOG, this file) are in English (README also in Czech: `README.cs.md`);
   the skill's internals (SKILL.md, `reference/`, tools) are in Czech.

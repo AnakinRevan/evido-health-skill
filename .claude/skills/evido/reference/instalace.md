@@ -47,6 +47,21 @@ výsledku uživatelem.
   SÚKL, NIH ODS, EFSA, Cloudflare (jen při mobilu); ostatní nechte zavřené.
 - Číst `personal-data/` Claude musí i v sandboxu – to je jeho práce; sandbox brání tomu, aby data odešla jinam.
 
+## Codex a Antigravity (místo Claude Code)
+Skill funguje i v **OpenAI Codex** (CLI nebo rozšíření ve VS Code) a v **Google Antigravity** (CLI `agy` a rozšíření
+ve VS Code; nahradil Gemini CLI). Oba čtou pokyny z `AGENTS.md` a skill z `.agents/skills/evido/` (odkazuje na
+`.claude/skills/evido/`). Tyto soubory se generují: po změně `CLAUDE.md` nebo popisu skillu
+`python -I -X utf8 .claude/skills/evido/tools/agenti.py generuj` (kontrolu hlídá `testy.py`).
+- **Zámky:** git hooky (`zamky.py`) platí stejně. Codex načte zákazy příkazů z `.codex/rules/evido.rules`, jen když
+  projekt označí jako důvěryhodný (zeptá se při prvním spuštění). Antigravity nemá projektová pravidla – uživatel si je
+  zapíše sám: `agenti.py antigravity` (ukáže), `… --zapsat` (zapíše do `~/.gemini/antigravity-cli/settings.json`,
+  se zálohou), `--originaly` zakáže i čtení `dokumenty/`. **Zákaz čtení složek** (`pracovni/kontrola/`, případně
+  `dokumenty/`) Codex u běžného účtu nevynutí vůbec – platí jen jako pokyn. Kdo chce pevnou ochranu, ať používá Claude Code.
+- **Chat ve webu** použije Claude Code; bez něj Codex nebo Antigravity (pořadí: Claude, Codex, Antigravity; vynutit
+  `EVIDO_AGENT=codex` nebo `agy`). Codex běží v sandboxu `workspace-write` se sítí (PubMed, SÚKL). Antigravity bez
+  povolení kroky přeskočí – povolit nástroje skillu: `agenti.py antigravity --chat --zapsat`.
+- **Soukromí:** text zpráv jde k firmě, která model provozuje (OpenAI, Google) – podle podmínek účtu.
+
 ## Node.js (jen pro mobil)
 - Přístup z mobilu (`mobil.md`, `nasadit.py`) potřebuje Node.js (LTS z nodejs.org) a `npm i -g wrangler`.
   `nasadit.py` najde `wrangler` v PATH, jinak v instalaci přes fnm (nejnovější verze). Bez mobilu Node netřeba.

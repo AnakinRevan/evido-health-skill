@@ -268,6 +268,11 @@ someone from the field, not left to the AI. One area or even one rule helps, no 
 **[what to look at and how to report it](docs/medical-review.md)**.
 
 ## For advanced users
+- **OpenAI Codex or Google Antigravity instead of Claude Code:** both read `AGENTS.md` and the skill in `.agents/skills/`,
+  and the local web chat can use them when Claude Code isn't installed. Privacy locks are weaker there: Codex enforces
+  only blocked commands (`.codex/rules/`, after you trust the project), Antigravity only rules you add once with
+  `python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --zapsat`, and neither can block reading a folder.
+  Your text goes to OpenAI or Google instead of Anthropic. Details: `.claude/skills/evido/reference/instalace.md`.
 - Clone instead of ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`
 - Libraries by hand: `pip install -r .claude/skills/evido/requirements.txt` (Windows pitfalls:
   `.claude/skills/evido/reference/instalace.md`).

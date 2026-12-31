@@ -153,7 +153,7 @@ def main(argv):
     print(t["web"])   # web staví `web.py serve` sám
     sys.path.insert(0, TOOLS)
     import chat
-    if not chat.najdi_claude():
+    if not chat.najdi_agenta()[1]:   # Claude Code, Codex nebo Antigravity
         print(t["claude"])
     print(t["hotovo"].format(URL))
     print(t["okno"])

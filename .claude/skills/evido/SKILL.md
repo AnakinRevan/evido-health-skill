@@ -199,12 +199,15 @@ disku (BitLocker) a 2FA.
 nainstaluje git hooky – push repa skillu projde jen s čistou kontrolou osobních údajů, push osobní složky nikdy.
 Na začátku konverzace, když `zamky.py stav` hlásí chybějící zámek, spusť `zamky.py` (hlásí-li „cizí hook“, řekni to
 uživateli). Silnější ochrana: sandbox Claude Code (`instalace.md` → Sandbox).
+V **Codexu nebo Antigravity** (pokyny z `AGENTS.md`) zámky ze settings.json neplatí: Codex hlídá jen příkazy
+(`.codex/rules/evido.rules`, v důvěryhodném projektu), Antigravity uživatelská pravidla (`agenti.py antigravity`), zákaz
+čtení podkladů a originálů nevynutí žádný – drž ho sám a uživateli to při souhlasu řekni (`instalace.md` → Codex a Antigravity).
 **Souhlas (jednou, na začátku)** vysvětli lidsky a neslibuj soukromí, které není. Začni tím, že zdravotní údaje jsou
 velmi osobní věc a co z nich svěří, je jeho rozhodnutí a jeho riziko. Pak: „Vaše soubory zůstávají u vás
-v počítači a web běží jen u vás. Já ale neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy Anthropic, tam ho
+v počítači a web běží jen u vás. Já ale neběžím na vašem počítači. Když si přečtu zprávu nebo výsledky, jejich text se odešle na servery firmy, která provozuje jazykový model (Anthropic u Clauda, OpenAI u Codexu, Google u Antigravity), tam ho
 jazykový model zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde, stejně to funguje i u ChatGPT.
 Jak dlouho se text uchovává a k čemu se smí použít, určují podmínky vašeho účtu – zkontrolujte nastavení soukromí.“
-Řekni i, že zpracování probíhá mimo EU (převážně v USA), a že si v nastavení soukromí účtu Claude může vypnout, aby se
+Řekni i, že zpracování probíhá mimo EU (převážně v USA), a že si v nastavení soukromí svého účtu (Claude, ChatGPT, Google) může vypnout, aby se
 z jeho rozhovorů model učil („Model Improvement“) – rozhodnutí je jeho. U firemního účtu dodej, že nastavení řídí správce
 organizace a na zdravotní data je lepší soukromý účet. Evido nemá server ani databázi – autor jeho data nevidí; chrání je
 jeho počítač (heslo, šifrování disku).
@@ -212,5 +215,5 @@ Dodej, že kdo chce, aby Claude viděl méně, může si zprávy před vložení
 rodné číslo, adresu, číslo pojištěnce, razítko) – Evido funguje stejně; zdravotní obsah ale přečíst musí. PDF s textem
 čti jen přes `pdf_text.py` (začerní sám; jméno a adresu po `zacernit.py nastavit`, který spouští uživatel v terminálu),
 fotky a skeny přes `zacernit.py obrazek` – uživatel v prohlížeči vybere, co zakrýt; čti jen `pracovni/zacernene/`, originál ne (`zpravy.md` → 2. Text). Neslibuj
-anonymitu: Anthropic ví, z jakého účtu zprávy jsou, a diagnózy s daty mohou člověka prozradit i bez jména. Odpověď ulož do profilu `souhlas_ai`
+anonymitu: provozovatel modelu ví, z jakého účtu zprávy jsou, a diagnózy s daty mohou člověka prozradit i bez jména. Odpověď ulož do profilu `souhlas_ai`
 `{hodnota: "ano"/"ne", puvod: "pamet", zjisteno: <dnes>}`. Při „ne“ nic nečti ani nezapisuj a nabídni, že může názor kdykoli změnit.

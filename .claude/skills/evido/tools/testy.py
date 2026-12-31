@@ -767,6 +767,57 @@ def over_preklady():
     return chyby
 
 
+def over_agenti():
+    """Codex a Antigravity: vygenerované AGENTS.md / skill / pravidla sedí se zdrojem; chat rozumí jejich výstupu
+    (ukázky podle dokumentace – skutečné nástroje tu nejsou); volba nástroje přes EVIDO_AGENT."""
+    import json, agenti, chat
+    chyby = []
+    if os.path.isfile(os.path.join(agenti.REPO, "CLAUDE.md")) and not agenti.kontrola_tiche():
+        chyby.append("AGENTS.md / .agents/skills / .codex/rules neodpovídají zdroji – spusť agenti.py generuj")
+    pr = agenti.pravidla_antigravity(originaly=True, chat=True)
+    for x in ("command(curl)", "command(regex:git .*--no-verify)"):
+        if x not in pr["deny"]:
+            chyby.append(f"Antigravity: chybí zákaz {x}")
+    if not any(x.startswith("read_file(") and x.endswith("/pracovni/kontrola)") for x in pr["deny"]) or \
+            not any(x.endswith("/dokumenty)") for x in pr["deny"]):
+        chyby.append("Antigravity: chybí zákaz čtení podkladů / originálů")
+    if any("nasadit.py" in x or "zaloha.py" in x for x in pr["allow"]):
+        chyby.append("Antigravity: chat smí nasazení nebo zálohu")
+    codex = [{"type": "thread.started", "thread_id": "t-1"}, {"type": "turn.started"},
+             {"type": "item.started", "item": {"id": "i1", "type": "command_execution",
+              "command": "python -I -X utf8 .claude/skills/evido/tools/zapis.py pridat leky", "status": "in_progress"}},
+             {"type": "item.completed", "item": {"id": "i2", "type": "agent_message", "text": "Zapsáno."}},
+             {"type": "turn.completed", "usage": {}}]
+    st = {"relace": None, "zmena": False, "konec": False}
+    ev = list(chat._udalosti_codex([json.dumps(x) for x in codex] + ["nejson"], st))
+    if not (st == {"relace": "t-1", "zmena": True, "konec": True} and {"typ": "text", "text": "Zapsáno."} in ev
+            and any(e["typ"] == "stav" for e in ev)):
+        chyby.append(f"chat: výstup Codexu špatně přečtený ({st}, {ev})")
+    agy = [{"event": "init", "conversation_id": "c-1", "init": {"cwd": ".", "tools": []}},
+           {"event": "step_update", "step_update": {"conversation_id": "c-1", "step_index": 1, "state": "ACTIVE", "step_type": "tool",
+            "tool_info": {"name": "run_command", "parameters": {"command": "python -I -X utf8 .claude/skills/evido/tools/web.py build"}}}},
+           {"event": "step_update", "step_update": {"conversation_id": "c-1", "step_index": 2, "state": "ACTIVE", "step_type": "agent_response", "text_delta": "Ahoj"}},
+           {"event": "step_update", "step_update": {"conversation_id": "c-1", "step_index": 2, "state": "DONE", "step_type": "agent_response", "text_delta": "!"}},
+           {"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS", "response": "Ahoj!"}}]
+    st = {"relace": None, "zmena": False, "konec": False}
+    ev = list(chat._udalosti_agy([json.dumps(x) for x in agy], st))
+    if not (st == {"relace": "c-1", "zmena": True, "konec": True} and "".join(e.get("text", "") for e in ev if e["typ"] == "text") == "Ahoj!"):
+        chyby.append(f"chat: výstup Antigravity špatně přečtený ({st}, {ev})")
+    st = {"relace": None, "zmena": False, "konec": False}
+    ev = list(chat._udalosti_agy([json.dumps({"event": "result", "result": {"status": "ERROR", "error": {"message": "x"}}})], st))
+    if not any(e["typ"] == "chyba" for e in ev):
+        chyby.append("chat: chyba Antigravity se neukáže")
+    puvodni = {k: os.environ.get(k) for k in ("EVIDO_AGENT", "EVIDO_CODEX")}
+    try:
+        os.environ["EVIDO_AGENT"], os.environ["EVIDO_CODEX"] = "codex", sys.executable   # libovolný existující soubor
+        if chat.najdi_agenta() != ("codex", sys.executable):
+            chyby.append("chat: EVIDO_AGENT=codex nevybere Codex")
+    finally:
+        for k, v in puvodni.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    return chyby
+
+
 def over_zamky():
     """Tvrdé zámky: settings.json žádá potvrzení pushe a zakazuje obcházení; hook osobní složky push vždy zastaví."""
     import json, zamky
@@ -845,7 +896,7 @@ def main(argv):
              (over_python310, "nástroje bez syntaxe jen pro Python 3.12 (slibujeme 3.10+)"),
              (over_originaly, "originály zpráv (jen z osobní složky; bez souhlasu pdf_online → nenahrát)"),
              (over_vypocty, "výpočty (SCORE2, LIFE-CVD2, eGFR, FINDRISC, jednotky vitaminu D)"),
-             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_vyber_zakryti, "výběr zakrytí na fotce (návrhy vypnout, vlastní přidat, podklad pryč)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_licence, "licence skillu = licence repa")]
+             (over_bezpecnost, "bezpečnost odkazů a textu z dat"), (over_zacerneni, "začernění osobních údajů v textu zpráv"), (over_zacerneni_obraz, "začernění fotek a skenů (OCR výstup → černé obdélníky)"), (over_vyber_zakryti, "výběr zakrytí na fotce (návrhy vypnout, vlastní přidat, podklad pryč)"), (over_prouzek_foto, "močový proužek z fotky (umělé fotky, nic jistě špatně; zápis z chatu)"), (over_zamky, "tvrdé zámky soukromí (settings.json, git hook)"), (over_agenti, "Codex a Antigravity (AGENTS.md, pravidla, výstup chatu)"), (over_licence, "licence skillu = licence repa")]
     # pomalé části (persony, čistá kopie) běží souběžně – každá ve vlastní dočasné složce a vlastních procesech
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=8)

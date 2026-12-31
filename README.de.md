@@ -323,6 +323,12 @@ Deutschland und Tschechien, Risikorechner, das Mythen-Spiel – sollte aber jema
 **[was zu prüfen ist und wie Sie es melden](docs/medical-review.de.md)**.
 
 ## Für Fortgeschrittene
+- **OpenAI Codex oder Google Antigravity statt Claude Code:** beide lesen `AGENTS.md` und den Skill in `.agents/skills/`,
+  und der Chat im lokalen Web nutzt sie, wenn Claude Code nicht installiert ist. Die Datenschutz-Sperren sind dort
+  schwächer: Codex sperrt nur Befehle (`.codex/rules/`, nachdem Sie dem Projekt vertrauen), Antigravity nur Regeln, die
+  Sie einmal mit `python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --zapsat` eintragen, und keiner
+  kann das Lesen eines Ordners verbieten. Ihr Text geht an OpenAI oder Google statt an Anthropic. Details:
+  `.claude/skills/evido/reference/instalace.md`.
 - Klonen statt ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`
 - Bibliotheken von Hand: `pip install -r .claude/skills/evido/requirements.txt` (Fallstricke unter Windows:
   `.claude/skills/evido/reference/instalace.md`, auf Tschechisch).

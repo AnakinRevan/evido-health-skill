@@ -278,6 +278,11 @@ rukami niekoho z odboru, nie zostať na AI. Pomôže aj jedna oblasť alebo jedi
 [medical-review.cs.md](docs/medical-review.cs.md)).
 
 ## Pre pokročilých
+- **OpenAI Codex alebo Google Antigravity namiesto Claude Code:** oba čítajú `AGENTS.md` a skill v `.agents/skills/`
+  a chat v lokálnom webe ich použije, keď Claude Code nemáte. Zámky súkromia sú tam slabšie: Codex stráži len zakázané
+  príkazy (`.codex/rules/`, keď projekt označíte ako dôveryhodný), Antigravity len pravidlá, ktoré si raz zapíšete
+  príkazom `python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --zapsat`, a čítanie priečinka nezakáže
+  ani jeden. Text ide k OpenAI alebo Googlu namiesto Anthropic. Podrobnosti: `.claude/skills/evido/reference/instalace.md`.
 - Klonovanie namiesto ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`
 - Knižnice ručne: `pip install -r .claude/skills/evido/requirements.txt` (nástrahy na Windows:
   `.claude/skills/evido/reference/instalace.md`, po česky).

@@ -9,6 +9,14 @@ under "Unreleased" and become the next version at the next release.
 
 ## Unreleased
 
+- **OpenAI Codex and Google Antigravity:** besides Claude Code, the skill now works in Codex and in Antigravity CLI
+  (Gemini CLI's successor). `AGENTS.md` (plus `GEMINI.md`), `.agents/skills/evido/` and Codex command rules
+  (`.codex/rules/evido.rules`) are generated from `CLAUDE.md` and `SKILL.md` by `tools/agenti.py`; `agenti.py
+  antigravity --zapsat` adds Evido's deny/ask rules to the user's Antigravity settings. The local web chat falls back to
+  Codex (`codex exec --json`, workspace-write sandbox) or Antigravity (`agy -p`) when Claude Code isn't installed
+  (`EVIDO_AGENT` picks one). The consent text names the company that runs the chosen model. Folder read locks can't be
+  enforced there – the guides say so.
+
 - **Choose what gets blacked out on photos:** the program only proposes what to cover (name, birth number, phone…);
   in the review dialog each black box can be clicked to keep it visible (e.g. the ward's phone number) and new boxes
   can be dragged over anything it missed. The copy is drawn from the original according to the choice; the
