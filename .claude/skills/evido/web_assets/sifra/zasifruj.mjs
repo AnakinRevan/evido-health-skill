@@ -21,6 +21,8 @@ const OBECNE = new Set(["manifest.webmanifest", "sw.js", "fonts.css", "fakta.js"
   "three-evido.min.js", "three-LICENSE.txt", "_headers", "_redirects", "robots.txt", "sifra.js"]);
 const OBECNE_PRIPONY = [".png", ".ico", ".svg", ".webp", ".woff2", ".woff", ".glb"];
 const SIFROVAT_SLOZKY = new Set(["soubory", "kalendar"]);
+// druhý jazyk webu (web.py: en/, de/ …) má stejnou stavbu o složku níž – třídí se bez ní
+const JAZYKY = new Set(["cs", "sk", "en", "de"]);
 
 function zasifruj(data) {
   const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", K, iv);
@@ -43,16 +45,17 @@ function obal(html, hloubka) {
 const pocty = { stranky: 0, soubory: 0, obecne: 0 }, nezname = [];
 function projdi(d) {
   for (const jm of readdirSync(d)) {
-    const p = join(d, jm), rel = relative(slozka, p).split(sep), st = statSync(p);
+    const p = join(d, jm), cela = relative(slozka, p).split(sep), st = statSync(p);
+    const rel = cela.length > 1 && JAZYKY.has(cela[0]) ? cela.slice(1) : cela;
     if (st.isDirectory()) {
       if (rel.length === 1 && OBECNE_SLOZKY.has(jm)) { pocty.obecne++; continue; }
       projdi(p); continue;
     }
     const v = rel[0], nazev = rel[rel.length - 1];
-    if (nazev.endsWith(".html")) { writeFileSync(p, obal(readFileSync(p, "utf8"), rel.length - 1)); pocty.stranky++; }
+    if (nazev.endsWith(".html")) { writeFileSync(p, obal(readFileSync(p, "utf8"), cela.length - 1)); pocty.stranky++; }
     else if (SIFROVAT_SLOZKY.has(v) || nazev === "hledat.js") { writeFileSync(p, zasifruj(readFileSync(p))); pocty.soubory++; }
     else if (OBECNE.has(nazev) || OBECNE_PRIPONY.some((x) => nazev.toLowerCase().endsWith(x))) pocty.obecne++;
-    else nezname.push(rel.join("/"));
+    else nezname.push(cela.join("/"));
   }
 }
 projdi(slozka);
