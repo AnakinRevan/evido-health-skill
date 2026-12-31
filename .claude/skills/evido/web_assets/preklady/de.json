@@ -3342,8 +3342,6 @@
   "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Dieser Befund wird nicht verarbeitet – Claude sieht ihn nicht.",
   "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nichts zu prüfen – diese Befunde sind bereits geprüft.",
   "Už zkontrolováno": "Bereits geprüft",
-  "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Erneut prüfen? Sie sehen Ihre frühere Auswahl und können sie ändern. Bis zur erneuten Freigabe sieht Claude die Kopie nicht.",
-  "Zkontrolovat znovu": "Erneut prüfen",
   "Změnit, co je na kopii pro Clauda začerněné": "Ändern, was auf der Kopie für Claude geschwärzt ist",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Fertig. Die neue geschwärzte Kopie ist bereit – bitten Sie Claude, den Befund danach erneut zu lesen.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nichts geändert – Claude sieht weiterhin die frühere Kopie.",
@@ -3366,11 +3364,14 @@
   "Kontrola odložena": "Prüfung verschoben",
   "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
   "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Schwarz wird abgedeckt. Klicken Sie auf ein Rechteck, das sichtbar bleiben soll (z. B. die Telefonnummer der Station). Ziehen Sie mit der Maus oder dem Finger über eine Stelle, die zusätzlich abgedeckt werden soll.",
-  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ziehen Sie mit der Maus oder dem Finger über alles, was verdeckt werden soll (Name, Adresse, Geburtsnummer, Telefon, Stempel…). Ein Klick auf ein schwarzes Rechteck entfernt es wieder."
+  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ziehen Sie mit der Maus oder dem Finger über alles, was verdeckt werden soll (Name, Adresse, Geburtsnummer, Telefon, Stempel…). Ein Klick auf ein schwarzes Rechteck entfernt es wieder.",
+  "Upravit začernění": "Schwärzung bearbeiten",
+  "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Möchten Sie die Schwärzung bearbeiten? Sie sehen Ihre frühere Auswahl und können sie ändern. Bis zur erneuten Freigabe sieht Claude die Kopie nicht."
  },
  "Zmenšit": "Verkleinern",
  "Zvětšit": "Vergrößern",
  "Přizpůsobit oknu / 100 %": "An Fenster anpassen / 100 %",
  "Kontrola odložena": "Prüfung verschoben",
- "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger."
+ "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Die vorgeschlagenen Abdeckungen schalten Sie auch mit der Tastatur ein und aus (Tab und Leertaste). Eigene Abdeckungen zeichnen Sie mit Maus oder Finger.",
+ "Stáhnout originál": "Original herunterladen"
 }

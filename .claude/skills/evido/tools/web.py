@@ -567,7 +567,7 @@ def originaly_tlacitka(url, nahled=None, zacernena=False):
     nazev = "Originál zprávy (začerněný)" if zacernena else "Originál zprávy"   # začerněná kopie = náš originál
     tl = (f'<button type="button" class="btn ov-otevrit" data-src="{e(zobraz)}" data-typ="{typ}" data-nazev="{e(nazev)}"'
           f'{" hidden" if typ == "pdf" else ""}>{ikona("doc")}Zobrazit originál</button>' if typ else "")
-    return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout</a>' + (prohlizec_originalu() if typ else ""))
+    return (tl + f'<a class="btn ghost" href="{e(url)}" download>Stáhnout originál</a>' + (prohlizec_originalu() if typ else ""))
 
 
 # okno s originálem: Fluent 2 Dialog – titulek + Zavřít, nad obsahem panel nástrojů (otočit, zvětšení); PDF v iframe

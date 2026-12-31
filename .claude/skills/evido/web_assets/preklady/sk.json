@@ -3342,8 +3342,6 @@
   "Tato zpráva se nezpracuje – Claude ji neuvidí.": "Táto správa sa nespracuje – Claude ju neuvidí.",
   "Nic ke kontrole – tyto zprávy už jsou zkontrolované.": "Nič na kontrolu – tieto správy sú už skontrolované.",
   "Už zkontrolováno": "Už skontrolované",
-  "Zkontrolovat znovu? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Skontrolovať znova? Uvidíte svoj predchádzajúci výber a môžete ho zmeniť. Kým ho znova neschválite, Claude kópiu neuvidí.",
-  "Zkontrolovat znovu": "Skontrolovať znova",
   "Změnit, co je na kopii pro Clauda začerněné": "Zmeniť, čo je na kópii pre Clauda začiernené",
   "Hotovo. Nová začerněná kopie je připravená – napište Claudovi, ať zprávu podle ní přečte znovu.": "Hotovo. Nová začiernená kópia je pripravená – napíšte Claudovi, nech správu podľa nej prečíta znova.",
   "Nic se nezměnilo – Claude dál vidí dřívější kopii.": "Nič sa nezmenilo – Claude ďalej vidí predchádzajúcu kópiu.",
@@ -3366,11 +3364,14 @@
   "Kontrola odložena": "Kontrola odložená",
   "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Návrhy zakrytia zapnete a vypnete aj klávesnicou (Tab a medzerník). Vlastné zakrytie sa kreslí myšou alebo prstom.",
   "Černé bude zakryté. Klikněte na obdélník, který má zůstat vidět (třeba telefon oddělení). Táhněte myší nebo prstem přes místo, které chcete zakrýt navíc.": "Čierne bude zakryté. Kliknite na obdĺžnik, ktorý má zostať viditeľný (napríklad telefón oddelenia). Ťahajte myšou alebo prstom cez miesto, ktoré chcete zakryť navyše.",
-  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou alebo prstom cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte."
+  "Táhněte myší nebo prstem přes všechno, co má být zakryté (jméno, adresa, rodné číslo, telefon, razítko…). Kliknutím na černý obdélník ho zase zrušíte.": "Ťahajte myšou alebo prstom cez všetko, čo má byť zakryté (meno, adresa, rodné číslo, telefón, pečiatka…). Kliknutím na čierny obdĺžnik ho znova zrušíte.",
+  "Upravit začernění": "Upraviť začiernenie",
+  "Chcete začernění upravit? Uvidíte svůj dřívější výběr a můžete ho změnit. Do nového schválení Claude kopii neuvidí.": "Chcete začiernenie upraviť? Uvidíte svoj predchádzajúci výber a môžete ho zmeniť. Kým ho znova neschválite, Claude kópiu neuvidí."
  },
  "Zmenšit": "Zmenšiť",
  "Zvětšit": "Zväčšiť",
  "Přizpůsobit oknu / 100 %": "Prispôsobiť oknu / 100 %",
  "Kontrola odložena": "Kontrola odložená",
- "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Návrhy zakrytia zapnete a vypnete aj klávesnicou (Tab a medzerník). Vlastné zakrytie sa kreslí myšou alebo prstom."
+ "Návrhy zakrytí zapnete a vypnete i klávesnicí (Tab a mezerník). Vlastní zakrytí se kreslí myší nebo prstem.": "Návrhy zakrytia zapnete a vypnete aj klávesnicou (Tab a medzerník). Vlastné zakrytie sa kreslí myšou alebo prstom.",
+ "Stáhnout originál": "Stiahnuť originál"
 }

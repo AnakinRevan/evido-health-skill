@@ -18,7 +18,7 @@ under "Unreleased" and become the next version at the next release.
   (everything found is covered – with a note that the program can miss stamps or handwriting).
   Several reports are reviewed in one step-by-step dialog (Previous / Next, one "Approve all" at the end, a checkbox to
   skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
-  (`zacernit.py znovu <id>`, "Check again" in the window or on the report's detail page) with the earlier choice kept;
+  (`zacernit.py znovu <id>`, "Edit blackout" in the window or on the report's detail page) with the earlier choice kept;
   Claude doesn't see it until it is approved again, and "Skip" keeps the earlier copy.
   A page can be rotated in the dialog (left / right) when the photo was not turned upright; the boxes rotate with it,
   and the rotation is kept when the copy is checked again. Rotating, choosing and approving the same copy run one at a
