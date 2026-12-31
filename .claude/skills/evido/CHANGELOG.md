@@ -24,6 +24,10 @@ under "Unreleased" and become the next version at the next release.
   called "copy without personal data" everywhere in the app.
 - **Unfinished review on the report page:** while a blackout review is pending, the button says "Finish review" and a
   note says the copy without personal data is waiting for approval.
+- **What's new, in plain words:** each version gets user-facing release notes (`novinky/X.Y.Z.md`, English and Czech,
+  also used for the GitHub Release); after an update Claude tells the user once, in their language, what is new.
+- **Phone copy with a second interface language:** encryption also handles the language folders (`en/`, `de/` …),
+  which made the upload stop.
 - **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at
   rest it says "Fit" (or "Width") instead of an ever-changing number, and opens Fit to window · Fit to width · 50 % ·
   100 % (actual size) · 200 %. Keys: +/−, 0 = fit, 1 = 100 %.

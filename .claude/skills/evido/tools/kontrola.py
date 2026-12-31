@@ -683,7 +683,31 @@ def main(argv):
           f" · chyb {len(chyby)}, upozornění {len(upoz)}")
     if za30:
         print("Termíny v příštích 30 dnech: " + "; ".join(sorted(za30)))
+    n = novinky(len(prof))
+    if n:
+        print(n)
     return 1 if chyby else 0
+
+
+def novinky(poli_profilu):
+    """Po aktualizaci skillu: verze z CHANGELOG.md vs. „Verze skillu: X.Y.Z“ v data/STAV.md → pokyn Claudovi, ať
+    novinky (novinky/<verze>.md) jednou řekne uživateli. Nový uživatel (prázdný profil) novinky neslyší, jen se zapíše verze."""
+    skill = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        v = re.search(r"^## (\d+\.\d+\.\d+)", open(os.path.join(skill, "CHANGELOG.md"), encoding="utf-8").read(), re.M).group(1)
+        stav = open(os.path.join(DATA, "STAV.md"), encoding="utf-8").read()
+    except (OSError, AttributeError):
+        return ""
+    m = re.search(r"Verze skillu:\s*(\d+\.\d+\.\d+)", stav)
+    if m and m.group(1) == v:
+        return ""
+    zapis = f"do data/STAV.md zapiš (nebo přepiš) řádek „Verze skillu: {v}“"
+    if not m and not poli_profilu:
+        return f"VERZE: {zapis} – nový uživatel, novinky neříkej."
+    if not os.path.isfile(os.path.join(skill, "novinky", v + ".md")):
+        return f"VERZE: {zapis}."
+    return (f"NOVINKY: Evido {v} (minule {m.group(1) if m else 'starší verze'}) – řekni uživateli 2–4 větami v jeho jazyce, "
+            f"co je pro něj nového (novinky/{v}.md, bez technických názvů), pak {zapis}.")
 
 
 if __name__ == "__main__":

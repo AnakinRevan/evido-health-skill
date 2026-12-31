@@ -50,7 +50,9 @@ síla důkazu), `bezpecnost.md` (varovné příznaky, druhy výroků, léky a do
 Běžíš-li v aplikaci Claude (claude.ai) – chybí složka `personal-data/` a v Projektu je otisk `evido-data-….json` –, platí
 režim jen pro čtení z `claude-ai.md` místo bodů níže.
 1. Přečti `data/STAV.md` a konec `data/research_log.md`.
-2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat. A `zamky.py stav` –
+2. Spusť `kontrola.py` – chyby oprav; upozornění zmiň, jen když s nimi má uživatel něco dělat. Vypíše-li `NOVINKY:`
+   (skill se aktualizoval), řekni jednou 2–4 větami v jazyce uživatele, co je pro něj nového (`novinky/<verze>.md`),
+   a zapiš verzi do STAV.md; `VERZE:` = jen tiše zapsat. A `zamky.py stav` –
    chybí-li zámek, `zamky.py` (Soukromí → Tvrdé zámky).
 3. Řekni termíny z `data/plan.json` v příštích 30 dnech a prošlé. Pak pokračuj podle „Rozpracováno“ ve STAV.md.
    Má-li profil `cil` (rychlý start proběhl): `web.py build`, `web.py serve` na pozadí a jednou větou odkaz
