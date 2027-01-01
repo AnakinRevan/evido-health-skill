@@ -1,0 +1,62 @@
+[
+ {
+  "id": "sk_zakon_577_2004",
+  "typ": "guideline_narodni",
+  "zeme": "SK",
+  "nazev": "Zákon č. 577/2004 Z. z. o rozsahu zdravotnej starostlivosti uhrádzanej na základe verejného zdravotného poistenia – § 2 ods. 1 (preventívne prehliadky) a príloha č. 2 (náplň preventívnych prehliadok)",
+  "autori": "Národná rada Slovenskej republiky (Slov-Lex, Ministerstvo spravodlivosti SR)",
+  "rok": 2026,
+  "url": "https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/577/",
+  "verze": "časová verzia účinná od 1. 8. 2026 (preverené aj znenie od 31. 12. 2026 a od 1. 1. 2027 – rozsah preventívnych prehliadok bez zmeny, od 1. 1. 2027 sa test na skryté krvácanie v stolici nerobí, ak bol negatívny v posledných 2 rokoch)",
+  "laicky": "Určuje, aké preventívne prehliadky platí zdravotná poisťovňa: u všeobecného lekára od 18 rokov raz za 2 roky, u zubára raz za rok, u gynekológa raz za rok, u urológa od 50 rokov raz za 3 roky a kolonoskopiu od 50 rokov raz za 10 rokov.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_noi_skriningy_2025",
+  "typ": "guideline_narodni",
+  "zeme": "SK",
+  "nazev": "Stav onkologických skríningov na Slovensku – správa za rok 2025",
+  "autori": "Národný onkologický inštitút (NOI)",
+  "rok": 2026,
+  "url": "https://www.noisk.sk/files/2026/2026-07-03-noi-rocenka-skriningy-2025-sk.pdf",
+  "verze": "vydané 3. 7. 2026 (údaje k 31. 5. 2026)",
+  "laicky": "Prehľad troch organizovaných skríningov rakoviny: hrubého čreva (test stolice alebo kolonoskopia od 50 rokov), krčka maternice (ster od 23 rokov) a prsníka (mamografia).",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_vszp_mamografia_2026",
+  "typ": "guideline_narodni",
+  "zeme": "SK",
+  "nazev": "Mamografické vyšetrenie a skríningová mamografia od 01.07.2026 (pravidlá vykazovania)",
+  "autori": "Všeobecná zdravotná poisťovňa (VšZP)",
+  "rok": 2026,
+  "url": "https://www.vszp.sk/files/poskytovatelia/zdravotna-starostlivost/revizne-pravidla/mamograficke-vysetrenie-skriningova-mamografia-od-01-07-2026.pdf",
+  "verze": "4. 6. 2026, platí od 1. 7. 2026",
+  "laicky": "Od júla 2026 platí poisťovňa skríningovú mamografiu ženám od 45 do 74 rokov raz za 2 roky, a to len na pracoviskách zo zoznamu ministerstva zdravotníctva.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_vyhlaska_585_2008",
+  "typ": "guideline_narodni",
+  "zeme": "SK",
+  "nazev": "Vyhláška MZ SR č. 585/2008 Z. z., ktorou sa ustanovujú podrobnosti o prevencii a kontrole prenosných ochorení – § 6 ods. 3, § 9, príloha č. 2",
+  "autori": "Ministerstvo zdravotníctva Slovenskej republiky",
+  "rok": 2025,
+  "url": "https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2008/585/",
+  "verze": "časová verzia účinná od 1. 6. 2025 (v znení 128/2025 Z. z.; podľa zakonypreludi.sk aktuálna k 2026-12-29)",
+  "laicky": "Určuje očkovanie: dospelí sa preočkujú proti záškrtu a tetanu každých 15 rokov; očkovanie proti chrípke a pneumokokom sa odporúča ľuďom od 59 rokov a chronicky chorým.",
+  "overeno_dne": "2026-12-29"
+ },
+ {
+  "id": "sk_uvz_ockovaci_kalendar_2026",
+  "typ": "guideline_narodni",
+  "zeme": "SK",
+  "nazev": "Očkovací kalendár na rok 2026 – povinné pravidelné očkovanie osôb, ktoré dosiahli určený vek, hradené zdravotnými poisťovňami",
+  "autori": "Úrad verejného zdravotníctva SR (hlavný hygienik SR)",
+  "rok": 2026,
+  "url": "https://uvzsr.sk/documents/d/ruvzca/ockovaci_kalendar_na_rok_2026",
+  "verze": "kalendár na rok 2026 (príloha 1)",
+  "laicky": "Dospelí: prvé preočkovanie proti záškrtu a tetanu vo veku 30 rokov, potom každých 15 rokov; hradí zdravotná poisťovňa.",
+  "overeno_dne": "2026-12-29"
+ }
+]

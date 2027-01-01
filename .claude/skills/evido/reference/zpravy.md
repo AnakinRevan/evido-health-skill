@@ -6,14 +6,39 @@ Uživatel řekne „byl jsem u urologa, tady je zpráva“ a přinese PDF, fotku
 diagnózy s daty, léky (i vysazené), alergie, očkování, laboratoře a seznam zpráv od specialistů – každou starší událost
 zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id výpisu. Typ zprávy `vypis`.
 
+**Z chatu ve webu:** zprávu nahrál uživatel sponkou; server ji uložil do `dokumenty/prijato/`, začernil a uživatel
+kopii zkontroloval. Dostaneš jen cesty ke schválené kopii v `pracovni/zacernene/<id>/` a název originálu – originál
+neotevírej (v chatu to ani nejde), do `zpravy.json` ho zapiš jako `soubor`; přejmenování podle bodu 1 nech na později
+v Claude Code. Dál postupuj od bodu 2.
+
 ## 1. Uložit originál
 - Do `dokumenty/RRRR/<id>.<přípona>`, kde `id` = `RRRR-MM-DD_oddeleni_typ` (např. `2026-11-03_urologie_kontrola`).
   Oddělení malými písmeny bez diakritiky (seznam v `data.md`).
 - `dokumenty/` je v `.gitignore` – originály nejdou do gitu (záloha zvlášť, šifrovaně – `tools/zaloha.py`).
 
 ## 2. Text
-- PDF s textem: `python -I -X utf8 SKILL_DIR/tools/pdf_text.py dokumenty/RRRR/<id>.pdf` → koncept do `pracovni/`.
-  Stránky, které nástroj označí „SKEN“, a fotky přečti jako obrázek (Read).
+- PDF s textem: `python -I -X utf8 SKILL_DIR/tools/pdf_text.py dokumenty/RRRR/<id>.pdf` → začerněný koncept do `pracovni/`.
+  **PDF s textem čti jen přes `pdf_text.py`** (Claude vidí jen začerněný text se značkami [jméno], [adresa], [rodné číslo] …);
+  samotné PDF neotevírej (Read). Značky do přepisu nepřepisuj zpět ani je nedohledávej.
+- Jméno a adresu uživatele začerní jen po jednorázovém nastavení: když `zacernit.py stav` hlásí „není nastaveno“, doporuč
+  uživateli spustit v terminálu `python -I -X utf8 .claude/skills/evido/tools/zacernit.py nastavit` (příkaz mu dej
+  k ručnímu spuštění – sám ho nespouštěj a jméno ani adresu po něm nechtěj). Vložený text nebo přepis začerní
+  `zacernit.py text <soubor>`.
+- **Fotky a skeny** (i stránky, které `pdf_text.py` označí „SKEN“): ať je uživatel jen uloží do `dokumenty/` – do chatu
+  je nevkládat, tam bys je viděl celé. **Nejdřív se zeptej (AskUserQuestion), jak začernit – tři volby:**
+  **Navrhnout a zkontrolovat** (doporučené) = program navrhne, uživatel v okně návrhy vypíná a přidává vlastní (níže).
+  **Úplně ručně** = totéž okno bez návrhů (`--rucne`), uživatel zakryje všechno sám tažením.
+  **Automaticky bez kontroly** = `zacernit.py obrazek <soubor|složka> --auto`, bez okna: zakryje vše, co program najde
+  (i čísla oddělení), a co přehlédne (razítko, ručně psané, špatně čitelné), uvidíš – řekni to u volby jednou větou. Ručně: běží-li web (`web.py serve`, jinak ho spusť na pozadí), spusť
+  `zacernit.py obrazek <soubor|složka>` (lokální OCR Tesseract navrhne, co zakrýt) a **originál neotevírej**. Nástroj
+  otevře v prohlížeči výběr: uživatel u každé strany vypne návrhy, které mají zůstat vidět (telefon oddělení, číslo
+  ambulance), tažením zakryje, co OCR přehlédlo (razítko, ručně psané), a klikne „Schválit“ – výsledek mu
+  nepopisuj a nic z `pracovni/kontrola/` nečti (jsou tam nezačerněné podklady). Až napíše „hotovo“, čti jen
+  `pracovni/zacernene/<id>/s*.jpg` (id vypsal nástroj). Chce-li uživatel výběr změnit (znovuověření), spusť
+  `zacernit.py znovu <id> …` – kopie se vrátí ke kontrole s jeho dřívějším výběrem; do nového „hotovo“ ji nečti a pak
+  přečti znovu (to, co jsi z ní už zapsal, uprav podle nové kopie). Hlásí-li nástroj chybějící
+  Tesseract, dej uživateli návod (`instalace.md` → Začernění fotek a skenů); do té doby fotku přečti jen s jeho
+  výslovným souhlasem, že ji uvidíš celou (nebo ať ji začerní ručně).
 - Fotky z mobilu → postup níže „Hromadně: fotky papírových zpráv“.
 - Přepis do `prepisy/<id>.md`: hlavička (datum, pracoviště, lékař, oddělení), pak text **věrně** (zkratky ponech,
   vysvětlivky až ve shrnutí). **Vynech rodné číslo, číslo pojištěnce, adresu a telefon pacienta.** Nečitelné „[?]“.
@@ -23,6 +48,16 @@ zapiš i jako záznam s datem (časová osa), `puvod: "zprava"`, `zdroj_id` = id
 - `zpravy.json`: metadata (formát v `data.md`), `shrnuti` lidsky (2–4 věty), `doporuceni_lekare[]`, diagnózy (MKN-10). Nové diagnóze doplň `laicky` – lidský název bez zkratek a latiny (formát v `data.md`).
 - `laborator.json`: každá hodnota zvlášť – parametr, hodnota, jednotka, meze laboratoře, příznak H/L, datum odběru,
   nalačno, `zprava` = id zprávy.
+- **Ověření přepisu ze skenu nebo fotky (povinné):** čísla přečtená z obrázku (ne z textu PDF) před zápisem ukaž
+  uživateli v krátké tabulce (parametr · hodnota · jednotka · meze · datum) a požádej, ať je porovná s originálem –
+  AI se u čísel plete (desetinná čárka, 1/7, µ/m, posunutý řádek). Zapiš až po potvrzení; při „nevím“ zapiš
+  s poznámkou `poznamka: "přepis z fotky, neověřeno"`. Sám zkontroluj, že příznak H/L sedí s mezemi, a hodnotu mimo
+  běžný rozsah (řádově jinou než minule) ověř zvlášť – na takových číslech stojí grafy, upozornění i simulace.
+  Neověřené a fyziologicky nemožné číslo web označí „ověřit“ a do simulací ani výpočtů rizika ho nepočítá; kontrola.py
+  navíc upozorní na číslo, které v přepisu zprávy (`prepisy/`) není.
+- **Citlivá zpráva** (psychiatrie, psychologie, HIV a pohlavní nemoci, gynekologie a porody, genetika, závislosti):
+  zeptej se jednou, jestli ji uživatel chce mít i v mobilu. Nechce-li, dej zprávě, jejím diagnózám a výsledkům
+  `citlive: true` (data.md) – do mobilu a na kartu pacienta se nedostanou.
 - `diagnozy.json`: nové nebo změněné (stav `aktivni` / `prodelana` / `podezreni`, `stanovil`).
 - `leky.json`: nové/změněné/vysazené léky (`predepsal`).
 - `plan.json`: kontroly a vyšetření, která lékař doporučil (`od: "lekar"`, `zprava` = id).
@@ -53,6 +88,8 @@ Odlišuj, co napsal lékař, a co je tvoje úvaha (druhy výroků v `bezpecnost.
 ## Hromadně: fotky papírových zpráv (desítky listů najednou)
 Ověřeno na 64 fotkách → 51 zpráv. Doporuč uživateli příště skenovací aplikaci (`instalace.md`) – ušetří kroky 1–3.
 1. **Převod:** `foto.py prevod <slozka> pracovni/foto` (HEIC → JPG, otočení podle EXIF). Originály nech.
+   Se začerněním místo toho `zacernit.py obrazek <slozka>` (převede, otočí do čtecí polohy a navrhne zakrytí; uživatel
+   vybírá v prohlížeči) – dál pracuj jen s `pracovni/zacernene/` a až po jeho „hotovo“ (oddíl 2).
 2. **Přehled miniatur** (`foto.py nahled`) ukáže rozložení, ale text na něm **nepřečteš** – fotky bývají na šířku
    a list otočený o ±90° (směr se liší i v rámci jedné dávky). Číst se musí každá fotka zvlášť, otočená.
 3. **Přepis pomocníky** (nad ~15 fotek): po ~16 fotkách na pomocníka, paralelně.

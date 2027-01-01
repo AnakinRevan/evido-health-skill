@@ -10,10 +10,17 @@ Dotazníky (PHQ-2/GAD-2) se na web záměrně nedávají.
 """
 import datetime as dt, functools, hashlib, html, http.server, json, math, os, re, shutil, sys, unicodedata, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
-from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION
+from spolecne import ROOT, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna
 import adresy   # české názvy stránek v kódu → anglické adresy na webu (hry.html → /games)
 
-OUT = os.path.join(ROOT, "web", "dist")
+OUT = os.environ.get("EVIDO_WEB_VEN") or os.path.join(ROOT, "web", "dist")   # EVIDO_WEB_VEN: kopie pro mobil (nasadit.py)
+# testy a překlady: zapsané stránky drží i v paměti (cesta → text). Na Windows antivirus při prvním čtení čerstvého souboru
+# prověří celý obsah (~0,4 s na stránku) – testy tak stránky po sobě z disku znovu nečtou. EVIDO_PAMET=1 → na konci
+# buildu je vypíše na stdout za značku PAMET_ZNACKA (JSON {cesta relativně k dist: text}).
+PAMET = {} if os.environ.get("EVIDO_PAMET") else None
+PAMET_ZNACKA = "\x00EVIDO-PAMET\x00"
+# EVIDO_SOUBORY=zacernene: kopie pro mobil – místo originálů zpráv jen začerněné kopie (profil ulozeni.pdf_online)
+# EVIDO_BEZ_CITLIVYCH=1: kopie pro mobil bez záznamů „citlive: true“ (data.md) – nasadit.py ji staví do dočasné složky
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web_assets")
 DNES = dnes()   # EVIDO_DNES pevné datum pro testy
 
@@ -47,11 +54,14 @@ LAB_PRIZNIVY = {"HDL cholesterol": 1, "LDL cholesterol": -1, "Cholesterol celkov
 # aby dlaždice Přehledu a simulace nezůstaly u starého výsledku jen kvůli jinému názvu
 LAB_ALIAS_VZOR = [(r"^([sp][-_ ]+)?(hdl[- ]?cholesterol|cholesterol[- ]hdl|hdl[- ]?c?)$", "HDL cholesterol"),
                   (r"^([sp][-_ ]+)?(ldl[- ]?cholesterol|cholesterol[- ]ldl|ldl[- ]?c?)( \(.*\))?$", "LDL cholesterol"),
-                  (r"^([sp][-_ ]+)?(cholesterol( celkový)?|celkový cholesterol)$", "Cholesterol celkový"),
-                  (r"^([sp][-_ ]+)?(triacylglyceroly|triglyceridy|tag)$", "Triacylglyceroly"),
+                  (r"^([sp][-_ ]+)?(hdl[- ]?cholesterin|cholesterin[- ]hdl)$", "HDL cholesterol"),
+                  (r"^([sp][-_ ]+)?(ldl[- ]?cholesterin|cholesterin[- ]ldl)( \(.*\))?$", "LDL cholesterol"),
+                  (r"^([sp][-_ ]+)?(cholesterol( celkový)?|celkový cholesterol|(gesamt[- ]?)?cholesterin( gesamt| total)?|total cholesterol)$", "Cholesterol celkový"),
+                  (r"^([sp][-_ ]+)?(triacylglyceroly|triglyceridy|triglyceride?s?|tag)$", "Triacylglyceroly"),
                   (r"^([sp][-_ ]+)?glukóza( nalačno| v (plazmě|séru)[^,]*)?$", "Glukóza nalačno"),
+                  (r"^([sp][-_ ]+)?(glukose|glucose|blutzucker)( \(?nüchtern\)?| im (plasma|serum)| (plasma|serum))*( \(?nüchtern\)?)?$", "Glukóza nalačno"),
                   # laický název místo laboratorní zkratky („25(OH) vitamin D“, „S-25-OH vitamin D“)
-                  (r"^([sp][-_ ]+)?(25[- ]?\(?oh\)?[- ]?)(vitamin d|d3?)( celkový)?$|^kalcidiol$", "Vitamin D")]
+                  (r"^([sp][-_ ]+)?(25[- ]?\(?oh\)?[- ]?)(vitamin[- ]d3?|d3?)( celkový| gesamt)?$|^kalcidiol$|^calcidiol$", "Vitamin D")]
 
 
 def lab_klic(parametr):
@@ -139,7 +149,8 @@ def tlak_kat(hodnota):
 
 
 # léky na ředění krve (antikoagulancia a protidestičkové léky; účinná látka nebo název) – karta pacienta, hlídání feritinu
-RED_KRVE = ("warfarin", "acenokumarol", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin",
+VKA = ("warfarin", "acenokumarol", "acenocoumarol", "fenprokumon", "phenprocoumon", "marcumar", "falithrom", "coumadin")
+RED_KRVE = VKA + ("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin",
             "nadroparin", "dalteparin", "fondaparinux", "heparin", "klopidogrel", "clopidogrel", "tikagrelor", "ticagrelor", "prasugrel")
 
 
@@ -184,8 +195,8 @@ def lek_kosti(x, vek=None):
 
 # rizikové kombinace léků a doplňků – pojistka nezávislá na ruční revizi (ověřeno 2026-12-15, reference/bezpecnost.md)
 # (kmeny skupiny A, kmeny skupiny B, text pro laika, id zdroje); shoda = podřetězec v „účinná látka + název“ (malými)
-_ANTIKOAG = ("warfarin", "apixaban", "eliquis", "rivaroxaban", "xarelto", "dabigatran", "pradaxa", "edoxaban", "lixiana")
-_NSAID = ("ibuprofen", "nurofen", "ibalgin", "brufen", "naproxen", "diklofenak", "diclofenac", "voltaren", "dolmina", "ketoprofen",
+_ANTIKOAG = VKA + ("apixaban", "eliquis", "rivaroxaban", "xarelto", "dabigatran", "pradaxa", "edoxaban", "lixiana")
+_NSAID = ("ibuprofen", "nurofen", "ibalgin", "brufen", "naproxen", "diklofenak", "diclofenac", "voltaren", "dolmina", "dolormin", "ketoprofen",
           "nimesulid", "aulin", "meloxikam", "meloxicam", "aceklofenak", "aceclofenac", "etorikoxib", "etoricoxib", "celekoxib",
           "celecoxib", "indometacin", "dexketoprofen", "acetylsalicyl", "aspirin", "anopyrin", "godasal")
 _NSAID_BOLEST = tuple(k for k in _NSAID if k not in ("acetylsalicyl", "aspirin", "anopyrin", "godasal"))   # bez malé dávky aspirinu
@@ -246,12 +257,16 @@ def rizikove_kombinace(uziva):
 KRITICKE_LAB = (
     (r"draslík|draslik|kalium|potassium|^s?-?k\+?$", None, ("mmol",), 2.5, 6.5, "draslík"),
     (r"sodík|sodik|natrium|sodium|^s?-?na\+?$", None, ("mmol",), 120, 160, "sodík"),
-    (r"glukóz|glukoz|glykém|glykem|glucose", r"moč|moc|urin", ("mmol",), 2.5, 25, "cukr v krvi (glukóza)"),
-    (r"kreatinin|creatinin", r"moč|moc|urin|clearance|clear", ("µmol", "μmol", "umol"), None, 354, "kreatinin (ledviny)"),
-    (r"hemoglobin|^hb$|^hgb$", r"glyk|a1c|moč|moc", ("g/l",), 70, 190, "hemoglobin"),
-    (r"trombocyt|platelet|^plt$", None, None, 30, None, "krevní destičky"),
-    (r"neutrofil", r"%|rel", ("10", "g/l"), 0.5, None, "neutrofily"),
-    (r"vápník|vapnik|kalcium|calcium|^s?-?ca$", r"ioniz|moč|moc|urin", ("mmol",), 1.5, 3.5, "vápník"),
+    (r"glukóz|glukoz|glukos|glykém|glykem|glucose|blutzucker", r"moč|moc|urin|harn", ("mmol",), 2.5, 25, "cukr v krvi (glukóza)"),
+    (r"glukóz|glukoz|glukos|glykém|glykem|glucose|blutzucker", r"moč|moc|urin|harn", ("mg/d",), 45, 450, "cukr v krvi (glukóza)"),
+    (r"kreatinin|creatinin", r"moč|moc|urin|harn|clearance|clear", ("µmol", "μmol", "umol"), None, 354, "kreatinin (ledviny)"),
+    (r"kreatinin|creatinin", r"moč|moc|urin|harn|clearance|clear", ("mg/d",), None, 4.0, "kreatinin (ledviny)"),
+    (r"hemoglobin|hämoglobin|haemoglobin|^hb$|^hgb$", r"glyk|a1c|moč|moc|urin|harn", ("g/l",), 70, 190, "hemoglobin"),
+    (r"hemoglobin|hämoglobin|haemoglobin|^hb$|^hgb$", r"glyk|a1c|moč|moc|urin|harn", ("g/d",), 7.0, 19.0, "hemoglobin"),
+    (r"trombocyt|thrombozyt|platelet|^plt$", None, None, 30, None, "krevní destičky"),
+    (r"neutrofil|neutrophil", r"%|rel", ("10", "g/l", "/nl", "tsd", "gpt"), 0.5, None, "neutrofily"),
+    (r"vápník|vapnik|kalcium|kalzium|calcium|^s?-?ca$", r"ioniz|moč|moc|urin|harn", ("mmol",), 1.5, 3.5, "vápník"),
+    (r"vápník|vapnik|kalcium|kalzium|calcium|^s?-?ca$", r"ioniz|moč|moc|urin|harn", ("mg/d",), 6.0, 14.0, "vápník"),
 )
 
 
@@ -273,8 +288,9 @@ def lab_kriticke(zaznamy, na_redeni=False, dni=30):
     out = []
     for k, r in posl.items():
         h, j = r["hodnota"], (r.get("jednotka") or "").lower()
+        kb = bez_diakritiky(k)   # i bez diakritiky: slovenské „hemoglobín, kreatinín, kálium, vápnik“ (každý tvar zvlášť – vzory s ^…$)
         for rx, ne, jedn, lo, hi, nazev in KRITICKE_LAB:
-            if re.search(rx, k) and not (ne and re.search(ne, k + " " + j)) and (jedn is None or any(x in j for x in jedn)):
+            if (re.search(rx, k) or re.search(rx, kb)) and not (ne and (re.search(ne, k + " " + j) or re.search(ne, kb + " " + j))) and (jedn is None or any(x in j for x in jedn)):
                 if (lo is not None and h <= lo) or (hi is not None and h >= hi):
                     out.append((nazev, r))
                 break
@@ -292,11 +308,11 @@ def koureni_stav(hodnota):
     s = str(hodnota or "").lower()
     if not s:
         return None
-    if any(x in s for x in ("bývalý", "bývalá", "dříve", "přestal", "former", "ex-smok", "quit")):
+    if any(x in s for x in ("bývalý", "bývalá", "dříve", "přestal", "prestal", "predtým", "former", "ex-smok", "quit", "ex-rauch", "ehemal", "früher", "aufgehört")):
         return "byvaly"
-    if any(x in s for x in ("nekou", "nikdy", "never", "non-smok", "nonsmok")) or s in ("ne", "no"):
+    if any(x in s for x in ("nekou", "nefajč", "nikdy", "never", "non-smok", "nonsmok", "nichtrauch", "nie geraucht")) or s in ("ne", "no", "nein"):
         return "nekouri"
-    if any(x in s for x in ("kou", "kuř", "smok", "cigaret", "vape")) or s in ("ano", "yes"):
+    if any(x in s for x in ("kou", "kuř", "fajč", "smok", "cigaret", "vape", "rauch", "zigarett")) or s in ("ano", "yes", "ja"):
         return "kouri"
     return None
 
@@ -429,17 +445,19 @@ def krize_veta():
 
 # lhůta „kdy k lékaři“ v textu potíže: „Trvá-li déle než 3 týdny“ → 21 dní
 _CISLOVKY = {"jeden": 1, "jedna": 1, "jeden a půl": 1.5, "dva": 2, "dvě": 2, "tři": 3, "čtyři": 4, "pět": 5, "šest": 6, "sedm": 7,
-             "deset": 10, "čtrnáct": 14, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
+             "deset": 10, "čtrnáct": 14, "eine": 1, "einen": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6,
+             "sieben": 7, "zehn": 10, "vierzehn": 14,
+             "jedna a pol": 1.5, "tri": 3, "štyri": 4, "päť": 5, "šesť": 6, "sedem": 7, "desať": 10, "štrnásť": 14, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
 
 
 def lhuta_dni(text):
     """Počet dní z věty „déle než N dní / týdnů / měsíců“ (i anglicky „longer than N weeks“); None, když tam lhůta není."""
-    m = re.search(r"(?:déle než|víc než|více než|přes|longer than|more than|over)\s+(\d+(?:[,.]\d+)?|" + "|".join(sorted(_CISLOVKY, key=len, reverse=True))
-                  + r")\s*(dn|den|dní|day|týd|week|měs|month)", str(text or ""), re.I)
+    m = re.search(r"(?:déle než|víc než|více než|přes|dlhšie ako|dlhšie než|viac ako|viac než|longer than|more than|over|länger als|mehr als|über)\s+(\d+(?:[,.]\d+)?|" + "|".join(sorted(_CISLOVKY, key=len, reverse=True))
+                  + r")\s*(dn|den|deň|dní|day|týd|týž|week|měs|mesia|month|tag|woche|monat)", str(text or ""), re.I)
     if not m:
         return None
     n = _CISLOVKY.get(m.group(1).lower()) or float(m.group(1).replace(",", "."))
-    return round(n * {"dn": 1, "den": 1, "dní": 1, "day": 1, "týd": 7, "week": 7, "měs": 30, "month": 30}[m.group(2).lower()])
+    return round(n * {"dn": 1, "den": 1, "deň": 1, "dní": 1, "day": 1, "tag": 1, "týd": 7, "týž": 7, "week": 7, "woche": 7, "měs": 30, "mesia": 30, "month": 30, "monat": 30}[m.group(2).lower()])
 
 
 def pripad_po_lhute(p, dnes=None):
@@ -526,6 +544,168 @@ def nacti_bezpecne(soubor, vychozi):
 
 def e(s):
     return html.escape("" if s is None else str(s))
+
+
+def nahled_heic(src, cil):
+    """Fotka z iPhonu (HEIC) → JPG pro zobrazení v okně (otočený podle EXIF, bez metadat). → název, nebo None."""
+    try:
+        import pillow_heif
+        from PIL import Image, ImageOps
+        pillow_heif.register_heif_opener()
+        jm = os.path.splitext(os.path.basename(src))[0] + ".nahled.jpg"
+        im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        im.thumbnail((2400, 2400))
+        im.save(os.path.join(cil, jm), "JPEG", quality=85)
+        return jm
+    except Exception:   # knihovna chybí nebo vadný soubor – zůstane jen Stáhnout
+        return None
+
+
+OBRAZKY_PRIPONY = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+
+# verze dokumentu zprávy: klíč → (přepínač v okně, položka menu Stáhnout, samostatné tlačítko, titulek okna, titulek jediné verze)
+VERZE_NAZVY = {"zac": ("Bez osobních údajů", "Kopii bez osobních údajů", "Stáhnout kopii bez osobních údajů", "Zpráva – bez osobních údajů", "Kopie zprávy bez osobních údajů"),
+               "orig": ("Originál", "Originál", "Stáhnout originál", "Zpráva – originál", "Originál zprávy")}
+IKONA_STAHNOUT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg>'
+
+
+def _typ_souboru(src):
+    s = (src or "").lower()
+    return "obraz" if s.endswith(OBRAZKY_PRIPONY) else "pdf" if s.endswith(".pdf") else ""
+
+
+def originaly_tlacitka(verze):
+    """Detail zprávy: „Zobrazit zprávu“ (okno aplikace; přepínač Začerněná | Originál, když jsou obě) a „Stáhnout“ –
+    se dvěma verzemi menu (Fluent 2 Menu button), s jednou obyčejné tlačítko s plným popiskem.
+    verze = [(klíč, zobrazit, stáhnout)], „zac“ před „orig“; zobrazit může být "" (např. HEIC bez náhledu)."""
+    vid = [{"k": k, "src": z, "typ": _typ_souboru(z), "dl": d} for k, z, d in verze if z and _typ_souboru(z)]
+    tl = (f'<button type="button" class="btn ov-otevrit" data-verze="{e(json.dumps(vid, ensure_ascii=False))}"'
+          f'{" hidden" if all(v["typ"] == "pdf" for v in vid) else ""}>{ikona("doc")}Zobrazit zprávu</button>' if vid else "")
+    if len(verze) == 1:
+        st = f'<a class="btn ghost" href="{e(verze[0][2])}" download>{VERZE_NAZVY[verze[0][0]][2]}</a>'
+    else:
+        st = ('<div class="ov-mw"><button type="button" class="btn ghost ov-stah" aria-haspopup="menu" aria-expanded="false" aria-controls="ov-menu">'
+              'Stáhnout<svg class="ico ov-sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+              '<div class="ov-menu" id="ov-menu" role="menu" aria-label="Stáhnout" hidden>'
+              + "".join(f'<a role="menuitem" tabindex="-1" href="{e(d)}" download>{VERZE_NAZVY[k][1]}</a>' for k, _, d in verze)
+              + '</div></div>' + STAHNOUT_MENU)
+    return tl + st + (prohlizec_originalu() if vid else "")
+
+
+# menu „Stáhnout“ (Fluent 2 Menu): Enter/mezerník/šipka dolů otevře, šipky/Home/End, Esc a Tab zavřou
+STAHNOUT_MENU = (
+    '<style>.ov-mw{position:relative;display:inline-flex}.ov-sip{margin:0 -4px 0 4px}.ov-stah[aria-expanded=true] .ov-sip{transform:rotate(180deg)}'
+    '.ov-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:200px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.14)}'
+    '.ov-menu a{display:flex;align-items:center;min-height:32px;padding:0 12px;border-radius:4px;color:var(--ink);text-decoration:none;white-space:nowrap}'
+    '.ov-menu a:hover,.ov-menu a:focus{background:var(--surface-2);outline:none}.ov-menu a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}'
+    '@media (pointer:coarse){.ov-menu a{min-height:44px}}</style>'
+    '<script>(()=>{const T=document.querySelector(".ov-stah"),M=document.getElementById("ov-menu");if(!T||!M||M.dataset.ok)return;M.dataset.ok=1;'
+    'const P=()=>[...M.querySelectorAll("a")];'
+    'function otevri(i){M.hidden=false;T.setAttribute("aria-expanded","true");M.style.left="";M.style.right="";'
+    'if(M.getBoundingClientRect().left<8){M.style.left="0";M.style.right="auto"}P()[i<0?P().length-1:i].focus()}'
+    'function zavri(f){M.hidden=true;T.setAttribute("aria-expanded","false");if(f)T.focus()}'
+    'T.addEventListener("click",()=>M.hidden?otevri(0):zavri());'
+    'T.addEventListener("keydown",ev=>{if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();otevri(ev.key==="ArrowUp"?-1:0)}});'
+    'M.addEventListener("keydown",ev=>{const p=P(),i=p.indexOf(document.activeElement);'
+    'if(ev.key==="ArrowDown")p[(i+1)%p.length].focus();else if(ev.key==="ArrowUp")p[(i-1+p.length)%p.length].focus();'
+    'else if(ev.key==="Home")p[0].focus();else if(ev.key==="End")p[p.length-1].focus();else if(ev.key==="Escape")zavri(true);'
+    'else if(ev.key==="Tab"){zavri();return}else if(ev.key===" "){document.activeElement.click()}else return;ev.preventDefault()});'
+    'M.addEventListener("click",ev=>{if(ev.target.closest("a"))setTimeout(()=>zavri(true))});'
+    'document.addEventListener("click",ev=>{if(!M.hidden&&!ev.target.closest(".ov-mw"))zavri()})})()</script>')
+
+
+# okno s originálem: Fluent 2 Dialog – titulek + Zavřít, nad obsahem panel nástrojů (otočit, zvětšení); PDF v iframe
+def prohlizec_originalu():   # funkce: DLG_X je definovaný níž
+    return (
+    '<dialog class="dlg ov-dlg" id="ov-dlg" aria-labelledby="ov-h" onclick="if(event.target===this)this.close()">'
+    '<div class="dlg-hl ov-hl"><h2 id="ov-h"></h2>' + DLG_X + '</div>'
+    '<div class="seg-ctl ov-ver" role="radiogroup" aria-label="Verze dokumentu" hidden>'
+    + "".join(f'<label><input type="radio" name="ov-ver" value="{k}">{n[0]}</label>' for k, n in VERZE_NAZVY.items()) + '</div>'
+    # texty pro skript v HTML, aby je přeložil preklad.py (titulek okna, oznámení po přepnutí)
+    '<div class="ov-texty" hidden>' + "".join(f'<span data-t="{k}-n">{n[3]}</span><span data-t="{k}-n1">{n[4]}</span>' for k, n in VERZE_NAZVY.items())
+    + '<span data-t="z-fit">Přizpůsobit</span><span data-t="z-sir">Šířka</span><span data-t="z-vel">Velikost zobrazení</span>'
+    '<span data-t="zac-sr">Zobrazena kopie bez osobních údajů</span><span data-t="orig-sr">Zobrazen originál</span></div>'
+    '<div class="ov-nav" role="toolbar" aria-label="Nástroje"><span class="ov-obr">'
+    '<button type="button" class="ov-ib ov-l" aria-label="Otočit doleva" title="Otočit doleva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>'
+    '<button type="button" class="ov-ib ov-p" aria-label="Otočit doprava" title="Otočit doprava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>'
+    '<span class="ov-sep" aria-hidden="true"></span>'
+    '<button type="button" class="ov-ib ov-m" aria-label="Zmenšit" title="Zmenšit (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>'
+    '<span class="ov-zw"><button type="button" class="ov-zoom" aria-haspopup="menu" aria-expanded="false" aria-controls="ov-zmenu"><span class="ov-zt">Přizpůsobit</span><svg class="ov-sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+    '<div class="ov-zmenu" id="ov-zmenu" role="menu" aria-label="Velikost zobrazení" hidden>'
+    + "".join(f'<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-z="{z}"><svg class="ov-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{n}</button>' + ('<span class="ov-zsep" role="separator"></span>' if z == "-1" else "")
+              for z, n in (("0", "Přizpůsobit oknu"), ("-1", "Přizpůsobit šířce"), ("0.5", "50 %"), ("1", "100 % (skutečná velikost)"), ("2", "200 %")))
+    + '</div></span><span class="ov-sr" aria-live="polite"></span>'
+    '<button type="button" class="ov-ib ov-v" aria-label="Zvětšit" title="Zvětšit (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span><span class="ov-msp"></span>'
+    '<a class="ov-ib ov-dl" download aria-label="Stáhnout zobrazenou verzi" title="Stáhnout zobrazenou verzi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>'
+    '<div class="ov-b" tabindex="0"></div></dialog>'
+    '<style>.ov-dlg{width:min(1200px,calc(100vw - 32px));height:min(90vh,1000px);max-height:none}.ov-dlg[open]{display:flex;flex-direction:column}'
+    '.ov-hl{position:static;margin:0;padding:16px 24px 12px}.ov-hl h2{margin:0;font-size:1.25rem}'
+    '.ov-nav{display:flex;align-items:center;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line)}.ov-dl,.ov-ib{flex:none}@media (max-width:640px){.ov-nav{padding:4px 8px;gap:0}.ov-nav .ov-zoom{min-width:0;padding:0 4px}}@media (max-width:400px){.ov-nav .ov-m,.ov-nav .ov-v{display:none}}.ov-sep{width:1px;height:20px;background:var(--line);margin:0 4px}.ov-obr{display:flex;align-items:center;gap:4px}.ov-obr[hidden]{display:none}.ov-msp{flex:1}'
+    '.ov-ver{margin:0 24px 12px;align-self:flex-start}.ov-ver[hidden]{display:none}.ov-nav{min-height:44px}'
+    # lišta jako v kontrole začernění (chat.js .ch-ib / .ch-btn.tichy): tlačítka 36 px (dotyk 44), mezera 4 px
+    '.ov-ib{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}.ov-ib:hover{background:var(--surface-2)}'
+    '.ov-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}'
+    '.ov-zw{position:relative}.ov-zoom{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:112px;min-height:32px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}.ov-zoom:hover{background:var(--surface-2)}.ov-sip{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}.ov-zoom[aria-expanded=true] .ov-sip{transform:rotate(180deg)}'
+    '.ov-zmenu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;min-width:240px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.14)}.ov-zmenu[hidden]{display:none}'
+    '.ov-zmenu button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:.875rem;text-align:left;white-space:nowrap;cursor:pointer}.ov-zmenu button:hover,.ov-zmenu button:focus{background:var(--surface-2);outline:none}.ov-zmenu button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}'
+    '.ov-ck{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;visibility:hidden}.ov-zmenu [aria-checked=true] .ov-ck{visibility:visible}.ov-zsep{height:1px;margin:4px 0;background:var(--line)}'
+    '.ov-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (pointer:coarse){.ov-ib{width:44px;height:44px}.ov-zoom,.ov-zmenu button{min-height:44px}}'
+    '.ov-b{flex:1;min-height:0;overflow:auto;background:var(--surface-2);display:grid;place-items:center;padding:16px}'
+    '.ov-b.plna{place-items:start;cursor:grab}.ov-ib:disabled{opacity:.4;cursor:default;background:none}.ov-w{position:relative}.ov-w img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center}'
+    '.ov-b iframe{width:100%;height:100%;border:0;background:#fff;align-self:stretch;justify-self:stretch}'
+    '@media (max-width:640px){.ov-ver{align-self:stretch;margin:0 16px 12px}.ov-ver label{flex:1 1 0;justify-content:center;padding:8px;font-size:.875rem;text-align:center}.ov-dlg{width:100vw;max-width:100%;height:100dvh;max-height:100%;border-radius:0}}</style>'
+    '<script>(()=>{const D=document.getElementById("ov-dlg");if(!D||D.dataset.ok)return;D.dataset.ok=1;'
+    'const B=D.querySelector(".ov-b"),O=D.querySelector(".ov-obr"),Z=D.querySelector(".ov-zoom"),S=D.querySelector(".ov-ver"),DL=D.querySelector(".ov-dl");let img=null,uh=0,z=0,cur=1,fitS=1,V=[];'
+    # PDF jen tam, kde ho prohlížeč umí ukázat (Android Chrome ne) – jinak zůstane jen Stáhnout
+    # nasazený web posílá X-Frame-Options: DENY (nasadit.py) → PDF tam v okně nejde, otevře se v nové záložce
+    'const LOK=/^(127\\.0\\.0\\.1|localhost)$/.test(location.hostname);'
+    'const PDF=v=>v.typ!=="pdf"||navigator.pdfViewerEnabled||!LOK;'
+    'document.querySelectorAll(".ov-otevrit[hidden]").forEach(b=>{if(navigator.pdfViewerEnabled)b.hidden=false});'
+    'function rozmer(){if(!img||!img.naturalWidth)return;const w=img.naturalWidth,h=img.naturalHeight,bok=uh%180!==0,rw=bok?h:w,rh=bok?w:h;'
+    'fitS=Math.min((B.clientWidth-32)/rw,(B.clientHeight-32)/rh,1);let sirS=(B.clientWidth-32)/rw;if(rh*sirS>B.clientHeight-32&&B.scrollHeight<=B.clientHeight)sirS=(B.clientWidth-49)/rw;sirS=Math.min(4,sirS);'
+    'const s=cur=z>0?z:z<0?sirS:fitS,W=img.parentNode;'
+    'B.classList.toggle("plna",rw*s>B.clientWidth-32||rh*s>B.clientHeight-32);D.querySelector(".ov-v").disabled=s>=3.99;D.querySelector(".ov-m").disabled=s<=Math.min(.1,fitS)+.001;zoomPopis(s);'
+    'W.style.width=rw*s+"px";W.style.height=rh*s+"px";img.style.width=w*s+"px";img.style.height=h*s+"px";'
+    'img.style.transform="translate(-50%,-50%) rotate("+uh+"deg)"}'
+    # verze: začerněná kopie je výchozí, volba se pamatuje (ov-verze); u PDF mimo počítač nová záložka (X-Frame-Options)
+    'function ukazV(k,ozn){const v=V.find(x=>x.k===k)||V[0];if(v.typ==="pdf"&&!LOK){open(v.src,"_blank","noopener");return false}'
+    'const TX=x=>D.querySelector(".ov-texty [data-t=\\""+x+"\\"]").textContent;D.querySelector("#ov-h").textContent=TX(v.k+(V.length>1?"-n":"-n1"));S.querySelectorAll("input").forEach(i=>{i.checked=i.value===v.k});DL.href=v.dl;'
+    'B.innerHTML="";uh=0;z=0;B.classList.remove("plna");delete Z.dataset.ozn;'
+    'if(v.typ==="pdf"){O.hidden=true;const f=document.createElement("iframe");f.src=v.src;f.title=TX(v.k+"-n");B.appendChild(f);img=null}'
+    'else{O.hidden=false;const w=document.createElement("div");w.className="ov-w";img=document.createElement("img");img.alt=TX(v.k+"-n");img.onload=rozmer;img.src=v.src;try{uh=+localStorage.getItem(UH())||0}catch(e){}w.appendChild(img);B.appendChild(w)}'
+    'if(ozn)D.querySelector(".ov-sr").textContent=TX(v.k+"-sr");return true}'
+    'document.addEventListener("click",ev=>{const b=ev.target.closest(".ov-otevrit");if(!b)return;'
+    'V=JSON.parse(b.dataset.verze).filter(PDF);if(!V.length)return;S.hidden=V.length<2;'
+    'let k="";try{k=localStorage.getItem("ov-verze")}catch(e){}'
+    'if(ukazV(k))D.showModal()});'
+    'S.addEventListener("change",ev=>{try{localStorage.setItem("ov-verze",ev.target.value)}catch(e){}ukazV(ev.target.value,true)});'
+    'const UH=()=>"ov-uh:"+(img&&img.getAttribute("src"));function otoc(o){uh=(uh+o)%360;try{localStorage.setItem(UH(),uh)}catch(e){}rozmer()}'
+    'D.querySelector(".ov-l").onclick=()=>otoc(270);D.querySelector(".ov-p").onclick=()=>otoc(90);'
+    'let tah=null;B.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||!img||B.scrollWidth<=B.clientWidth&&B.scrollHeight<=B.clientHeight)return;'
+    'tah=[ev.clientX,ev.clientY,B.scrollLeft,B.scrollTop];B.setPointerCapture(ev.pointerId);B.style.cursor="grabbing";ev.preventDefault()});'
+    'B.addEventListener("pointermove",ev=>{if(tah){B.scrollLeft=tah[2]-(ev.clientX-tah[0]);B.scrollTop=tah[3]-(ev.clientY-tah[1])}});'
+    'B.addEventListener("pointerup",()=>{tah=null;B.style.cursor=""});'
+    'B.addEventListener("wheel",ev=>{if(!ev.ctrlKey||!img)return;ev.preventDefault();krok(ev.deltaY<0?1.25:.8)},{passive:false});'
+    'function krok(f){if(!img||!img.naturalWidth)return;const n=Math.min(4,Math.max(Math.min(.1,fitS),cur*f));const t=fitS*.03;z=(cur>fitS+t&&n<fitS-t)||(cur<fitS-t&&n>fitS+t)?0:(cur>1.03&&n<.97)||(cur<.97&&n>1.03)||Math.abs(n-1)<.03?1:n;'
+    # zvětšení drží střed toho, co je vidět; zastávky přizpůsobit a 100 %
+    'const cx=(B.scrollLeft+B.clientWidth/2)/Math.max(B.scrollWidth,1),cy=(B.scrollTop+B.clientHeight/2)/Math.max(B.scrollHeight,1);rozmer();'
+    'B.scrollLeft=cx*B.scrollWidth-B.clientWidth/2;B.scrollTop=cy*B.scrollHeight-B.clientHeight/2}'
+    # tlačítko velikosti (Fluent 2 Menu button): v klidu název režimu, po −/+ nebo pevné volbě procento
+    'const ZT=Z.querySelector(".ov-zt"),ZM=D.querySelector(".ov-zmenu"),ZP=()=>[...ZM.querySelectorAll("button")];'
+    'function zoomPopis(s){const T=x=>D.querySelector(".ov-texty [data-t="+x+"]").textContent,p=z===0?T("z-fit"):z<0?T("z-sir"):Math.round(s*100)+" %";'
+    'ZP().forEach(b=>b.setAttribute("aria-checked",String(+b.dataset.z===z)));Z.setAttribute("aria-label",T("z-vel")+": "+(z>0?p:z<0?ZP()[1].textContent:ZP()[0].textContent));'
+    'if(ZT.textContent!==p){ZT.textContent=p;if(Z.dataset.ozn)D.querySelector(".ov-sr").textContent=p}Z.dataset.ozn=1}'
+    'function zmZavri(f){ZM.hidden=true;Z.setAttribute("aria-expanded","false");if(f)Z.focus()}'
+    'function zmOtevri(){ZM.hidden=false;Z.setAttribute("aria-expanded","true");(ZP().find(b=>b.getAttribute("aria-checked")==="true")||ZP()[0]).focus()}'
+    'Z.onclick=()=>ZM.hidden?zmOtevri():zmZavri();Z.addEventListener("keydown",ev=>{if(ev.key==="ArrowDown"){ev.preventDefault();zmOtevri()}});'
+    'ZM.addEventListener("keydown",ev=>{const p=ZP(),i=p.indexOf(document.activeElement);if(ev.key==="ArrowDown")p[(i+1)%p.length].focus();else if(ev.key==="ArrowUp")p[(i-1+p.length)%p.length].focus();'
+    'else if(ev.key==="Home")p[0].focus();else if(ev.key==="End")p[p.length-1].focus();else if(ev.key==="Escape")zmZavri(true);else if(ev.key==="Tab"){zmZavri();return}else return;ev.preventDefault();ev.stopPropagation()});'
+    'ZM.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;z=+b.dataset.z;zmZavri(true);rozmer()});'
+    'D.addEventListener("click",ev=>{if(!ZM.hidden&&!ev.target.closest(".ov-zw"))zmZavri()});'
+    'D.querySelector(".ov-m").onclick=()=>krok(.8);D.querySelector(".ov-v").onclick=()=>krok(1.25);'
+    'D.addEventListener("keydown",ev=>{if(O.hidden||ev.target.matches("input")||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==="+"||ev.key==="="){krok(1.25);ev.preventDefault()}else if(ev.key==="-"){krok(.8);ev.preventDefault()}else if(ev.key==="0"||ev.key==="1"){z=+ev.key;rozmer();ev.preventDefault()}});'
+    'addEventListener("resize",()=>{if(D.open)rozmer()});D.addEventListener("close",()=>{if(!D.open){B.innerHTML="";img=null}})})()</script>')
 
 
 def ikona(nazev, cls="ico"):
@@ -784,22 +964,87 @@ def spark(hodnoty, w=120, h=36):
             f'<polyline class="cara" points="{pts}"/><circle class="bod posl" cx="{X(len(hodnoty) - 1):.1f}" cy="{Y(hodnoty[-1]):.1f}" r="3.5"/></svg>')
 
 
+# ---------- data z hodinek a telefonu (aktivita.py → data/aktivita.json) ----------
+AKT_POLE = (("kroky", "Kroky", "za den", 0), ("spanek_h", "Spánek", "h", 1), ("tep_klid", "Klidový tep", "/min", 0),
+            ("hrv_ms", "Variabilita tepu (HRV)", "ms", 0), ("vo2max", "VO2max", "ml/kg/min", 1))
+
+
+def aktivita_prumer(akt, pole, dni=30):
+    """Průměr pole za posledních `dni` dní před posledním dnem s daty → (hodnota, počet dní, poslední den) nebo None."""
+    dny = (akt or {}).get("dny") or {}
+    s = sorted(d for d, v in dny.items() if isinstance(v, dict) and isinstance(v.get(pole), (int, float)))
+    if not s:
+        return None
+    od = (jako_datum(s[-1]) - dt.timedelta(days=dni - 1)).isoformat()
+    h = [dny[d][pole] for d in s if d >= od]
+    return sum(h) / len(h), len(h), s[-1]
+
+
+def aktivita_mesice(akt, pole, mesicu=12, min_dni=5):
+    """Měsíční průměry (15. den měsíce, průměr) za posledních `mesicu` měsíců do posledního dne s daty."""
+    dny = (akt or {}).get("dny") or {}
+    s = sorted(d for d, v in dny.items() if isinstance(v, dict) and isinstance(v.get(pole), (int, float)))
+    if not s:
+        return []
+    k = jako_datum(s[-1])
+    prvni = (k.year * 12 + k.month - 1) - (mesicu - 1)
+    mes = {}
+    for d in s:
+        dd = jako_datum(d)
+        if dd.year * 12 + dd.month - 1 >= prvni:
+            mes.setdefault(dt.date(dd.year, dd.month, 15), []).append(dny[d][pole])
+    return [(t, sum(v) / len(v)) for t, v in sorted(mes.items()) if len(v) >= min_dni]   # měsíc s aspoň 5 dny s daty (VO2max se měří zřídka)
+
+
+def panel_aktivita(akt):
+    """Panel „Z hodinek a telefonu“ na stránce Tělo → Životní styl: průměry za 30 dní a grafy měsíčních průměrů za rok."""
+    dny = (akt or {}).get("dny") or {}
+    if not dny:
+        return ""
+    karty, grafy = [], []
+    for pole, nazev, jedn, des in AKT_POLE:
+        pr = aktivita_prumer(akt, pole)
+        if not pr:
+            continue
+        hod = f"{round(pr[0]):,}".replace(",", " ") if pole == "kroky" else (f"{pr[0]:.{des}f}".replace(".", ",") if des else cislo(round(pr[0])))
+        karty.append(f'<li><span class="small muted">{e(nazev)}</span><b class="num">{hod}</b> <span class="small">{e(jedn)}</span></li>')
+        body = [(t, round(v, des) if des else round(v), "M") for t, v in aktivita_mesice(akt, pole, min_dni=1 if pole == "vo2max" else 5)]
+        g = svg_graf(body, jedn)
+        if g:
+            grafy.append(f'<h3 class="graf-h">{e(nazev)}</h3>' + g)
+    if not karty:
+        return ""
+    posl = max(dny)
+    stare = (DNES - jako_datum(posl)).days > 30
+    return ('<style>.akt-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 8px;padding:0;list-style:none}'
+            '.akt-k li{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.akt-k li>span:first-child{display:block}'
+            '.akt-k b{font-size:1.25rem}</style>'
+            '<div class="panel" id="aktivita"><div class="ph"><h2>Z hodinek a telefonu</h2></div>'
+            f'<p class="small muted" style="margin:0 0 8px"><span>Průměr za posledních 30 dní z aplikace Zdraví</span> · <span>poslední den</span> {datum(posl)}</p>'
+            f'<ul class="akt-k">{"".join(karty)}</ul>'
+            + ('<p class="small ch-varov" style="margin:8px 0 0">Data jsou starší než měsíc. Pro aktuální čísla udělejte v iPhonu nový export ze Zdraví a dejte ho AI.</p>' if stare else "")
+            + "".join(grafy)
+            + '<p class="small muted" style="margin:8px 0 0">Grafy ukazují měsíční průměry za poslední rok. Hodinky a telefon měří přibližně – '
+              'sledujte hlavně vývoj, ne jedno číslo. Klidový tep a variabilita tepu se liší člověk od člověka; náhlou velkou změnu, '
+              'která se nevysvětlí nemocí nebo tréninkem, proberte s lékařem.</p></div>')
+
+
 # grafy (laboratoř, obvod pasu) se kreslí v prohlížeči v opravdové šířce – na telefonu i na širokém panelu stejně velké písmo
 JS_GRAF = """<script>
 (function(){
-const en=document.documentElement.lang==='en';
-const fmt=s=>{const p=s.split('-').map(Number);if(p.length===2)return p[1]+'/'+p[0];return en?new Date(Date.UTC(p[0],p[1]-1,p[2]||1)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):p[2]+'. '+p[1]+'. '+p[0]};
+const fmt=s=>{const p=s.split('-').map(Number);if(p.length===2)return p[1]+'/'+p[0];return evDat(p[0],p[1],p[2]||1)};
 const t=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],(p[1]||1)-1,p[2]||1)};
 """ + JS_ESC + """
 const MALO='Méně než 2 měření v letech';
-const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return en?r:r.replace('.',',')};
+const cz=(v,d)=>{const r=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return (d?r:r.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')).replace('.',EVD)};   /* 7 861 – tisíce úzkou mezerou */
 function kresli(box){const W=box.clientWidth;if(!W)return;const G=JSON.parse(box.querySelector('script').textContent),pe=box.querySelector('.graf-p'),O=window.evidoObdobi;const b=box.classList.contains('obd')&&O?G.b.filter(x=>{const y=+x[0].slice(0,4);return y>=O.a&&y<=O.b}):G.b;box.querySelectorAll('svg,.graf-msg').forEach(el=>el.remove());if(b.length<2){if(O&&box.classList.contains('obd'))box.insertAdjacentHTML('beforeend','<p class="graf-msg muted small">'+MALO+' '+O.a+'–'+O.b+'.</p>');return}
- const H=W<480?190:210,x0=40,x1=W-16,y0=20,y1=H-28,spol=box.classList.contains('obd')&&O&&O.t0!=null;
+ const H=W<480?190:210,x1=W-16,y0=20,y1=H-28,spol=box.classList.contains('obd')&&O&&O.t0!=null;let x0=40;
  const ys=b.map(x=>x[1]).concat([G.lo,G.hi].filter(v=>v!==null));let ymin=Math.min(...ys),ymax=Math.max(...ys);if(ymin===ymax){ymin-=1;ymax+=1}
  const pad=(ymax-ymin)*0.18;ymin-=pad;ymax+=pad;
  /* osa Y: zaokrouhlené kroky 1-2-5 (ne 1,00 / 1,13 / 1,25) */
  const kr=(()=>{const x=(ymax-ymin)/3,p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p})(),dec=Math.max(0,-Math.floor(Math.log10(kr)+1e-9));
  const tik=[];for(let v=Math.ceil(ymin/kr)*kr;v<=ymax+1e-9;v+=kr)tik.push(+v.toFixed(6));
+ x0=Math.max(40,12+7*Math.max(...tik.map(v=>cz(v,dec).length)));   /* osa Y: místo i pro „10 000“ */
  const t0=spol?O.t0:t(b[0][0]),t1=spol?Math.max(O.t1,t(b[b.length-1][0])):t(b[b.length-1][0]),X=s=>x0+14+(x1-x0-28)*((t(s)-t0)/((t1-t0)||1)),Y=v=>y1-(y1-y0)*((v-ymin)/(ymax-ymin));
  let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" class="graf" aria-hidden="true">';const prek=[];   /* popisek normy – popisky hodnot se mu vyhnou */
  if(pe){const h_=G.hi!==null?Y(G.hi):y0,d_=G.lo!==null?Y(G.lo):y1,wn=pe.textContent.length*6.2;
@@ -843,8 +1088,8 @@ JS_VAHA = """<script>
 const D=JSON.parse(document.getElementById('vaha-data').textContent);
 const box=document.getElementById('vaha-graf'),od=document.getElementById('vaha-od'),doo=document.getElementById('vaha-do');
 const PUV={doklad:'od lékaře',zprava:'od lékaře',pamet:'vaše odpověď',odhad:'odhad'};
-const ND=D.body.some(x=>Math.round(x[1]*10)%10)?1:0,cz=v=>(Math.round(v*10)/10).toFixed(ND).replace('.',',');   /* stejný počet desetin u všech popisků */
-const fmt=s=>{const p=s.split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]:p.length===2?(+p[1])+'/'+p[0]:s};
+const ND=D.body.some(x=>Math.round(x[1]*10)%10)?1:0,cz=v=>(Math.round(v*10)/10).toFixed(ND).replace('.',EVD);   /* stejný počet desetin u všech popisků */
+const fmt=s=>{const p=s.split('-');return p.length===3?evDat(p[0],p[1],p[2]):p.length===2?(+p[1])+'/'+p[0]:s};
 const t=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],(p[1]||1)-1,p[2]||1)};
 function draw(){
  let a=+od.value,b=+doo.value;if(a>b){[a,b]=[b,a];od.value=a;doo.value=b}
@@ -894,7 +1139,7 @@ function draw(){
  /* značky osy: roky (období ≥ 2 roky), jinak měsíce po 1/2/3/6 – aby se popisky nepřekrývaly */
  const sir=x1-x0-28,zn=[],let_=(t1-t0)/31557600000;
  if(let_>=2){const k=Math.max(1,Math.ceil((b2-a+1)*44/sir));for(let r=a;r<=b2;r+=k)zn.push([Date.UTC(r,0,1),String(r)])}
- else{const mes=Math.max(1,Math.round(let_*12)),k=[1,2,3,6,12].find(q=>sir/(mes/q)>=44)||12;for(let r=a;r<=b2;r++)for(let m=0;m<12;m+=k){const tt=Date.UTC(r,m,1);if(tt<=t1)zn.push([tt,m===0||!zn.length?String(r):new Date(tt).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'cs-CZ',{month:'short',timeZone:'UTC'}).replace('.','')])}}
+ else{const mes=Math.max(1,Math.round(let_*12)),k=[1,2,3,6,12].find(q=>sir/(mes/q)>=44)||12;for(let r=a;r<=b2;r++)for(let m=0;m<12;m+=k){const tt=Date.UTC(r,m,1);if(tt<=t1)zn.push([tt,m===0||!zn.length?String(r):new Date(tt).toLocaleDateString(EVLOC,{month:'short',timeZone:'UTC'}).replace('.','')])}}
  const XT=tt=>x0+14+sir*((tt-t0)/((t1-t0)||1));
  zn.forEach(([tt,l])=>{const xx=XT(tt);s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+y1+'" y2="'+(y1+4)+'" class="mrizka"/><text x="'+xx+'" y="'+(H-10)+'" class="osa" text-anchor="'+(xx>W-20?'end':'middle')+'">'+l+'</text>'});
  box.innerHTML=s+'</svg>';window.evidoObdobi.t0=t0;window.evidoObdobi.t1=t1;window.evidoObdobi.z=zn;ozn();
@@ -1295,9 +1540,9 @@ function kresli(){
  q('.ck-tip').replaceChildren(t);
  q('.ck-reset').hidden=['vaha','pas','pohyb','zel','roky'].every(k=>s[k]===S0[k]);
  const vv=q('#ck-v'),pp=q('#ck-pas');
- [[vv,'vaha','.ck-vv','.ck-vd',' kg'],[pp,'pas','.ck-pv','.ck-pd',' cm']].forEach(([el,k,a,b,j])=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');q(a).textContent=String(s[k]).replace('.',',');
-  el.setAttribute('aria-valuetext',String(s[k]).replace('.',',')+j);
-  const dd=Math.round((s[k]-S0[k])*10)/10;q(b).textContent=dd?(dd>0?'+':'−')+String(Math.abs(dd)).replace('.',',')+j:''});
+ [[vv,'vaha','.ck-vv','.ck-vd',' kg'],[pp,'pas','.ck-pv','.ck-pd',' cm']].forEach(([el,k,a,b,j])=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');q(a).textContent=String(s[k]).replace('.',EVD);
+  el.setAttribute('aria-valuetext',String(s[k]).replace('.',EVD)+j);
+  const dd=Math.round((s[k]-S0[k])*10)/10;q(b).textContent=dd?(dd>0?'+':'−')+String(Math.abs(dd)).replace('.',EVD)+j:''});
  
  R.querySelectorAll('.ck-seg').forEach(g=>g.querySelectorAll('button').forEach(bt=>bt.setAttribute('aria-pressed',String(+bt.dataset.v===s[g.dataset.k]))))}
 const vEl=q('#ck-v'),pEl=q('#ck-pas'),nastavPas=()=>{s.pas=Math.max(+pEl.min,Math.min(+pEl.max,Math.round(predp()+s.off)));pEl.value=s.pas};
@@ -1393,7 +1638,7 @@ JS_KROKY = r"""<script>
 (function(){
 const R=document.getElementById('sim-kroky');if(!R)return;
 const D=JSON.parse(R.querySelector('.kr-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const B=D.body,L=document.documentElement.lang==='en'?'en-GB':'cs-CZ';
+const B=D.body,L=EVLOC;
 /* body = průměry čtyř skupin (Paluch 2022), mezi nimi čára jen spojená; nad 60 let riziko za 7 800 kroky už neklesá */
 const rr=k=>{if(k<=B[0][0])return 1;for(let i=1;i<B.length;i++)if(k<=B[i][0]){const a=B[i-1],b=B[i];return a[1]+(b[1]-a[1])*(k-a[0])/(b[0]-a[0])}return B[B.length-1][1]};
 const rrv=k=>D.vek>=60?Math.max(rr(k),rr(7842)):rr(k);
@@ -1441,7 +1686,9 @@ def simulator_kroky(vek, zaznam, odkazy):
     st_kr = stari_span(zaznam.get("datum")) if kroky else ("", False)
     data = json.dumps({"vek": vek, "body": KROKY_BODY, "plato": 7000 if vek >= 60 else 10000, "real": round(kroky) if kroky else None})
     odem = "".join(f'<li data-l="{json.dumps([[o, pr] for o, pr, _ in st])}">{CIP_IKONY}<span>{t}</span><b></b></li>' for _, t, st in KROKY_PRINOSY)
-    vych = (f'<h3>Odkud je výchozí hodnota</h3><p>Průměrně {f"{kroky:,.0f}".replace(",", " ")} kroků denně. '
+    vych = (f'<h3>Odkud je výchozí hodnota</h3><p>Průměr za posledních 30 dní z hodinek nebo telefonu: {f"{kroky:,.0f}".replace(",", " ")} kroků denně.</p>'
+            if kroky and zaznam.get("puvod") == "zarizeni" else
+            f'<h3>Odkud je výchozí hodnota</h3><p>Průměrně {f"{kroky:,.0f}".replace(",", " ")} kroků denně. '
             'Kroky bez telefonu v kapse se nepočítají – skutečně jich bývá víc.</p>' if kroky else
             f'<h3>Výchozí hodnota</h3><p>Kroky v datech nemáte – začíná se na světovém průměru asi 5 000 kroků denně (data z mobilů 717 tisíc lidí '
             f'ze 111 zemí, {odkazy[5]}). Mobil nebo hodinky je počítají samy; průměr řekněte AI.</p>')
@@ -1678,7 +1925,7 @@ JS_TLAK = r"""<script>
 (function(){
 const R=document.getElementById('sim-tlak');if(!R)return;
 const D=JSON.parse(R.querySelector('.tl-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{maximumFractionDigits:1});
 const MIN=100,MAX=180,X=v=>(Math.max(MIN,Math.min(MAX,v))-MIN)/(MAX-MIN)*100;
 const s={bmi:D.bmi,sul:0,dash:0,pohyb:0},S0=Object.assign({},s);
 /* BMI: hubnutí při nadváze (nad BMI 25, nejvýš 15 kg) −1,05 mmHg/kg (Neter 2003, RCT); jinak (přibírání, pod BMI 25)
@@ -1959,7 +2206,7 @@ JS_SRDCE = r"""<script>
 (function(){
 const R=document.getElementById('sim-srdce');if(!R)return;
 const D=JSON.parse(R.querySelector('.s2-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 /* 40–69 let SCORE2 (Eur Heart J 2021), s cukrovkou 2. typu SCORE2-Diabetes (2023), od 70 let SCORE2-OP (2021);
    vždy přepočet na high-risk region (Česko). Stejný výpočet je v Pythonu (score2). */
 function riz(v){let lp,r,sk;const c=v.kou;
@@ -2243,7 +2490,7 @@ JS_KONDICE = r"""<script>
 (function(){
 const R=document.getElementById('sim-kondice');if(!R)return;
 const D=JSON.parse(R.querySelector('.ko-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L=document.documentElement.lang==='en'?'en-GB':'cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 let J=0;try{J=+localStorage.getItem('evKoJ')||0}catch(e){}
 const s={v:D.v,tr:0,j:J,f:D.f},S0=Object.assign({},s),el=q('#ko-v');
 el.parentNode.style.setProperty('--d',(D.v-el.min)/(el.max-el.min));
@@ -2279,7 +2526,7 @@ def bezec(D, P):
     bf = (P.get("beh_aspon_1x_tydne") or {}).get("hodnota")
     if bf is not None:
         return bf is True or str(bf).strip().lower() in ("ano", "yes", "true", "1")
-    return bool(re.search(r"\bběh|\bběhá|\brunning\b|\bjogg", str((P.get("pohyb") or {}).get("hodnota") or "").lower()))
+    return bool(re.search(r"\bběh|\bběhá|\bbeh|\bbehá|\brunning\b|\bjogg|\blauf|\bläuft", str((P.get("pohyb") or {}).get("hodnota") or "").lower()))
 
 
 def simulator_kondice(beh, odkazy, beh_f=None):
@@ -2482,7 +2729,7 @@ JS_OBRAZOVKA = r"""<script>
 (function(){
 const R=document.getElementById('sim-obrazovka');if(!R)return;
 const D=JSON.parse(R.querySelector('.ob-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const L='cs-CZ',f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
+const L=EVLOC,f1=x=>x.toLocaleString(L,{minimumFractionDigits:1,maximumFractionDigits:1});
 // roky jako „5 let a 11 měsíců“ (přirozenější než „5,9 roku“)
 const tv=(n,a,b,c)=>n+' '+(n===1?a:n>=2&&n<=4?b:c),roky=x=>{const m=Math.round(x*12),y=Math.floor(m/12),o=m%12;return m===0?'0 let':[y?tv(y,'rok','roky','let'):'',o?tv(o,'měsíc','měsíce','měsíců'):''].filter(Boolean).join(' a ')};
 const h=q('#ob-h'),v=q('#ob-v'),c=q('#ob-c'),s={m:0},S0={h:+h.value,v:v?+v.value:D.vek,c:+c.value,m:0};
@@ -2826,7 +3073,7 @@ JS_NAPOJE = r"""<script>
 (function(){
 const R=document.getElementById('sim-napoje');if(!R)return;
 const D=JSON.parse(R.querySelector('.sn-data').textContent),q=s=>R.querySelector(s),T=k=>{const e=R.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')};
-const el=q('#sn-p'),f=(x,d)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const el=q('#sn-p'),f=(x,d)=>x.toLocaleString(EVLOC,{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const S0={p:+el.value,d:0},s=Object.assign({},S0),MAX=D.lc*2,X=g=>Math.min(100,g/MAX*100);
 const pr=r=>'+'+Math.round((r-1)*100)+' %',porce=n=>n===0?'porcí':'porce';   /* 0 porcí, 0,5 / 1 / 1,5 / 2 / 3 porce */
 /* stupnice 0 až 2× limit WHO: pásma ideál / limit podle energie uživatele (D.ic / D.lc), značka = nastaveno, čárka = výchozí */
@@ -3141,7 +3388,7 @@ JS_MAKRA = r"""<script>
 (function(){
 const R=document.getElementById('mk-kalk');if(!R)return;
 const D=JSON.parse(R.querySelector('.mk-data').textContent),q=s=>R.querySelector(s),s=Object.assign({cil:'u',akt:0,pos:0},D.s0||{});
-const PAL=[1.55,1.85,2.2],L='cs-CZ',c=x=>Math.round(x).toLocaleString(L),r50=x=>Math.round(x/50)*50;
+const PAL=[1.55,1.85,2.2],L=EVLOC,c=x=>Math.round(x).toLocaleString(L),r50=x=>Math.round(x/50)*50;
 const bmr=10*D.kg+6.25*D.cm-5*D.vek+(D.muz?5:-161),bmi=D.kg/Math.pow(D.cm/100,2),kgB=bmi>30?30*Math.pow(D.cm/100,2):D.kg;
 function kresli(){
  const tdee=bmr*PAL[s.akt],kcal=r50(s.cil==='z'?tdee-600:s.cil==='p'?tdee*1.1:tdee);
@@ -3156,11 +3403,11 @@ function kresli(){
  if(vic){gkg=Math.round(B/kgB*10)/10;proc='víc, aby sacharidy nebyly nad 60 % energie'}
  q('.mk-kcal').textContent=c(kcal);
  q('.mk-b').style.flexGrow=pB;q('.mk-t').style.flexGrow=pT;q('.mk-s').style.flexGrow=pS;
- q('.mk-bg').textContent=c(B);q('.mk-bp').textContent=Math.round(pB)+' %';q('.mk-bk').textContent=String(gkg).replace('.',',')+' g na kg'+(bmi>30?' (z váhy při BMI 30)':'')+' – '+proc;
+ q('.mk-bg').textContent=c(B);q('.mk-bp').textContent=Math.round(pB)+' %';q('.mk-bk').textContent=String(gkg).replace('.',EVD)+' g na kg'+(bmi>30?' (z váhy při BMI 30)':'')+' – '+proc;
  q('.mk-tg').textContent=c(T);q('.mk-tp').textContent=Math.round(pT)+' %';const tH=pT>30.5?35:30;q('.mk-tk').textContent='rozmezí '+c(kcal*.2/9)+'–'+c(kcal*tH/900)+' g (20–'+tH+' % energie)';
  q('.mk-sg').textContent=c(S);q('.mk-sp').textContent=Math.round(pS)+' %';q('.mk-sk').textContent=pS<44.5?'méně než obvyklých 45–60 % – při hubnutí s více bílkovinami to tak vychází':pS>60.5?'víc než obvyklých 45–60 % – část klidně nahraďte bílkovinami nebo tuky (do 30 %)':'doporučení 45–60 % energie';
  /* tempo je odhad z rovnic; skutečné tempo z vážení (D.tt) má přednost – ať si texty Zásad a kalkulačky neodporují */
- const tt=D.tt!==null&&D.tt!==undefined&&Math.abs(D.tt)>=.1?' Podle vašeho vážení teď '+(D.tt<0?'ubývá':'přibývá')+' asi '+String(Math.abs(D.tt)).replace('.',',')+' kg týdně – to je pro vás skutečné tempo.':'';
+ const tt=D.tt!==null&&D.tt!==undefined&&Math.abs(D.tt)>=.1?' Podle vašeho vážení teď '+(D.tt<0?'ubývá':'přibývá')+' asi '+String(Math.abs(D.tt)).replace('.',EVD)+' kg týdně – to je pro vás skutečné tempo.':'';
  q('.mk-tempo').textContent=s.cil==='z'?'Odhad: zpočátku asi 0,5–1 kg za týden, časem se hubnutí zpomalí – tělo se přizpůsobí.'+tt
   :s.cil==='p'?'Asi o desetinu víc, než spálíte – hlavně pro nabírání svalů při posilování (důkazy jsou slabší).'+(D.tt>0?tt:'')
   :'Tolik, kolik asi spálíte. Když se váha po několika týdnech mění, upravte.';
@@ -3304,7 +3551,7 @@ JS_JPREP = r"""<script>
 const P=document.getElementById('jd-prepocet'),R=document.getElementById('mk-kalk');if(!P||!R)return;
 const D=JSON.parse(P.querySelector('.jp-data').textContent),q=s=>P.querySelector(s);
 const T=k=>{const e=P.querySelector('.ck-tx [data-k="'+k+'"]');return e?e.cloneNode(true):document.createElement('span')},tx=k=>T(k).textContent;
-const c=x=>Math.round(x).toLocaleString('cs-CZ'),pop=m=>tx('a-'+m.akt)+', '+tx('p-'+m.pos);
+const c=x=>Math.round(x).toLocaleString(EVLOC),pop=m=>tx('a-'+m.akt)+', '+tx('p-'+m.pos);
 let radek='';
 function kresli(m){
  const pl=D.plan,stej=pl&&pl.cil===m.cil&&pl.akt===m.akt&&pl.pos===m.pos;
@@ -3446,7 +3693,7 @@ JS_JIDLO = r"""<script>
 (function(){
 const R=document.getElementById('sim-jidlo');if(!R)return;
 const D=JSON.parse(R.querySelector('.jd-data').textContent),q=s=>R.querySelector(s),I=[...R.querySelectorAll('.ck-ovl input[type=range]')];
-const f=(x,d)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}),pr=r=>Math.round((1-r)*100)+' %';
+const f=(x,d)=>x.toLocaleString(EVLOC,{minimumFractionDigits:d||0,maximumFractionDigits:d||0}),pr=r=>Math.round((1-r)*100)+' %';
 const S0={};I.forEach(el=>{S0[el.id]=+el.value;el.parentNode.style.setProperty('--d',(el.value-el.min)/(el.max-el.min))});
 const val=id=>+q('#'+id).value;
 function radek(k,ch,txt){const r=q('.jd-r-'+k);const c=r.querySelector('.chip');c.className='chip '+ch[0];c.textContent=ch[1];r.querySelector('.jd-t').innerHTML=txt;return ch[0]==='ok'||ch[0]===''}
@@ -3726,7 +3973,7 @@ def denni_davka(x):
     """(složka, množství za den) pro doplněk: množství na jednotku × počet jednotek z dávkování (je-li jasný)."""
     n = 1.0
     davk, na = (x.get("davkovani") or "").lower(), (x.get("slozky_na") or "").lower()
-    m = re.match(r"\s*(\d+(?:[.,]\d+)?)\s*(tob|kaps|tabl|kap|dávk)", davk)
+    m = re.match(r"\s*(\d+(?:[.,]\d+)?)\s*(tob|kaps|tabl|kap|dávk|tbl|stück|hub)", davk)
     if m and any(k in na for k in ("tob", "kaps", "tabl", "kap", "dávk")):
         n = float(m.group(1).replace(",", "."))
     for s in x.get("slozky") or []:
@@ -3908,7 +4155,8 @@ h1.bc-1{display:flex;align-items:center;min-width:0;white-space:nowrap}h1.bc-1 .
 /* seznamy */
 .list{list-style:none;margin:0;padding:0}.list>li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 /* dlouhé slovo (DOI, URL, název) se zalomí uvnitř položky / hlavičky, místo aby stránku roztáhlo do šířky */
-main{overflow-wrap:break-word}.list>li>*,.head>div{min-width:0}.list>li:first-child{border-top:0;padding-top:2px}
+main{overflow-wrap:break-word}html[lang=de] main :is(p,li,td,dd,label,.small,h2,h3){hyphens:auto}   /* dlouhá německá složená slova se dělí podle slabik, nepřetékají */
+.list>li>*,.head>div{min-width:0}.list>li:first-child{border-top:0;padding-top:2px}
 .list .when{min-width:112px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.list .when b{font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .zpr.plain::before{display:none}
 .rec{display:flex;flex-direction:column;gap:6px;padding:12px 0 12px 12px;border-top:1px solid var(--line);border-left:4px solid transparent}.rec:first-child{border-top:0;padding-top:0}
@@ -4138,7 +4386,7 @@ table.lab-t td.mez{font-size:.75rem}}
 .ob-tecky{display:flex;justify-content:center;gap:6px;margin-top:8px}.ob-tecky i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .2s,background .2s}.ob-tecky i.on{width:16px;background:var(--accent)}}
 .ob-tecky{display:none}@media (max-width:639px){.ob-tecky{display:flex}}.pr-par>.panel{margin:0}
 .pr-par2 .hr-karta{flex-wrap:wrap;align-content:center}.pr-par2 .hr-tx{flex-basis:calc(100% - 64px)}.pr-par2 .hr-btn{margin-left:64px}
-@media (max-width:639px){.pr-jak{min-height:44px;justify-content:center}.pr-obl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-o>a{padding:12px}.pr-o .k-sim{padding:0 12px 12px}.pr-v{font-size:1rem}.pr-par2 .hr-btn{margin-left:0}}
+.pr-obl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-o>a{padding:12px}.pr-o .k-sim{padding:0 12px 12px}.pr-v{font-size:1rem}.pr-par2 .hr-btn{margin-left:0}}
 .kal-ik{min-width:36px;min-height:36px;padding:0;justify-content:center}.kal-ik svg{margin:0}
 @media (max-width:900px){.todo li:has(.kal-ik){grid-template-columns:auto minmax(0,1fr) auto}.todo li:has(.kal-ik) .kalmenu{grid-column:auto}.todo li:has(.kal-ik) .kalpop{left:auto;right:0}.kal-ik{min-width:44px;min-height:44px}}
 @media (max-width:639px){.todo li:has(.kal-ik){grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.todo li:has(.kal-ik)>.d{grid-column:1;grid-row:1}.todo li:has(.kal-ik)>span:not(.d){grid-column:1;grid-row:2}.todo li:has(.kal-ik) .kalmenu{grid-column:2;grid-row:1/span 2;align-self:start}}
@@ -4154,6 +4402,7 @@ table.lab-t td.mez{font-size:.75rem}}
 @media (max-width:639px){.mp-hero{--fw:116px}.mp-hero-fig{right:16px;bottom:12px;top:72px}}
 /* Přehled: Objevujte – 3 náhodné karty */
 .ob-karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+@media (min-width:640px){:not(.s-ob)>.ob>.ob-karty::before,:not(.s-ob)>.ob>.ob-karty::after{display:none}}   /* vyblednutí jen u posuvného pásu v mobilu – v mřížce by pseudo-prvek zabral první buňku */
 .ob-k{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;min-width:0;transition:box-shadow .2s,border-color .2s}
 a.ob-k:hover{box-shadow:var(--shadow8);border-color:var(--accent)}a.ob-k:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ob-e{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;color:var(--ink-2)}.ob-e{line-height:16px}.ob-e .ico{width:14px;height:14px;flex:none}
@@ -4225,7 +4474,7 @@ details.panel:not(.pripad):not(.lab-den)>summary:not(.btn){margin:-4px -8px;padd
 @media (pointer:coarse){details>summary,details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn),.uk-hot,.uk-akce .kalmenu.tiche>summary{min-height:44px}details:not(.sbal):not(.pripad):not(.r-row):not(.lab-den):not(.kalmenu):not(.pr-vse):not(.mp-vic)>summary:not(.btn){display:flex;align-items:center;flex-wrap:wrap;column-gap:0;padding-block:0}}
 /* dotykové cíle: drobky v titulku 44 px na dotyku, drobné odkazy a rozbalovače aspoň 24 px (WCAG 2.2) */
 @media not (pointer:coarse){.maplink,a.small{display:inline-block;min-height:24px}}@media (pointer:coarse){h1.bc .bc-r{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}h1.bc .bc-r::after{content:none}}
-.pr-jak{white-space:nowrap}
+.pr-jak{white-space:nowrap}.pr-hero>.ph{flex-wrap:nowrap}.pr-hero>.ph>div{flex:1 1 auto;min-width:0}@media (max-width:639px){.btn.pr-jak{position:relative;align-self:flex-start;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0}.pr-jak span{display:none}}@media (max-width:639px) and (pointer:coarse){.pr-jak::after{content:"";position:absolute;inset:-6px}}
 /* patička: dotyková plocha odkazů přes ::after (min-height by roztáhl řádkování textu) */
 @media (pointer:coarse){.pata a{position:relative;display:inline-block}.pata a::after{content:"";position:absolute;inset:-12px -4px}}
 .uvod-l{margin:0;padding-left:20px}.uvod-l li{margin:2px 0}
@@ -4252,7 +4501,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('.term');docume
 /* nabídka kalendáře: zavřít kliknutím jinam, výběrem volby nebo klávesou Esc */
 const evStk=()=>document.querySelectorAll('table.stk').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.querySelector('.sr')?'':th.textContent.replace(/[▲▼]/g,'').trim());t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(h[i])td.dataset.l=h[i]}))});document.addEventListener('DOMContentLoaded',evStk);document.addEventListener('evido-nova',evStk);(function(){const f=document.querySelector('.side form[role=search]');if(!f)return;const i=f.querySelector('input'),x=f.querySelector('.hl-x'),nav=f.querySelector('.hl-nav');let akt=-1,nac=null;const T0='Nic nenalezeno.',TV='Všechny výsledky';
 """ + JS_NORM + JS_ESC + JS_ZVYRAZNI + """
-const nacti=()=>nac||(nac=new Promise(r=>{if(typeof IDX!=='undefined')return r();const sc=document.createElement('script');sc.src='hledat.js';sc.onload=sc.onerror=r;document.head.appendChild(sc)}));
+const nacti=()=>nac||(nac=new Promise(r=>{if(typeof IDX!=='undefined')return r();if(window.evSifra)return evSifra.skript('hledat.js').then(r,r);const sc=document.createElement('script');sc.src='hledat.js';sc.onload=sc.onerror=r;document.head.appendChild(sc)}));
 const zavri=()=>{if(window.CSS&&CSS.highlights)CSS.highlights.delete('ev-hledat-m');nav.hidden=true;i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant');akt=-1};
 function ukaz(){x.hidden=!i.value;const t=norm(i.value).split(/\\s+/).filter(Boolean);if(!t.length||typeof IDX==='undefined'){zavri();return}
  const s=evSlova(IDX.map(o=>o.n),t);let r=evRad(IDX.filter(o=>s.every(w=>evMa(o.n,w))),s);if(!r.length&&s.length>1)r=IDX.map((o,k)=>[s.filter(w=>evMa(o.n,w)).length,k,o]).filter(z=>z[0]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(z=>z[2]);const top=r.slice(0,6);
@@ -4318,7 +4567,7 @@ function vhodny(a,ev){
  if(u.hash&&u.pathname===location.pathname.replace(/(^|[/])index[.]html$/,'$1').replace(/[.]html$/,'')&&u.search===location.search)return null;
  return u}
 function stahni(h){h=h.split('#')[0];if(!cekaji[h]){cekaji[h]=fetch(h,{credentials:'same-origin'}).then(function(r){
-  if(!r.ok||r.redirected||!/text[/]html/.test(r.headers.get('content-type')||''))throw 0;return r.text()});
+  if(!r.ok||r.redirected||!/text[/]html/.test(r.headers.get('content-type')||''))throw 0;return r.text()}).then(function(t){return window.evSifra?evSifra.otevri(t):t});   // šifrovaná kopie v mobilu (sifra.js)
  cekaji[h].catch(function(){delete cekaji[h]});setTimeout(function(){delete cekaji[h]},20000)}return cekaji[h]}
 function skripty(){var ch=Promise.resolve();[].slice.call(M.querySelectorAll('script')).forEach(function(o){
  if(o.type&&!/javascript/.test(o.type))return;
@@ -4380,7 +4629,7 @@ function overit(){if(bezi)return Promise.reject("bezi");bezi=true;var id=ls("zam
 function odemknout(auto){var m=document.getElementById("zamek-msg");if(m)m.textContent="";
  overit().then(function(){H.classList.remove("zamceno")},function(e){if(e!=="bezi"&&m&&!auto)m.textContent="Neověřeno. Zkuste to znovu."})}
 window.zamekOdemknout=function(){odemknout(false)};
-window.zamekZrusit=function(){if(!confirm("Zrušit zámek? Budete se muset znovu přihlásit kódem z e-mailu."))return;ls("zamek_id",null);location.href=evOnline()?"/cdn-cgi/access/logout":"index.html"};
+window.zamekZrusit=function(){if(!confirm("Zrušit zámek? Budete se muset znovu přihlásit kódem z e-mailu."))return;ls("zamek_id",null);(window.evSifra?evSifra.zapomen():Promise.resolve()).then(function(){location.href=evOnline()?"/cdn-cgi/access/logout":"index.html"})};
 function cerstve(){if(ls("zamek_id")&&!H.classList.contains("zamceno"))ss("odemceno",String(Date.now()))}
 cerstve();addEventListener("pagehide",cerstve);document.addEventListener("click",cerstve,true);
 document.addEventListener("visibilitychange",function(){if(!ls("zamek_id"))return;
@@ -4468,7 +4717,7 @@ vykresli();tecky()})()"""
 
 JS_ZMENY = r"""let ul=null;try{ul=JSON.parse(localStorage.getItem(K))}catch(x){}
 """ + JS_ESC + r"""
-const cz=d=>{const p=d.split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]:d};
+const cz=d=>{const p=d.split('-');return p.length===3?evDat(p[0],p[1],p[2]):d};
 const li=z=>`<li><span class="zt">${esc(z.t)}</span><a href="${esc(z.u)}">${esc(z.x)}</a>${z.n?`<span class="chip ${z.n==='nové'?'accent':'neutral'}">${z.n}</span>`:''}</li>`;
 // víc změn stejného druhu (a stejného stavu nové / změněno) = jeden řádek „3 doporučení →“ na stránku druhu
 const TV={'Zpráva':['zpráva','zprávy','zpráv'],'Laboratoř':['odběr','odběry','odběrů'],'Skutečná změna':['skutečná změna','skutečné změny','skutečných změn'],
@@ -4515,6 +4764,12 @@ def otisk_vzhledu():
 
 # Content-Security-Policy (bez frame-ancestors – v meta nefunguje; ten je v hlavičkách nasadit.py) a bez Referer:
 # stránka smí načíst jen vlastní soubory, 3D model jako blob a obrázky data:; odesílat jen na sebe
+# formáty podle jazyka stránky (<html lang>, nastaví ho preklad.py): EVLOC = locale pro Intl, EVD = desetinný
+# oddělovač, evDat(r,m,d) = datum (cs „2. 12. 2026“, de „2.12.2026“, en „2 Dec 2026“) – jedno místo místo podmínek ve skriptech
+JS_LOKALE = ('var EVLG=document.documentElement.lang||"cs",EVLOC=EVLG==="en"?"en-GB":EVLG==="de"?"de-DE":EVLG==="sk"?"sk-SK":"cs-CZ",EVD=EVLG==="en"?".":",";'
+             'function evDat(r,m,d){r=+r;m=+m;d=+d;if(EVLG==="en")return new Date(Date.UTC(r,m-1,d)).toLocaleDateString("en-GB",'
+             '{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});return EVLG==="de"?d+"."+m+"."+r:d+". "+m+". "+r}')
+
 CSP_META = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
             'style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; connect-src \'self\'; form-action \'self\'; '
             'base-uri \'none\'"><meta name="referrer" content="no-referrer">')
@@ -4537,7 +4792,7 @@ def stranka(nazev, obsah, aktivni="", podtitul="", pata=True):
     return (f'<!doctype html><html lang="cs"><head><meta charset="utf-8">{CSP_META}<!--EVJ--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f'<meta name="robots" content="noindex"><title>{e(nazev)} · Evido</title>'
             f'<link rel="icon" type="image/png" href="favicon-32.png">'
-            f'<script>{JS_ZAMEK_HLAVA}</script>'
+            f'<script>{JS_LOKALE}{JS_ZAMEK_HLAVA}</script>'
             f'<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131e1d" media="(prefers-color-scheme: dark)">'
             f'<script>function evTema(t){{document.querySelectorAll("meta[name=theme-color]").forEach(function(m){{if(!m.dataset.m)m.dataset.m=m.media;m.media=t?"all":m.dataset.m;if(t)m.content=t==="dark"?"#131e1d":"#ffffff";else m.content=/dark/.test(m.media)?"#131e1d":"#ffffff"}})}}'
             f'try{{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){{document.documentElement.dataset.theme=t;evTema(t)}}if(localStorage.getItem("pojmy")==="ne")document.documentElement.classList.add("bez-pojmu")}}catch(x){{}}</script>'
@@ -4630,9 +4885,12 @@ def zapis_soubor(jmeno, text):
         text = text.replace("<!--EVJ-->", evj, 1)
         # zdroj, který uživatel v knihovně nemá, nemá v textu nechat prázdnou citaci „( — )“
         text = text.replace(' (<span class="muted">—</span>)', "").replace('(<span class="muted">—</span>)', "")
-    if JAZYK != "cs" and jmeno.endswith(".html"):
+    if JAZYK != "cs" and (jmeno.endswith(".html") or jmeno == "hledat.js"):
         from preklad import preloz_html
-        text = preloz_html(text, JAZYK)
+        if jmeno == "hledat.js":   # index hledání = jeden skript (druhy výsledků, popisky, klíčová slova)
+            text = preloz_html("<script>" + text + "</script>", JAZYK)[len("<script>"):-len("</script>")]
+        else:
+            text = preloz_html(text, JAZYK)
     if VYNUCENY_JAZYK and jmeno.endswith(".html"):   # druhý jazyk v dist/<jazyk>/: PDF zpráv jsou sdílené o úroveň výš
         text = text.replace('"soubory/', '"../soubory/')
     if jmeno.endswith(".html"):
@@ -4641,6 +4899,8 @@ def zapis_soubor(jmeno, text):
         text = adresy.prepis(text)
     with open(os.path.join(OUT, jmeno), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    if PAMET is not None:
+        PAMET[os.path.join(OUT, jmeno)] = text
 
 
 def nazev_odd(z):
@@ -4673,7 +4933,7 @@ MISTO_OBLAST = {"mocove": "panev", "srdce": "hrudnik", "plice": "hrudnik", "trav
 # Laboratorní parametr → místo (orgán, ke kterému hodnota patří). Nenajde-li se, je to „Celé tělo“ (krev, záněty, protilátky).
 # skupiny vyšetření pro tabulku „Všechny výsledky podle data“: (regex na název parametru, název skupiny) – první shoda platí,
 # proto moč a likvor dřív než játra a ledviny (moč chemicky – bilirubin patří k moči); pořadí zobrazení = LAB_SKUP_PORADI
-LAB_SKUP = [(r"^moč", "Moč"), (r"likvor|oligoklon", "Likvor (mozkomíšní mok)"), (r"spermiogram|ejakulát", "Spermiogram"),
+LAB_SKUP = [(r"^moč|^urin", "Moč"), (r"likvor|oligoklon", "Likvor (mozkomíšní mok)"), (r"spermiogram|ejakulát", "Spermiogram"),
             (r"erytrocyt|hemoglobin|hematokrit|\bmcv\b|\bmch\b|\bmchc\b|leukocyt|trombocyt|\brdw|neutrofil|lymfocyt|monocyt|eozinofil|bazofil", "Krevní obraz"),
             (r"cholesterol|triacylglycerol|triglycerid|aterogen|lipoprotein|\bapo", "Tuky v krvi (cholesterol)"),
             (r"glukóz|hba1c|glykovan", "Cukr"), (r"\balt\b|\bast\b|\bggt\b|\balp\b|bilirubin|fib-4|jatern|albumin", "Játra"),
@@ -4703,7 +4963,7 @@ def lab_skupina(parametr):
     return next((n for vz, n in LAB_SKUP if re.search(vz, t)), "Ostatní")
 
 
-LAB_MISTO = [(r"^moč|močovin|kreatinin|kyselina močová|egfr|sodík|draslík|chlorid", "ledviny"), (r"tsh|ft4|ft3|tyrox|thyre", "krk"),
+LAB_MISTO = [(r"^moč|^urin|močovin|kreatinin|kyselina močová|egfr|sodík|draslík|chlorid", "ledviny"), (r"tsh|ft4|ft3|tyrox|thyre", "krk"),
              (r"\balt\b|\bast\b|ggt|\balp\b|bilirubin|albumin", "bricho"), (r"glukóz|hba1c|glyk", "bricho"),
              (r"cholesterol|\bhdl|\bldl|triacyl|lipid", "hrudnik"), (r"\bpsa\b|spermiogram|ejakulát|\bhcg\b|\bafp\b|testosteron", "panev"),
              (r"likvor", "hlava")]
@@ -4724,7 +4984,7 @@ def misto_diagnozy(x):
     if x.get("laicky") and x.get("nazev") and not any(re.search(vz, str(x["nazev"]).lower()) for vz, _ in MISTO_SLOVA):
         return misto_diagnozy({**x, "nazev": x["laicky"], "laicky": None})
     t = str(x.get("nazev") or x.get("laicky") or "").lower()
-    strana = ("p" if re.search(r"vpravo|pravé|pravý|pravá|pravého|\bdx\b|dext", t) else "") + ("l" if re.search(r"vlevo|levé|levý|levá|levého|l\. ?sin|sinist", t) else "")
+    strana = ("p" if re.search(r"vpravo|pravé|pravý|pravá|pravého|\bdx\b|dext|\brechts|\bright\b", t) else "") + ("l" if re.search(r"vlevo|levé|levý|levá|levého|l\. ?sin|sinist|\blinks|\bleft\b", t) else "")
     if re.search(r"oboustrann|\bobou\b|\boba\b", t):
         strana = "pl"
     vysl = []
@@ -5424,8 +5684,8 @@ CSS_FAKTA = """<style>
 .fk-odnes{text-align:left;margin:16px 0 0;max-height:45vh;overflow:auto}.fk-odnes h3{margin:0 0 8px;font-size:1rem}.fk-odnes .fk-vys{margin:0 0 12px}
 .fk-karta.fk-k-up{box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}
 /* ukázka tahu na první kartě (jako u Víc, nebo míň?): nahoru se zeleným okrajem (pravda), dolů s červeným (lež) */
-.fk-karta.kl-ukaz{animation:fkUkaz 3.4s ease-in-out .6s infinite}
-@keyframes fkUkaz{0%,8%,36%,64%,92%,100%{translate:0 0;rotate:0deg}20%{translate:0 -26px;rotate:-1.5deg;box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}78%{translate:0 26px;rotate:1.5deg;box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}}
+.fk-karta.kl-ukaz{animation:fkUkaz 9s ease-in-out .6s 2}
+@keyframes fkUkaz{0%,19%,23%,42%,100%{translate:0 0;rotate:0deg}10%{translate:0 -26px;rotate:-1.5deg;box-shadow:0 0 0 4px #5ee08a,0 10px 30px rgba(0,0,0,.35)}32%{translate:0 26px;rotate:1.5deg;box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.fk-karta.kl-ukaz{animation:none}}.fk-karta.fk-k-dn{box-shadow:0 0 0 4px #ff8f8f,0 10px 30px rgba(0,0,0,.35)}
 .fk-vol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fk-vol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:1.25rem;line-height:1;white-space:nowrap;cursor:pointer;color:#10201a;transition:transform .12s,filter .15s,opacity .15s}
@@ -5548,6 +5808,8 @@ def fakta_html(hra):
         otazky = json.load(open(os.path.join(ASSETS, "hra", "kviz.json"), encoding="utf-8")) if hra == "kviz" else []
     except (OSError, ValueError):
         otazky = []
+    # otázka o pravidlech jedné země (pole „zeme“: pojišťovna, screening, linky v ČR) jen uživateli z té země
+    otazky = [q for q in otazky if str(q.get("zeme") or ZEME).upper() == ZEME]
     otazky = otazky if len(otazky) >= 10 else []
     q_data = json.dumps(otazky, ensure_ascii=False).replace("</", "<\\/")
     IK_X = '<svg class="kl-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
@@ -5745,10 +6007,10 @@ CSS_KAL = """<style>
 @keyframes klRuka{0%,100%{transform:translateY(0)}25%{transform:translateY(-12px)}75%{transform:translateY(12px)}}
 /* ukázka tahu na první kartě: karta sama povyjede nahoru (razítko VÍC) a dolů (MÍŇ), dokud hráč poprvé neodpoví;
    translate/rotate (ne transform) – skládá se s rozložením balíčku a tahem prstem */
-.kl-c.kl-ukaz{animation:klUkaz 3.4s ease-in-out .6s infinite}
-@keyframes klUkaz{0%,8%,36%,64%,92%,100%{translate:0 0;rotate:0deg}20%{translate:0 -26px;rotate:-1.5deg}78%{translate:0 26px;rotate:1.5deg}}
-.kl-c.kl-ukaz .kl-st-v{animation:klUkazV 3.4s ease-in-out .6s infinite}.kl-c.kl-ukaz .kl-st-m{animation:klUkazM 3.4s ease-in-out .6s infinite}
-@keyframes klUkazV{0%,8%,32%,100%{opacity:0}20%{opacity:.8}}@keyframes klUkazM{0%,66%,90%,100%{opacity:0}78%{opacity:.8}}
+.kl-c.kl-ukaz{animation:klUkaz 9s ease-in-out .6s 2}
+@keyframes klUkaz{0%,19%,23%,42%,100%{translate:0 0;rotate:0deg}10%{translate:0 -26px;rotate:-1.5deg}32%{translate:0 26px;rotate:1.5deg}}
+.kl-c.kl-ukaz .kl-st-v{animation:klUkazV 9s ease-in-out .6s 2}.kl-c.kl-ukaz .kl-st-m{animation:klUkazM 9s ease-in-out .6s 2}
+@keyframes klUkazV{0%,2%,18%,100%{opacity:0}10%{opacity:.8}}@keyframes klUkazM{0%,24%,40%,100%{opacity:0}32%{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.kl-c.kl-ukaz,.kl-c.kl-ukaz .kl-st{animation:none}}
 .kl-vol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kl-vol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:1.25rem;line-height:1;white-space:nowrap;cursor:pointer;color:#10201a;transition:transform .12s,filter .15s,opacity .15s}
@@ -6095,12 +6357,27 @@ def build():
     global PODTITUL_PROFIL, JAZYK_UZIVATELE
     JAZYK_UZIVATELE = VYNUCENY_JAZYK or str((_p.get("jazyk_webu") or {}).get("hodnota") or (_p.get("jazyk") or {}).get("hodnota") or "cs").lower()
     # rozhraní v jazyce uživatele jen s hotovým překladem (web_assets/preklady/<jazyk>.json), jinak česky
-    JAZYK = JAZYK_UZIVATELE if VYNUCENY_JAZYK or JAZYK_UZIVATELE == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{JAZYK_UZIVATELE}.json")) else "cs"
+    # EVIDO_BEZ_PREKLADU=1 (testy.py): hlavní web česky, ať očekávané české texty platí i u osoby s jiným jazykem
+    # (překlad hlídá preklad.py pokryti / prohlizec); podtitulek loga a druhý jazyk zůstávají
+    JAZYK = (VYNUCENY_JAZYK if VYNUCENY_JAZYK else "cs" if os.environ.get("EVIDO_BEZ_PREKLADU") else
+             JAZYK_UZIVATELE if JAZYK_UZIVATELE == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{JAZYK_UZIVATELE}.json")) else "cs")
     PODTITUL_PROFIL = str((_p.get("nazev_aplikace") or {}).get("hodnota") or "").strip() or None
     nacti_slovnik()
     D = {s: nacti_bezpecne(s, []) for s in ("zpravy", "laborator", "diagnozy", "leky", "plan", "doporuceni", "zdroje",
                                           "lekari", "ockovani", "mereni", "hodnoceni", "rodina", "zakroky", "pravidla_prevence", "rizika", "pripady", "dotazniky", "novinky", "jidelnicek", "autori", "alergie")}
     P = nacti_bezpecne("profil", {})
+    AKT = nacti_bezpecne("aktivita", {})   # data z hodinek a telefonu (aktivita.py)
+    if not isinstance(AKT, dict):
+        AKT = {}
+    # průměr kroků za 30 dní z hodinek/telefonu = „měření“ kroky, je-li novější než kroky z rozhovoru (simulace Kroky, Začněte tady)
+    _ak = aktivita_prumer(AKT, "kroky")
+    if _ak and not any(m.get("typ") == "kroky" and str(m.get("datum") or "") >= _ak[2] for m in D["mereni"] if isinstance(m, dict)):
+        D["mereni"] = D["mereni"] + [{"id": "aktivita-kroky", "datum": _ak[2], "typ": "kroky", "hodnota": round(_ak[0]), "jednotka": "za den", "puvod": "zarizeni"}]
+    if os.environ.get("EVIDO_BEZ_CITLIVYCH"):
+        # citlivé záznamy (uživatel je nechce mít mimo počítač): pryč i výsledky a originály z citlivé zprávy
+        citl_zpr = {z.get("id") for z in D["zpravy"] if z.get("citlive")}
+        for s in ("diagnozy", "zpravy", "rodina", "pripady", "zakroky", "laborator"):
+            D[s] = [x for x in D[s] if not (isinstance(x, dict) and (x.get("citlive") or (s == "laborator" and x.get("zprava") in citl_zpr)))]
     # mimo normu: příznak H/L z laboratoře; chybí-li a číslo leží mimo meze, doplní se tady (jen v paměti) – všechna místa
     # webu pak čtou jeden údaj a výsledek mimo normu se neschová jen proto, že příznak nikdo nezapsal
     for x in D["laborator"]:
@@ -6110,8 +6387,16 @@ def build():
                 x["priznak"] = "H"
             elif isinstance(lo, (int, float)) and h < lo:
                 x["priznak"] = "L"
+    # nespolehlivé číslo (jen v paměti): fyziologicky nemožné pro parametr a jednotku, nebo přepis z fotky, který uživatel
+    # ještě neověřil – web ho ukáže s varováním a nepoužije do simulací a výpočtů rizika (SCORE2, eGFR…)
+    for x in D["laborator"]:
+        if isinstance(x.get("hodnota"), (int, float)) and not isinstance(x.get("hodnota"), bool):
+            if lab_neverohodna(x.get("parametr"), x["hodnota"], x.get("jednotka")):
+                x["_nespol"] = "nemozne"
+            elif re.search(r"neov[eě][rř]en", str(x.get("poznamka") or ""), re.I):
+                x["_nespol"] = "neovereno"
     global PSYCHIKA_WEB, ONLINE
-    _cf = os.path.join(os.path.dirname(OUT), "cloudflare.json")
+    _cf = os.path.join(ROOT, "web", "cloudflare.json")
     ONLINE = json.load(open(_cf, encoding="utf-8")) if os.path.isfile(_cf) else None
     PSYCHIKA_WEB = (P.get("web_psychika") or {}).get("hodnota") is True
     global CISLA, ZEME
@@ -6125,7 +6410,12 @@ def build():
         shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(OUT, "fonts"))
         shutil.copy2(os.path.join(ASSETS, "fonts.css"), os.path.join(OUT, "fonts.css"))
         if os.path.isfile(os.path.join(ASSETS, "chat.js")):   # chat s AI asistentem – ukáže se jen při `web.py serve`
-            shutil.copy2(os.path.join(ASSETS, "chat.js"), os.path.join(OUT, "chat.js"))
+            cjs = open(os.path.join(ASSETS, "chat.js"), encoding="utf-8").read()
+            if JAZYK != "cs":   # okno chatu v jazyce webu (tabulky web_assets/preklady/, část „js“)
+                from preklad import preloz_chat
+                cjs = preloz_chat(cjs, JAZYK)
+            with open(os.path.join(OUT, "chat.js"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(cjs)
         # three.js, model těla a plakáty (web_assets/telo, HuBMAP HRA CC BY 4.0) kopíruje mapa_kopiruj() – jen co Mapa těla potřebuje
         if os.path.isfile(os.path.join(ASSETS, "hra", "fakta.js")):   # Pravda, nebo lež? a Kvíz
             shutil.copy2(os.path.join(ASSETS, "hra", "fakta.js"), os.path.join(OUT, "fakta.js"))
@@ -6172,14 +6462,34 @@ def build():
         ids = [z for z in ids or [] if z]
         return (f'<div class="zdroje-s"><span>{nadpis}</span><ul>{"".join("<li>" + zdroj_odkaz(z) + "</li>" for z in ids)}</ul></div>') if ids else ""
 
-    soubor_url = {}
+    soubor_ver = {}   # id zprávy → [(klíč, zobrazit, stáhnout)]: „zac“ schválená začerněná kopie, „orig“ originál
     for z in D["zpravy"]:
         src = os.path.join(ROOT, z.get("soubor") or "")
-        if z.get("soubor") and os.path.isfile(src) and not uvnitr(src, ROOT):   # „../“ nebo absolutní cesta mimo osobní složku
+        if z.get("soubor") and os.environ.get("EVIDO_SOUBORY") == "zacernene":   # kopie pro mobil: jen začerněné kopie
+            import chat_akce
+            jm = chat_akce.zacernena_kopie(z["soubor"], os.path.join(OUT, "soubory"))
+            if jm:
+                soubor_ver[z["id"]] = [("zac", "soubory/" + jm, "soubory/" + jm)]
+        elif z.get("soubor") and os.path.isfile(src) and not uvnitr(src, ROOT):   # „../“ nebo absolutní cesta mimo osobní složku
             print(f'Originál zprávy {z.get("id")} leží mimo osobní složku – do webu ho nekopíruji.', file=sys.stderr)
         elif z.get("soubor") and os.path.isfile(src):
             shutil.copy2(src, os.path.join(OUT, "soubory", os.path.basename(src)))
-            soubor_url[z["id"]] = "soubory/" + os.path.basename(src)
+            orig = "soubory/" + os.path.basename(src)
+            ver = []
+            try:   # schválená začerněná kopie → druhá verze (výchozí v okně)
+                import chat_akce
+                jm = chat_akce.zacernena_kopie(z["soubor"], os.path.join(OUT, "soubory"))
+            except Exception as ex:   # kopie je doplněk – web se sestaví i bez ní
+                print(f'Začerněnou kopii zprávy {z.get("id")} se nepodařilo připravit ({ex.__class__.__name__}).', file=sys.stderr)
+                jm = None
+            if jm:
+                ver.append(("zac", "soubory/" + jm, "soubory/" + jm))
+            nahl = orig
+            if src.lower().endswith((".heic", ".heif")):   # prohlížeče HEIC neukážou → JPG jen pro okno (bez EXIF/GPS)
+                jh = nahled_heic(src, os.path.join(OUT, "soubory"))
+                nahl = "soubory/" + jh if jh else ""
+            ver.append(("orig", nahl, orig))
+            soubor_ver[z["id"]] = ver
     lab_podle_zpravy = {}
     for x in D["laborator"]:
         lab_podle_zpravy.setdefault(x.get("zprava"), []).append(x)
@@ -6192,6 +6502,13 @@ def build():
     lab_des = {k: min(3, max((len(f"{r['hodnota']:g}".partition(".")[2]) for r in v if isinstance(r.get("hodnota"), (int, float))
                                  and "e" not in f"{r['hodnota']:g}"), default=0)) for k, v in _lab_sk.items()}
     cislo_lab = lambda x, k: (f"{x:.{lab_des.get(k, 0)}f}".replace(".", ",") if isinstance(x, (int, float)) and not isinstance(x, bool) and lab_des.get(k) is not None else cislo(x))
+    def lab_nespol_znacka(x):
+        if not x.get("_nespol"):
+            return ""
+        t = ("Toto číslo nemůže být správně – nejspíš překlep při přepisu. Ověřte ho podle originálu zprávy."
+             if x["_nespol"] == "nemozne" else "Číslo přepsané z fotky, zatím neověřené. Porovnejte ho s originálem zprávy.")
+        return f' <span class="chip warn" title="{e(t)}">ověřit</span>'
+
     def lab_tabulka(radky, s_datem=False, skupiny=False):
         if not radky:
             return ""
@@ -6209,12 +6526,14 @@ def build():
                 mez = f'{cislo(x.get("ref_od"))}–{cislo(x.get("ref_do"))}'
             elif x.get("ref_od") is not None or x.get("ref_do") is not None:   # jednostranná mez: „do 5,0“ / „od 1,0“, ne „– 5,0“
                 mez = f'do {cislo(x.get("ref_do"))}' if x.get("ref_do") is not None else f'od {cislo(x.get("ref_od"))}'
+            elif x.get("ref_text"):   # norma slovy u kvalitativních výsledků („negativní“ – močový proužek); text z dat
+                mez = f'<span>{e(str(x["ref_text"]))}</span>'
             elif p in ("H", "L"):   # doklad jen označil mimo normu (např. portál), čísla mezí neuvedl – nic nedomýšlet
-                mez = "neuvedeny"
+                mez = "neuvedena" if skupiny else "neuvedeny"
             jedn = jednotka_hezky(x.get("jednotka")) if x.get("jednotka") not in (None, "neuvedeno", "bez jednotky") else ""
             dn = f' data-n=" {e(slova_hledani(str(x.get("parametr") or "") + " " + lab_skupina(x.get("parametr"))))}"' if skupiny else ""
             b.append(f'<tr class="{"mimo" if p in ("H", "L") else ""}"{dn}>{"<td class=num>" + datum(x.get("datum")) + "</td>" if s_datem else ""}<td>{e(re.sub(r"^[a-zěščřžýáíéúů](?=[a-zěščřžýáíéúů])", lambda m: m.group(0).upper(), str(x.get("parametr") or "")))}</td>'
-                     f'<td class="num hv">{cislo_lab(x.get("hodnota"), lab_klic(x.get("parametr") or ""))} {e(jedn)} {("↑" if p == "H" else "↓" if p == "L" else "")}</td>'
+                     f'<td class="num hv">{cislo_lab(x.get("hodnota"), lab_klic(x.get("parametr") or ""))} {e(jedn)} {("↑" if p == "H" else "↓" if p == "L" else "")}{lab_nespol_znacka(x)}</td>'
                      f'<td class="num muted mez">{("norma " + mez) if skupiny and mez else mez}</td></tr>')
         # se skupinami vlastní tabulka (na mobilu řádek = název vlevo, výsledek a norma vpravo); jinak skládaná .stk
         return f'<div class="tw"><table class="{"lab-t" if skupiny else "stk"}"><thead><tr>{h}</tr></thead><tbody>{"".join(b)}</tbody></table></div>'
@@ -6229,10 +6548,13 @@ def build():
         lek = lekari.get(z.get("lekar")) or {}
         dop = "".join(f"<li>{e(d)}</li>" for d in z.get("doporuceni_lekare") or [])
         labs = lab_podle_zpravy.get(z["id"])
-        pdf = (f'<a class="btn" href="{soubor_url[z["id"]]}" target="_blank" rel="noopener">{ikona("doc")}Otevřít originál (PDF) ↗</a>' if z["id"] in soubor_url
+        pdf = (originaly_tlacitka(soubor_ver[z["id"]]) if z["id"] in soubor_ver
+               else "" if not z.get("soubor")
+               else '<span class="muted small">Originál se na web nahraje až po začernění.</span>' if os.environ.get("EVIDO_SOUBORY") == "zacernene"
                else '<span class="muted small">Originál na tomto počítači chybí.</span>')
-        obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}', "",
-                       ("Zprávy", "zpravy.html"))
+        # akce zprávy v hlavičce u titulku (Fluent 2 Page header): na počítači vpravo, v mobilu hned pod titulkem
+        obsah = (hlava(f'{e(odd)}', f'{datum(z.get("datum"))} · {e(lek.get("jmeno", ""))}',
+                       f'<div class="btn-row zpr-akce" data-zprava="{e(z["id"])}">{pdf}</div>', ("Zprávy", "zpravy.html"))
                  + f'<div class="g-main"><div class="stack"><div class="panel"><h2>Shrnutí</h2><p style="font-size:1rem;margin:0">{ev(z.get("shrnuti"))}</p>'
                  + (f'<h2 style="margin:20px 0 8px">Doporučení lékaře</h2><ul style="margin:0">{dop}</ul>' if dop else "") + "</div>"
                  + (f'<div class="panel"><h2>Laboratorní hodnoty</h2>{lab_tabulka(labs)}</div>' if labs else "")
@@ -6241,7 +6563,7 @@ def build():
                  + f'</div><div class="stack"><div class="panel"><dl class="kv"><dt>Datum</dt><dd class="num">{datum(z.get("datum"))}</dd><dt>Oddělení</dt><dd>{e(odd)}</dd>'
                  + f'<dt>Lékař</dt><dd>{e(lek.get("jmeno", "—"))}<br><span class="muted small">{e(lek.get("pracoviste", ""))}</span></dd>'
                  + f'<dt>Typ</dt><dd>{e(TYP_ZPRAVY.get(z.get("typ"), z.get("typ")))}</dd><dt>Diagnózy</dt><dd class="num">{e(", ".join(z.get("diagnozy") or [])) or "—"}</dd></dl>'
-                 + f'<div style="margin-top:16px">{pdf}</div></div></div></div>')
+                 + '</div></div></div>')
         zapis_soubor(f'zprava-{z["id"]}.html', stranka(f"{odd} {datum(z.get('datum'))}", obsah, "zpravy.html"))
         text = re.sub(r"[#|*`\-]+", " ", prepis_md)
         hledani.append({"t": f"{odd} · {datum(z.get('datum'))}", "k": "Zpráva", "u": f'zprava-{z["id"]}.html', "s": z.get("shrnuti") or "",
@@ -6393,6 +6715,9 @@ def build():
         return (f'<div class="panel" id="{lab_kotva(k)}"><div class="lab-top"><div><h3>{ev(k)}</h3><div class="muted small num">poslední {datum(posl["datum"])}</div></div>{stav}</div>'
                 f'<div class="lab-v">{cislo_lab(posl["hodnota"], k)}<small>{e(jedn)}</small></div>{svg_graf(body, jedn, ref, obdobi=True)}{zmena_html}{red_pozor}'
                 + ('<p class="small muted" style="margin:4px 0 0">Laboratoř u této hodnoty normu neuvedla – výklad proberte s lékařem.</p>' if ref == (None, None) and len(v) > 1 else '')
+                + ('<p class="small" style="margin:4px 0 0"><b>Poslední číslo je potřeba ověřit podle originálu zprávy.</b> '
+                   + ('Takovou hodnotu člověk mít nemůže – nejspíš jde o překlep při přepisu.' if posl.get("_nespol") == "nemozne" else 'Bylo přepsané z fotky a zatím ho nikdo nezkontroloval.')
+                   + ' Do simulací a výpočtů rizika se nepočítá.</p>' if posl.get("_nespol") else '')
                 + (sim_odkaz("srdce", "Co cholesterol znamená pro riziko infarktu a mrtvice? Vyzkoušejte")
                    if SIM_OK["srdce"] and k in ("Cholesterol celkový", "HDL cholesterol", "LDL cholesterol") else "")
                 + lab_dialog(k, v) + '</div>')
@@ -6409,7 +6734,7 @@ def build():
     egfr_radky = []
     for r in sorted(D["laborator"], key=lambda r: r.get("datum", "")):
         n, j = r.get("parametr", "").lower(), str(r.get("jednotka") or "").lower().replace("µ", "u").replace("μ", "u")
-        if (n.startswith("kreatinin") and "moč" not in n and "clear" not in n and isinstance(r.get("hodnota"), (int, float))
+        if (n.startswith("kreatinin") and "moč" not in n and "clear" not in n and isinstance(r.get("hodnota"), (int, float)) and not r.get("_nespol")
                 and isinstance(rok_nar, int) and pohl in ("muz", "muž", "zena", "žena") and j in ("umol/l", "mg/dl")):
             vek = int(r["datum"][:4]) - rok_nar
             if vek >= 18:
@@ -6458,6 +6783,11 @@ def build():
     # jedna věta shrnutí lidskou řečí (testy s uživateli: „chybí mi, jestli je to celkově dobré“) – z posledního výsledku
     # každého parametru; u ředění krve navíc poslední INR nahoře
     _posl = [max(v, key=lambda r: r.get("datum") or "") for v in skupiny.values() if v]
+    _slovni = {}   # kvalitativní výsledky („pozitivní“, „2+“ z proužku) – do souhrnu také, i když graf nemají
+    for x in D["laborator"]:
+        if isinstance(x.get("hodnota"), str) and x.get("datum"):
+            _slovni.setdefault(lab_klic(x["parametr"]), []).append(x)
+    _posl += [max(v, key=lambda r: r.get("datum") or "") for v in _slovni.values()]
     _mimo = sorted({r["parametr"] for r in _posl if (r.get("priznak") or "") in ("H", "L")})
     _inr = max((r for r in D["laborator"] if (r.get("parametr") or "").strip().upper() == "INR"), key=lambda r: r.get("datum") or "", default=None)
     # hodnoty s upozorněním „proberte s lékařem brzy“ (i v normě) – Přehled (panel Pozor) a list Na návštěvu lékaře
@@ -6565,7 +6895,7 @@ def build():
         pozor_li = []
         zk = lambda zid, t: f' (<a href="zdroj-{e(zid)}.html">{e(t)}</a>)' if zid in zdroje_vse else ""   # zdroj jen když je v zdroje.json
         if je_na_redeni(x):
-            vka = any(k in ((x.get("ucinna_latka") or "") + " " + (x.get("nazev") or "")).lower() for k in ("warfarin", "acenokumarol", "acenocoumarol"))
+            vka = any(k in ((x.get("ucinna_latka") or "") + " " + (x.get("nazev") or "")).lower() for k in VKA)
             pozor_li += ['<b>Známky krvácení – ozvěte se lékaři hned:</b> černá nebo krvavá stolice, krev v moči, krvácení z nosu nebo dásní, '
                          'které nepřestává, vykašlávání či zvracení krve, velké modřiny bez úrazu, náhlá silná bolest hlavy.',
                          f'<b>Po úderu do hlavy</b> jděte ještě týž den k lékaři nebo na pohotovost, i když se cítíte dobře{zk("nice_ng232_2023", "NICE NG232")}.',
@@ -6888,6 +7218,8 @@ def build():
     hry = [("kalorie.html", "food", "Víc, nebo míň?", "Kolik energie mají běžné porce? Víc, nebo míň, odhad čísla i řazení – a album poznaných potravin. Kalorie jsou jen energie: žádné jídlo není zakázané.", "Hrát"),
            ("pravda.html", "verify", "Pravda, nebo lež?", "Tvrzení o zdraví, jaká slýcháte kolem sebe. Platí, nebo ne? Táhněte kartu nahoru, nebo dolů.", "Hrát"),
            ("kviz.html", "help", "Kvíz", "Otázky o spánku, jídle, pohybu, prevenci a duševním zdraví. Čtyři odpovědi, jedna správná.", "Hrát")]
+    if JAZYK in JAZYKY_BEZ_JIDEL:   # hra s českými jídly (Svíčková, rohlík) v jazyce, kde by nedávala smysl: karta ani hledání
+        hry = [h for h in hry if h[0] != "kalorie.html"]
     zapis_soubor("hry.html", stranka("Hry", hlava("Hry", "Krátké hry o zdraví. Všechna čísla a tvrzení mají ověřený zdroj; hry nepracují s vašimi daty.")
         + '<div style="display:grid;gap:12px">' + "".join(
             f'<a class="panel hr-karta" href="{u}"><span class="hr-ik">{ikona(i)}</span><span class="hr-tx"><b>{t}'
@@ -6904,7 +7236,8 @@ def build():
     if ZKUSEBNI:   # do běžného webu (a vydání) nepatří; autor si ji zapne EVIDO_ZKUSEBNI=1
         zapis_soubor("podnuz.html", stranka("Pod nůž!", podnuz_html(), "hry.html", pata=False))
     hledani.append({"t": "Hry", "k": "Stránka", "u": "hry.html", "s": "hry o zdraví: kalorie, mýty, kvíz", "x": "hry hra zábava kalorie víc míň pravda lež kvíz mýty"})
-    hledani.append({"t": "Víc, nebo míň?", "k": "Stránka", "u": "kalorie.html", "s": "hra: hádejte kalorie v porcích", "x": "hra kalorie porce víc míň energie"})
+    if JAZYK not in JAZYKY_BEZ_JIDEL:
+        hledani.append({"t": "Víc, nebo míň?", "k": "Stránka", "u": "kalorie.html", "s": "hra: hádejte kalorie v porcích", "x": "hra kalorie porce víc míň energie"})
     hledani.append({"t": "Pravda, nebo lež?", "k": "Stránka", "u": "pravda.html", "s": "hra: platí tvrzení o zdraví, nebo ne?", "x": "hra pravda lež mýtus fakt tvrzení"})
     hledani.append({"t": "Kvíz", "k": "Stránka", "u": "kviz.html", "s": "hra: otázka a čtyři odpovědi o zdraví", "x": "hra kvíz otázky mýtus fakt tvrzení"})
     i_sim_hledani = len(hledani)   # simulace se sem doplní až po sestavení stránky Simulace – jen ty, které uživatel má
@@ -6955,9 +7288,10 @@ def build():
         hledani.append({"t": dg_nazev(x), "k": "Diagnóza", "u": "diagnozy.html", "s": f'{str(MAPA_STAV.get(x.get("stav"), x.get("stav") or "")).capitalize()} · od {datum(x.get("od"))}', "x": " ".join(str(x.get(k) or "") for k in ("nazev", "laicky", "mkn10", "poznamka"))})
 
     # ===== zdroje – knihovna: seznam + detail každého zdroje =====
-    TYPZ = {"guideline_cz": "České postupy a předpisy", "guideline_int": "Mezinárodní doporučené postupy", "cochrane": "Systematické přehledy",
+    TYPZ = {"guideline_cz": "České postupy a předpisy", "guideline_narodni": "Národní postupy a předpisy", "guideline_int": "Mezinárodní doporučené postupy", "cochrane": "Systematické přehledy",
             "metaanalyza": "Systematické přehledy", "rct": "Studie", "observacni": "Studie", "efsa": "Bezpečné dávky (EFSA, NIH)", "ods": "Bezpečné dávky (EFSA, NIH)", "jine": "Ostatní (pojišťovna, odborná stanoviska)"}
     TYP1 = {"guideline_cz": ("český postup / předpis", "Oficiální český předpis nebo doporučený postup."),
+            "guideline_narodni": ("národní postup / předpis", "Oficiální předpis nebo doporučený postup země, kde žijete."),
             "guideline_int": ("mezinárodní doporučený postup", "Doporučení odborné společnosti nebo WHO – shrnuje mnoho studií."),
             "cochrane": ("Cochrane přehled", "Systematický přehled všech kvalitních studií k otázce – nejspolehlivější typ souhrnu."),
             "metaanalyza": ("metaanalýza", "Statistické spojení výsledků více studií."),
@@ -7002,7 +7336,7 @@ def build():
         typ, typ_pop = TYP1.get(z.get("typ"), (z.get("typ"), ""))
         g = z.get("grade") or ""
         stari = DNES.year - int(z["rok"]) if str(z.get("rok") or "").isdigit() else None
-        stary_postup = stari is not None and stari >= 5 and z.get("typ") in ("guideline_cz", "guideline_int")
+        stary_postup = stari is not None and stari >= 5 and z.get("typ") in ("guideline_cz", "guideline_narodni", "guideline_int")
         overeno_staro = z.get("overeno_dne") and (DNES - jako_datum(z["overeno_dne"])).days > 365
         url = zdroj_url(z)
         pou = pouziti.get(z["id"], [])
@@ -7221,7 +7555,7 @@ def build():
     # warfarin a podobné léky (antagonisté vitaminu K): vitamin K ze stravy mění jejich účinek – stálé množství týden
     # po týdnu, ne velké dávky listové zeleniny, změny stravy s lékařem (MedlinePlus, Warfarin, revize 03/2026)
     vka = next(((x.get("ucinna_latka") or x["nazev"]) for x in uziva if x.get("typ") != "doplnek"
-                and re.search(r"warfarin|acenokumarol|acenocoumarol", ((x.get("ucinna_latka") or "") + " " + x["nazev"]).lower())), None)
+                and any(k in ((x.get("ucinna_latka") or "") + " " + x["nazev"]).lower() for k in VKA)), None)
     vka_pozor = (f'<div class="lek-pozor" style="margin:0 0 16px"><div class="eyebrow"><span>Berete</span> {e(vka.split("(")[0].strip())}</div><p class="small" style="margin:0">'
                  '<span>Vitamin K ze stravy mění účinek léku. Potraviny s vitaminem K (hlavně zelenou listovou zeleninu, např. špenát nebo kapustu) '
                  'jezte týden po týdnu v podobném množství a nejezte jich najednou hodně.</span> '
@@ -7428,7 +7762,7 @@ def build():
     # Claude zapíše hotovou prohlídku do plánu i do profilu, ale stačí jedno z toho
     pp = max([str(pv("posledni_preventivni_prohlidka") or "")] + [str(x.get("termin") or "") for x in D["plan"] if x.get("stav") == "hotovo"
              and x.get("typ") == "prevence" and re.search(r"preventivn\w* prohl", (str(x.get("pravidlo") or "").replace("_", " ") + " " + str(x.get("nazev") or "")).lower())
-             and not re.search(r"zub|stomat|dentál", (str(x.get("pravidlo") or "") + " " + str(x.get("nazev") or "")).lower())]) or None
+             and not re.search(r"zub|stomat|dentál|zahn|dental", (str(x.get("pravidlo") or "") + " " + str(x.get("nazev") or "")).lower())]) or None
     # poslední výsledek každého parametru – i když má jen jeden odběr (sledovane = aspoň dva, pro grafy vývoje)
     lab_posl_vse = {k: max(v, key=lambda r: r.get("datum") or "") for k, v in skupiny.items()}
     mimo = [k for k in sorted(lab_posl_vse, key=lambda k: (LAB_PORADI.index(k) if k in LAB_PORADI else 99, k))
@@ -7492,7 +7826,7 @@ def build():
         *((n_, *stav_lab(n_), f'laborator.html#{lab_kotva(n_)}' if n_ in sledovane else "laborator.html")
           for n_ in ("HDL cholesterol", "LDL cholesterol", "Glukóza nalačno")),
         ("Kouření", *(({"nekouri": "ok", "byvaly": "ok", "kouri": "bad"}[ko_st],
-                       {"nekouri": "nekouříte", "byvaly": "bývalý kuřák", "kouri": "kouříte"}[ko_st],
+                       {"nekouri": "nekouříte", "byvaly": "dříve jste kouřili", "kouri": "kouříte"}[ko_st],
                        "nejúčinnější změna pro zdraví je přestat" if ko_st == "kouri" else "") if ko_st in ("nekouri", "byvaly", "kouri")
                       else bez_dat("řekněte AI, jestli kouříte")), "telo.html#koureni"),
         ("Prevence", *((("warn" if (DNES - jako_datum(pp)).days > 730 else "ok"), datum(str(pp)[:7]),
@@ -7560,8 +7894,8 @@ def build():
                   for s_, c, t in pocty)
     # cíl uživatele (profil cil) se na Přehledu nevypisuje – jen opakoval jeho větu; dál řídí výběr témat Objevujte
     # „Jak hodnotíme“: vysvětlení dlaždic v dialogu místo poznámky pod nimi (vzor dialogů simulací, Fluent Dialog)
-    PR_JAK = (f'<button type="button" class="btn ghost sm pr-jak" aria-haspopup="dialog" aria-label="Jak hodnotíme" '
-              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}<span>Jak hodnotíme</span></button>')
+    PR_JAK = (f'<button type="button" class="btn ghost sm pr-jak" aria-haspopup="dialog" aria-label="Jak hodnotíme" title="Jak hodnotíme" '
+              f'onclick="document.getElementById(\'pr-dlg\').showModal()">{ikona("help")}<span>Jak hodnotíme</span></button>')   # na mobilu jen ikona
     PR_DLG = ('<dialog class="dlg" id="pr-dlg" aria-labelledby="pr-dlg-h" onclick="if(event.target===this)this.close()"><div class="dlg-in">'
               '<div class="dlg-hl"><div><h2 id="pr-dlg-h">Jak hodnotíme oblasti</h2><p class="small muted">Jak na tom jste – co znamenají dlaždice</p></div>' + DLG_X + '</div>'
               '<h3>Kontrolní seznam, ne známka</h3><p>Každá dlaždice porovná váš poslední údaj s cílem z doporučeného postupu '
@@ -7700,6 +8034,9 @@ def build():
                     cislo_z((P.get("alkohol_davek_tydne") or {}).get("hodnota")), cislo_z((P.get("sezeni_hodin_denne") or {}).get("hodnota")),
                     {"koureni": bool(_vek), "tlak": SIM_OK["tlak"], "srdce": SIM_OK["srdce"], "cukrovka": SIM_OK["cukrovka"], "kroky": SIM_OK["kroky"]})
     sim_hacek = None if tlak_akut else ("simulace.html#" + _z[0], _z[2])
+    # nadpis karty = téma simulace (stejné názvy jako nadpisy na stránce Simulace – mají překlad), ne obecné „Simulace“
+    sim_nazev = {"koureni": "Kouření", "srdce": "Srdce a cévy" if SIM_OK["srdce"] else "Krevní tlak", "cukrovka": "Cukrovka 2. typu",
+                 "kroky": "Kroky", "sezeni": "Sezení a obrazovka", "alkohol": "Alkohol"}.get(_z[0], "Simulace")
     # simulace „z vašich dat“ jen když nějaká data jsou (měření, laboratoř, dotazníky, životní styl z profilu) – nový uživatel jinak
     sim_z_dat = bool(D["mereni"] or D["laborator"] or D["hodnoceni"] or any((P.get(k) or {}).get("hodnota") not in (None, "")
                      for k in ("koureni", "alkohol_davek_tydne", "sezeni_hodin_denne", "pohyb", "kroky_denne")))
@@ -7718,7 +8055,7 @@ def build():
             return t
         c = max(t.rfind(", ", 0, n), t.rfind(" – ", 0, n))
         return (t[:c] if c > n * 0.5 else t[:n].rsplit(" ", 1)[0]).rstrip(" ,–") + "…"
-    pro_vas = {"s": [{"k": "Simulace z vašich dat" if sim_z_dat else "Simulace", "i": ikona("spark"), "t": "Simulace", "x": sim_hacek[1], "u": sim_hacek[0], "a": "Vyzkoušet"}] if sim_hacek else [],
+    pro_vas = {"s": [{"k": "Simulace z vašich dat" if sim_z_dat else "Simulace", "i": ikona("spark"), "t": sim_nazev, "x": sim_hacek[1], "u": sim_hacek[0], "a": "Vyzkoušet"}] if sim_hacek else [],
                "j": [{"k": "Z vašich zásad stravy", "i": ikona("food"), "t": x.get("nazev") or "", "x": prvni_veta(x.get("proc") or x.get("text")),
                       "u": f'jidelnicek.html#{x["id"]}', "a": "Zobrazit zásadu"} for x in D["jidelnicek"] if x.get("druh") == "zasada" and x.get("nazev")],
                "n": [{"k": "Z výzkumu pro vás", "i": ikona("news"), "t": n.get("nazev") or "", "x": prvni_veta(n.get("dopad") or n.get("shrnuti")),
@@ -7838,7 +8175,7 @@ def build():
                     "x": "doporučení doporuceni rady co dělat doplňky plusy minusy ponechat zvážit v pořádku"})
 
     # ===== tělo a kondice =====
-    PUVOD = {"doklad": "od lékaře", "zprava": "od lékaře", "pamet": "vaše odpověď", "odhad": "odhad", "vypocet": "výpočet"}
+    PUVOD = {"doklad": "od lékaře", "zprava": "od lékaře", "pamet": "vaše odpověď", "odhad": "odhad", "vypocet": "výpočet", "zarizeni": "z hodinek"}
     pf = lambda k: P.get(k) or {}
 
     def puv(p, kdy=None):
@@ -7991,7 +8328,7 @@ def build():
         pd = pf("pady_12m")
         n_p = pd.get("hodnota")
         # pád zapsaný v diagnózách (např. „zlomenina předloktí po pádu“) – nesmí zůstat „neuvedeno“
-        pad_dg = max((x for x in D["diagnozy"] if re.search(r"\bpád|\bupad|\bfall\b", str(x.get("nazev") or ""), re.I)), key=lambda x: str(x.get("od") or ""), default=None)
+        pad_dg = max((x for x in D["diagnozy"] if re.search(r"\bpád|\bupad|\bspad|\bfall\b|\bsturz", str(x.get("nazev") or ""), re.I)), key=lambda x: str(x.get("od") or ""), default=None)
         pad_txt = f'v diagnózách: {dg_nazev(pad_dg)}' + (f' ({str(pad_dg["od"])[:4]})' if pad_dg and pad_dg.get("od") else "") if pad_dg else ""
         radky_kosti.append(("pady", "Pády", (f"{n_p}× za poslední rok" if n_p else "žádný za poslední rok") if n_p is not None else pad_txt or "neuvedeno",
                             pd.get("puvod") if n_p is not None else None, pd.get("zjisteno") if n_p is not None else None,
@@ -8114,7 +8451,7 @@ def build():
     # záložky (Fluent 2 TabList, stejné chování jako Simulace): hash = id záložky nebo id prvku uvnitř (#testy-kondice);
     # tečka u záložky = je tam něco k řešení; tisk a stránka bez JS ukážou všechny panely
     _tk_pozor = bool(t_pady) or ' bad' in t_testy
-    zal = [("hodnoty", "Hodnoty", t_hodnoty, False), ("styl", "Životní styl", t_styl[:-len("</div>")] + leg + "</div>" + t_dop, False),
+    zal = [("hodnoty", "Hodnoty", t_hodnoty, False), ("styl", "Životní styl", t_styl[:-len("</div>")] + leg + "</div>" + panel_aktivita(AKT) + t_dop, False),
            ("kondice", "Kondice a pády", t_testy + t_pady, _tk_pozor),
            ("chybi", "Co chybí" + (f' <span class="tab-n">{len(chybi_t)}</span>' if chybi_t else ""), t_chybi, False)]
     telo_tabs = zalozky_stranky(zal)
@@ -8145,7 +8482,7 @@ def build():
             r"""<script>(()=>{const f=document.getElementById("who5"),o=document.getElementById("w5out"),P=document.getElementById("w5ulozene"),L=document.getElementById("w5seznam");
 const K="who5";const nacti=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(x){return[]}};const uloz=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(x){}};
 const dnes=()=>{const t=new Date(),z=n=>String(n).padStart(2,"0");return t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate())};
-const dat=d=>{const p=d.split("-");return +p[2]+". "+(+p[1])+". "+p[0]};const txt=r=>"WHO-5 "+r.d+": "+r.v.join(", ")+" ("+r.v.reduce((a,b)=>a+b,0)+"/25)";
+const dat=d=>{const p=d.split("-");return evDat(p[0],p[1],p[2])};const txt=r=>"WHO-5 "+r.d+": "+r.v.join(", ")+" ("+r.v.reduce((a,b)=>a+b,0)+"/25)";
 const kopiruj=(t,btn)=>{const ok=()=>{btn.textContent="Zkopírováno – vložte do Evida"};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>prompt("Zkopírujte:",t));else prompt("Zkopírujte:",t)};
 const kresli=()=>{const a=nacti();P.hidden=!a.length;L.innerHTML="";a.slice().reverse().forEach((r,i)=>{const h=r.v.reduce((x,y)=>x+y,0),li=document.createElement("li");
 li.innerHTML=`<div class="when"><b>${dat(r.d)}</b></div><div>${h} z 25 · ${h*4} %<div class="w5akce"><button type="button" class="btn ghost sm" data-k>Zkopírovat pro Evido</button><button type="button" class="btn ghost sm" data-s>Smazat</button></div></div>`;
@@ -8239,6 +8576,7 @@ kresli()})()</script>""")
           '<li>Není zdravotnický prostředek: slouží ke vzdělávání a vedení osobních záznamů. Nestanovuje diagnózy a nenahrazuje lékaře, lékárníka ani jiné zdravotníky (sestru, fyzioterapeuta, nutričního terapeuta, psychologa…) – připravuje pro ně podklady a otázky.</li>'
           '<li>Pracuje s umělou inteligencí, jejíž výstupy mohou být chybné nebo neúplné. Autor Evida za ně ani za jejich použití neručí; důležité věci si ověřte u lékaře nebo lékárníka.</li>'
           '<li>Nemění ani nevysazuje léky. Změny léků jen po dohodě s lékařem.</li>'
+          '<li>Zdravotní obsah Evida (pravidla prevence, výpočty rizik, texty) zatím neprošel revizí lékaře – doporučení stojí na citovaných postupech a studiích. Autor hledá lékaře, kteří by ho prošli.</li>'
           + f'<li>Neřeší akutní stavy: <b>bolest na hrudi, náhlá dušnost, příznaky mrtvice, silné krvácení, bezvědomí → {tel(CISLA["zachranka"])}</b>'
           + f'; psychická krize → {krize_veta()}' + '.</li></ul></div>'
         + ('<div class="panel"><h2>Aplikace v telefonu</h2><ul class="small" style="margin:0;padding-left:20px">'
@@ -8248,15 +8586,17 @@ kresli()})()</script>""")
            '<li><b>Otisk prstu / Face ID:</b> v aplikaci Více → Nastavení → Zámek aplikace → Zapnout. Pak se po otevření a po minutě mimo aplikaci zeptá na otisk.</li>'
            '<li><b>Odhlásit</b> najdete v menu Více. Verze v telefonu se aktualizuje, když AI asistent uloží změny.</li></ul></div>' if ONLINE else '')
         + '<div class="panel"><h2>Ptát se Evida odjinud</h2><ul class="small" style="margin:0;padding-left:20px">'
-          '<li><b>Tady na počítači:</b> když web běží přes <code>web.py serve</code> a máte nainstalované Antigravity CLI (<code>agy</code>), je vpravo dole tlačítko <b>Zeptat se Evida</b>.</li>'
+          '<li><b>Tady na počítači:</b> když web běží přes <code>Evido.bat</code> (nebo <code>web.py serve</code>), je vpravo dole tlačítko <b>Chat</b>.</li>'
           '<li><b>Z mobilu, počítač zapnutý:</b> spusťte v terminálu v této složce <code>agy remote-control</code> a otevřete relaci v prohlížeči nebo telefonu.</li>'
           '<li><b>Bez zapnutého počítače:</b> zobrazení jen pro čtení zajistí volitelná kopie na Cloudflare Pages (přes váš účet Cloudflare a Cloudflare Access).</li></ul></div>'
         + '<div class="panel"><h2>Soukromí</h2><ul class="small" style="margin:0;padding-left:20px">'
-          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). Kopie je uložená u Cloudflare.</li>'
+          + ('<li>Na počítači web běží jen lokálně (127.0.0.1). Pro mobil je kopie na Cloudflare Pages; otevře ji jen váš e-mail po přihlášení kódem (Cloudflare Access). ' + ('Kopie je u Cloudflare zašifrovaná vaším heslem – server vidí jen nečitelná data; v telefonu ji odemkne heslo a pak otisk.</li>'
+             if os.path.isfile(os.path.join(ROOT, "web", "sifra.json")) else 'Kopie je uložená u Cloudflare a není zašifrovaná vaším heslem – přihlášení a otisk řídí, kdo se dovnitř dostane. Šifrování vlastním heslem zapnete: řekněte AI „zašifruj mobil“.</li>')
              if ONLINE else '<li>Web běží jen na tomto počítači (adresa 127.0.0.1) a není přístupný z internetu.</li>')
           + 
           '<li>Ven odchází jen to, na co sami kliknete: „Outlook“ a „Google Kalendář“ v nabídce Kalendář (název a datum termínu), „Mapa“ (název pracoviště), odkazy na zdroje.</li>'
-          '<li>AI asistent neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery poskytovatele vaší AI služby, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně fungují i ostatní cloudové AI služby). Jak dlouho se text uchovává, určuje nastavení soukromí vašeho AI účtu.</li>'
+          '<li>AI asistent neběží ve vašem počítači: co si přečte (zprávu, výsledky, vaše odpovědi), se odešle na servery poskytovatele vaší AI služby, tam se zpracuje a odpověď se vrátí sem. Jinak to s dnešní umělou inteligencí nejde (stejně fungují i ostatní cloudové AI služby). Zpracování může probíhat mimo EU (převážně v USA). Jak dlouho se text uchovává a jestli se z něj model smí učit, určuje nastavení soukromí vašeho AI účtu.</li>'
+          '<li>Evido nemá žádný server ani databázi uživatelů – autor vaše data nevidí. Chrání je váš počítač: heslo a šifrování disku (BitLocker, FileVault).</li>'
           '<li>Originály zpráv zůstávají ve složce <code>dokumenty/</code> a nejdou do gitu; rodné číslo ani hesla se neukládají.</li></ul></div>')
     # Nahlásit chybu (odkaz z patičky každé stránky): hlášení připraví Claude bez osobních údajů, odešle ho uživatel sám
     jak += ('<div class="panel" id="nahlasit"><h2>Nahlásit chybu nebo nápad</h2><ol class="small" style="margin:0;padding-left:20px">'
@@ -8276,7 +8616,7 @@ kresli()})()</script>""")
     zub = next((x for x in D["lekari"] if x.get("obor") == "zubni"), None)
     # aktivní diagnózy seskupené podle oblasti těla – stejné pořadí jako na stránce Diagnózy (nejvíc aktivních nahoře)
     skup_akt = {}
-    for x in dg_akt:
+    for x in (x for x in dg_akt if not x.get("citlive")):   # citlivou diagnózu karta neukazuje (ukazuje se ji kdekomu)
         skup_akt.setdefault(dg_oblast(x), []).append(x)
     karta_dg = "".join(f'<div class="kdg"><span class="kdg-h">{e(OBLASTI[o])}</span><ul>{"".join("<li>" + e(x.get("nazev").split("(")[0].strip()) + "</li>" for x in skup_akt[o])}</ul></div>'
                        for o in sorted(skup_akt, key=lambda o: (-len(skup_akt[o]), list(OBLASTI).index(o))))
@@ -8285,7 +8625,7 @@ kresli()})()</script>""")
     inr = max((x for x in D["laborator"] if (x.get("parametr") or "").strip().upper() == "INR"), key=lambda x: x.get("datum") or "", default=None)
     karta_zak = "<br>".join(e(x.get("nazev", "")) + (f' ({e(str(x["datum"])[:4])})' if x.get("datum") else "")
                             for x in sorted(D["zakroky"], key=lambda x: str(x.get("datum") or ""), reverse=True)
-                            if x.get("typ") in ("operace", "implantat"))
+                            if x.get("typ") in ("operace", "implantat") and not x.get("citlive"))
     karta_zak = karta_zak or e(" · ".join(v for v in (pv("operace"), pv("implantaty")) if v)) or "neuvedeno"
     # alergie a nežádoucí účinky: primárně alergie.json (data.md), text v profilu jen jako záloha starších dat;
     # anafylaxe a těžká reakce tučně – pro záchranáře nejdůležitější řádek
@@ -8514,7 +8854,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     naroky = []
     # rizikové faktory nemocí srdce a cév z diagnóz (vysoký tlak, cukrovka, vysoký cholesterol) – pro intervaly „s rizikovými faktory“
     _rf_kv = any(re.match(r"I1[0-5]|E1[0-4]|E78", str(x.get("mkn10") or "").upper().replace(".", ""))
-                 or re.search(r"hypertenz|vysok\w* (krevn\w* )?tlak|diabet|cukrovk|cholesterol", str(x.get("nazev") or ""), re.I) for x in _dg_platne)
+                 or re.search(r"hypertenz|hyperton|bluthochdruck|vysok\w* (krevn\w* |krvn\w* )?tlak|diabet|cukrovk|cholesterin|cholesterol", str(x.get("nazev") or ""), re.I) for x in _dg_platne)
 
     def interval_pr(pr):
         """→ (interval v měsících, poznámka): pole intervaly [{od_veku, mesicu, rizikove_faktory}] (seřazené podle věku)
@@ -8552,7 +8892,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                 elif pr.get("hotovo_lab"):   # obecně: poslední laboratorní výsledek, jehož název odpovídá regulárnímu výrazu
                     jine = max((str(x.get("datum") or "") for x in D["laborator"] if re.search(pr["hotovo_lab"], str(x.get("parametr") or ""), re.I)), default="")
             _pr_txt = (pr["id"].replace("_", " ") + " " + pr["nazev"]).lower()
-            if re.search(r"zub|stomat|dentál", _pr_txt):   # prohlídka u zubaře: poslední návštěva zubaře, ne preventivka u praktika
+            if re.search(r"zub|stomat|dentál|zahn|dental", _pr_txt):   # prohlídka u zubaře: poslední návštěva zubaře, ne preventivka u praktika
                 jine = max([jine] + [str(x.get("naposledy") or "") for x in D["lekari"] if x.get("obor") == "zubni"])
             elif re.search(r"preventivn\w* prohl", _pr_txt) and pp:
                 jine = max(jine, str(pp))
@@ -8631,7 +8971,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
         # vyšetření ledvin: krevní část (eGFR / kreatinin) už může být hotová – nechybí „všechno“, jen moč na ACR
         if st_[0] == "kdy naposledy, nevíme" and re.search(r"ledvin", pr["id"] + " " + pr["nazev"].lower()):
             _egfr = max((str(x.get("datum") or "") for x in D["laborator"] if re.search(r"egfr|kreatinin", str(x.get("parametr") or ""), re.I)
-                         and not re.search(r"albumin|moč", str(x.get("parametr") or ""), re.I)), default="")
+                         and not re.search(r"albumin|moč|urin|harn", str(x.get("parametr") or ""), re.I)), default="")
             if _egfr:
                 it["cast"] = f"Krev (eGFR, kreatinin) máte z {datum(_egfr)}. Chybí bílkovina v moči (ACR) – řekněte si o ni při příští preventivce nebo odběru."
         if i_pozn:
@@ -8769,7 +9109,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     behy = sorted([m for m in D["mereni"] if m.get("typ") == "beh_rychlost"], key=lambda m: m["datum"])
     beh_f = P.get("beh_aspon_1x_tydne")
     _poh = P.get("pohyb") or {}
-    if not beh_f and re.search(r"\bběh|\bběhá|\brunning\b|\bjogg", str(_poh.get("hodnota") or "").lower()):
+    if not beh_f and re.search(r"\bběh|\bběhá|\bbeh|\bbehá|\brunning\b|\bjogg|\blauf|\bläuft", str(_poh.get("hodnota") or "").lower()):
         beh_f = {"hodnota": True, "zjisteno": _poh.get("zjisteno")}   # běh zmíněný v popisu pohybu = běhá aspoň 1× týdně
     kondice_html = simulator_kondice(behy[-1] if behy else None, tuple(odkaz_pmid(pm) for pm in KONDICE_ZDROJE), beh_f)
     # SCORE2: neplatí s cukrovkou (E10–E14) ani po nemoci srdce a cév (I20–I25, I60–I74, G45) – i prodělané
@@ -8777,11 +9117,13 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
     dg_m = lambda x: str(x.get("mkn10") or "").upper().replace(".", "")
     dg_t = lambda x: str(x.get("nazev") or "").lower()
     dg_dm = next((x for x in dg_vse if re.match(r"E1[0-4]", dg_m(x)) or re.search(r"\bdiabet|\bcukrovk", dg_t(x))), None)
-    dm1 = bool(dg_dm) and (dg_m(dg_dm).startswith("E10") or bool(re.search(r"1\. ?typu|typ(u)? 1\b|type 1", dg_t(dg_dm))))
-    s2_vyluka = ("srdce" if any(re.match(r"I2[0-5]|I6\d|I7[0-4]|G45", dg_m(x)) or re.search(r"infarkt|angina pectoris|ischemick\w* chorob\w* srdc|mrtvic|cévní mozkov", dg_t(x)) for x in dg_vse)
+    dm1 = bool(dg_dm) and (dg_m(dg_dm).startswith("E10") or bool(re.search(r"1\. ?typu|typ(u)?[- ]1\b|type 1", dg_t(dg_dm))))
+    s2_vyluka = ("srdce" if any(re.match(r"I2[0-5]|I6\d|I7[0-4]|G45", dg_m(x)) or re.search(r"infarkt|angina pectoris|ischemick\w* chorob\w* srdc|mrtvic|cévní mozkov|cievn\w* mozgov|mozgov\w* príhod|schlaganfall|koronar\w* herz|\bkhk\b|apoplex", dg_t(x)) for x in dg_vse)
                  else "cukrovka1" if dm1 else None)
-    lab_posl = lambda k: max(skupiny.get(k) or [], key=lambda r: r["datum"], default=None)
-    lab_vzor = lambda vz: max((r for k, v in skupiny.items() if re.search(vz, k.lower()) for r in v), key=lambda r: r["datum"], default=None)
+    # do výpočtů jen spolehlivá čísla (nemožná a neověřená z fotky ne – ukáže je jen Laboratoř s varováním)
+    sk_vyp = {k: [r for r in v if not r.get("_nespol")] for k, v in skupiny.items()}
+    lab_posl = lambda k: max(sk_vyp.get(k) or [], key=lambda r: r["datum"], default=None)
+    lab_vzor = lambda vz: max((r for k, v in sk_vyp.items() if re.search(vz, k.lower()) for r in v), key=lambda r: r["datum"], default=None)
     s2_dm = None
     if dg_dm and not dm1:
         gf = lab_vzor(r"egfr|ckd-epi|glomerul|odhad\w* gf")
@@ -8791,7 +9133,7 @@ Q.addEventListener('input',f);if(location.hash){const r=document.getElementById(
                  "egfr_z": "lab" if gf else "kreatinin" if kr else None, "egfr_d": (gf or kr or {}).get("datum"),
                  "vdg": int(str(dg_dm["od"])[:4]) - rok_nar if dg_dm.get("od") and rok_nar and str(dg_dm["od"])[:4].isdigit() else None}
     # fibrilace / flutter síní (I48): SCORE2 riziko mrtvice z arytmie nezahrnuje – výrazně upozornit (výsledek zůstává)
-    s2_fs = any(dg_m(x).startswith("I48") or re.search(r"fibrilac\w* síní|flutter|atrial fibrillation", dg_t(x)) for x in dg_vse)
+    s2_fs = any(dg_m(x).startswith("I48") or re.search(r"fibrilac\w* síní|fibrilác\w* predsien|flutter|atrial fibrillation|vorhofflimmern|vorhofflattern", dg_t(x)) for x in dg_vse)
     s2_pozor = ("Máte fibrilaci síní. Riziko mrtvice z ní tento výpočet nezahrnuje – posuzuje ho lékař jiným skóre. "
                 "Lék na ředění krve nikdy nevysazujte ani neměňte sami, ať vyjde číslo jakékoli.") if s2_fs else ""
     # rovnice jsou přepočtené jen pro skupinu zemí s vysokým rizikem (Česko); jiná země → skupinu podle ESC 2021 zapíše
@@ -9022,44 +9364,205 @@ inp.addEventListener('input',run);run();</script>"""
     print(f"web/dist: zpráv {len(D['zpravy'])}, sledovaných lab. parametrů {len(sledovane)}, písma {'ano' if os.path.isdir(ASSETS) else 'NE (web_assets chybí)'}")
 
 
+
+
+def chat_kontext(k):
+    """Kontext z okna chatu (stránka, jazyk) → úvodní řádek pro AI. Jen názvy a id, žádné hodnoty; tvar se ověří."""
+    if not isinstance(k, dict):
+        return []
+    stranka = re.sub(r"[^\w ,.()–-]", "", str(k.get("titulek") or ""))[:80].strip()
+    jazyk = str(k.get("jazyk") or "")
+    # jazyk sestaveného webu = jazyk uživatele (nový uživatel si ho nevybírá – web je postavený v jazyce systému)
+    zac = [f"[Web je v jazyce: {jazyk} – odpovídej v něm; nemá-li profil `jazyk`, zapiš ho bez ptaní]"] \
+        if re.fullmatch(r"[a-z]{2}", jazyk) else []
+    return zac + ([f"[Uživatel je na stránce {stranka}]"] if stranka else [])
+
+
 def serve(port):
     build_vse()
     class Handler(http.server.SimpleHTTPRequestHandler):
         # adresy bez .html jako na Cloudflare Pages: /games → games.html, /games.html → přesměrovat na /games
         def do_GET(self):
-            if self.path.split("?")[0] == "/api/chat/stav":
+            cesta = self.path.split("?")[0]
+            if cesta == "/api/chat/stav":
                 if self._host_ok():
-                    import chat
-                    self._json(200, chat.stav())
+                    import chat, chat_akce
+                    self._json(200, {**chat.stav(), **(chat_akce.stav() if chat.stav().get("ok") else {})})
+                return
+            if cesta.startswith("/api/zaklad/"):   # nezačerněný podklad k výběru zakrytí – jen tomuto oknu, jen při kontrole
+                if self._host_ok():
+                    import chat_akce
+                    casti = cesta.split("/")
+                    obsah = chat_akce.zaklad(casti[3] if len(casti) > 3 else "", casti[4] if len(casti) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+                    self.end_headers()
+                    self.wfile.write(obsah)
+                return
+            if cesta.startswith("/api/zacerneni-zpravy/"):   # detail zprávy: má začernění, které jde zkontrolovat znovu?
+                if self._host_ok():
+                    import chat_akce
+                    m = chat_akce.zacerneni_zpravy(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
+                    self._json(200, {"id": m["id"], "stav": m["stav"]} if m else {})   # bez začernění: prázdné, ne chyba
+                return
+            if cesta.startswith("/api/kontrola/"):   # položka ke kontrole (zacernit.py obrazek z AI asistent → okno)
+                if self._host_ok():
+                    import chat_akce
+                    m = chat_akce.meta(cesta.split("/")[3] if len(cesta.split("/")) > 3 else "")
+                    if not m or m.get("stav") not in ("kontrola", "schvaleno"):
+                        return self._json(404, {"chyba": "není"})
+                    if m["stav"] == "schvaleno":   # už zkontrolovaná – okno nabídne znovuověření
+                        return self._json(200, {"id": m["id"], "stav": "schvaleno"})
+                    self._json(200, chat_akce._pro_okno(m))
+                return
+            if cesta.startswith("/api/prouzek/nahled/"):   # kontrolní obrázek odečtu proužku, podle id
+                if self._host_ok():
+                    import chat_akce
+                    obsah = chat_akce.prouzek_nahled(cesta.split("/")[4] if len(cesta.split("/")) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(obsah)
+                return
+            if cesta.startswith("/api/nahled/"):   # jen začerněná kopie (nikdy originál), podle id – žádná cesta z požadavku
+                if self._host_ok():
+                    import chat_akce
+                    casti = cesta.split("/")
+                    obsah, typ = chat_akce.nahled(casti[3] if len(casti) > 3 else "", casti[4] if len(casti) > 4 else "")
+                    if obsah is None:
+                        return self._json(404, {"chyba": "není"})
+                    self.send_response(200)
+                    self.send_header("Content-Type", typ)
+                    self.send_header("Content-Length", str(len(obsah)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(obsah)
                 return
             if self._host_ok() and not self._bez_html():
                 super().do_GET()
-        def do_POST(self):   # chat s AI asistentem (tools/chat.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
-            if not self._host_ok():
-                return
-            if self.path != "/api/chat":
-                return self._json(404, {"chyba": "neznámá adresa"})
+        def _post_ok(self, typ="application/json"):   # jen z webu Evido na tomto počítači: Origin + vlastní hlavička (CSRF)
             puvod = (self.headers.get("Origin") or "").lower()
             if puvod not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}") or self.headers.get("X-Evido") != "1" \
-                    or not (self.headers.get("Content-Type") or "").startswith("application/json"):
-                return self._json(403, {"chyba": "jen z webu Evido na tomto počítači"})
+                    or not (self.headers.get("Content-Type") or "").startswith(typ):
+                self._json(403, {"chyba": "jen z webu Evido na tomto počítači"})
+                return False
+            return True
+        def _telo(self, limit):
+            delka = int(self.headers.get("Content-Length") or 0)
+            if not 0 < delka <= limit:
+                raise ValueError
+            return self.rfile.read(delka)
+        def do_POST(self):   # chat s AI asistentem (tools/chat.py, chat_akce.py) – jen z tohoto webu: Host + Origin + vlastní hlavička
+            if not self._host_ok():
+                return
+            import chat_akce
+            if self.path == "/api/nahrat":   # tělo = bajty souboru (ne multipart – formulář cizí stránky by ho uměl poslat)
+                if not self._post_ok("application/octet-stream"):
+                    return
+                try:
+                    bajty = self._telo(chat_akce.MAX_BAJTU)
+                except ValueError:
+                    return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
+                zid, chyba = chat_akce.uloz_nahrany(bajty)
+                return self._json(400, {"chyba": chyba}) if chyba else self._json(200, chat_akce.zpracuj(zid))
+            if self.path == "/api/prouzek":   # fotka močového proužku – odečet bez AI (chat_akce.prouzek_nahrat)
+                if not self._post_ok("application/octet-stream"):
+                    return
+                try:
+                    bajty = self._telo(chat_akce.MAX_BAJTU)
+                except ValueError:
+                    return self._json(400, {"chyba": "Soubor je prázdný nebo větší než 25 MB."})
+                return self._json(200, chat_akce.prouzek_nahrat(bajty))
+            akce = {"/api/vyber", "/api/prouzek/zapsat", "/api/zpracovat", "/api/docernit", "/api/schvalit", "/api/nezpracovat", "/api/znovu", "/api/otocit", "/api/otevrit", "/api/akce", "/api/akce/zpet"}
+            if self.path not in akce | {"/api/chat"}:
+                return self._json(404, {"chyba": "neznámá adresa"})
+            if not self._post_ok():
+                return
             try:
-                delka = int(self.headers.get("Content-Length") or 0)
-                if not 0 < delka <= 16384:
+                data = json.loads(self._telo(65536 if self.path in ("/api/docernit", "/api/vyber") else 16384).decode("utf-8"))
+                if not isinstance(data, dict):
                     raise ValueError
-                data = json.loads(self.rfile.read(delka).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                return self._json(400, {"chyba": "špatná zpráva"})
+            zid = str(data.get("id") or "")
+            def cele(v):   # číslo strany / směru z prohlížeče; nesmysl = 0 (funkce ho odmítnou), ne pád spojení
+                try:
+                    return int(v or 0)
+                except (TypeError, ValueError, OverflowError):
+                    return 0
+            def obnov_kopii(orig):
+                """Kopie bez osobních údajů ve webu hned podle posledního schválení (jinak by se stahovala stará až do buildu)."""
+                if orig:
+                    try:
+                        chat_akce.zacernena_kopie(orig, os.path.join(OUT, "soubory"))
+                    except Exception as x:   # web se opraví při příštím sestavení
+                        print("Kopii bez osobních údajů se nepodařilo obnovit:", x)
+            if self.path == "/api/zpracovat":
+                return self._json(200, chat_akce.zpracuj(zid))
+            if self.path == "/api/docernit":
+                chyba = chat_akce.docernit(zid, cele(data.get("strana")), data.get("obdelniky"), data.get("text"))
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/schvalit":
+                m, chyba = chat_akce.schvalit(zid)
+                if not chyba:
+                    obnov_kopii((m or {}).get("original"))
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/otocit":   # otočení strany fotky v okně kontroly
+                chyba = chat_akce.otocit(zid, cele(data.get("strana")), cele(data.get("smer")))
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/znovu":   # znovuověření schválené kopie
+                okno, chyba = chat_akce.znovu(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else okno)
+            if self.path == "/api/nezpracovat":
+                orig = (chat_akce.meta(zid) or {}).get("original")
+                chat_akce.nezpracovat(zid)
+                obnov_kopii(orig)   # „Přeskočit“ u znovuověření vrací dřívější kopii
+                return self._json(200, {"ok": True})
+            if self.path == "/api/otevrit":
+                chyba = chat_akce.otevrit_slozku(zid)
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/vyber":
+                chyba = chat_akce.vyber(zid, cele(data.get("strana")), data.get("zap"), data.get("vlastni"))
+                return self._json(400 if chyba else 200, {"chyba": chyba} if chyba else {"ok": True})
+            if self.path == "/api/prouzek/zapsat":
+                return self._json(200, chat_akce.prouzek_zapsat(zid, data.get("datum"), data.get("hodnoty")))
+            if self.path == "/api/akce":
+                return self._json(200, chat_akce.provest(zid, data.get("rozhodnuti") == "ano"))
+            if self.path == "/api/akce/zpet":
+                return self._json(200, chat_akce.vratit(zid))
+            try:   # /api/chat
                 zprava = str(data.get("zprava") or "").strip()[:4000]
                 relace = str(data.get("relace") or "")
                 if not zprava or (relace and not re.fullmatch(r"[0-9a-f-]{36}", relace)):
                     raise ValueError
-            except (ValueError, UnicodeDecodeError, AttributeError):
+                uvod = chat_kontext(data.get("kontext"))
+                soubor = str(data.get("soubor") or "")
+                if soubor:   # schválená kopie zprávy (uživatel ji zkontroloval v okně)
+                    m = chat_akce.meta(soubor)
+                    if not m or m.get("stav") != "schvaleno" or m.get("predano"):
+                        raise ValueError
+                    m["predano"] = True
+                    chat_akce._uloz_meta(soubor, m, "zacernene")
+                    uvod.append(chat_akce.zprava_pro_clauda(m))
+            except (ValueError, AttributeError, TypeError):
                 return self._json(400, {"chyba": "špatná zpráva"})
             import chat
+            chat_akce.zrusit_cekajici()
+            uvod = [f"[{p}]" for p in chat_akce.vezmi_poznamky()] + uvod
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.end_headers()
             try:
-                for u in chat.odpovez(zprava, relace or None):
+                for u in chat.odpovez("\n".join(uvod + [zprava]), relace or None):
                     self.wfile.write(("data: " + json.dumps(u, ensure_ascii=False) + "\n\n").encode("utf-8"))
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError):   # uživatel zavřel stránku
@@ -9110,17 +9613,20 @@ def serve(port):
         pass
 
 
-JAZYKY_NAZEV = {"cs": "Čeština", "en": "English"}
+JAZYKY_NAZEV = {"cs": "Čeština", "sk": "Slovenčina", "en": "English", "de": "Deutsch"}
+JAZYKY_BEZ_JIDEL = ("de", "en", "sk")   # hra Víc, nebo míň? (česká jídla a porce, engine kalorie.js česky) se v těchto jazycích nenabízí – stránka zůstane na přímé adrese
+DRUHY_JAZYK = {"cs": "en", "de": "en", "en": "cs", "sk": "cs"}   # druhý jazyk v Nastavení (přepínač); jen s hotovou tabulkou překladu
 
 
 def build_vse():
-    """Web v jazyce z profilu do dist/ a v druhém jazyce (cs ↔ en) do dist/<jazyk>/ – PDF zpráv jen jednou (sdílené)."""
+    """Web v jazyce z profilu do dist/ a v druhém jazyce (DRUHY_JAZYK) do dist/<jazyk>/ – PDF zpráv jen jednou (sdílené)."""
     global OUT, PRIMARNI_JAZYK, ALT_JAZYK
     _p = nacti_bezpecne("profil", {})
     PRIMARNI_JAZYK = str((_p.get("jazyk_webu") or {}).get("hodnota") or (_p.get("jazyk") or {}).get("hodnota") or "cs").lower()
-    alt = "en" if PRIMARNI_JAZYK == "cs" else "cs"
-    # druhý jazyk jen k češtině a jen s hotovou tabulkou; uživatel s jiným jazykem má web jen ve svém jazyce
-    ALT_JAZYK = alt if PRIMARNI_JAZYK == "cs" and os.path.isfile(os.path.join(ASSETS, "preklady", f"{alt}.json")) else None
+    alt = DRUHY_JAZYK.get(PRIMARNI_JAZYK)
+    # druhý jazyk jen u oficiálních jazyků (cs, de, en) a jen s hotovou tabulkou; jiný jazyk má web jen ve svém jazyce
+    ma = lambda j: j == "cs" or os.path.isfile(os.path.join(ASSETS, "preklady", f"{j}.json"))
+    ALT_JAZYK = alt if alt and ma(alt) and ma(PRIMARNI_JAZYK) else None
     build()
     if not ALT_JAZYK:
         return
@@ -9140,7 +9646,11 @@ def main(argv):
         print(__doc__)
         return 2
     if argv[1] == "build":
+        koren_ven = OUT
         build_vse()
+        if PAMET is not None:
+            sys.stdout.write(PAMET_ZNACKA + json.dumps({os.path.relpath(k, koren_ven).replace(os.sep, "/"): v for k, v in PAMET.items()},
+                                                       ensure_ascii=False))
     elif argv[1] == "serve":
         serve(int(argv[argv.index("--port") + 1]) if "--port" in argv else 8765)
     else:

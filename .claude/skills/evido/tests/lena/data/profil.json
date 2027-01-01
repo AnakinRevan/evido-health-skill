@@ -1,0 +1,52 @@
+{
+ "jazyk": {
+  "hodnota": "de",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "zeme": {
+  "hodnota": "DE",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "souhlas_ai": {
+  "hodnota": "ano",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "rok_narozeni": {
+  "hodnota": 1965,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohlavi": {
+  "hodnota": "zena",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "vyska_cm": {
+  "hodnota": 168,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "koureni": {
+  "hodnota": "Ex-Raucherin, aufgehört 2010",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pohyb": {
+  "hodnota": "Laufen 2× pro Woche, 30 Minuten",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "alkohol_davek_tydne": {
+  "hodnota": 3,
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ "pojistovna": {
+  "hodnota": "AOK Bayern",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+}

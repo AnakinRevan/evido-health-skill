@@ -1,0 +1,74 @@
+[
+ {
+  "id": "2026-09-10_tlak",
+  "datum": "2026-09-10",
+  "typ": "tlak",
+  "hodnota": "142/88",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-09-10_vaha",
+  "datum": "2026-09-10",
+  "typ": "vaha",
+  "hodnota": 79.5,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-10-12_tlak",
+  "datum": "2026-10-12",
+  "typ": "tlak",
+  "hodnota": "138/86",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-10-12_vaha",
+  "datum": "2026-10-12",
+  "typ": "vaha",
+  "hodnota": 78.9,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-14_tlak",
+  "datum": "2026-11-14",
+  "typ": "tlak",
+  "hodnota": "136/84",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-11-14_vaha",
+  "datum": "2026-11-14",
+  "typ": "vaha",
+  "hodnota": 78.2,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-12_tlak",
+  "datum": "2026-12-12",
+  "typ": "tlak",
+  "hodnota": "134/82",
+  "jednotka": "mmHg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "2026-12-12_vaha",
+  "datum": "2026-12-12",
+  "typ": "vaha",
+  "hodnota": 77.8,
+  "jednotka": "kg",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

@@ -7,7 +7,219 @@ public – write generically, never details about a particular user.
 A new version number is given only when a release is published on GitHub. Changes made in between are collected
 under "Unreleased" and become the next version at the next release.
 
-## Unreleased
+## 0.4.0 – 2026-12-31
+
+- **Watch and phone data (`tools/aktivita.py`):** `aktivita.py apple <export.zip>` reads the iPhone Health export
+  (streams `export.xml` from the ZIP, nothing is extracted or sent; workout routes and ECGs are ignored) into daily
+  totals in `data/aktivita.json` – steps (the device with the most steps that day, so iPhone + watch are not added up),
+  sleep (asleep stages only, per wake-up day), resting heart rate, HRV (SDNN), VO2max and weight; implausible values are
+  dropped and re-importing a newer export merges the days. The Body → Lifestyle tab shows "From your watch and phone":
+  30-day averages and monthly charts for the last year; the 30-day step average is used by the steps simulation when it
+  is newer than steps from the interview.
+- **Update check:** `kontrola.py` asks GitHub for the version tags at most once a week (no user data; cached in
+  `pracovni/aktualizace.json`) and prints `AKTUALIZACE:` when a newer version exists; Claude tells the user and offers
+  the update. Off with the profile field `hlidat_aktualizace: false`; tests and personas (`EVIDO_ROOT`) never ask.
+- **Local web chat permissions narrowed:** the chat runs without permission prompts, so `Read`/`Glob`/`Grep` are now
+  limited to the personal folder and the skill, and `WebFetch` to a list of verified health domains (PubMed, WHO, NICE,
+  SÚKL …) – a prompt injected through a report or web page can no longer read other files or send data to an unknown
+  address. Other links (an article to check) go through Claude Code. Tests check that no unrestricted rule is back.
+- **Phone password explained:** the lock screen of the encrypted phone copy now says that the Cloudflare login is
+  done and the data password unlocks the data (in the web's language – cs/sk/de/en, before Czech only); README,
+  `nasadit.py heslo` and the phone guide explain the two steps up front.
+- **Tests in about 75 seconds instead of ~20 minutes:** built pages are checked from the build's memory
+  (`EVIDO_PAMET=1`, pages over stdout) instead of re-reading fresh files, which Windows antivirus scans in full on first
+  read (~0.4 s per page); translation coverage extracts the keys once for all languages (`preklad.py pokryti vse`) and
+  runs both passes in parallel; translation tables are loaded once per build. `testy.py` prints the total time and the
+  slowest parts.
+- **README:** the free Claude plan does not include Claude Code (Pro or higher, or pay-per-use via Claude Console);
+  one screenshot of the blacked-out report instead of two near-identical ones.
+
+- **OpenAI Codex and Google Antigravity:** besides Claude Code, the skill now works in Codex and in Antigravity CLI
+  (Gemini CLI's successor). `AGENTS.md` (Gemini reads it via `.gemini/settings.json`), `.agents/skills/evido/` and Codex command rules
+  (`.codex/rules/evido.rules`) are generated from `CLAUDE.md` and `SKILL.md` by `tools/agenti.py`; `agenti.py
+  antigravity --zapsat` adds Evido's deny/ask rules to the user's Antigravity settings. The local web chat falls back to
+  Codex (`codex exec --json`, workspace-write sandbox) or Antigravity (`agy -p`) when Claude Code isn't installed
+  (`EVIDO_AGENT` picks one); the chat window then names the tool that answers ("Codex · Evido", "Antigravity · Evido"). The consent text names the company that runs the chosen model. Folder read locks can't be
+  enforced there – the guides say so.
+
+- **Original and copy without personal data side by side:** the report page has "View report" and a "Download" menu
+  (copy without personal data / original). The viewer switches between "Without personal data | Original" (the copy by
+  default, the choice is remembered) and downloads the version shown. With only one version there is a plain
+  "Download original" (or "Download copy without personal data" on the phone site) button. The blacked-out copy is now
+  called "copy without personal data" everywhere in the app.
+- **Unfinished review on the report page:** while a blackout review is pending, the button says "Finish review" and a
+  note says the copy without personal data is waiting for approval.
+- **What's new, in plain words:** each version gets user-facing release notes (`novinky/X.Y.Z.md`, English and Czech,
+  also used for the GitHub Release); after an update Claude tells the user once, in their language, what is new.
+- **Phone copy with a second interface language:** encryption also handles the language folders (`en/`, `de/` …),
+  which made the upload stop.
+- **Logging out of the encrypted phone copy** now forgets the password (it is asked again next time), and files
+  downloaded from it (calendar, report copies) are decrypted again.
+- **Overview:** on phones the "How we rate" button is a small question mark in the top-right corner of the card
+  (the text button stays on larger screens).
+- **Translations: a blind spot fixed.** The translation check built the app from anonymised data, so screens that
+  only appear with real values (the report viewer, critical-value and blood-thinner warnings, lab variation, blood
+  pressure chart, running simulation, "What changed" list) were never checked and stayed Czech in German, Slovak and
+  English. The check now also builds the fictional test persons with those values kept; about 300 texts per language
+  were translated.
+- **QA round before 0.4.0:** the copy without personal data is refreshed right after a new approval; "Approve all"
+  reports a failed report in its summary; phone layouts of the report viewer and the review dialog fit 360 px; urine
+  strip entry rejects values off the scale and a number without a unit; the smoking tile is gender-neutral.
+- **Release notes rewritten:** `novinky/0.4.0.md` now says concretely what is covered, what the encryption protects
+  and what the locks block, instead of general "more privacy".
+- **Zoom menu:** in the report viewer and the blackout review the percentage between − and + became a menu button: at
+  rest it says "Fit" (or "Width") instead of an ever-changing number, and opens Fit to window · Fit to width · 50 % ·
+  100 % (actual size) · 200 %. Keys: +/−, 0 = fit, 1 = 100 %.
+- **Fixes in the blackout review:** "Approve all" no longer stops at the first report that fails (the rest is approved
+  and a short message says what failed); PDFs whose pages are only drawings (no text, no image) are rendered with
+  `pypdfium2` (new in `requirements.txt`), otherwise the tool says so right away instead of creating an empty review; the primary footer
+  button has a fixed width and "Add blackout" sits on the left, so the buttons no longer jump between pages.
+- **Warning before approving an empty blackout:** approving a copy on which nothing is covered asks first ("Nothing is
+  covered … Approve anyway?"); the default button goes back to the review.
+
+- **Bigger review dialog:** the blackout review dialog fills almost the whole window, the hint moved into the left
+  column (so the photo gets the full height) and on phones the "What to look for" list folds away.
+
+- **Choose what gets blacked out on photos:** the program only proposes what to cover (name, birth number, phone…);
+  in the review dialog each black box can be clicked to keep it visible (e.g. the ward's phone number) and new boxes
+  can be dragged over anything it missed. The copy is drawn from the original according to the choice; the
+  unblacked image is deleted before Claude gets the copy. Works in the chat window and from Claude Code
+  (`zacernit.py obrazek` opens the same dialog in the browser). Claude first asks how: propose and review (the dialog),
+  fully manual (the same dialog without proposals – the user covers everything) or automatically without review
+  (everything found is covered – with a note that the program can miss stamps or handwriting).
+  Several reports are reviewed in one step-by-step dialog (Previous / Next, one "Approve all" at the end, a checkbox to
+  skip a report), and a summary window replaces the message in the chat. An approved copy can be **checked again**
+  (`zacernit.py znovu <id>`, "Edit blackout" in the window or on the report's detail page) with the earlier choice kept;
+  Claude doesn't see it until it is approved again, and "Skip" keeps the earlier copy.
+  A page can be rotated in the dialog (left / right) when the photo was not turned upright; the boxes rotate with it,
+  and the rotation is kept when the copy is checked again. Rotating, choosing and approving the same copy run one at a
+  time, so a double click can't misplace the boxes.
+- **View the original in the app:** the report detail has "Show original" next to the title – photos open in a window
+  with rotate and zoom (− / percentage / +, stops at "fit" and 100 %, keys + and −, Ctrl + wheel, drag to pan; the
+  rotation is remembered per file); the review dialog has the same zoom control. iPhone HEIC photos are converted to JPG
+  for viewing at build time, PDFs are embedded where the browser can show them (on the deployed site they open in a new
+  tab); "Download original" stays as a quiet button. When the report has an approved blacked-out copy, "Show
+  original" displays that copy and "Download original" still gives the unredacted original (both are uploaded when
+  originals go to the phone).
+- **Mobile copy: originals, blacked-out copies or transcript only** – profile `ulozeni.pdf_online` can now be
+  `"zacernene"`: `nasadit.py` uploads only the approved blacked-out copies instead of originals – photo pages as they
+  were approved and text pages of PDFs drawn as images with each hidden item shown as a black label ("birth number");
+  characters missing from the web font fall back to a system font, long words wrap, ordinary brackets stay text. The
+  copy gets a neutral file name (not the original's name, which often contains the patient's name).
+- **Home urine test strips (URS-14 and similar):** the user reads the colours against the chart and tells Claude or the
+  chat; `prouzek.py` writes the 14 pads into the lab results ("Urine – glucose (dipstick)") in the user's language,
+  with the normal value and an out-of-range flag. Guide `prouzky.md`: what each pad can mean, what distorts the
+  result (vitamin C hides glucose, blood and leukocytes) and when to see a doctor – the result is a screening, not a
+  diagnosis. Sources: EFLM European Urinalysis Guideline 2023, KDIGO 2024.
+- **Urine strip from a photo (experimental):** `prouzek.py foto` reads a photo of the strip lying on a dark surface
+  next to the manufacturer's colour chart on the bottle – programmatically, without AI and without new libraries. It
+  finds the pads and the chart squares (chart in one or two columns, photo rotated), balances colours against the
+  white strip and label around each square and picks the nearest step (CIEDE2000). Pads it is not sure about are
+  marked for the user to confirm; nothing is saved until the user agrees. A check image shows what was found.
+  Tested on generated photos so far. **In the chat window:** the paperclip offers "Urine test strip"; the card shows
+  the check image, the values to confirm or correct and the sample date, then saves them to Lab results (can be
+  undone). The photo stays on the computer – Claude only gets the saved values.
+- **Lab page:** the summary also counts word results ("positive", "2+"), the normal value can be words
+  (`ref_text`), and lab group names and the "out of range" summary are translated into Slovak, German and English.
+
+- **Fixes in the app:** the "Discover" cards on the Overview no longer leave an empty first slot on desktop (the scroll
+  fade of the phone layout took a grid cell); in German and English, citations say "et al." instead of the Czech
+  "a kol." and the simulation card title is translated. The game's first-card hint moves more slowly, pauses 5 s and
+  plays only twice.
+
+- **Chat in the local app grows up:** a "What can you do?" panel; three clickable hints right above the input
+  (for the page, or the answer options Claude offers as `[[volby: …]]`); the button in the corner is simply "Chat"
+  (no "Ask Claude" links on the cards); phrases like "tell Claude „let's start“" on the pages become links
+  that open the chat. Medical reports can be uploaded with the paperclip or by dragging: the server blacks out
+  personal details on the computer, the user checks every page in a preview (and can black out more by hand) and only
+  then does Claude get the approved copy – the original is never opened in the chat. Saving data to history and
+  deleting a record are only proposed by Claude (`navrh.py`); the user confirms in a card and can undo.
+  Claude Code's deny rules keep originals and unchecked copies unreadable, and the tools refuse them when run from the
+  chat (`EVIDO_CHAT`). On Windows the chat can now run Evido's tools (PowerShell was missing). The chat may run only a named list of
+  everyday tools (no deploying, backups, publishing or paths with `..`). The chat window is
+  translated into Slovak, German and English with the rest of the app (own `chat` part of the translation tables).
+- **Start without VS Code:** double-click `Evido.bat` (Windows) or `Evido.command` (macOS/Linux) – it offers to
+  install the libraries, creates `personal-data/`, builds the app, starts the local server and opens the browser. The app is
+  built in the system's language; when a new user opens the chat (it never opens by itself), it greets them in that
+  language – no language picker – and runs the intake interview. The chat is meant for everyday
+  basics; setup steps that need a terminal stay in Claude Code.
+
+- **Automatic blacking out of text PDFs:** `pdf_text.py` now hides personal details on the user's computer before
+  Claude reads the text – national ID numbers (CZ/SK, checked for validity), insurance numbers, IBANs, phone numbers,
+  e-mails, address lines and birth dates. New tool `zacernit.py`: after a one-time `nastavit` that the user runs in a
+  terminal, the user's own name and address are hidden too (including inflected forms); only salted hashes are stored
+  in the personal folder. Only counts are printed, never the hidden values.
+- **Blacking out photos and scans:** `zacernit.py obrazek <file|folder>` reads a photo, phone HEIC or scanned PDF page
+  with local OCR (Tesseract, installed by the user; it never leaves the computer), turns it upright if needed, applies
+  the same rules and draws black boxes into a copy in `pracovni/kontrola/` (saved without EXIF/GPS metadata). Long
+  numbers and poorly read numbers are hidden as a precaution, because OCR misreads would slip past the rules. The user
+  checks the copy themselves before Claude reads it; Claude never opens the original.
+- **Fixed checks for lab numbers:** a shared table of physiologically possible ranges per parameter and unit
+  (`spolecne.py`, e.g. total cholesterol 56 mmol/l or potassium 45 mmol/l are impossible – usually a shifted decimal
+  point or a mixed-up unit). `kontrola.py` warns about such values and about numbers missing from the report's
+  transcript. The app marks impossible and unverified photo-transcribed values "check" on the Lab page and leaves them
+  out of simulations and risk calculations (SCORE2, eGFR…).
+- **Sensitive records stay off the phone:** new field `citlive: true` on diagnoses, reports, family history, cases,
+  procedures and lab results. `nasadit.py nahrat` then uploads a separately built copy without them (and without the
+  results and originals of a sensitive report); the patient card leaves them out too. Claude and the local app still
+  see them.
+- **More honest about privacy and AI transcription:** the READMEs' privacy section now says up front that whatever
+  Claude reads is processed on Anthropic's servers in the USA (the heading no longer says the data "stays with you").
+  Numbers Claude reads from a scan or photo must be shown to the user and checked against the original before they are
+  saved (unverified ones are marked), because charts, warnings and simulations are built on them. Family history keeps
+  only the relationship, disease and age – never a relative's name or documents.
+  The READMEs and the consent at the start now also say plainly that health records are deeply personal and that
+  what the user shares with Claude (and Cloudflare) is their own decision and risk.
+- **Slovak interface and Slovakia as a country (beta):** the app can be built in Slovak; new country package `zeme/SK`
+  (`zeme.py SK`) with 12 preventive-care rules from Act 577/2004 Coll. (Annex 2), the national screening programmes
+  (NOI) and the vaccination decree 585/2008 Coll., with 5 national sources; Slovak glossary and `README.sk.md`. Safety
+  checks now recognise Slovak lab names (Hemoglobín, Kreatinín, Kálium, Vápnik – before, a critical haemoglobin written
+  with the Slovak long vowel would have gone unnoticed), smoking status ("nefajčím"), time limits ("dlhšie ako 3
+  týždne") and diagnoses (fibrilácia predsiení, cievna mozgová príhoda). New fictional test person `zuzana` (Slovakia).
+- **German and English interface, Germany as a second country (beta):** the app can now be built in German as well
+  as Czech and English (UI language and country are separate settings). Both translations were made with AI help and
+  are labelled beta until native speakers and a physician in Germany have checked them. New
+  country package `zeme/DE` (applied with `zeme.py DE`): 20 preventive-care rules from the G-BA guidelines and the
+  STIKO vaccination calendar (GKV check-up, skin, bowel, breast and cervical cancer screening, vaccinations) with 9
+  national sources (new source type "national guidelines"), and a German glossary. Dates, decimal commas and number
+  formats follow the language. The *More or less?* food game (Czech dishes and portions) is offered only in Czech, and quiz
+  questions about Czech rules (insurance-covered screening, helplines) are shown only to users in Czechia.
+  New README in German (`README.de.md`) and German medical-review page.
+- **Translation checks:** `preklad.py pokryti` lists interface texts missing from (or no longer used in) a language
+  table across all test persons, `preklad.py prohlizec` opens every page in a headless browser and reports Czech words
+  left on screen. Fixed along the way: a short phrase could overwrite part of a longer sentence before the sentence was
+  translated, and texts with a semicolon in the games were not translated at all. Search in a non-Czech interface
+  (also English since 0.3) showed Czech result types, descriptions and keywords: the search index is now translated
+  too, and English and German search terms find the right pages.
+- **Safety checks now understand German lab reports and medicines** (first step towards German support, beta):
+  critical lab values are recognised in mg/dl and g/dl and under German names (Glukose, Hämoglobin, Thrombozyten,
+  Neutrophile, Kalzium) – before, a critical glucose or haemoglobin from a German lab would have gone unnoticed.
+  Phenprocoumon (Marcumar, Falithrom), the most common blood thinner in Germany, now triggers the same checks as
+  warfarin (INR, vitamin K, bleeding risk with painkillers). German lab names (Cholesterin gesamt, Triglyceride…),
+  smoking status, time limits ("länger als 3 Wochen"), diagnoses (Schlaganfall, Vorhofflimmern, Hypertonie) and the
+  German on-call number 116117 are recognised. New fictional test person `lena` (Germany, German data) checks all
+  of this automatically.
+- **Medical review – help wanted:** the READMEs and the app's "How it works" page now say plainly that the medical
+  content has not yet been reviewed by a physician. New `docs/medical-review.md` (and Czech version) tells health
+  professionals what to check – safety rules, sources, Czech preventive-care rules, risk calculators, lab change
+  thresholds, symptoms, intake interview, myths game – with a review status table and a new GitHub issue form.
+- **Hard privacy locks, enforced by Claude Code and git rather than by instructions:** `.claude/settings.json` now
+  always asks a human before `git push` and denies `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget` and
+  edits to the settings file or git hooks. New `zamky.py` (run on first setup and checked at the start of each
+  conversation) installs git pre-push hooks: the skill repository can only be pushed when the personal-data check
+  reports clean, and the personal folder's own repository can never be pushed. The skill's rules for git, uploads and
+  passwords are now written in SKILL.md itself, and the install guide explains the optional Claude Code sandbox.
+- **Phone copy encrypted with your own password (optional, recommended):** `nasadit.py heslo` (the user types the
+  password in a terminal; only a key derived from it is kept on the computer) makes every upload encrypt the copy
+  first – pages, search index, original reports and calendar files (AES-256-GCM, key via PBKDF2-SHA256 with 600,000
+  rounds). Cloudflare stores only unreadable data; the phone asks for the password once, keeps a non-exportable key
+  and decrypts in the browser. Logging out or removing the app lock forgets the key. An unknown file type stops the
+  upload, so new kinds of personal files cannot slip out unencrypted. The local web is unchanged.
+- **Privacy explained more plainly** (README, the consent Claude asks for at the start, the web's "How it works"):
+  Evido has no server or user database; processing by Anthropic happens outside the EU (mostly the USA); the
+  "Model Improvement" setting decides whether chats may be used for training; a personal account is better than a
+  work one for health data; the phone copy's login and fingerprint lock control access, but the copy is not encrypted
+  with the user's password; protect the computer with a password and disk encryption.
 
 ## 0.3.0 – 2026-12-29
 

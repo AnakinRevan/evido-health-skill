@@ -61,7 +61,7 @@ $reqPath = Join-Path $RepoRoot ".claude\skills\evido\requirements.txt"
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "Ověřuji knihovny ..."
-& $venvPython -I -c "import pypdf, PIL, pillow_heif, numpy; print('Knihovny OK')"
+& $venvPython -I -c "import pypdf, PIL, pillow_heif, numpy, pypdfium2; print('Knihovny OK')"
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 $profilPath = Join-Path $RepoRoot "personal-data\data\profil.json"
@@ -73,3 +73,4 @@ if (Test-Path $profilPath) {
 
 Write-Host "Instalace Evida je hotová." -ForegroundColor Green
 Write-Host "V Antigravity otevřete tuto složku ($RepoRoot) a napište: začneme"
+Write-Host "Později můžete Evido s webem i chatem spustit přímo poklepáním na: Evido.bat"

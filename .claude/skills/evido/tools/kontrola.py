@@ -9,7 +9,7 @@ Použití (z kořene projektu): kontrola.py [--tiche]
 """
 import datetime as dt, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku skriptu do cesty nepřidá
-from spolecne import ROOT, DATA, nacti, dnes, CISLA_ZEME, ESC_REGION
+from spolecne import ROOT, DATA, nacti, dnes, CISLA_ZEME, ESC_REGION, lab_neverohodna, cislo_v_textu
 
 DNES = dnes()   # EVIDO_DNES pevné datum pro testy
 DATUM = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -60,7 +60,7 @@ SCHEMA = {
              "oddeleni": ODDELENI}, ["termin"], False),
     "doporuceni": (["datum", "tema", "text", "druh", "stav"], {"druh": {"postup", "lekar", "uvaha"},
                    "stav": {"aktivni", "splneno", "neplati"}}, ["datum"], False),
-    "zdroje": (["typ", "nazev", "rok"], {"typ": {"guideline_cz", "guideline_int", "cochrane", "metaanalyza", "rct",
+    "zdroje": (["typ", "nazev", "rok"], {"typ": {"guideline_cz", "guideline_narodni", "guideline_int", "cochrane", "metaanalyza", "rct",
                "observacni", "spc", "ods", "efsa", "jine"}, "grade": {"vysoka", "stredni", "nizka", "velmi_nizka"}},
                ["overeno_dne"], False),
     "pravidla_prevence": (["nazev", "pohlavi", "zdroj", "overeno_dne"], {"pohlavi": {"muz", "zena", "vse"}}, ["overeno_dne"], False),
@@ -504,7 +504,7 @@ def main(argv):
         elif platne_datum(str(p["overeno_dne"])) and (DNES - platne_datum(str(p["overeno_dne"]))).days > 365:
             upoz.append(f"zdroje[{p['id']}]: ověřeno před víc než rokem – ověř znovu")
         # síla důkazu (GRADE) dává smysl jen u studií; postupy, SPC, EFSA/ODS a úřední údaje ji nemají
-        if not p.get("grade") and p.get("typ") not in ("spc", "guideline_cz", "guideline_int", "efsa", "ods", "jine"):
+        if not p.get("grade") and p.get("typ") not in ("spc", "guideline_cz", "guideline_narodni", "guideline_int", "efsa", "ods", "jine"):
             upoz.append(f"zdroje[{p['id']}]: chybí síla důkazu (grade)")
 
     # doporučení: „podle postupů“ musí mít zdroj
@@ -553,6 +553,13 @@ def main(argv):
                 chyby.append(f"{kde}: {typ} {h} – záporná hodnota")
             elif typ == "vyska" and not 50 <= h <= 250:
                 upoz.append(f"{kde}: výška {h} cm je mimo rozumný rozsah 50–250 cm – překlep?")
+    prepisy_text = {}   # id zprávy → text přepisu (číslo v laboratoř.json by v něm mělo být)
+    for z in data.get("zpravy") or []:
+        if isinstance(z, dict) and z.get("prepis"):
+            try:
+                prepisy_text[z.get("id")] = open(os.path.join(ROOT, z["prepis"]), encoding="utf-8-sig").read()
+            except OSError:
+                pass
     for x in data.get("laborator") or []:
         if not isinstance(x, dict):
             continue
@@ -564,6 +571,14 @@ def main(argv):
                 or (pr == "L" and ((cis(lo) and h > lo) or (not cis(lo) and cis(hi) and h > hi)))):
             upoz.append(f"{kde}: priznak {pr} nesedí s hodnotou {h} a normou {lo}–{hi} – ověř podle zprávy "
                         "(web podle příznaku kreslí šipku)")
+        duvod = lab_neverohodna(x.get("parametr"), h, x.get("jednotka"))
+        if duvod:
+            upoz.append(f"{kde}: {x.get('parametr')} {duvod} – ověř podle originálu "
+                        "(web hodnotu označí a nepoužije do simulací)")
+        prep = prepisy_text.get(x.get("zprava"))
+        if cis(h) and prep is not None and not cislo_v_textu(h, prep):
+            upoz.append(f"{kde}: hodnota {h:g} ({x.get('parametr')}) není v přepisu zprávy {x.get('zprava')} – "
+                        "ověř přepis i data podle originálu")
     for x in data.get("pripady") or []:
         a = x.get("anamneza") if isinstance(x, dict) else None
         s = a.get("sila") if isinstance(a, dict) else None
@@ -668,7 +683,97 @@ def main(argv):
           f" · chyb {len(chyby)}, upozornění {len(upoz)}")
     if za30:
         print("Termíny v příštích 30 dnech: " + "; ".join(sorted(za30)))
+    n = novinky(len(prof))
+    if n:
+        print(n)
+    a = aktualizace(prof)
+    if a:
+        print(a)
     return 1 if chyby else 0
+
+
+GITHUB_REPO = "MiroTheNut/evido-health-skill"   # kde vychází nové verze (GitHub Releases)
+
+
+def _verze(t):
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)$", str(t or "").strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def aktualizace(prof):
+    """Nejvýš jednou za 7 dní se zeptá GitHubu na čísla vydaných verzí (štítky) (jen veřejné číslo verze – žádná data
+    uživatele se neposílají; GitHub vidí jen IP adresu). Novější verze → pokyn Claudovi „AKTUALIZACE:“.
+    Vypnutí: profil `hlidat_aktualizace` = false. Testy a persony (EVIDO_ROOT) se neptají."""
+    import datetime as dt, json as js
+    if os.environ.get("EVIDO_ROOT") or os.environ.get("EVIDO_BEZ_SITE"):
+        return ""
+    if (prof.get("hlidat_aktualizace") or {}).get("hodnota") is False:
+        return ""
+    skill = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        mam = re.search(r"^## (\d+\.\d+\.\d+)", open(os.path.join(skill, "CHANGELOG.md"), encoding="utf-8").read(), re.M).group(1)
+    except (OSError, AttributeError):
+        return ""
+    soubor = os.path.join(ROOT, "pracovni", "aktualizace.json")
+    try:
+        c = js.load(open(soubor, encoding="utf-8"))
+    except (OSError, ValueError):
+        c = {}
+    dnes = dt.date.today().isoformat()
+    try:
+        stare = (dt.date.today() - dt.date.fromisoformat(c.get("zkontrolovano", ""))).days >= 7
+    except ValueError:
+        stare = True
+    if stare:
+        import urllib.request
+        try:
+            # štítky verzí (vX.Y.Z) – existují u každého vydání, i bez GitHub Release
+            r = urllib.request.Request(f"https://api.github.com/repos/{GITHUB_REPO}/tags?per_page=100",
+                                       headers={"User-Agent": "evido-skill", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(r, timeout=4) as o:
+                stitky = js.loads(o.read(500000).decode("utf-8"))
+            tag = max((t.get("name") for t in stitky if isinstance(t, dict) and _verze(t.get("name"))), key=_verze, default=None)
+            if _verze(tag):
+                c = {"zkontrolovano": dnes, "posledni": str(tag).lstrip("v")}
+            else:
+                c["zkontrolovano"] = dnes
+        except Exception:   # bez internetu, sandbox, limit GitHubu – zkusí se příště, nic neříkat
+            return ""
+        try:
+            os.makedirs(os.path.dirname(soubor), exist_ok=True)
+            with open(soubor, "w", encoding="utf-8", newline="\n") as f:
+                js.dump(c, f, ensure_ascii=False)
+        except OSError:
+            pass
+    nova = c.get("posledni")
+    if _verze(nova) and _verze(mam) and _verze(nova) > _verze(mam):
+        git = os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(skill))), ".git"))
+        return (f"AKTUALIZACE: vyšla Evido {nova} (máte {mam}). Řekni to uživateli jednou větou v jeho jazyce a nabídni "
+                + ("aktualizaci: se souhlasem spusť `git pull` v kořeni repozitáře (data v personal-data/ se nemění)."
+                   if git else "postup z README → „Updating and deleting“ (nový ZIP do nové složky, přesunout personal-data/).")
+                + f" Co je nového: https://github.com/{GITHUB_REPO}/blob/main/.claude/skills/evido/CHANGELOG.md")
+    return ""
+
+
+def novinky(poli_profilu):
+    """Po aktualizaci skillu: verze z CHANGELOG.md vs. „Verze skillu: X.Y.Z“ v data/STAV.md → pokyn Claudovi, ať
+    novinky (novinky/<verze>.md) jednou řekne uživateli. Nový uživatel (prázdný profil) novinky neslyší, jen se zapíše verze."""
+    skill = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        v = re.search(r"^## (\d+\.\d+\.\d+)", open(os.path.join(skill, "CHANGELOG.md"), encoding="utf-8").read(), re.M).group(1)
+        stav = open(os.path.join(DATA, "STAV.md"), encoding="utf-8").read()
+    except (OSError, AttributeError):
+        return ""
+    m = re.search(r"Verze skillu:\s*(\d+\.\d+\.\d+)", stav)
+    if m and m.group(1) == v:
+        return ""
+    zapis = f"do data/STAV.md zapiš (nebo přepiš) řádek „Verze skillu: {v}“"
+    if not m and not poli_profilu:
+        return f"VERZE: {zapis} – nový uživatel, novinky neříkej."
+    if not os.path.isfile(os.path.join(skill, "novinky", v + ".md")):
+        return f"VERZE: {zapis}."
+    return (f"NOVINKY: Evido {v} (minule {m.group(1) if m else 'starší verze'}) – řekni uživateli 2–4 větami v jeho jazyce, "
+            f"co je pro něj nového (novinky/{v}.md, bez technických názvů), pak {zapis}.")
 
 
 if __name__ == "__main__":

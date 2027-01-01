@@ -1,6 +1,6 @@
 # Evido – My Health
 
-🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md)
+🇬🇧 **English** · 🇨🇿 [Česky](README.cs.md) · 🇸🇰 [Slovensky](README.sk.md) · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – all your health records in one place. A Claude Code skill: 3D body map, LDL cholesterol chart, health overview and the Discover panel](docs/img/banner.png)
 
@@ -26,8 +26,12 @@ risk) are population estimates from published models, shown for education – no
 look-ups can miss things; always ask your doctor or pharmacist. Decisions about your health belong to you and your
 doctor.
 
-**Version 0.3.0 is built mainly for Czechia:** the app interface, the demo and the ready-made preventive-care rules are
-Czech. Claude talks in your language and can look up the rules of another country, but expect more manual steps.
+**The medical content has not yet been reviewed by a physician.** Every recommendation must cite a guideline or study,
+but a professional check is still missing – see [Medical review](#medical-review--help-wanted).
+
+**Built mainly for Czechia, Germany in beta:** the demo and the ready-made preventive-care rules are Czech; Germany has
+its own rules, emergency numbers and lab units in beta, and the app interface is also in English and German (beta).
+Claude talks in your language and can look up the rules of another country, but expect more manual steps.
 
 ## What it looks like
 
@@ -44,17 +48,25 @@ Czech. Claude talks in your language and can look up the rules of another countr
 **From research** – new studies on your topics and health claims from podcasts or videos checked against studies: what the studies say, who makes the claim and whether they have a documented financial interest, with open sources. Search and filters by kind and topic.
 
 ![Chat with Claude in the app on a computer](docs/img/chat.png)
-**Ask Claude right in the app (prototype)** – when the app runs from Claude Code on your computer, a chat window answers from your own records and can save new information. Not in the phone copy.
+**Ask Claude right in the app** – when the app runs on your computer (from Claude Code or by double-clicking `Evido.bat` / `Evido.command`), a chat window answers from your own records, can save new information and offers clickable hints. Not in the phone copy.
+
+![Steps, sleep and resting heart rate from an iPhone and watch, as monthly charts](docs/img/hodinky.png)
+**Your watch and phone** – export your data from the Health app on your iPhone and give the ZIP to Claude: steps, sleep, resting heart rate, heart rate variability and VO2max as 30-day averages and monthly charts for the last year. It is read on your computer and only daily totals are kept. (Fictional data.)
+
+![Checking the blacked-out copy of a medical report before Claude sees it](docs/img/kontrola.png)
+**Upload a report, check it first** – drop a photo or PDF into the chat: personal details are blacked out on your computer, you check every page (and can black out more by hand) and only then does Claude read the copy. The original never leaves your folder; the report page then shows the copy, and the original is one click away. (Fictional report.)
+
 
 Screenshots show a **fictional demo person** (test data in `.claude/skills/evido/tests/ukazka/`). The only exception
 is the **Diagnoses page with the 3D body map**: it comes from the author's own records, with the author's consent
-(body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; Claude can translate it into your language.
+(body areas and counts only – no diagnosis names or dates). The interface in the screenshots is Czech; the app is also available in Slovak, English and German.
 
 ## What you need
 - A computer with Windows, macOS or Linux and **Python 3.10 or newer**. Tested on Windows 11; macOS and Linux should
   work – feedback welcome.
 - A paid [Claude](https://claude.com/pricing) subscription that includes Claude Code (the assistant you will talk to) –
-  **Claude Pro is enough**.
+  **Claude Pro is enough**. The free Claude plan does not include Claude Code; instead of a subscription you can pay per
+  use with a Claude Console (API) account (checked December 2026; current prices at the link).
 - About 20 minutes to install. No programming – you control everything by typing ordinary sentences.
   Not comfortable installing programs? Someone more experienced can do the installation for you (about 20 minutes);
   after that you just type.
@@ -97,6 +109,14 @@ A *command* is an instruction that Claude runs on your computer (Evido's own too
 Prefer the terminal? Claude Code also works as a command-line tool (CLI): open a terminal in the Evido folder, run
 `claude` and type the same sentences.
 
+**Without VS Code – just the app with chat:** install Python (step 1) and Claude Code as a command-line tool
+([claude.com/claude-code](https://claude.com/claude-code)), sign in once by typing `claude` in a terminal, then
+double-click **`Evido.bat`** (Windows) or **`Evido.command`** (macOS; on Linux run `./Evido.command`) in the Evido
+folder. It offers to install the libraries, creates your `personal-data/` folder, builds your app and opens it in the
+browser; click "Chat" there and the chat runs the intake interview. Keep the black window open while you use Evido.
+The chat covers the basics – questions, explanations, writing to your records, processing a report. Setting up
+name blackout, the phone copy or backups still happens in Claude Code.
+
 **Permission prompts:** Evido's own tools (`python -I -X utf8 .claude/skills/evido/tools/…`) are allowed in advance
 in the project's `.claude/settings.json`, so Claude runs them without asking. For anything else Claude asks first. If a command looks unfamiliar, deletes
 something or sends data online, answer "No" and ask Claude what it does. **Simple rule: if you are not sure, ask
@@ -111,7 +131,10 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 - **Open the app** by typing "open the web app". It runs only on your computer.
 - **Phone access (experimental):** say "I want it on my phone" and Claude sets it up step by step. A copy of the app
   **with your data** is then uploaded to **your own Cloudflare account**, behind a Cloudflare Access login (your e-mail
-  and a one-time code). Cloudflare stores that copy (not encrypted with a password of yours); only you can log in. Skip this if you prefer everything to stay
+  and a one-time code); only you can log in. Recommended: encrypt the copy with your own password, so Cloudflare
+  stores only unreadable data. On the phone you then go through two steps: the Cloudflare login (e-mail and code)
+  checks that it is you, and your own password unlocks the data – needed only once per device. Why both: the login
+  keeps strangers out, but without your password Cloudflare itself could read the copy. Skip this if you prefer everything to stay
   on your computer.
 - **Chat with Claude from your phone (Remote Control):** the phone app above is for viewing. To *talk* to Evido from
   your phone – add a report, ask a question – run `claude remote-control` in a terminal in the Evido folder, leave it
@@ -126,8 +149,10 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   check even when your computer is off, but nothing is saved: Claude sums up what should be recorded and you paste it
   into Claude Code at home. Uploading the snapshot stores your health data in your Claude account – your choice;
   a personal account is better than a work one. Needs skills and code execution enabled in claude.ai.
-- **Chat in the local app:** when the app runs from Claude Code on your computer, an **Ask Claude** button in the
-  bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy).
+- **Chat in the local app:** when the app runs from Claude Code on your computer, a **Chat** button in the
+  bottom-right corner lets you chat with Evido right on the page (prototype; not on the phone copy). Because it never asks for
+  permission, it may read only your personal folder and the skill and fetch pages only from verified health sources
+  (PubMed, WHO, NICE, SÚKL and similar); to check another link, such as an article, use Claude Code.
 
 ### What you can tell Claude
 
@@ -141,13 +166,14 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
 | Going to the doctor | "Prepare a sheet for my doctor visit" |
 | Evido without your computer | "I want Evido in the Claude app" |
 | Prevention | "How am I doing with prevention?" |
-| Food, weight loss | "I want to lose weight", "make me a meal plan" |
+| Food, weight loss | "I want to lose weight", "how much should I eat?" |
 
 ## What it does
 - **Overview:** how you are doing at a glance, a "Watch out – discuss with your doctor" box (e.g. a risky medicine
   combination, a very unusual result or a complaint lasting too long), your next tasks and a 3D map of your body.
 - **Reports and results:** transcribes and explains reports (photos too), lab results with charts for a period you
-  choose and a one-sentence summary, warnings for very unusual values.
+  choose and a one-sentence summary, warnings for very unusual values. Home urine test strips (URS-14 and similar):
+  type in the result or let it be read from a photo next to the colour chart, also in the chat window (experimental).
 - **Medicines and supplements:** schedule, total doses vs. safe upper limits, known interactions looked up in verified
   sources when you add a medicine or ask (e.g. a blood thinner with ginkgo or ibuprofen) – not a substitute for your
   pharmacist.
@@ -158,26 +184,57 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   self-care tips from guidelines, questions for your doctor, and a "time to see a doctor" note when a complaint lasts
   longer than it should.
 - **Doctor:** a patient card for paramedics and a new doctor, a printable sheet for your visit.
+- **Watch and phone data (iPhone Health):** export everything from the Health app and give the ZIP to Claude – steps,
+  sleep, resting heart rate, heart rate variability and VO2max become monthly charts under Lifestyle. It is read on your
+  computer and only daily totals are kept (GPS routes and ECGs are not read). Android is not supported yet.
 - **Search** across all your records, with the matches highlighted.
-- **Extras:** meal plan, "what if" simulations, health games, From research (new studies and health claims checked
+- **Extras:** diet principles and how much to eat, "what if" simulations, health games, From research (new studies and health claims checked
   against studies).
 
-## Your data stays with you
+## Where your data is and who reads it
+- **Health records are deeply personal.** They are among the most sensitive things about you – what you share with
+  Claude is your decision and your risk. Read this whole section before you start.
+- **To be clear up front:** the files stay with you, but whatever Claude reads (reports, results, your conversation)
+  is sent to Anthropic's servers in the USA to be processed. So this is not full privacy – decide with that in mind
+  (details below).
 - Everything personal lives in the `personal-data/` folder on your computer. It is **never sent** to the project on
-  GitHub.
+  GitHub. Evido has **no server and no user database** – the author never sees your data, so there is nothing to leak
+  centrally. Your computer is what protects it: use a login password and turn on disk encryption (BitLocker on
+  Windows, FileVault on a Mac); Claude reminds you.
 - What Claude reads is processed by Anthropic (as with any cloud AI). The skill explains this first and asks for your
   consent. Whether your chats may be used to train Anthropic's models is your choice: check the "Model Improvement"
   setting in Claude's privacy settings ([how it works](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)).
+  Anthropic processes the data outside the EU (mostly in the USA) under its own terms – read them before you decide,
+  especially for health data. On a work account your organisation's admin controls these settings; a personal account
+  is better for health data.
 - **Want Claude to see less?** Anonymise documents before you give them to Claude: black out or crop your name,
   national ID number, address, insurance number and the doctor's stamp (on paper with a marker before scanning, in
   a PDF or photo with any editor). Evido works the same without them. The health content itself (diagnoses,
-  results, medicines) still has to be read, otherwise there is nothing to evaluate.
+  results, medicines) still has to be read, otherwise there is nothing to evaluate. **Blacking out is not anonymity,
+  though:** Anthropic knows which account the documents came from, and a combination of diagnoses, medicines and test
+  dates can identify a person even without a name. Blacking out only removes the extra details.
+  **PDFs with text are blacked out automatically:** before Claude reads such a PDF, `pdf_text.py` hides national ID
+  and insurance numbers, phone numbers, e-mails, bank accounts (IBAN) and addresses on your computer – and, after a
+  one-time setup you run yourself in a terminal (`zacernit.py nastavit`, only salted hashes are stored), also your name
+  and home address. **Photos and scans** can be blacked out too, if you install the free local OCR program
+  Tesseract: save them into the `dokumenty/` folder instead of pasting them into the chat, and Claude makes a copy
+  with black boxes. Check that copy yourself before Claude reads it – OCR can miss a stamp, handwriting or a badly
+  readable line.
 - If you turn on phone access, a copy of the app with your data is stored in your own Cloudflare account (see above).
+  The login and the fingerprint lock control **who gets in**. **Turn on encryption with your own password** (Claude
+  offers it; you type the password yourself in a terminal) and the copy is encrypted before upload – Cloudflare then
+  stores only unreadable data, and your phone decrypts it after you enter the password once. Without it the copy is
+  not encrypted with a password of yours.
+- **Sensitive records stay on your computer:** a diagnosis, report or family-history entry you mark as sensitive
+  (e.g. psychiatry or genetics – Claude asks) is left out of the phone copy and the patient card. Claude still reads it.
 - National ID numbers, insurance numbers and passwords are never stored.
 - **Backup:** at the start Claude agrees a backup with you (folder sync via Google Drive / OneDrive, or an encrypted
   archive). Without a backup you lose your data if you lose your computer.
 
 ## Updating and deleting
+- **Evido tells you about updates:** at the start of a conversation, at most once a week, Evido asks GitHub for the
+  number of the latest version. Nothing about you is sent – GitHub only sees your internet address. If there is a newer
+  version, Claude tells you and offers to update. Don't want this? Tell Claude "don't check for updates".
 - **New version:** your data is only in `personal-data/`. Download the new ZIP, unzip it into a **new** folder, then
   **move** the `personal-data/` folder from the old folder into the new one and open the new folder in VS Code. Keep
   the old folder until you have checked that everything works. (With git: `git pull` – your data is not in the
@@ -186,24 +243,31 @@ something or sends data online, answer "No" and ask Claude what it does. **Simpl
   phone access, the project in your Cloudflare account.
 
 ## Languages
-- The assistant talks and writes in your language. Content it writes (recommendations, transcripts, meal plan) stays
+- The assistant talks and writes in your language. Content it writes (recommendations, transcripts, diet principles) stays
   in that language – nothing is auto-translated.
-- The app interface is in **Czech**; the logo subtitle ("My health") follows your language. If you speak another
-  language, Claude offers to translate the interface into it (only your language; it may need topping up after
+- The app interface is available in **Czech**, **Slovak**, **English** and **German** (Slovak, English and German are in beta – translated
+  with AI help and not yet checked by native-speaking reviewers). The logo subtitle ("My health") follows your
+  language. For another language, Claude offers to translate the interface into it (it may need topping up after
   updates of the skill).
+- **Countries:** the ready-made preventive-care rules, emergency numbers and units are for **Czechia** and, in beta,
+  **Slovakia** and **Germany** (statutory health insurance – G-BA and STIKO rules; German lab units mg/dl are understood). For other
+  countries Claude looks up the local rules for you.
 - The skill's own instructions are written in Czech; Claude follows them in any language.
 
 ## Frequently asked questions
-- **What does it cost?** Evido is free. You only pay for your Claude subscription.
+- **What does it cost?** Evido is free. You only pay for Claude: a Pro plan or higher, or pay-per-use API credit – the free plan does
+  not include Claude Code.
 - **Can it be wrong?** Yes. Claude can misread a report or miss an interaction, and guidelines change. That is why
   every piece of advice shows its source, assumptions are labelled "AI reasoning", and nothing about medicines
   changes without your doctor. Check anything important with your doctor or pharmacist.
 - **What if I stop?** Your data stays in your folder as ordinary files (JSON, PDF). The app keeps working without
   Claude; it just stops updating.
-- **Does it work outside Czechia?** Partly. Claude talks in your language, but the app interface is in Czech (Claude
-  can translate it). Emergency numbers are ready for a few countries, preventive-care rules only for Czechia: elsewhere
-  Claude has to look up your country's rules, and the heart-risk scores have to be matched to your country's risk
-  region. Expect more manual steps and check the results with your doctor.
+- **Does it work outside Czechia?** Germany is supported in beta: German or English interface, German preventive-care
+  rules (GKV check-ups and cancer screening, STIKO vaccinations) and German units (mg/dl). Elsewhere it works partly:
+  Claude talks in your language and the interface can be Czech, English or German, but Claude has to look up your
+  country's preventive-care rules, and the heart-risk scores have to be matched to your country's risk region. Expect
+  more manual steps and check the results with your doctor. The *More or less?* food game uses Czech dishes and
+  portions, so it is offered only in Czech.
 
 ## Feedback
 Found a bug or have an idea? Tell Claude "prepare a report for the author of Evido". It writes a short report without
@@ -213,7 +277,18 @@ confirm there is no personal or health data). The same guide is in the app: foot
 If you add screenshots, crop or cover anything personal first. Claude never sends anything on its own.
 Security problems or personal data posted by mistake: see [SECURITY.md](SECURITY.md).
 
+## Medical review – help wanted
+Are you a doctor, pharmacist, nurse or another health professional? The technical side of Evido is tested, but the
+medical content – safety rules, Czech preventive-care rules, risk calculators, the myths game – should be checked by
+someone from the field, not left to the AI. One area or even one rule helps, no installation needed:
+**[what to look at and how to report it](docs/medical-review.md)**.
+
 ## For advanced users
+- **OpenAI Codex or Google Antigravity instead of Claude Code:** both read `AGENTS.md` and the skill in `.agents/skills/`,
+  and the local web chat can use them when Claude Code isn't installed. Privacy locks are weaker there: Codex enforces
+  only blocked commands (`.codex/rules/`, after you trust the project), Antigravity only rules you add once with
+  `python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --zapsat`, and neither can block reading a folder.
+  Your text goes to OpenAI or Google instead of Anthropic. Details: `.claude/skills/evido/reference/instalace.md`.
 - Clone instead of ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`
 - Libraries by hand: `pip install -r .claude/skills/evido/requirements.txt` (Windows pitfalls:
   `.claude/skills/evido/reference/instalace.md`).
@@ -232,6 +307,8 @@ Evido is provided "as is", without warranty of any kind (see the MIT [LICENSE](L
 (Claude), whose output can be wrong or incomplete. The author is not responsible for what the AI suggests, for
 decisions made on the basis of it, or for how others use, change or redistribute this software. You use Evido at your
 own responsibility; check anything important for your health with your doctor, pharmacist or another health professional.
+Which health data you share with Claude (Anthropic) and, if you choose, Cloudflare is also your decision and your risk –
+the author has no access to your data and so can neither protect nor delete it.
 
 ## License
 MIT – see [LICENSE](LICENSE). Fonts, icons, the 3D body model, three.js and food data keep their own licences – see

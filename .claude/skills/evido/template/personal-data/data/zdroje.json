@@ -688,5 +688,57 @@
   "verze": "22. 9. 2026",
   "laicky": "Očkování proti chřipce se doporučuje každý rok všem od 6 měsíců věku, hlavně lidem od 50 let a s chronickými nemocemi.",
   "overeno_dne": "2026-12-16"
+ },
+ {
+  "id": "eflm_mocovy_2023",
+  "typ": "guideline_int",
+  "nazev": "The EFLM European Urinalysis Guideline 2023",
+  "autori": "Kouri TT et al. (EFLM)",
+  "rok": 2024,
+  "pmid": "38534005",
+  "doi": "10.1515/cclm-2024-0070",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/38534005/",
+  "grade": "",
+  "laicky": "Evropský doporučený postup pro vyšetření moči v laboratořích: jak moč odebrat, zpracovat a vyhodnotit, včetně testovacích proužků.",
+  "overeno_dne": "2026-12-30"
+ },
+ {
+  "id": "simerville_moc_2005",
+  "typ": "jine",
+  "nazev": "Urinalysis: a comprehensive review",
+  "autori": "Simerville JA, Maxted WC, Pahira JJ",
+  "rok": 2005,
+  "pmid": "15791892",
+  "doi": "",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15791892/",
+  "grade": "",
+  "laicky": "Přehled pro praktické lékaře: proužek je pohodlný, ale dává falešně pozitivní i negativní výsledky; přechodná bílkovina v moči bývá neškodná, trvalá patří k vyšetření.",
+  "overeno_dne": "2026-12-30"
+ },
+ {
+  "id": "lee_vitc_prouzek_2017",
+  "typ": "observacni",
+  "nazev": "The influence of vitamin C on the urine dipstick tests in the clinical specimens: a multicenter study",
+  "autori": "Lee W et al.",
+  "rok": 2017,
+  "pmid": "27775178",
+  "doi": "10.1002/jcla.22080",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/27775178/",
+  "grade": "",
+  "laicky": "Vitamin C byl v moči u 18 % lidí; pak proužek často falešně neukázal glukózu (42 %), krev (11 %) a leukocyty (8 %).",
+  "overeno_dne": "2026-12-30"
+ },
+ {
+  "id": "kdigo_ckd_2024",
+  "typ": "guideline_int",
+  "nazev": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+  "autori": "KDIGO CKD Work Group",
+  "rok": 2024,
+  "pmid": "38490803",
+  "doi": "10.1016/j.kint.2023.10.018",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+  "grade": "",
+  "laicky": "Mezinárodní postup pro nemoci ledvin: albumin v moči se hodnotí poměrem albumin/kreatinin z laboratoře; pod 3 mg/mmol (30 mg/g) je normální.",
+  "overeno_dne": "2026-12-30"
  }
 ]

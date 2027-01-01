@@ -1,0 +1,12 @@
+{
+ "zeme": "DE",
+ "nazev": "Deutschland",
+ "jazyk": "de",
+ "locale": "de-DE",
+ "stav": "beta – Inhalte noch nicht ärztlich geprüft",
+ "pojisteni": "gesetzliche Krankenversicherung (GKV)",
+ "jednotky_lab": "oft mg/dl (Glukose, Cholesterin, Kreatinin) und g/dl (Hämoglobin)",
+ "leky_zdroj": "Fachinformation und Gebrauchsinformation des Herstellers, PharmNet.Bund (BfArM), bei zentral zugelassenen Arzneimitteln EMA (EPAR)",
+ "poznamka": "Tísňová čísla a skupina SCORE2 jsou v tools/spolecne.py (CISLA_ZEME, ESC_REGION).",
+ "overeno_dne": "2026-12-29"
+}

@@ -5,7 +5,7 @@ personal data lives in `personal-data/`.
 
 At the start of every conversation:
 1. Load the `evido` skill and follow its section „Na začátku každé konverzace“ (start of every conversation).
-2. If the `personal-data/` folder is missing (first run, the user wrote "let's start" / „začneme“), create it:
+2. If the `personal-data/` folder is missing (first run, the user wrote "let's start" / „začneme“ / „Začnime“ / „Lass uns anfangen“), create it:
    `python -I -X utf8 .claude/skills/evido/tools/zalozit.py` – then begin the intake interview (language and country first).
 3. Talk in the user's language (profile field `jazyk`), briefly and clearly, for a person with no medical or
    programming background.
@@ -28,6 +28,16 @@ At the start of every conversation:
 - Libraries: `pip install -r .claude/skills/evido/requirements.txt` (steps and pitfalls: `reference/instalace.md`).
 - Give interactive commands (logins etc.) to the user to run manually in a terminal.
 - Pass these rules on to helpers (subagents) as well.
+- `AGENTS.md`, `.gemini/settings.json`, `.agents/skills/evido/` and `.codex/rules/` (for OpenAI Codex, Google Antigravity and Gemini) are generated
+  from this file and SKILL.md: after editing either, run `python -I -X utf8 .claude/skills/evido/tools/agenti.py generuj`.
 - Web design follows Microsoft Fluent 2 (https://fluent2.microsoft.design/); when unsure, check it first. Rules: `reference/design.md`.
 - Public-facing files (README, LICENSE, CHANGELOG, this file) are in English (README also in Czech: `README.cs.md`);
   the skill's internals (SKILL.md, `reference/`, tools) are in Czech.
+
+## Fork updates (Antigravity)
+- On Linux/macOS run Python tools via `.venv/bin/python -I -X utf8 .claude/skills/evido/tools/<tool>.py` when `.venv/` exists.
+- On Windows run Python tools via `.venv\Scripts\python.exe -I -X utf8 .claude/skills/evido/tools/<tool>.py` when `.venv\` exists.
+- When the user says "aktualizuj Evido" or "update Evido":
+  - Windows: run `powershell -ExecutionPolicy Bypass -File scripts\update-windows.ps1`.
+  - Linux/macOS: run `git pull --ff-only origin antigravity`, update `.claude/skills/evido/requirements.txt` if needed, and if `personal-data/data/profil.json` exists run `kontrola.py` and `web.py build`.
+  - `personal-data/` is in `.gitignore` and is never touched by updates.

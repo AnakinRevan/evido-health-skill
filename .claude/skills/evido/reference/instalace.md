@@ -21,7 +21,50 @@
   (Bash i PowerShell), aby laik nemusel schvalovat každý zápis. Jiný tvar příkazu (jiná cesta, `.venv/bin/python`)
   se schvaluje ručně – uživatel ho může přidat do `.claude/settings.local.json`. Nikdy neraď příkaz s `!`
   (ve VS Code nefunguje).
+- **Zákazy a potvrzení (tvrdé zámky):** tentýž soubor má `ask` pro `git push` (Claude Code se vždy zeptá člověka)
+  a `deny` pro `git add -f`, `--no-verify`, `core.hooksPath`, `curl`/`wget`/`Invoke-WebRequest` a pro úpravy
+  `.claude/settings.json` a git hooků – model si zámky nemůže sám povolit. Zákaz (`deny`) má přednost i před
+  `settings.local.json`; kdo je chce změnit, upraví soubor sám. Pozor: režim „bypass permissions“
+  (`--dangerously-skip-permissions`) `ask` přeskočí – s osobními daty ho nepoužívejte. K tomu git hooky z `zamky.py`.
 - Specifika konkrétního počítače (cesta k Pythonu, Node, shell) patří do `CLAUDE.md` projektu, ne sem.
+
+## Začernění fotek a skenů (volitelné, Tesseract)
+`zacernit.py obrazek` potřebuje lokální OCR **Tesseract** (samostatný program, běží jen v počítači) s češtinou,
+slovenštinou a němčinou. Instaluje uživatel sám:
+- **Windows:** `winget install --id tesseract-ocr.tesseract`; v instalátoru u „Additional language data“ zaškrtnout
+  Czech, Slovak, German. Chybí-li jazyky, stáhnout `ces.traineddata`, `slk.traineddata`, `deu.traineddata`
+  z github.com/tesseract-ocr/tessdata_fast do `C:\Program Files\Tesseract-OCR\tessdata` (správce).
+- **macOS:** `brew install tesseract tesseract-lang` · **Linux:** `sudo apt install tesseract-ocr tesseract-ocr-ces tesseract-ocr-slk tesseract-ocr-deu`
+Ověření: `tesseract --list-langs` vypíše `ces`, `slk`, `deu`. Nástroj Tesseract najde v PATH i v obvyklé složce
+instalace. OCR je spolehlivé u rovných skenů, horší u fotek pořízených šikmo nebo ve stínu – proto vždy kontrola
+výsledku uživatelem.
+- **PDF jen s kresbou** (strany bez textu i obrázku – některé laboratorní výsledky a exporty z nemocničních systémů):
+  vykreslí je knihovna **pypdfium2** (je v `requirements.txt`; samostatně `python -m pip install "pypdfium2<6"`,
+  na Windows s `$env:PIP_USER='0'`). Bez ní nástroj u takového PDF ohlásí, že z něj nedostal žádnou stranu –
+  pak zprávu vyfotit nebo naskenovat.
+
+## Sandbox (volitelné, nejsilnější ochrana)
+- Claude Code umí běžet v sandboxu (příkaz `/sandbox`): příkazy smějí zapisovat jen do složky projektu a připojit se
+  jen na povolené adresy – vynucuje to operační systém, ne model. Funguje na macOS a Linuxu (i ve WSL2); na Windows
+  bez WSL zatím ne – ověřte v `/sandbox`, co vaše verze nabízí.
+- Pro Evido povolte adresy, které skill potřebuje: PubMed (`eutils.ncbi.nlm.nih.gov`, `pubmed.ncbi.nlm.nih.gov`),
+  SÚKL, NIH ODS, EFSA, Cloudflare (jen při mobilu); ostatní nechte zavřené.
+- Číst `personal-data/` Claude musí i v sandboxu – to je jeho práce; sandbox brání tomu, aby data odešla jinam.
+
+## Codex a Antigravity (místo Claude Code)
+Skill funguje i v **OpenAI Codex** (CLI nebo rozšíření ve VS Code) a v **Google Antigravity** (CLI `agy` a rozšíření
+ve VS Code; nahradil Gemini CLI). Oba čtou pokyny z `AGENTS.md` a skill z `.agents/skills/evido/` (odkazuje na
+`.claude/skills/evido/`). Tyto soubory se generují: po změně `CLAUDE.md` nebo popisu skillu
+`python -I -X utf8 .claude/skills/evido/tools/agenti.py generuj` (kontrolu hlídá `testy.py`).
+- **Zámky:** git hooky (`zamky.py`) platí stejně. Codex načte zákazy příkazů z `.codex/rules/evido.rules`, jen když
+  projekt označí jako důvěryhodný (zeptá se při prvním spuštění). Antigravity nemá projektová pravidla – uživatel si je
+  zapíše sám: `agenti.py antigravity` (ukáže), `… --zapsat` (zapíše do `~/.gemini/antigravity-cli/settings.json`,
+  se zálohou), `--originaly` zakáže i čtení `dokumenty/`. **Zákaz čtení složek** (`pracovni/kontrola/`, případně
+  `dokumenty/`) Codex u běžného účtu nevynutí vůbec – platí jen jako pokyn. Kdo chce pevnou ochranu, ať používá Claude Code.
+- **Chat ve webu** použije Claude Code; bez něj Codex nebo Antigravity (pořadí: Claude, Codex, Antigravity; vynutit
+  `EVIDO_AGENT=codex` nebo `agy`). Codex běží v sandboxu `workspace-write` se sítí (PubMed, SÚKL). Antigravity bez
+  povolení kroky přeskočí – povolit nástroje skillu: `agenti.py antigravity --chat --zapsat`.
+- **Soukromí:** text zpráv jde k firmě, která model provozuje (OpenAI, Google) – podle podmínek účtu.
 
 ## Node.js (jen pro mobil)
 - Přístup z mobilu (`mobil.md`, `nasadit.py`) potřebuje Node.js (LTS z nodejs.org) a `npm i -g wrangler`.

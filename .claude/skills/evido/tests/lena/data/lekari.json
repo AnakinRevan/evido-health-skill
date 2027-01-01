@@ -1,0 +1,16 @@
+[
+ {
+  "id": "hausarzt_test",
+  "jmeno": "Dr. med. Anna Beispiel (erfunden)",
+  "obor": "prakticky",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "kardiologe_test",
+  "jmeno": "Dr. med. Paul Muster (erfunden)",
+  "obor": "kardiologie",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

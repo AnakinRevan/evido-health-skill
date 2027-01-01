@@ -6,6 +6,8 @@ dokumenty/*
 pracovni/
 # Sestavený web (kopie dat a originálů; vždy jde znovu vytvořit: web.py build)
 web/dist/
+# Klíč šifrované kopie pro mobil (nasadit.py heslo) – jen na tomto počítači
+web/sifra.json
 # Šifrované zálohy a nástroje pro nasazení
 *.7z
 .wrangler/

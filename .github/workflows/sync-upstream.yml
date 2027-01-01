@@ -49,12 +49,12 @@ jobs:
         run: |
           git push origin upstream/main:refs/heads/main
           git merge -X theirs --no-commit upstream/main || true
-          git checkout HEAD -- AGENTS.md GEMINI.md .agents/ antigravity/ scripts/ .github/workflows/sync-upstream.yml
+          git checkout HEAD -- antigravity/ scripts/ .github/workflows/sync-upstream.yml
 
       - name: Refresh upstream base files (force_readapt)
         if: steps.fetch.outputs.upstream_changed != 'true' && inputs.force_readapt == true
         run: |
-          git checkout upstream/main -- .claude/skills/evido/SKILL.md .claude/skills/evido/tools/chat.py .claude/skills/evido/tools/web.py .claude/skills/evido/web_assets/chat.js
+          git checkout upstream/main -- CLAUDE.md AGENTS.md .gemini/ .agents/ .codex/ .claude/skills/evido/
 
       - name: Set up Python
         if: steps.fetch.outputs.upstream_changed == 'true' || inputs.force_readapt == true

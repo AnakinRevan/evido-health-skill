@@ -32,9 +32,10 @@ s místní složkou (https://code.claude.com/docs/en/desktop.md). Postup: zálo�
 stejné věty („začneme“, „otevři web“). Skill ze složky `.claude/skills/` se načte stejně jako ve VS Code.
 
 ## Než začneš
-- Rozhodnutí z „Kde budou data“ (`rozhovor.md`): mobil ano/ne, **i s PDF zpráv?** (profil `ulozeni`). Bez výslovného
-  souhlasu nic nenahrávej. Řekni férově: kopie webu bude uložená u Cloudflare (nešifrovaná heslem uživatele), chrání
-  ji přihlášení. **Záloha to není** (tabulka v `rozhovor.md`).
+- Rozhodnutí z „Kde budou data“ (`rozhovor.md`): mobil ano/ne a **co ze zpráv: originály, jen začerněné
+  kopie (u zpráv z fotek), nebo jen přepis?** (profil `ulozeni.pdf_online`: `true` / `"zacernene"` / `false`). Bez výslovného
+  souhlasu nic nenahrávej. Řekni férově: kopie webu bude uložená u Cloudflare a chrání ji přihlášení; **doporuč
+  šifrování vlastním heslem** (krok 7a) – pak Cloudflare vidí jen nečitelná data. **Záloha to není** (tabulka v `rozhovor.md`).
 - Proč Cloudflare: ochrana přihlášením (Access) je zdarma do 50 uživatelů. Netlify ji má jen placenou → nepoužívat.
 - Proč ne APK: obal kolem webu komplikuje přihlášení přes Access, každá změna = nové sestavení. Instalace webu na
   plochu (PWA) dá totéž: ikona, celá obrazovka, zámek otiskem.
@@ -57,6 +58,15 @@ v terminálu VS Code (předpona `!` tam nefunguje).
    ručně a nech si posílat snímky obrazovky.
 6. **Ty: `nasadit.py over`** → všechny stránky s daty „přesměrováno na přihlášení“, 6 souborů aplikace „veřejné“.
    Dokud to neplatí, **nic nenahrávej** (`nahrat` to sám odmítne).
+7a. **Uživatel: `nasadit.py heslo`** v terminálu (doporučeno; heslo zadává sám, ty ho nevidíš ani nežádáš).
+   **Předem vysvětli**, ať ho nepřekvapí dvě přihlášení: v telefonu nejdřív přihlášení Cloudflare (e-mail a kód –
+   pustí dovnitř jen jeho), pak jeho vlastní heslo k datům (odemkne je; bez něj by kopii mohl číst i Cloudflare nebo
+   kdokoli s přístupem k jeho účtu Cloudflare). Heslo jen jednou na zařízení, potom stačí otisk prstu / Face ID.
+   `python -I -X utf8 .claude/skills/evido/tools/nasadit.py heslo`. Aspoň 10 znaků, nejlépe 3–4 slova; obnovit nejde
+   (zapomenuté = nové heslo a znovu nahrát). Od teď `nahrat` kopii zašifruje (AES-256-GCM, klíč z hesla PBKDF2-SHA256
+   600 000 kol, `web_assets/sifra/`): stránky, index hledání, originály zpráv a kalendář; obecné soubory (písma, 3D
+   model, ikony) ne. Neznámý soubor = chyba a nic se nenahraje. Klíč (ne heslo) je v `web/sifra.json` (mimo git).
+   „Zašifruj mobil“ / „nové heslo pro mobil“ = tento krok + `nahrat`. Vypnout: `nasadit.py heslo --vypnout`.
 7. **Ty: `nasadit.py nahrat`** – sestaví, ověří před i po nahrání (i adresu nasazení `xxxx.projekt.pages.dev`).
 8. **Uživatel v telefonu:** instalace a zámek (viz níže). Požádej ho o test „cizím“ e-mailem – kód nesmí pustit dovnitř.
 9. Zapiš do STAV.md adresu a že běží. Od teď **po každé změně dat `nasadit.py nahrat`** (jinak má mobil starou verzi).
@@ -102,7 +112,9 @@ Tlačítko „Create“ je dvakrát (i „Create new policy“) → `button[type
   otisk prstu / Face ID = zámek v aplikaci. Chce-li uživatel otisk, proveď ho zapnutím zámku (výše), ne v Cloudflare.
 - Návod pro uživatele je i na webu: Jak to funguje → „Aplikace v telefonu“ (jen když je mobil zapnutý).
 - **Odhlášení:** Více → Odhlásit (`/cdn-cgi/access/logout`; lokálně se odkaz nezobrazuje).
-- V telefonu se nic neukládá (service worker jen přes síť).
+- V telefonu se nic neukládá (service worker jen přes síť) – kromě klíče šifrované kopie: po prvním zadání hesla ho
+  prohlížeč drží v IndexedDB jako nevyexportovatelný klíč (heslo už se neptá). Odhlášení a „Zrušit zámek“ ho smažou;
+  po změně hesla se telefon sám zeptá na nové.
 
 ## Když něco nejde
 | Příznak | Příčina → řešení |
@@ -112,6 +124,8 @@ Tlačítko „Create“ je dvakrát (i „Create new policy“) → `button[type
 | `over`: HTTP 522 / „ochrana nenalezena“ | Access ještě není nastavený – nic nenahrávat |
 | ikona s logem Chrome, nahoře lišta | chybí aplikace s Bypass pro 6 souborů (krok 5) → nastavit, zástupce smazat, nainstalovat znovu |
 | `over` hlásí stránku „VEŘEJNĚ dostupnou“ | hned `wrangler pages project delete <projekt>`, pak hledat chybu (nejspíš prázdná Path v Bypass) |
+| v telefonu „Špatné heslo“, přitom je správné | web nahraný s jiným heslem (po `heslo` vždy `nahrat`) / překlep → zadat znovu; zapomenuté → `nasadit.py heslo` + `nahrat` |
+| `nahrat`: „neznámé soubory – nevím, jestli obsahují osobní data“ | nový druh souboru ve webu → zařadit v `zasifruj.mjs` (obecný, nebo šifrovat) – nikdy jen obejít |
 | zámek „Nepovedlo se“ na PC | otevřeno přes 127.0.0.1 → použít localhost |
 | kód z e-mailu nechodí | One-time PIN není mezi metodami přihlášení / politika má jiný e-mail |
 | nahoře při přechodu mezi stránkami bliká vodorovná čára načítání | starý `web.py` (bez přechodu bez načítání) → přestavět a nahrát; přetrvá-li, aplikace načítá stránky postaru kvůli chybě nebo vypršelému přihlášení – otevřít znovu |

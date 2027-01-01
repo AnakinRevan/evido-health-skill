@@ -31,7 +31,8 @@ JS_PRETEK = """() => { const d=document.documentElement; if (d.scrollWidth <= d.
   return ['stránka široká '+d.scrollWidth+' px'+(o.length?' – '+o.slice(0,2).join(', '):'')]; }"""
 
 JS_UZKY = """() => { const W=document.documentElement.clientWidth, o=[];
-  document.querySelectorAll('main p, main li, main td, main dd').forEach(e=>{ const r=e.getBoundingClientRect(), t=e.textContent.trim();
+  // innerText = jen viditelný text (bez obsahu zavřeného <dialog> v buňce – tam je vidět jen tlačítko)
+  document.querySelectorAll('main p, main li, main td, main dd').forEach(e=>{ const r=e.getBoundingClientRect(), t=e.innerText.trim();
     if (e.matches('.pr-o')) return;   // dlaždice Přehledu jsou na telefonu po dvou záměrně (design.md → Přehled)
     if (r.width && t.length>40 && r.width < W*0.5) o.push(Math.round(r.width)+' px „'+t.slice(0,40)+'“'); });
   return o.slice(0,3); }"""

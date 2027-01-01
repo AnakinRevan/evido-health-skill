@@ -1,0 +1,32 @@
+[
+ {
+  "id": "vorhofflimmern",
+  "nazev": "Vorhofflimmern",
+  "mkn10": "I48.1",
+  "stav": "aktivni",
+  "od": "2022",
+  "stanovil": "kardiologe_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "hypertonie",
+  "nazev": "Arterielle Hypertonie",
+  "mkn10": "I10",
+  "stav": "aktivni",
+  "od": "2018",
+  "stanovil": "hausarzt_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ },
+ {
+  "id": "diabetes2",
+  "nazev": "Diabetes mellitus Typ 2",
+  "mkn10": "E11.9",
+  "stav": "aktivni",
+  "od": "2021",
+  "stanovil": "hausarzt_test",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-20"
+ }
+]

@@ -1,6 +1,6 @@
 # Evido – Moje zdraví
 
-🇬🇧 [English](README.md) · 🇨🇿 **Česky**
+🇬🇧 [English](README.md) · 🇨🇿 **Česky** · 🇸🇰 [Slovensky](README.sk.md) · 🇩🇪 [Deutsch](README.de.md)
 
 ![Evido – celé vaše zdraví na jednom místě. Skill pro Claude Code: 3D mapa těla, graf LDL cholesterolu, přehled zdraví a panel Objevujte](docs/img/banner-cs.png)
 
@@ -24,8 +24,13 @@ pocházejí z publikovaných doporučených postupů a nejsou individuální lé
 k pochopení – nejsou předpovědí pro vás. Dohledání interakcí může něco minout; vždy se zeptejte lékaře nebo lékárníka.
 O vašem zdraví rozhodujete vy s lékařem.
 
-**Verze 0.3.0 je postavená hlavně pro Česko:** rozhraní aplikace, ukázka i připravená pravidla prevence jsou české.
-Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více ručními kroky.
+**Zdravotní obsah zatím neprošel revizí lékaře.** Každé doporučení musí citovat doporučený postup nebo studii, odborná
+kontrola ale zatím chybí – viz [Odborná revize](#odborná-revize--hledám-lékaře).
+
+**Postavené hlavně pro Česko, Německo ve zkušebním provozu:** ukázka a připravená pravidla prevence jsou české; Německo
+má vlastní pravidla, tísňová čísla a laboratorní jednotky ve zkušebním provozu a rozhraní aplikace je i anglicky
+a německy (zkušební provoz). Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte ale s více
+ručními kroky.
 
 ## Jak to vypadá
 
@@ -42,7 +47,14 @@ Claude mluví vaším jazykem a umí dohledat pravidla jiné země, počítejte 
 **Z výzkumu** – nové studie k vašim tématům a tvrzení z podcastů nebo videí ověřená proti studiím: co říkají studie, kdo to tvrdí a zda má na věci doložený finanční zájem, s otevřenými zdroji. Hledání a filtry podle druhu a tématu.
 
 ![Chat s Claudem v aplikaci na počítači](docs/img/chat.png)
-**Zeptejte se Clauda přímo v aplikaci (prototyp)** – když aplikace běží z Claude Code na vašem počítači, okno chatu odpovídá z vašich záznamů a umí zapsat nové údaje. Ve verzi v mobilu není.
+**Zeptejte se Clauda přímo v aplikaci** – když aplikace běží na vašem počítači (z Claude Code nebo dvojklikem na `Evido.bat` / `Evido.command`), okno chatu odpovídá z vašich záznamů, umí zapsat nové údaje a nabízí klikací nápovědy. Ve verzi v mobilu není.
+
+![Kroky, spánek a klidový tep z iPhonu a hodinek jako měsíční grafy](docs/img/hodinky.png)
+**Hodinky a telefon** – v aplikaci Zdraví v iPhonu exportujte data a ZIP dejte Claudovi: kroky, spánek, klidový tep, variabilita tepu a VO2max jako průměry za 30 dní a měsíční grafy za poslední rok. Čte se na vašem počítači a ukládají se jen denní souhrny. (Smyšlená data.)
+
+![Kontrola začerněné kopie lékařské zprávy, než ji Claude uvidí](docs/img/kontrola.png)
+**Nahrajte zprávu, nejdřív ji zkontrolujte** – fotku nebo PDF přetáhněte do chatu: osobní údaje se začerní na vašem počítači, vy projdete každou stranu (a můžete ručně dočernit) a teprve pak kopii čte Claude. Originál zůstává ve vaší složce; stránka zprávy pak ukazuje kopii a originál je o jedno kliknutí dál. (Smyšlená zpráva.)
+
 
 Na snímcích je **vymyšlená ukázková osoba** (testovací data v `.claude/skills/evido/tests/ukazka/`). Jedinou výjimkou
 je **stránka Diagnózy s 3D mapou těla**: pochází z vlastních záznamů autora, se souhlasem autora (jen místa na těle
@@ -52,7 +64,8 @@ a počty – bez názvů diagnóz a dat).
 - Počítač s Windows, macOS nebo Linuxem a **Python 3.10 nebo novější**. Vyzkoušeno na Windows 11; macOS a Linux by
   měly fungovat – zpětná vazba je vítaná.
 - Placené předplatné [Claude](https://claude.com/pricing), které zahrnuje Claude Code (asistenta, se kterým budete
-  mluvit) – **stačí Claude Pro**.
+  mluvit) – **stačí Claude Pro**. Bezplatný tarif Claude Code nezahrnuje; místo předplatného jde platit podle spotřeby přes
+  účet Claude Console (API) (ověřeno v prosinci 2026, aktuální ceny na odkazu).
 - Asi 20 minut na instalaci. Programovat nemusíte – všechno se ovládá psaním běžných vět. Instalace programů vám
   není příjemná? Instalaci vám může udělat někdo zkušenější (asi 20 minut), pak už jen píšete.
 - Jen pro volitelný přístup z mobilu: bezplatný účet Cloudflare a Node.js (Claude vás provede, viz níže).
@@ -93,6 +106,14 @@ počítači. *GitHub* je web, kde je Evido zveřejněné. *ZIP* je jeden zabalen
 Raději terminál? Claude Code funguje i jako program v příkazové řádce (CLI): otevřete terminál ve složce Evida,
 spusťte `claude` a pište stejné věty.
 
+**Bez VS Code – jen aplikace s chatem:** nainstalujte Python (krok 1) a Claude Code jako program v příkazové
+řádce ([claude.com/claude-code](https://claude.com/claude-code)), jednou se přihlaste příkazem `claude` v terminálu
+a pak ve složce Evida dvakrát klikněte na **`Evido.bat`** (Windows) nebo **`Evido.command`** (macOS; na Linuxu
+`./Evido.command`). Nabídne instalaci knihoven, založí složku `personal-data/`, postaví vaši aplikaci a otevře ji
+v prohlížeči – tam klikněte na „Chat“ a chat vás provede úvodním rozhovorem. Černé okno nechte po dobu práce otevřené.
+Chat zvládne základní věci – otázky, vysvětlení, zápis do dat, zpracování zprávy. Nastavení začerňování jména,
+kopie do mobilu nebo zálohy se dělá dál v Claude Code.
+
 **Povolení příkazů:** nástroje Evida (`python -I -X utf8 .claude/skills/evido/tools/…`) jsou povolené předem
 v souboru projektu `.claude/settings.json`, takže je Claude spouští bez ptaní. U ostatních příkazů se ptá. Když vám příkaz nic neříká, něco maže nebo
 posílá data na internet, odpovězte „Ne“ a zeptejte se Clauda, co dělá. **Jednoduché pravidlo: nejste-li si jistí,
@@ -107,7 +128,10 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Aplikaci** otevřete větou „otevři web“. Běží jen ve vašem počítači.
 - **Mobil (zkušební):** napište „chci to v mobilu“ a Claude vás krok za krokem provede. Kopie aplikace **i s vašimi
   daty** se pak nahraje do **vašeho vlastního účtu Cloudflare**, chráněná přihlášením Cloudflare Access (váš e-mail
-  a jednorázový kód). Cloudflare tu kopii uchovává (není šifrovaná vaším heslem), přihlásit se můžete jen vy.
+  a jednorázový kód), přihlásit se můžete jen vy. Doporučujeme kopii zašifrovat vlastním heslem – Cloudflare pak
+  uchovává jen nečitelná data. V telefonu pak projdete dva kroky: přihlášení Cloudflare (e-mail a kód) ověří, že jste
+  to vy, a vaše heslo odemkne data – zadáte ho jen jednou na zařízení. Proč obojí: přihlášení nepustí dovnitř cizí,
+  ale bez vašeho hesla by kopii mohl přečíst sám Cloudflare.
   Chcete-li mít všechno jen v počítači, mobil vynechte.
 - **Psát Claudovi z mobilu (Remote Control):** aplikace v mobilu výše je na prohlížení. Chcete-li z telefonu s Evidem
   *mluvit* – přidat zprávu, na něco se zeptat –, spusťte v terminálu ve složce Evido `claude remote-control`, nechte ho
@@ -123,8 +147,10 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   vypnutém počítači, ale nic se neukládá: co je potřeba zapsat, Claude shrne a vy to doma vložíte do Claude Code.
   Nahráním otisku se vaše zdravotní údaje uloží do vašeho účtu Claude – je to vaše volba; lepší je soukromý účet než
   pracovní. V claude.ai musí být zapnuté skilly a spouštění kódu.
-- **Chat v aplikaci na počítači:** když web běží z Claude Code na vašem počítači, je vpravo dole tlačítko **Zeptat
-  se Clauda** a s Evidem můžete psát přímo na stránce (prototyp; ve verzi v mobilu není).
+- **Chat v aplikaci na počítači:** když web běží z Claude Code na vašem počítači, je vpravo dole tlačítko
+  **Chat** a s Evidem můžete psát přímo na stránce (prototyp; ve verzi v mobilu není). Protože se na povolení nikdy
+  neptá, smí číst jen vaši osobní složku a skill a stahovat stránky jen z ověřených zdravotních zdrojů (PubMed, WHO,
+  NICE, SÚKL a podobně); jiný odkaz, třeba článek k ověření, dejte Claudovi v Claude Code.
 
 ### Co můžete Claudovi napsat
 
@@ -138,13 +164,14 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 | Jdete k lékaři | „Připrav mi list na návštěvu“ |
 | Evido bez počítače | „Chci Evido v aplikaci Claude“ |
 | Prevence | „Jak jsem na tom s prevencí?“ |
-| Jídlo, hubnutí | „Chci zhubnout“, „připrav mi jídelníček“ |
+| Jídlo, hubnutí | „Chci zhubnout“, „kolik mám jíst?“ |
 
 ## Co umí
 - **Přehled:** jak na tom jste na první pohled, rámeček „Pozor – proberte s lékařem“ (např. riziková kombinace léků,
   velmi neobvyklý výsledek nebo potíž, která trvá příliš dlouho), nejbližší úkoly a 3D mapa vašeho těla.
 - **Zprávy a výsledky:** přepis a vysvětlení zpráv (i z fotek), laboratoře s grafy za zvolené období a shrnutím
-  jednou větou, upozornění na velmi neobvyklé hodnoty.
+  jednou větou, upozornění na velmi neobvyklé hodnoty. Domácí močové proužky (URS-14 apod.): výsledek zadáte, nebo
+  ho nechte přečíst z fotky vedle barevné stupnice, i v okně chatu (zkušebně).
 - **Léky a doplňky:** rozvrh užívání, součet dávek proti bezpečným hranicím, známé interakce dohledané v ověřených
   zdrojích při přidání léku nebo na požádání (např. lék na ředění krve s ginkgem nebo ibuprofenem) – lékárníka to
   nenahrazuje.
@@ -153,24 +180,52 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
 - **Potíže:** krátké shrnutí a vývoj, varovné příznaky, na které dát pozor (vždy s radou jít k lékaři), co zkusit doma
   podle doporučených postupů, otázky pro lékaře a upozornění „čas k lékaři“, když potíž trvá déle, než by měla.
 - **Lékař:** karta pacienta pro záchranáře a nového lékaře, list na návštěvu k vytištění.
+- **Data z hodinek a telefonu (Zdraví v iPhonu):** v aplikaci Zdraví exportujte všechna data a ZIP dejte Claudovi –
+  kroky, spánek, klidový tep, variabilita tepu a VO2max se objeví jako měsíční grafy v Životním stylu. Čte se na vašem
+  počítači a uloží se jen denní souhrny (trasy GPS ani EKG se nečtou). Android zatím ne.
 - **Hledání** ve všech vašich záznamech, nalezená slova jsou zvýrazněná.
-- **Bonus:** jídelníček, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
+- **Bonus:** zásady stravy a kolik jíst, simulace „co kdyby“, hry o zdraví, Z výzkumu (nové studie a tvrzení ověřená proti studiím).
 
-## Vaše data zůstávají u vás
+## Kde jsou vaše data a kdo je čte
+- **Zdravotní údaje jsou velmi osobní věc.** Patří k tomu nejcitlivějšímu, co o sobě máte – co z nich Claudovi
+  svěříte, je vaše rozhodnutí a vaše riziko. Než začnete, přečtěte si tento oddíl celý.
+- **Upřímně hned na začátku:** soubory jsou u vás, ale co Claude čte (zprávy, výsledky, váš rozhovor), odchází ke
+  zpracování na servery firmy Anthropic v USA. Úplné soukromí to tedy není – rozhodněte se podle toho (podrobnosti níže).
 - Všechno osobní je ve složce `personal-data/` ve vašem počítači. Do projektu na GitHubu se **nikdy neodešle**.
+  Evido nemá **žádný server ani databázi uživatelů** – autor vaše data nikdy nevidí, takže není co uniknout centrálně.
+  Chrání je váš počítač: heslo k přihlášení a zapnuté šifrování disku (BitLocker ve Windows, FileVault na Macu);
+  Claude vám to připomene.
 - Co Claude čte, zpracovává firma Anthropic (stejně jako u každé AI v cloudu). Skill to na začátku vysvětlí a zeptá
   se na souhlas. Jestli se vaše rozhovory smí použít k tréninku modelů Anthropic, rozhodujete vy: zkontrolujte
   nastavení „Model Improvement“ v nastavení soukromí Claude ([jak to funguje](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)).
+  Anthropic data zpracovává mimo EU (převážně v USA) podle svých podmínek – než se rozhodnete, přečtěte si je, hlavně
+  u zdravotních dat. U pracovního účtu tato nastavení řídí správce organizace; na zdravotní data je lepší soukromý účet.
 - **Chcete, aby Claude viděl méně?** Zprávy si před vložením anonymizujte: začerněte nebo ořízněte jméno, rodné
   číslo, adresu, číslo pojištěnce a razítko lékaře (na papíře fixou před skenováním, v PDF nebo fotce v libovolném
   editoru). Evido funguje stejně i bez nich. Samotný zdravotní obsah (diagnózy, výsledky, léky) ale přečíst musí,
-  jinak není co vyhodnotit.
-- Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše).
+  jinak není co vyhodnotit. **Začernění ale není anonymita:** Anthropic ví, ze kterého účtu zprávy přišly, a kombinace
+  diagnóz, léků a dat vyšetření může člověka prozradit i bez jména. Začernění jen ubere údaje navíc.
+  **PDF s textem se začerní samo:** než ho Claude přečte, `pdf_text.py` ve vašem počítači zakryje rodné číslo, číslo
+  pojištěnce, telefon, e-mail, číslo účtu (IBAN) a adresu – a po jednorázovém nastavení, které spustíte sami
+  v terminálu (`zacernit.py nastavit`, ukládají se jen solené otisky), i vaše jméno a bydliště. **Fotky a skeny**
+  se dají začernit taky, když si nainstalujete bezplatný lokální program na čtení textu Tesseract: uložte je do
+  složky `dokumenty/` místo vložení do chatu a Claude z nich udělá kopii s černými obdélníky. Tu si před tím, než ji
+  Claude přečte, sami zkontrolujte – čtení textu může přehlédnout razítko, ručně psaný nebo špatně čitelný řádek.
+- Když zapnete mobil, kopie aplikace s vašimi daty je ve vašem účtu Cloudflare (viz výše). Přihlášení a zámek
+  otiskem prstu řídí, **kdo se dovnitř dostane**. **Zapněte šifrování vlastním heslem** (Claude ho nabídne, heslo
+  zadáváte sami v terminálu) a kopie se před nahráním zašifruje – Cloudflare pak uchovává jen nečitelná data a telefon
+  je rozšifruje, až jednou zadáte heslo. Bez něj kopie zašifrovaná vaším heslem není.
+- **Citlivé záznamy zůstanou v počítači:** diagnóza, zpráva nebo záznam rodinné anamnézy, které označíte jako citlivé
+  (např. psychiatrie nebo genetika – Claude se zeptá), se do kopie v mobilu ani na kartu pacienta nedostanou. Claude je
+  čte dál.
 - Rodné číslo, číslo pojištěnce ani hesla se neukládají.
 - **Záloha:** Claude s vámi na začátku domluví zálohu (synchronizace složky přes Google Drive / OneDrive, nebo
   šifrovaný archiv). Bez zálohy o data při ztrátě počítače přijdete.
 
 ## Aktualizace a smazání
+- **Evido samo hlídá aktualizace:** na začátku konverzace, nejvýš jednou týdně, se zeptá GitHubu na číslo poslední
+  verze. Nic o vás se neposílá – GitHub vidí jen vaši internetovou adresu. Je-li novější verze, Claude vám to řekne
+  a nabídne aktualizaci. Nechcete? Řekněte Claudovi „nehlídej aktualizace“.
 - **Nová verze:** vaše data jsou jen v `personal-data/`. Stáhněte nový ZIP, rozbalte ho do **nové** složky, pak do ní
   **přesuňte** složku `personal-data/` ze staré složky a novou složku otevřete ve VS Code. Starou složku si nechte, dokud
   neověříte, že vše funguje. (S gitem: `git pull` – vaše data v repozitáři nejsou a zůstanou beze změny.) Co je nového,
@@ -179,24 +234,30 @@ zeptejte se „co ten příkaz dělá?“ a teprve pak povolte.**
   ve vašem účtu Cloudflare.
 
 ## Jazyky
-- Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, jídelníček), zůstává v tomto jazyce – nic
+- Claude s vámi mluví a píše vaším jazykem. Co sepíše (doporučení, přepisy, zásady stravy), zůstává v tomto jazyce – nic
   se automaticky nepřekládá.
-- Rozhraní aplikace je **česky**; podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Mluvíte-li jiným jazykem,
-  Claude nabídne přeložit rozhraní do něj (jen do vašeho jazyka; po aktualizacích skillu může být potřeba překlad
-  doplnit).
+- Rozhraní aplikace je **česky**, **slovensky**, **anglicky** a **německy** (slovenština, angličtina a němčina ve zkušebním provozu – přeloženo
+  s pomocí AI, zatím bez kontroly rodilými mluvčími). Podtitulek loga („Moje zdraví“) se řídí vaším jazykem. Pro jiný
+  jazyk Claude nabídne přeložit rozhraní do něj (po aktualizacích skillu může být potřeba překlad doplnit).
+- **Země:** připravená pravidla prevence, tísňová čísla a jednotky jsou pro **Česko** a ve zkušebním provozu pro
+  **Slovensko** a **Německo** (zákonné pojištění – pravidla G-BA a STIKO; Evido rozumí německým jednotkám mg/dl). Pro jiné země
+  Claude místní pravidla dohledá.
 - Vlastní pokyny skillu jsou česky; Claude se jimi řídí v jakémkoli jazyce.
 
 ## Časté otázky
-- **Kolik to stojí?** Evido je zdarma. Platíte jen předplatné Claude.
+- **Kolik to stojí?** Evido je zdarma. Platíte jen Claude: tarif Pro nebo vyšší, nebo kredit API podle spotřeby – bezplatný tarif
+  Claude Code nezahrnuje.
 - **Může se splést?** Ano. Claude může špatně přečíst zprávu nebo přehlédnout interakci a doporučení se mění. Proto
   má každá rada zdroj, domněnky jsou označené jako „Úvaha AI“ a na lécích se nic nemění bez lékaře. Důležité věci si
   vždy ověřte u lékaře nebo lékárníka.
 - **Co když přestanu?** Data zůstanou ve vaší složce jako běžné soubory (JSON, PDF). Aplikace funguje i bez Clauda,
   jen se už nebude aktualizovat.
-- **Funguje to i mimo Česko?** Částečně. Claude mluví vaším jazykem, rozhraní aplikace je ale česky (Claude ho umí
-  přeložit). Tísňová čísla jsou připravená pro několik zemí, pravidla prevence jen pro Česko: jinde musí Claude
-  pravidla vaší země dohledat a odhady rizika srdce přiřadit k rizikové skupině vaší země. Počítejte s více ručními
-  kroky a výsledky si ověřte u lékaře.
+- **Funguje to i mimo Česko?** Německo je podporované ve zkušební verzi (beta): rozhraní německy nebo anglicky,
+  německá pravidla prevence (prohlídky a screeningy hrazené GKV, očkování podle STIKO) a německé jednotky (mg/dl).
+  Jinde to funguje částečně: Claude mluví vaším jazykem a rozhraní může být česky, anglicky nebo německy, ale pravidla
+  prevence vaší země musí Claude dohledat a odhady rizika srdce přiřadit k rizikové skupině vaší země. Počítejte
+  s více ručními kroky a výsledky si ověřte u lékaře. Hra *Víc, nebo míň?* pracuje s českými jídly a porcemi, proto je
+  jen v češtině.
 
 ## Zpětná vazba
 Našli jste chybu nebo máte nápad? Řekněte Claudovi „připrav report pro autora Evida“. Sepíše krátké hlášení bez vašich
@@ -206,7 +267,18 @@ proto chce potvrdit, že v nich nejsou osobní ani zdravotní údaje). Stejný n
 chybu“. Přikládáte-li snímky obrazovky, nejdřív ořízněte nebo zakryjte vše osobní. Claude sám nic neodesílá.
 Bezpečnostní chyba nebo omylem zveřejněné osobní údaje: viz [SECURITY.md](SECURITY.md).
 
+## Odborná revize – hledám lékaře
+Jste lékař nebo lékařka, lékárník, sestra či jiný zdravotník? Technická stránka Evida je otestovaná, zdravotní obsah –
+bezpečnostní pravidla, česká pravidla prevence, výpočty rizik, hra o mýtech – by ale měl projít rukama někoho z oboru,
+ne zůstat na AI. Pomůže i jedna oblast nebo jediné pravidlo, nic instalovat nemusíte:
+**[co projít a jak dát vědět](docs/medical-review.cs.md)**.
+
 ## Pro pokročilé
+- **OpenAI Codex nebo Google Antigravity místo Claude Code:** oba čtou `AGENTS.md` a skill v `.agents/skills/` a chat
+  v lokálním webu je použije, když Claude Code nemáte. Zámky soukromí jsou tam slabší: Codex hlídá jen zakázané příkazy
+  (`.codex/rules/`, až projekt označíte jako důvěryhodný), Antigravity jen pravidla, která si jednou zapíšete příkazem
+  `python -I -X utf8 .claude/skills/evido/tools/agenti.py antigravity --zapsat`, a čtení složky nezakáže ani jeden.
+  Text jde k OpenAI nebo Googlu místo Anthropic. Podrobnosti: `.claude/skills/evido/reference/instalace.md`.
 - Klonování místo ZIP: `git clone https://github.com/MiroTheNut/evido-health-skill.git`
 - Knihovny ručně: `pip install -r .claude/skills/evido/requirements.txt` (pasti na Windows:
   `.claude/skills/evido/reference/instalace.md`).
@@ -225,6 +297,8 @@ Evido se poskytuje „tak, jak je“, bez jakékoli záruky (viz licence MIT v [
 umělé inteligence (Claude), jehož výstupy mohou být chybné nebo neúplné. Autor neručí za to, co umělá inteligence
 navrhne, za rozhodnutí podle toho učiněná ani za to, jak ostatní tento software používají, upravují nebo šíří. Evido
 používáte na vlastní odpovědnost; cokoli důležitého pro zdraví si ověřte u lékaře, lékárníka nebo jiného zdravotníka.
+Na vlastní riziko také rozhodujete, jaké zdravotní údaje svěříte Claudovi (Anthropic) a případně Cloudflare – autor
+k vašim datům nemá přístup, a nemůže je proto ani chránit, ani smazat.
 
 ## Licence
 MIT – viz [LICENSE](LICENSE). Písma, ikony, 3D model těla, three.js a údaje o potravinách mají vlastní licence – viz

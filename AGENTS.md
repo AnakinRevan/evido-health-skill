@@ -1,39 +1,55 @@
-# Evido: Moje zdraví (Antigravity / Gemini)
+<!-- Vygenerováno z CLAUDE.md nástrojem .claude/skills/evido/tools/agenti.py – needitujte, upravte CLAUDE.md a spusťte `agenti.py generuj`. -->
+# Evido – My Health / Moje zdraví
 
-Repozitář skillu **evido** (`.claude/skills/evido/`), osobního zdravotního asistenta postaveného na doložených zdrojích. Osobní data uživatele jsou v `personal-data/`.
+Repository of the **evido** skill (`.claude/skills/evido/`) – a personal, evidence-based health assistant. The user's
+personal data lives in `personal-data/`.
 
-Tato větev (`antigravity`) obsahuje automatickou adaptaci pro Antigravity a obecné pojmenování AI asistenta. Přepisový skript je v `antigravity/adapt.py` a spouští se automaticky při synchronizaci s původním repozitářem (`MiroTheNut/evido-health-skill`).
+At the start of every conversation:
+1. Read the skill `.claude/skills/evido/SKILL.md` (registered as `evido` in `.agents/skills/`) and follow its section „Na začátku každé konverzace“ (start of every conversation).
+2. If the `personal-data/` folder is missing (first run, the user wrote "let's start" / „začneme“ / „Začnime“ / „Lass uns anfangen“), create it:
+   `python -I -X utf8 .claude/skills/evido/tools/zalozit.py` – then begin the intake interview (language and country first).
+3. Talk in the user's language (profile field `jazyk`), briefly and clearly, for a person with no medical or
+   programming background.
+4. Write ideas for improving the skill to `personal-data/data/STAV.md` → „Nápady pro skill“ (generic, no personal data).
 
-## Při startu každé konverzace
-1. Načti skill `evido` (`.claude/skills/evido/SKILL.md`) a řiď se jeho sekcí „Na začátku každé konverzace“.
-2. Pokud chybí složka `personal-data/` (první spuštění, zpráva „začneme“ nebo „let's start“), založ ji:
-   - Linux/macOS: `.venv/bin/python -I -X utf8 .claude/skills/evido/tools/zalozit.py`
-   - Windows: `.venv\Scripts\python.exe -I -X utf8 .claude/skills/evido/tools/zalozit.py`
-   a spusť vstupní rozhovor (jazyk a země jako první).
-3. Mluv v jazyce uživatele (pole `jazyk` v profilu), stručně a jasně, pro člověka bez lékařského nebo programátorského vzdělání.
-4. Nápady na zlepšení skillu zapisuj do `personal-data/data/STAV.md` pod „Nápady pro skill“ (obecně, bez osobních údajů).
+## Privacy (most important)
+- `personal-data/` is in `.gitignore` and **must never get into this repository** (no `git add -f`, no copying data
+  into the skill, no personal details in examples in the guides).
+- Never upload anything from `personal-data/` anywhere (GitHub, web, other services) without the user's explicit consent.
+- If `personal-data/` has its own git repository (`personal-data/.git`), save data there: `git -C personal-data add -A` and
+  commit (original documents in `dokumenty/` are excluded by its `.gitignore`). Commit only skill changes to the
+  skill's repository, and only after `python -I -X utf8 .claude/skills/evido/tools/publikuj.py kontrola` reports „čisto“ (clean).
+- The user's personal instructions for the assistant are in `CLAUDE.local.md` (in `.gitignore`) – read it too if it exists.
+- National ID numbers, insurance numbers and passwords are never stored. Never put personal details into queries to
+  external services (PubMed, web search) – search generically.
 
-## Aktualizace aplikace
-Když uživatel napíše „aktualizuj Evido“ nebo „update Evido“:
-- Na Windows spusť `powershell -ExecutionPolicy Bypass -File scripts\update-windows.ps1`.
-- Na Linuxu nebo macOS spusť `git pull --ff-only origin antigravity`, případně aktualizuj knihovny z `.claude/skills/evido/requirements.txt`, a pokud existuje `personal-data/data/profil.json`, spusť `kontrola.py` a `web.py build`.
-- Složka `personal-data/` je v `.gitignore`, aktualizace na ni nikdy nesahá.
+## Technical
+- Always run Python as `python -I -X utf8 …` (on Windows, Czech characters break without `-X utf8`).
+- Tools: `python -I -X utf8 .claude/skills/evido/tools/<tool>.py` from the repository root.
+- Libraries: `pip install -r .claude/skills/evido/requirements.txt` (steps and pitfalls: `reference/instalace.md`).
+- Give interactive commands (logins etc.) to the user to run manually in a terminal.
+- Pass these rules on to helpers (subagents) as well.
+- `AGENTS.md`, `.gemini/settings.json`, `.agents/skills/evido/` and `.codex/rules/` (for OpenAI Codex, Google Antigravity and Gemini) are generated
+  from this file and SKILL.md: after editing either, run `python -I -X utf8 .claude/skills/evido/tools/agenti.py generuj`.
+- Web design follows Microsoft Fluent 2 (https://fluent2.microsoft.design/); when unsure, check it first. Rules: `reference/design.md`.
+- Public-facing files (README, LICENSE, CHANGELOG, this file) are in English (README also in Czech: `README.cs.md`);
+  the skill's internals (SKILL.md, `reference/`, tools) are in Czech.
 
-## Soukromí (nejdůležitější)
-- `personal-data/` je v `.gitignore` a nesmí se nikdy dostat do tohoto repozitáře (žádné `git add -f`, žádné kopírování dat do skillu ani příkladů).
-- Bez výslovného souhlasu uživatele nic z `personal-data/` nikam nenahrávej (GitHub, web, cizí služby).
-- Má-li `personal-data/` vlastní git repozitář (`personal-data/.git`), ukládej data tam (`git -C personal-data add -A` a commit; originály v `dokumenty/` jsou vyloučeny).
-- Do externích dotazů (PubMed, vyhledávání na webu) nikdy nedávej osobní údaje, hledej vždy obecně.
-- Rodná čísla, čísla pojištěnce a hesla nikdy neukládej.
-- Osobní poznámky uživatele patří do `CLAUDE.local.md` (nebo jiného lokálního souboru v `.gitignore`).
+## Fork updates (Antigravity)
+- On Linux/macOS run Python tools via `.venv/bin/python -I -X utf8 .claude/skills/evido/tools/<tool>.py` when `.venv/` exists.
+- On Windows run Python tools via `.venv\Scripts\python.exe -I -X utf8 .claude/skills/evido/tools/<tool>.py` when `.venv\` exists.
+- When the user says "aktualizuj Evido" or "update Evido":
+  - Windows: run `powershell -ExecutionPolicy Bypass -File scripts\update-windows.ps1`.
+  - Linux/macOS: run `git pull --ff-only origin antigravity`, update `.claude/skills/evido/requirements.txt` if needed, and if `personal-data/data/profil.json` exists run `kontrola.py` and `web.py build`.
+  - `personal-data/` is in `.gitignore` and is never touched by updates.
 
-## Technická pravidla pro Gemini / Antigravity
-- Python nástroje spouštěj vždy přes virtuální prostředí projektu:
-  - Linux/macOS: `.venv/bin/python -I -X utf8 .claude/skills/evido/tools/<nastroj>.py`
-  - Windows: `.venv\Scripts\python.exe -I -X utf8 .claude/skills/evido/tools/<nastroj>.py`
-- Místo nástroje `AskUserQuestion` z původních instrukcí používej nativní nástroj Antigravity `ask_question`.
-- Interaktivní příkazy (například `agy login` nebo přihlášení k Cloudflare) dej uživateli ke spuštění v terminálu.
-- Místo `claude remote-control` lze v Antigravity CLI použít `agy remote-control`.
-- Vestavěný chat v lokálním webu (`tools/chat.py`) používá Antigravity CLI (`agy`).
-- Vzhled webu se řídí Microsoft Fluent 2 (`reference/design.md`).
-- Stejná pravidla předávej i subagentům.
+## Hard locks (in this tool they are rules you must keep yourself)
+In Claude Code these are enforced by `.claude/settings.json`; Codex and Antigravity enforce only part of them
+(`.codex/rules/evido.rules`, Antigravity rules from `agenti.py antigravity`). Keep all of them regardless:
+- Never read `personal-data/pracovni/kontrola/` (unredacted bases of photos being reviewed) – a redacted copy is read
+  only from `personal-data/pracovni/zacernene/` after the user approved it. If the user locked originals, never read
+  `personal-data/dokumenty/` either.
+- Never run `git add -f` / `--force`, `--no-verify`, anything with `core.hooksPath`, `curl`, `wget`,
+  `Invoke-WebRequest`, `Invoke-RestMethod`; never edit `.claude/settings.json`, `.codex/`, `.git/hooks/` or
+  `personal-data/.git/hooks/`.
+- `git push` only after the user explicitly says so in this conversation.

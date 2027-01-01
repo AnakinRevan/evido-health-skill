@@ -8,6 +8,10 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 …`):
   nasadit.py over               ověří, že adresa bez přihlášení nic neukáže (přesměrování na přihlášení Access)
   nasadit.py nahrat             sestaví web, ověří ochranu, nahraje, a ověří ochranu i u nové adresy nasazení
   nasadit.py stav               vypíše adresu a výsledek ověření
+  nasadit.py heslo              (spouští uživatel sám v terminálu) heslo pro šifrovanou kopii: od teď se web před
+                                nahráním zašifruje (AES-256-GCM) a v telefonu se odemkne tímto heslem; na serveru jsou
+                                jen nečitelná data. Heslo se neukládá, jen klíč z něj (web/sifra.json, mimo git).
+                                --vypnout = zpět bez šifrování (klíč smaže)
 
 Instalace jako aplikace (PWA): soubory ve VEREJNE musí být v Access přes samostatnou aplikaci s politikou Bypass
 (jen tyto cesty!), jinak Chrome vytvoří jen zástupce. Odhlášení: /cdn-cgi/access/logout (odkaz v menu webu).
@@ -25,6 +29,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I slo
 from spolecne import ROOT as KOREN, nacti   # osobní složka (personal-data/)
 import adresy
 KONFIG = os.path.join(KOREN, "web", "cloudflare.json")
+SIFRA = os.path.join(KOREN, "web", "sifra.json")   # klíč z hesla pro šifrovanou kopii (nikdy heslo samotné)
+KOL = 600000   # PBKDF2-SHA256 (OWASP 2023); stejné číslo dostane sifra.js v telefonu
+ZASIFRUJ = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web_assets", "sifra", "zasifruj.mjs")
 DIST = os.path.join(KOREN, "web", "dist")
 def _fnm_node():
     """Node nainstalovaný přes fnm (Windows %APPDATA%, macOS/Linux ~/.local/share/fnm) – nejnovější verze, která tam je."""
@@ -56,7 +63,7 @@ def hlavicky(dist):
         rel = os.path.relpath(koren, dist).replace(os.sep, "/")
         sl = "/" if rel == "." else f"/{rel}/"
         for f in soubory:
-            if f == "hledat.js":
+            if f in ("hledat.js", "sifra.js"):   # sifra.js: oprava (např. odhlášení) musí do telefonu hned
                 cesty.add(sl + f)
             elif f.endswith(".html"):
                 jm = f[:-5]
@@ -118,25 +125,86 @@ def chraneno(url):
 
 
 def pdf_online():
-    """Volba z profilu `ulozeni.hodnota.pdf_online`: True / False, None = uživatel se ještě nerozhodl."""
+    """Volba z profilu `ulozeni.hodnota.pdf_online`: True (originály) / "zacernene" (jen začerněné kopie) / False,
+    None = uživatel se ještě nerozhodl."""
     try:
         u = (nacti("profil").get("ulozeni") or {}).get("hodnota")
     except (OSError, ValueError, AttributeError):
         return None
     v = u.get("pdf_online") if isinstance(u, dict) else None
+    if isinstance(v, str) and v.strip().lower() in ("zacernene", "začerněné", "anonymizovane"):
+        return "zacernene"
     if isinstance(v, str):
         v = {"true": True, "ano": True, "yes": True, "false": False, "ne": False, "no": False}.get(v.strip().lower())
     return v if isinstance(v, bool) else None
 
 
 def k_nahrani(dist, pdf, cil):
-    """Složka, která se nahraje: bez výslovného souhlasu (pdf není True) kopie `dist` bez originálů zpráv (soubory/)
-    v `cil`, jinak `dist` sama. Lokální web (dist) se nemění – originály v něm zůstávají."""
-    if pdf is True:
-        return dist
+    """Složka, která se nahraje: vždy kopie `dist` v `cil` (lokální web se nemění) – bez originálů zpráv (soubory/),
+    když chybí výslovný souhlas (pdf není True; u "zacernene" je v soubory/ jen začerněná kopie z vlastního sestavení); se šifrováním (web/sifra.json) zašifrovaná."""
     shutil.rmtree(cil, ignore_errors=True)
-    shutil.copytree(dist, cil, ignore=lambda d, jm: ["soubory"] if os.path.normcase(os.path.abspath(d)) == os.path.normcase(os.path.abspath(dist)) else [])
+    koren = os.path.normcase(os.path.abspath(dist))
+    shutil.copytree(dist, cil, ignore=lambda d, jm: ["soubory"] if pdf not in (True, "zacernene") and os.path.normcase(os.path.abspath(d)) == koren else [])
+    if os.path.isfile(SIFRA):
+        zasifruj(cil)
     return cil
+
+
+CITLIVE_SOUBORY = ("diagnozy", "zpravy", "rodina", "pripady", "zakroky", "laborator")
+
+
+def pocet_citlivych():
+    """Kolik záznamů má „citlive: true“ (data.md) – ty se do mobilu nenahrají."""
+    n = 0
+    for s in CITLIVE_SOUBORY:
+        try:
+            n += sum(1 for x in nacti(s) if isinstance(x, dict) and x.get("citlive"))
+        except (OSError, ValueError):
+            pass
+    return n
+
+
+def node():
+    for p in (shutil.which("node"), os.path.join(FNM_NODE, "node.exe"), os.path.join(FNM_NODE, "node")):
+        if p and os.path.isfile(p):
+            return p
+    sys.exit("CHYBA: Node.js nenalezen (potřebuje ho i wrangler) – viz reference/instalace.md.")
+
+
+def heslo(argv):
+    """Interaktivně (uživatel v terminálu): heslo 2×, z něj klíč (PBKDF2) → web/sifra.json. Heslo se nikam neukládá."""
+    import base64, getpass, hashlib
+    if "--vypnout" in argv:
+        if os.path.isfile(SIFRA):
+            os.remove(SIFRA)
+        print("Šifrování vypnuto – příští nahrání bude bez šifrování (jen za přihlášením Cloudflare Access).")
+        return 0
+    if not sys.stdin.isatty():
+        sys.exit("Heslo zadejte sami v terminálu:  python -I -X utf8 .claude/skills/evido/tools/nasadit.py heslo")
+    print("Heslo k datům v mobilu. V telefonu se pak přihlásíte dvakrát: nejdřív u Cloudflare (e-mail a kód – pustí\n"
+          "dovnitř jen vás), potom tímto heslem (odemkne data – bez něj jsou nečitelná i pro Cloudflare). Heslo stačí\n"
+          "zadat jednou na každém zařízení.\n"
+          "Aspoň 10 znaků, nejlépe 3–4 slova (např. „modry-kos-pod-mostem“). Zapamatujte si ho –\n"
+          "obnovit nejde; při zapomenutí zvolíte nové a web nahrajete znovu.")
+    h = getpass.getpass("Heslo: ")
+    if len(h) < 10:
+        sys.exit("Heslo je kratší než 10 znaků – nic se nezměnilo.")
+    if getpass.getpass("Heslo znovu: ") != h:
+        sys.exit("Hesla se neshodují – nic se nezměnilo.")
+    sul = secrets.token_bytes(16)
+    klic = hashlib.pbkdf2_hmac("sha256", h.encode("utf-8"), sul, KOL, 32)
+    os.makedirs(os.path.dirname(SIFRA), exist_ok=True)
+    with open(SIFRA, "w", encoding="utf-8") as f:
+        json.dump({"klic": klic.hex(), "sul": base64.b64encode(sul).decode(), "kol": KOL}, f)
+    print(f"Uloženo ({SIFRA}). Teď web nahrajte znovu (řekněte Claudovi „nasaď“) – v telefonu pak zadáte toto heslo.")
+    return 0
+
+
+def zasifruj(slozka):
+    """Zašifruje kopii webu ve `slozka` (Node, zasifruj.mjs). Selže-li, nenahraje se nic."""
+    r = subprocess.run([node(), ZASIFRUJ, slozka, SIFRA], text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        sys.exit("NIC NENAHRÁNO: šifrování se nepovedlo (výše proč).")
 
 
 def over(urls):
@@ -175,6 +243,8 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
  4. Policy: Action Allow, Include → Emails → váš e-mail (jen ten). Uložit.
  5. Spusťte: nasadit.py over   → musí hlásit OK.""")
         return 0
+    if prikaz == "heslo":
+        return heslo(argv)
     if prikaz in ("over", "stav"):
         k = konfig()
         print(f'Projekt {k["projekt"]}: {k["adresa"]}')
@@ -189,21 +259,37 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
         if not over([k["adresa"] + "/", k["adresa"] + "/reports"]):
             print("\nNIC NENAHRÁNO: web není chráněný přihlášením. Nastavte Access (nasadit.py zalozit vypíše návod).")
             return 1
-        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py"), "build"], cwd=KOREN)
+        web_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web.py")
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", web_py, "build"], cwd=KOREN)
         if r.returncode != 0:
             return 1
-        open(os.path.join(DIST, "_headers"), "w", encoding="utf-8").write(hlavicky(DIST))
-        open(os.path.join(DIST, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
-        open(os.path.join(DIST, "_redirects"), "w", encoding="utf-8").write(adresy.presmerovani())   # staré české adresy → anglické
+        tmp = tempfile.mkdtemp(prefix="evido-nasazeni-")
+        zdroj = DIST
+        citl = pocet_citlivych()
         pdf = pdf_online()
+        if citl or pdf == "zacernene":   # kopie pro mobil se sestaví zvlášť: bez citlivých záznamů / jen se začerněnými kopiemi
+            zdroj = os.path.join(tmp, "mobil")
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", web_py, "build"], cwd=KOREN,
+                               env={**os.environ, "EVIDO_WEB_VEN": zdroj, **({"EVIDO_BEZ_CITLIVYCH": "1"} if citl else {}),
+                                    **({"EVIDO_SOUBORY": "zacernene"} if pdf == "zacernene" else {})})
+            if r.returncode != 0:
+                shutil.rmtree(tmp, ignore_errors=True)
+                print("NIC NENAHRÁNO: kopii bez citlivých záznamů se nepodařilo sestavit.")
+                return 1
+            if citl:
+                print(f"Citlivé záznamy ({citl}) zůstávají jen v tomto počítači – do mobilu se nenahrají.")
+        open(os.path.join(zdroj, "_headers"), "w", encoding="utf-8").write(hlavicky(zdroj))
+        open(os.path.join(zdroj, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
+        open(os.path.join(zdroj, "_redirects"), "w", encoding="utf-8").write(adresy.presmerovani())   # staré české adresy → anglické
         if pdf is None:
-            print("Pozn.: v profilu chybí souhlas s nahráním originálů zpráv do mobilu (ulozeni.pdf_online) – nenahrávám je, "
-                  "v mobilu bude jen přepis. Chcete-li je tam mít, řekněte to Claudovi.")
+            print("Pozn.: v profilu chybí volba, co ze zpráv nahrát do mobilu (ulozeni.pdf_online) – originály nenahrávám, "
+                  "v mobilu bude jen přepis. Chcete-li tam originály, nebo jen začerněné kopie, řekněte to Claudovi.")
+        elif pdf == "zacernene":
+            print("Do mobilu jdou místo originálů jen začerněné kopie zpráv (zprávy bez schválené začerněné kopie jen jako přepis).")
         elif not pdf:
             print("Originály zpráv (PDF, fotky) se podle vaší volby nenahrávají – v mobilu bude jen přepis.")
-        tmp = tempfile.mkdtemp(prefix="evido-nasazeni-")
         try:
-            r = spust(["pages", "deploy", k_nahrani(DIST, pdf, os.path.join(tmp, "dist")), "--project-name", k["projekt"],
+            r = spust(["pages", "deploy", k_nahrani(zdroj, pdf, os.path.join(tmp, "dist")), "--project-name", k["projekt"],
                        "--branch", "main", "--commit-dirty=true"], True)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -216,7 +302,10 @@ Založeno: https://{nazev}.pages.dev (zatím prázdné). TEĎ nastavte Cloudflar
         if not over([k["adresa"] + "/"] + [u + "/" for u in nove]):
             print(f'\n!!! WEB JE VIDĚT BEZ PŘIHLÁŠENÍ. Okamžitě smažte:  wrangler pages project delete {k["projekt"]}')
             return 1
-        print(f'\nHotovo: {k["adresa"]} (v mobilu se přihlásíte kódem z e-mailu).')
+        print(f'\nHotovo: {k["adresa"]} (v mobilu se přihlásíte kódem z e-mailu'
+              + (' a pak heslem k šifrované kopii).' if os.path.isfile(SIFRA) else ').'))
+        if not os.path.isfile(SIFRA):
+            print("Tip: kopie na Cloudflare není šifrovaná. Šifrování vlastním heslem zapnete v terminálu: nasadit.py heslo")
         return 0
     print(__doc__)
     return 2

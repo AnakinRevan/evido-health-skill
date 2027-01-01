@@ -1,0 +1,12 @@
+{
+ "zeme": "SK",
+ "nazev": "Slovensko",
+ "jazyk": "sk",
+ "locale": "sk-SK",
+ "stav": "beta – obsah zatiaľ nepreveril lekár",
+ "pojisteni": "verejné zdravotné poistenie (zdravotné poisťovne VšZP, Dôvera, Union)",
+ "jednotky_lab": "väčšinou mmol/l a µmol/l (jednotky SI), podobne ako v ČR",
+ "leky_zdroj": "písomná informácia pre používateľa a súhrn charakteristických vlastností lieku – ŠÚKL (sukl.sk), pri centrálne registrovaných liekoch EMA (EPAR)",
+ "poznamka": "Tísňová čísla a skupina SCORE2 jsou v tools/spolecne.py (CISLA_ZEME, ESC_REGION).",
+ "overeno_dne": "2026-12-29"
+}

@@ -50,7 +50,12 @@ Cíl: poznat člověka tak, jak by ho poznal pečlivý praktický lékař při p
   `jazyk_webu` zapiš jen tehdy, když výslovně chce jiný jazyk aplikace než rozhovoru.
 Ulož `jazyk` (ISO 639-1) a `zeme` (ISO 3166-1: `CZ`, `SK`, `DE`, …), `puvod: "pamet"`.
 Od té chvíle mluv a zapisuj v jazyce `jazyk` (i souhlas níže vysvětli v něm).
-- **Jiná země než ČR:** skill nemá vestavěnou lokalizaci – co se liší podle země, dohledáš a zapíšeš do dat ty
+- **Země s balíčkem (`zeme.py` vypíše dostupné; `DE` – Německo, `SK` – Slovensko, obojí beta):** hned po zápisu `zeme` spusť
+  `zeme.py <ISO>` – česká pravidla prevence nahradí ověřenými pravidly té země i se zdroji; tísňová čísla a skupinu
+  SCORE2 zná `tools/spolecne.py`. Uživateli řekni, že podpora země je ve zkušebním provozu (beta) a obsah zatím
+  neprošel kontrolou lékaře z té země. Rozhraní aplikace je v jazyce uživatele, pokud pro něj existuje překlad
+  (oficiálně čeština, slovenština, němčina a angličtina – `web_assets/preklady/`).
+- **Jiná země bez balíčku:** co se liší podle země, dohledáš a zapíšeš do dat ty
   (web pak ukáže, co je v datech). Hned po zadání země, každé se zdrojem a `overeno_dne`:
   1. `tisnova_cisla` `{hodnota: {zachranka, krize, krize_nazev}, zdroj: URL, overeno_dne}` z oficiálního vládního
      zdroje – **povinně hned při zakládání**, pokud země není v tabulce `CISLA_ZEME` (`tools/spolecne.py`: CZ, SK, GB,
@@ -106,9 +111,10 @@ Dvě cesty zálohy – nabídni obě:
 | Kdo může číst | uživatel + technicky poskytovatel (nutné 2FA) | jen uživatel (heslo ve správci hesel) |
 Doporučení: synchronizace (na zálohu se nezapomene); 7z pro toho, kdo chce šifrování. Účet soukromý, ne firemní.
 Otázky: 1) Kam a jak zálohovat (výše) – u 7z i kde držet heslo.
-2) Chce web i v mobilu? (ne / jen kalendář .ics a karta PDF / Cloudflare Pages za Access – i s PDF zpráv?)
-Ulož do profilu `ulozeni` `{hodnota: {"zaloha": "...", "heslo": "...", "mobil": "...", "pdf_online": true/false}, puvod: "pamet"}`
-(nikdy heslo samotné). `pdf_online: false` = `nasadit.py` originály zpráv (PDF, fotky) do mobilu nenahraje; chybí-li, také je nenahraje (jen `true` = výslovný souhlas). Zálohu i mobil nastav, až budou první doklady – připomeň po kole 0.
+2) Chce web i v mobilu? (ne / jen kalendář .ics a karta PDF / Cloudflare Pages za Access – a zprávy: originály, jen kopie bez osobních údajů (začerněné), nebo jen přepis?; doporuč šifrování vlastním heslem – `mobil.md` krok 7a)
+Ulož do profilu `ulozeni` `{hodnota: {"zaloha": "...", "heslo": "...", "mobil": "...", "pdf_online": true/"zacernene"/false}, puvod: "pamet"}`
+(nikdy heslo samotné). `pdf_online: false` = `nasadit.py` originály zpráv (PDF, fotky) do mobilu nenahraje; chybí-li, také je nenahraje (jen `true` = výslovný souhlas);
+`"zacernene"` = místo originálů jen schválené začerněné kopie zpráv z fotek (`pracovni/zacernene/`), ostatní jen přepis. Zálohu i mobil nastav, až budou první doklady – připomeň po kole 0.
 
 ## Kolo 0 – posbírat doklady (doporuč hned na začátku; zdroje níže jsou pro ČR)
 Ověřené údaje z dokumentace jsou cennější než paměť – a rozhovor se pak zkrátí na doplňování a upřesňování.

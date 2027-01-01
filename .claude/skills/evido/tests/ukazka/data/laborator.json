@@ -497,5 +497,141 @@
   "zjisteno": "2026-12-20",
   "zprava": "2026-11-18_prakticky_kontrola",
   "zdroj_id": "2026-11-18_prakticky_kontrola"
+ },
+ {
+  "id": "2025-08-10_prouzek_leu",
+  "datum": "2025-08-10",
+  "parametr": "Moč – leukocyty (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_nit",
+  "datum": "2025-08-10",
+  "parametr": "Moč – nitrity (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "ref_text": "negativní",
+  "hodnota": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_ubg",
+  "datum": "2025-08-10",
+  "parametr": "Moč – urobilinogen (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "ref_text": "normální",
+  "hodnota": "normální"
+ },
+ {
+  "id": "2025-08-10_prouzek_pro",
+  "datum": "2025-08-10",
+  "parametr": "Moč – bílkovina (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_ph",
+  "datum": "2025-08-10",
+  "parametr": "Moč – pH (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": 6.0,
+  "jednotka": "bez jednotky",
+  "ref_od": 4.5,
+  "ref_do": 8.0
+ },
+ {
+  "id": "2025-08-10_prouzek_bld",
+  "datum": "2025-08-10",
+  "parametr": "Moč – krev (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_sg",
+  "datum": "2025-08-10",
+  "parametr": "Moč – hustota (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": 1.015,
+  "jednotka": "bez jednotky",
+  "ref_od": 1.005,
+  "ref_do": 1.03
+ },
+ {
+  "id": "2025-08-10_prouzek_ket",
+  "datum": "2025-08-10",
+  "parametr": "Moč – ketony (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_bil",
+  "datum": "2025-08-10",
+  "parametr": "Moč – bilirubin (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_glu",
+  "datum": "2025-08-10",
+  "parametr": "Moč – glukóza (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní",
+  "ref_text": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_vc",
+  "datum": "2025-08-10",
+  "parametr": "Moč – vitamin C (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": "negativní"
+ },
+ {
+  "id": "2025-08-10_prouzek_mal",
+  "datum": "2025-08-10",
+  "parametr": "Moč – mikroalbumin (proužek)",
+  "laborator": "domácí proužek URS-14",
+  "puvod": "pamet",
+  "zjisteno": "2026-12-25",
+  "priznak": "",
+  "hodnota": 10.0,
+  "jednotka": "mg/l",
+  "ref_text": "pod 30"
  }
 ]
