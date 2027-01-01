@@ -50,6 +50,7 @@ jobs:
           git push origin upstream/main:refs/heads/main
           git merge -X theirs --no-commit upstream/main || true
           git checkout HEAD -- antigravity/ scripts/ .github/workflows/sync-upstream.yml
+          git checkout upstream/main -- CLAUDE.md AGENTS.md .gemini/ .agents/ .codex/ .claude/skills/evido/
 
       - name: Refresh upstream base files (force_readapt)
         if: steps.fetch.outputs.upstream_changed != 'true' && inputs.force_readapt == true
