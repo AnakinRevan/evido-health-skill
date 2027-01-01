@@ -264,7 +264,7 @@ def adapt_chat_py():
         '    """Google Antigravity CLI (nástupce Gemini CLI): EVIDO_AGY, PATH, jinak výchozí instalace."""\n'
         '    if (env := os.environ.get("EVIDO_AGY")) and os.path.isfile(env):\n'
         '        return env\n'
-        '    for jmeno in (("agy", "agy.cmd", "agy.exe") if os.name == "nt" else ("agy",)):\n'
+        '    for jmeno in (("agy.exe", "agy", "agy.cmd") if os.name == "nt" else ("agy",)):\n'
         '        if cesta := shutil.which(jmeno):\n'
         '            return cesta\n'
         '    home = os.path.expanduser("~")\n'
@@ -307,8 +307,63 @@ def adapt_chat_py():
     if old_agy_args in text:
         text = text.replace(old_agy_args, new_agy_args)
 
+    old_agenti = (
+        'AGENTI = {"claude": ("Claude Code", lambda: najdi_claude()), "codex": ("Codex", lambda: najdi_codex()),\n'
+        '          "agy": ("Antigravity", lambda: najdi_agy())}\n'
+        '\n'
+        '\n'
+        'def najdi_agenta():\n'
+        '    """(klíč, cesta) nástroje pro chat: EVIDO_AGENT, jinak první nalezený v pořadí Claude Code, Codex, Antigravity."""'
+    )
+    new_agenti = (
+        'AGENTI = {"agy": ("Antigravity", lambda: najdi_agy()), "claude": ("Claude Code", lambda: najdi_claude()),\n'
+        '          "codex": ("Codex", lambda: najdi_codex())}\n'
+        '\n'
+        '\n'
+        'def najdi_agenta():\n'
+        '    """(klíč, cesta) nástroje pro chat: EVIDO_AGENT, jinak první nalezený v pořadí Antigravity, Claude Code, Codex."""'
+    )
+    if old_agenti in text:
+        text = text.replace(old_agenti, new_agenti)
+
+    for marker in ('AGENTI = {"agy":', "cmd_prefix =", 'Programs", "Antigravity", "bin"'):
+        if marker not in text:
+            raise SystemExit(f"adapt_chat_py: očekávaný vzor chybí v chat.py: {marker}")
+
     changed = _write_if_changed(path, text)
     print(f"{'UPDATED' if changed else 'OK     '} .claude/skills/evido/tools/chat.py")
+
+
+def adapt_spustit_py():
+    """Upraví hlášku o nenalezeném agentovi ve spustit.py pro Antigravity."""
+    path = os.path.join(TOOLS, "spustit.py")
+    text = _read(path)
+    replacements = [
+        (
+            "Nenašel jsem Claude Code. Web poběží, ale chat ne. Instalace: https://claude.com/claude-code – pak se jednou přihlaste příkazem „claude“ v terminálu.",
+            "Nenašel jsem Antigravity (agy) ani jiného podporovaného AI asistenta. Web poběží, ale chat ne. Zkontrolujte instalaci Antigravity a přihlaste se v terminálu příkazem „agy login“.",
+        ),
+        (
+            "Nenašiel som Claude Code. Web pobeží, ale chat nie. Inštalácia: https://claude.com/claude-code – potom sa raz prihláste príkazom „claude“ v termináli.",
+            "Nenašiel som Antigravity (agy) ani iného podporovaného AI asistenta. Web pobeží, ale chat nie. Skontrolujte inštaláciu Antigravity a prihláste sa v termináli príkazom „agy login“.",
+        ),
+        (
+            "Claude Code nicht gefunden. Das Web läuft, der Chat nicht. Installation: https://claude.com/claude-code – danach einmal mit dem Befehl „claude“ im Terminal anmelden.",
+            "Antigravity (agy) oder ein anderer unterstützter KI-Assistent wurde nicht gefunden. Das Web läuft, der Chat nicht. Prüfen Sie die Antigravity-Installation und melden Sie sich im Terminal mit „agy login“ an.",
+        ),
+        (
+            "Claude Code not found. The web app will run, the chat will not. Install: https://claude.com/claude-code – then sign in once by typing „claude“ in a terminal.",
+            "Antigravity (agy) or another supported AI assistant not found. The web app will run, the chat will not. Check your Antigravity installation and sign in via terminal with „agy login“.",
+        ),
+    ]
+    for old, new in replacements:
+        if old in text:
+            text = text.replace(old, new)
+        elif new not in text:
+            raise SystemExit(f"adapt_spustit_py: očekávaný text chybí ve spustit.py: {old[:60]}")
+
+    changed = _write_if_changed(path, text)
+    print(f"{'UPDATED' if changed else 'OK     '} .claude/skills/evido/tools/spustit.py")
 
 
 def adapt_chat_js():
@@ -520,8 +575,50 @@ def adapt_skill_md():
 
 def verify():
     # 1. Syntax check upravených Python souborů
-    for pyfile in (os.path.join(TOOLS, "web.py"), os.path.join(TOOLS, "chat.py")):
+    for pyfile in (os.path.join(TOOLS, "web.py"), os.path.join(TOOLS, "chat.py"), os.path.join(TOOLS, "spustit.py")):
         py_compile.compile(pyfile, doraise=True)
+
+    # 1b. Regresní kontrola chat.py a spustit.py
+    chat_text = _read(os.path.join(TOOLS, "chat.py"))
+    for forbidden in ("najdi_claude = najdi_agy", "UUID_RE.fullmatch(relace)"):
+        if forbidden in chat_text:
+            print(f"VERIFY FAIL chat.py contains forbidden leftover: {forbidden}", file=sys.stderr)
+            return 1
+
+    orig_path = list(sys.path)
+    sys.path.insert(0, TOOLS)
+    try:
+        import chat
+    finally:
+        sys.path[:] = orig_path
+
+    if list(chat.AGENTI.keys())[0] != "agy":
+        print(f"VERIFY FAIL chat.AGENTI order unexpected: {list(chat.AGENTI.keys())}", file=sys.stderr)
+        return 1
+    if chat.najdi_claude is chat.najdi_agy:
+        print("VERIFY FAIL chat.najdi_claude must not alias chat.najdi_agy", file=sys.stderr)
+        return 1
+
+    orig_env = os.environ.pop("EVIDO_AGENT", None)
+    orig_agy = chat.najdi_agy
+    orig_claude = chat.najdi_claude
+    try:
+        chat.najdi_agy = lambda: "/dummy/agy"
+        chat.najdi_claude = lambda: "/dummy/claude"
+        found = chat.najdi_agenta()
+    finally:
+        chat.najdi_agy = orig_agy
+        chat.najdi_claude = orig_claude
+        if orig_env is not None:
+            os.environ["EVIDO_AGENT"] = orig_env
+    if found != ("agy", "/dummy/agy"):
+        print(f"VERIFY FAIL chat.najdi_agenta() returned {found!r}, expected ('agy', '/dummy/agy')", file=sys.stderr)
+        return 1
+
+    spustit_text = _read(os.path.join(TOOLS, "spustit.py"))
+    if "https://claude.com/claude-code" in spustit_text:
+        print("VERIFY FAIL spustit.py still contains https://claude.com/claude-code", file=sys.stderr)
+        return 1
 
     # 2. Soulad AGENTS.md / .agents/ / .codex/ / .gemini/ se zdrojem
     agenti = os.path.join(TOOLS, "agenti.py")
@@ -620,6 +717,7 @@ def main():
 
     adapt_claude_md_and_agents()
     adapt_chat_py()
+    adapt_spustit_py()
     adapt_chat_js()
     adapt_web_py()
     adapt_preklad_py()

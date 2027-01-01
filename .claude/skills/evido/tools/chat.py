@@ -134,7 +134,7 @@ def najdi_agy():
     """Google Antigravity CLI (nástupce Gemini CLI): EVIDO_AGY, PATH, jinak výchozí instalace."""
     if (env := os.environ.get("EVIDO_AGY")) and os.path.isfile(env):
         return env
-    for jmeno in (("agy", "agy.cmd", "agy.exe") if os.name == "nt" else ("agy",)):
+    for jmeno in (("agy.exe", "agy", "agy.cmd") if os.name == "nt" else ("agy",)):
         if cesta := shutil.which(jmeno):
             return cesta
     home = os.path.expanduser("~")
@@ -161,12 +161,12 @@ def najdi_agy():
     return None
 
 
-AGENTI = {"claude": ("Claude Code", lambda: najdi_claude()), "codex": ("Codex", lambda: najdi_codex()),
-          "agy": ("Antigravity", lambda: najdi_agy())}
+AGENTI = {"agy": ("Antigravity", lambda: najdi_agy()), "claude": ("Claude Code", lambda: najdi_claude()),
+          "codex": ("Codex", lambda: najdi_codex())}
 
 
 def najdi_agenta():
-    """(klíč, cesta) nástroje pro chat: EVIDO_AGENT, jinak první nalezený v pořadí Claude Code, Codex, Antigravity."""
+    """(klíč, cesta) nástroje pro chat: EVIDO_AGENT, jinak první nalezený v pořadí Antigravity, Claude Code, Codex."""
     chci = (os.environ.get("EVIDO_AGENT") or "").strip().lower()
     for k in ([chci] if chci in AGENTI else list(AGENTI)):
         if c := AGENTI[k][1]():
