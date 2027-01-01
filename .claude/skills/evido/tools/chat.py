@@ -1,4 +1,4 @@
-"""Chat s Evidem přes Antigravity CLI (`agy`) přímo z lokálního webu Evido.
+"""Chat s Claudem přímo z lokálního webu Evido (prototyp).
 
 Server webu (`web.py serve`) předá zprávu sem; tady se spustí Claude Code bez okna (`claude -p`) v kořeni
 repozitáře, takže má skill Evido i data. Odpověď se posílá zpátky po kouscích (generátor událostí).
@@ -12,9 +12,7 @@ Bezpečnost:
   instalace) se bez dotazu zamítne – nikdo tu nemůže kliknout na „povolit“;
 - žádné MCP servery (`--strict-mcp-config`), jedna odpověď naráz (zámek).
 
-Ruční zkouška:
-  Linux/macOS: .venv/bin/python -I -X utf8 .claude/skills/evido/tools/chat.py "Jaké mám léky?"
-  Windows:     .venv\\Scripts\\python.exe -I -X utf8 .claude/skills/evido/tools/chat.py "Jaké mám léky?"
+Ruční zkouška: python -I -X utf8 .claude/skills/evido/tools/chat.py "Jaké mám léky?"
 """
 import glob, json, os, re, shutil, subprocess, sys, threading, time
 
@@ -180,38 +178,12 @@ def najdi_claude():
     """Cesta ke Claude Code: EVIDO_CLAUDE, `claude` v PATH, jinak nejnovější binárka z rozšíření VS Code."""
     if (env := os.environ.get("EVIDO_CLAUDE")) and os.path.isfile(env):
         return env
-    jmena = ("agy", "agy.cmd", "agy.exe") if os.name == "nt" else ("agy",)
-    for jmeno in jmena:
-        if cesta := shutil.which(jmeno):
-            return cesta
-    home = os.path.expanduser("~")
-    if os.name == "nt":
-        local_app = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
-        slozky = [
-            os.path.join(local_app, "Programs", "Antigravity", "bin"),
-            os.path.join(local_app, "Antigravity", "bin"),
-            os.path.join(home, ".local", "bin"),
-            os.path.join(home, ".gemini", "antigravity", "bin"),
-            os.path.join(home, ".antigravity", "bin"),
-        ]
-        kandidati = [os.path.join(s, exe) for s in slozky for exe in ("agy.exe", "agy.cmd")]
-        for k in kandidati:
-            if os.path.isfile(k):
-                return k
-    else:
-        kandidati = [
-            os.path.join(home, ".local", "bin", "agy"),
-            os.path.join(home, ".gemini", "antigravity", "bin", "agy"),
-            os.path.join(home, ".antigravity", "bin", "agy"),
-        ]
-        for k in kandidati:
-            if os.path.isfile(k) and os.access(k, os.X_OK):
-                return k
-    return None
-
-
-# Zpětný alias pro případný import ze starších skriptů.
-najdi_claude = najdi_agy
+    if cesta := shutil.which("claude"):
+        return cesta
+    exe = "claude.exe" if os.name == "nt" else "claude"
+    nalezy = glob.glob(os.path.join(os.path.expanduser("~"), ".vscode", "extensions", "anthropic.claude-code-*",
+                                    "resources", "native-binary", exe))
+    return max(nalezy, key=os.path.getmtime) if nalezy else None
 
 
 def stav():
@@ -233,31 +205,9 @@ def _popis_nastroje(jmeno, vstup):
         if "kontrola.py" in prikaz:
             return "Kontroluji data…"
         return "Pracuji s nástroji Evida…"
-    return {
-        "read_file": "Čtu vaše data…",
-        "Read": "Čtu vaše data…",
-        "list_dir": "Prohlížím složku…",
-        "find_by_name": "Hledám v souborech…",
-        "Glob": "Hledám v souborech…",
-        "grep_search": "Hledám v datech…",
-        "Grep": "Hledám v datech…",
-        "search_web": "Hledám ve zdrojích…",
-        "WebSearch": "Hledám ve zdrojích…",
-        "read_url_content": "Čtu zdroj…",
-        "WebFetch": "Čtu zdroj…",
-        "write_file": "Píšu poznámku…",
-        "Write": "Píšu poznámku…",
-        "edit_file": "Upravuji poznámku…",
-        "multi_replace_file_content": "Upravuji poznámku…",
-        "Edit": "Upravuji poznámku…",
-    }.get(jmeno, "Pracuji…")
-
-
-def _je_zmena_dat(jmeno, vstup):
-    if jmeno not in ("run_command", "Bash"):
-        return False
-    prikaz = str((vstup or {}).get("CommandLine") or (vstup or {}).get("command") or "")
-    return "zapis.py" in prikaz or "web.py build" in prikaz
+    return {"Read": "Čtu vaše data…", "Glob": "Hledám v souborech…", "Grep": "Hledám v datech…",
+            "WebSearch": "Hledám ve zdrojích…", "WebFetch": "Čtu zdroj…", "Skill": "Načítám Evido…",
+            "Write": "Píšu poznámku…", "Edit": "Upravuji poznámku…"}.get(jmeno, "Pracuji…")
 
 
 def _navrhy(od):
@@ -276,9 +226,6 @@ def odpovez(zprava, relace=None):
     agent, claude = najdi_agenta()
     if not claude:
         yield {"typ": "chyba", "text": stav()["duvod"]}
-        return
-    if relace and not UUID_RE.fullmatch(relace):
-        yield {"typ": "chyba", "text": "Neplatný identifikátor konverzace."}
         return
     if not _zamek.acquire(blocking=False):
         yield {"typ": "chyba", "text": ("Claude" if agent == "claude" else AGENTI[agent][0]) + " ještě odpovídá na předchozí zprávu. Chvilku počkejte."}
@@ -305,11 +252,7 @@ def odpovez(zprava, relace=None):
         p.stdin.write(zprava)   # zpráva přes stdin, ne jako argument – text začínající „-“ nesmí být přepínač
         p.stdin.close()
         zmena, nova_relace, konec = False, relace, False
-        posledni_krok_textu = None
         for radek in p.stdout:
-            radek = radek.strip()
-            if not radek:
-                continue
             try:
                 u = json.loads(radek)
             except ValueError:
@@ -342,9 +285,7 @@ def odpovez(zprava, relace=None):
         p.wait()
         if not konec:
             chyba = (p.stderr.read() or "").strip()[-500:]
-            if re.search(r"login|auth|sign.?in|unauth", chyba, re.I):
-                chyba += " (Zkuste v terminálu spustit: agy login)"
-            yield {"typ": "chyba", "text": chyba or f"Antigravity CLI skončilo s chybou ({p.returncode})."}
+            yield {"typ": "chyba", "text": chyba or f"Claude Code skončil s chybou ({p.returncode})."}
             yield {"typ": "konec", "relace": nova_relace, "zmena": zmena}
     finally:
         _zamek.release()
